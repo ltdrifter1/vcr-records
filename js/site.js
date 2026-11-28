@@ -743,18 +743,25 @@
       (pack.days || []).forEach(function (day) { row.appendChild(surfCell(day, true)); });
       host.appendChild(row);
     } else {
+      /* One status line, same voice as the weather. Size, wind, then the days. */
       var name = document.createElement("span");
       name.className = "sky-surf-place";
       name.textContent = "Long Beach";
       host.appendChild(name);
-      host.appendChild(surfCell(pack.now, false));
-      if (pack.days && pack.days.length) {
-        var cast = document.createElement("span");
-        cast.className = "sky-surf-cast";
-        cast.setAttribute("data-sky-surf-cast", "");
-        pack.days.forEach(function (day) { cast.appendChild(surfCell(day, false)); });
-        host.appendChild(cast);
-      }
+      var nowBit = document.createElement("span");
+      nowBit.className = "sky-surf-now";
+      nowBit.setAttribute("data-sky-surf-now", "");
+      var wind = pack.now.note === "Calm wind" ? "calm" : (pack.now.note || "").toLowerCase();
+      nowBit.textContent = pack.now.value + (wind ? ", " + wind : "");
+      if (pack.now.title) nowBit.title = pack.now.title;
+      host.appendChild(nowBit);
+      (pack.days || []).forEach(function (day) {
+        var bit = document.createElement("span");
+        bit.className = "sky-surf-day" + (day.high ? " is-high" : "");
+        bit.textContent = day.label + " " + day.value;
+        if (day.title) bit.title = day.title;
+        host.appendChild(bit);
+      });
     }
     host.hidden = false;
     host.setAttribute("role", "group");
