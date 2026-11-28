@@ -342,7 +342,7 @@ body.nav-open { overflow: hidden; }
 .row-art--wide { aspect-ratio: 3 / 2; }
 .row-art--photo img { filter: grayscale(1) contrast(1.05); }
 .row:hover .row-art img { transform: scale(1.02); }
-.row.is-air .row-meta::before, .cat-row.is-air .cat-id::before { content: "ON AIR"; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--signal); margin-right: 12px; }
+.row.is-air .row-meta::before, .cat-row.is-air .cat-title::before { content: "ON AIR"; display: inline; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--signal); margin-right: 12px; }
 .row--story { grid-template-columns: minmax(0, 1fr) clamp(140px, 24vw, 360px); }
 .row--video { grid-template-columns: minmax(0, 1fr) clamp(160px, 26vw, 400px); }
 .row--video .row-art img { filter: grayscale(1) contrast(1.05); transition: filter .25s, transform .35s var(--ease); }
@@ -386,7 +386,8 @@ body.nav-open { overflow: hidden; }
 .lead-top .lead-state.is-on { color: var(--signal); }
 .lead-top .lead-state.is-on::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--signal); margin-right: 10px; vertical-align: 1px; animation: cc-blink 1.4s steps(1) infinite; }
 @keyframes cc-blink { 50% { opacity: .25; } }
-.lead-foot .lead-cat { color: var(--ink); }
+.lead-foot .lead-cat, .lead--release .lead-cat { color: var(--ink); }
+.row-genre { color: var(--ink); }
 .sec--list { padding-top: 0; border-top: 0; }
 .rows-more { display: flex; justify-content: flex-end; padding: 16px 0 0; }
 .rows-more a { color: var(--ink-2); }
@@ -613,11 +614,13 @@ body.nav-open { overflow: hidden; }
 .cat-row.is-air .cat-play .cp-play, .cat-play.is-playing .cp-play { display: none; }
 .cat-row.is-air .cat-play .cp-pause, .cat-play.is-playing .cp-pause { display: block; }
 .cat-air, .status-chip, .release-pill { display: none; }
-.cat-main { min-width: 0; display: grid; grid-template-columns: 90px minmax(0, 1fr); grid-template-areas: "id title" "id artist" "id tags"; column-gap: 20px; align-items: baseline; }
-.cat-id { grid-area: id; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--ink-2); align-self: start; padding-top: 3px; }
-.cat-title { grid-area: title; font-size: clamp(18px, 1.8vw, 24px); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
-.cat-artist { grid-area: artist; color: var(--ink-2); font-size: 15px; margin-top: 2px; }
-.cat-tags { grid-area: tags; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-top: 6px; }
+.cat-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "line" "tags"; row-gap: 2px; align-items: baseline; }
+.cat-title { grid-area: title; font-size: clamp(18px, 1.8vw, 24px); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cat-line { grid-area: line; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; min-width: 0; }
+.cat-artist { color: var(--ink-2); font-size: 15px; }
+.cat-id, .cat-genre { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); line-height: 1.3; }
+.cat-genre { border: 1px solid var(--line-2); padding: 1px 6px; }
+.cat-tags { grid-area: tags; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-top: 2px; }
 .cat-side { display: flex; align-items: center; gap: 16px; white-space: nowrap; }
 .cat-side .cat-add {
   padding: 0;
@@ -649,12 +652,14 @@ body.nav-open { overflow: hidden; }
 .cat-list.is-covers, .cat-list[data-view="covers"], .cat-list--covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 32px 20px; padding-top: 28px; }
 .cat-list.is-covers .cat-row, .cat-list[data-view="covers"] .cat-row, .cat-list--covers .cat-row { grid-template-columns: 1fr; gap: 10px; border: 0; padding: 0; align-items: start; }
 .cat-list.is-covers .cat-cover, .cat-list[data-view="covers"] .cat-cover, .cat-list--covers .cat-cover { width: 100%; }
-.cat-list.is-covers .cat-main, .cat-list[data-view="covers"] .cat-main, .cat-list--covers .cat-main { grid-template-columns: 1fr; grid-template-areas: "id" "title" "artist" "tags"; }
+.cat-list.is-covers .cat-main, .cat-list[data-view="covers"] .cat-main, .cat-list--covers .cat-main { grid-template-columns: 1fr; grid-template-areas: "title" "line" "tags"; justify-items: start; text-align: left; }
+.cat-list.is-covers .cat-line, .cat-list[data-view="covers"] .cat-line, .cat-list--covers .cat-line { justify-content: flex-start; }
 .cat-list.is-covers .cat-side, .cat-list[data-view="covers"] .cat-side, .cat-list--covers .cat-side { justify-content: space-between; }
 @media (max-width: 699px) {
-  .cat-row { grid-template-columns: 56px minmax(0, 1fr); }
-  .cat-cover { width: 56px; }
-  .cat-main { grid-template-columns: 1fr; grid-template-areas: "id" "title" "artist" "tags"; }
+  .cat-row { grid-template-columns: 72px minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+  .cat-cover { width: 72px; }
+  .cat-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "line" "tags"; }
+  .cat-title { font-size: 16px; }
   .cat-side { grid-column: 2; justify-content: flex-start; }
 }
 
@@ -1056,8 +1061,28 @@ a.zine-plate:focus-visible .zine-plate-open { color: var(--signal); }
 .zine-desk-kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
 .listen-card, .release-card { border: 1px solid var(--line); padding: 20px; display: grid; gap: 12px; align-content: start; }
 .listen-card-meta strong, .release-card-top strong { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
-.listen-card-cat, .release-card-cat, .release-card-id, .listen-card-cue, .release-card-meta { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.release-card-sleeve img { width: 120px; aspect-ratio: 1; object-fit: cover; }
+.release-card-top { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px 16px; align-items: start; }
+.release-card-id h3 { margin: 0 0 4px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+.release-card-id p { margin: 0; }
+.release-card-cat {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 2px 7px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.listen-card-cat, .release-card-id, .listen-card-cue, .release-card-meta { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.release-card-sleeve { width: 112px; aspect-ratio: 1; object-fit: cover; }
+@media (max-width: 559px) {
+  .release-card-top { grid-template-columns: 84px minmax(0, 1fr); gap: 8px 12px; }
+  .release-card-sleeve { width: 84px; }
+  .release-card-id h3 { font-size: 17px; }
+}
 .release-card-tracks { list-style: none; display: grid; gap: 2px; }
 .release-card-tracks button, .listen-card-hit, [data-listen-play] { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--line); width: 100%; display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
 .release-card-tracks button.is-playing, [data-listen-play].is-playing { color: var(--signal); }
@@ -1733,8 +1758,8 @@ main.news-index, .news-index-front { overflow-x: clip; }
   .home .sec--list .filter-meta { margin: 0; padding-bottom: 8px; }
   .home .sec--list .filter-count { white-space: nowrap; }
 }
-/* Sleeves. The cover is the record and the play key. Catalogue, date,
-   and price sit in the caption. The price is the buy control. */
+/* Sleeves. The cover is the record. Genre is a sticker on the art.
+   Date and price sit in the caption. The price is the buy control. */
 .release-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1751,6 +1776,26 @@ main.news-index, .news-index-front { overflow-x: clip; }
   background: transparent;
 }
 .sleeve-face { position: relative; }
+.sleeve-genre {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 18px);
+  margin: 0;
+  padding: 3px 8px 2px;
+  background: #fff;
+  color: #000;
+  border: 1px solid #000;
+  box-shadow: 2px 2px 0 #000;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .04em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  pointer-events: none;
+}
 .sleeve-art {
   display: block;
   aspect-ratio: 1;
@@ -1803,7 +1848,7 @@ main.news-index, .news-index-front { overflow-x: clip; }
 }
 .sleeve-title a {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -2516,19 +2561,18 @@ main.news-index, .news-index-front { overflow-x: clip; }
   .catalogue-list time,
   .catalogue-list em { white-space: normal; }
   .cat-main {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "id title" "artist artist" "tags tags";
-    column-gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "line" "tags";
     row-gap: 2px;
   }
   .cat-list.is-covers .cat-main,
   .cat-list[data-view="covers"] .cat-main,
   .cat-list--covers .cat-main {
     grid-template-columns: 1fr;
-    grid-template-areas: "id" "title" "artist" "tags";
+    grid-template-areas: "title" "line" "tags";
   }
   .cat-title { font-size: 16px; line-height: 1.25; }
-  .cat-id { padding-top: 3px; }
+  .row--release .row-extra { display: none; }
   .row--artist {
     grid-template-columns: minmax(0, 1fr) 96px;
     align-items: start;

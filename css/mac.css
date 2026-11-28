@@ -709,11 +709,48 @@ html.mac #win .sec-link {
 html.mac #win .lead-artist,
 html.mac #win .lead-title { font-size: 22px; color: #000; }
 html.mac #win .row-artist,
-html.mac #win .row--release .row-artist,
 html.mac #win .row--level .row-artist,
 html.mac #win .row--story .row-title,
-html.mac #win .row--release .row-title,
 html.mac #win .row-title { font-size: 15px; color: #000; }
+html.mac #win .row--release {
+  grid-template-columns: minmax(0, 1fr) 132px;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 14px 0;
+}
+html.mac #win .row--release .row-art { width: 132px; }
+html.mac #win .row--release .row-artist { font-size: 13px; color: #333; }
+html.mac #win .row--release .row-title { font-size: 20px; line-height: 1.15; color: #000; }
+html.mac #win .row--release .row-meta { margin-bottom: 3px; }
+html.mac #win .row--release .row-actions { margin-top: 8px; }
+html.mac #win .row--release .row-genre {
+  display: inline-block;
+  margin-right: .15em;
+  padding: 0 6px;
+  background: #000;
+  color: #fff;
+  line-height: 1.55;
+}
+html.mac #win .lead--release .lead-cat {
+  display: inline-block;
+  padding: 1px 7px 0;
+  background: #000;
+  color: #fff;
+  line-height: 1.45;
+}
+html.mac #win .lead--release .lead-cat::after { content: none; margin: 0; }
+html.mac #win .lead--release .lead-foot .lead-cat { margin-right: .7em; }
+html.mac #win .lead--release .lead-body { align-items: center; }
+html.mac #win .lead--release .lead-copy {
+  align-self: center;
+  justify-content: flex-start;
+  gap: 18px;
+}
+html.mac #win .lead--release .lead-artist,
+html.mac #win .lead--release .lead-title {
+  font-size: clamp(28px, 3.1vw, 42px);
+  line-height: 1.08;
+}
 html.mac #win .zine-headline,
 html.mac #win .front-cover-headline,
 html.mac #win .zine-stars-title,
@@ -804,25 +841,45 @@ html.mac #win .row-art--photo img,
 html.mac #win .artist-photo,
 html.mac #win .row--video .row-art img,
 html.mac #win .mix-art img { filter: none; }
-html.mac #win .sleeve-card { transition: transform .18s ease; }
+html.mac #win .sleeve-card { transition: none; }
 html.mac #win .row-art img,
 html.mac #win .sleeve-art img { transition: none; }
 html.mac #win .row:hover .row-art img,
 html.mac #win .sleeve-card:hover .sleeve-art { transform: none; }
-html.mac #win .sleeve-card:hover { transform: translateY(-3px); }
-html.mac-list #win .sleeve-card,
-html.mac-list #win .sleeve-card:hover { transform: none; }
+html.mac #win .sleeve-card:hover { transform: none; }
 html.mac #win .row { transition: background .15s ease; }
-html.mac #win .row:hover { background: #f6f6f6; }
+html.mac #win .row:hover { background: #f4f4f4; }
 
-/* Finder icon view ------------------------------------------------------ */
-html.mac #win .release-grid { gap: 18px 12px; padding-top: 8px; }
-html.mac #win .sleeve-copy { align-items: center; text-align: center; padding-top: 6px; }
+/* Finder icon view — left-aligned captions, genre sticker, a real play key. */
+html.mac #win .release-grid { gap: 26px 18px; padding-top: 14px; }
+html.mac #win .sleeve-genre {
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 18px);
+  padding: 3px 8px 2px;
+  background: #fff;
+  color: #000;
+  border: 1px solid #000;
+  box-shadow: 2px 2px 0 #000;
+  font-family: var(--ui);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.25;
+}
+html.mac #win .sleeve-copy {
+  align-items: stretch;
+  text-align: left;
+  gap: 2px;
+  padding-top: 8px;
+}
 html.mac #win .sleeve-title,
 html.mac #win .sleeve-title a {
-  font-size: 12px;
-  text-align: center;
-  -webkit-line-clamp: 2;
+  font-family: var(--ui);
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: left;
+  -webkit-line-clamp: 3;
 }
 html.mac #win .sleeve-card:hover .sleeve-title a {
   background: #000;
@@ -833,36 +890,89 @@ html.mac #win .sleeve-by,
 html.mac #win .sleeve-meta,
 html.mac #win .sleeve-meta span {
   font-family: var(--body);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  text-align: center;
+  text-align: left;
   color: #222;
 }
+html.mac #win .sleeve-by { font-size: 13px; color: #222; }
+html.mac #win .sleeve-meta,
+html.mac #win .sleeve-meta span { font-size: 12px; color: #333; }
+html.mac #win .sleeve-card { height: 100%; }
 html.mac #win .sleeve-foot {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
+  margin-top: auto;
+  padding-top: 6px;
 }
-html.mac #win .sleeve-offer { display: inline-flex; }
-html.mac #win .sleeve-key {
-  width: 22px;
-  height: 22px;
-  right: 4px;
-  bottom: 4px;
+html.mac #win .sleeve-meta { min-width: 0; }
+html.mac #win .sleeve-offer { display: inline-flex; flex: none; }
+html.mac #win .sleeve-buy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 28px;
+  padding: 3px 10px;
+  font-family: var(--ui);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #000;
   background: #ddd;
-  border: 1px solid #000;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080;
-  border-radius: 3px;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #000;
+  text-decoration: none;
 }
-html.mac #win .sleeve-key svg { width: 10px; height: 10px; }
+html.mac #win .sleeve-buy:hover { color: #000; text-decoration: none; }
+html.mac #win .sleeve-buy:active {
+  border-color: #404040 #fff #fff #404040;
+  background: #c8c8c8;
+}
+html.mac #win .sleeve-buy.is-added {
+  background: #000;
+  color: #fff;
+  border-color: #404040 #fff #fff #404040;
+}
+html.mac #win .sleeve-key {
+  width: 44px;
+  height: 44px;
+  right: 8px;
+  bottom: 8px;
+  background: #ddd;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  box-shadow: 0 0 0 1px #000;
+  border-radius: 4px;
+}
+html.mac #win .sleeve-key svg { width: 16px; height: 16px; }
+html.mac #win .sleeve-key:active { border-color: #404040 #fff #fff #404040; }
+html.mac #win .sleeve-card.is-air .sleeve-art,
+html.mac #win .sleeve-card.is-air:hover .sleeve-art {
+  outline: none;
+  box-shadow: 0 0 0 2px #000;
+}
+@media (min-width: 1200px) {
+  html.mac #win .release-grid { gap: 28px 16px; }
+  html.mac #win .sleeve-title,
+  html.mac #win .sleeve-title a { font-size: 16px; }
+  html.mac #win .sleeve-key { width: 44px; height: 44px; }
+  html.mac #win .sleeve-key svg { width: 16px; height: 16px; }
+}
 html.mac-list #win .release-grid { display: block; padding-top: 0; }
 html.mac-list #win .sleeve-card {
   flex-direction: row;
   align-items: center;
   gap: 8px;
+  height: auto;
   padding: 3px 2px;
   border-bottom: 1px solid #eee;
 }
@@ -881,23 +991,61 @@ html.mac-list #win .sleeve-copy {
   padding: 0;
 }
 html.mac-list #win .sleeve-title,
-html.mac-list #win .sleeve-title a { text-align: left; font-size: 13px; }
-html.mac-list #win .sleeve-key { display: none; }
+html.mac-list #win .sleeve-title a { text-align: left; font-size: 13px; -webkit-line-clamp: 1; }
+html.mac-list #win .sleeve-key,
+html.mac-list #win .sleeve-genre { display: none; }
+html.mac-list #win .sleeve-foot {
+  flex: 1;
+  width: auto;
+  margin: 0;
+  justify-content: flex-end;
+  gap: 12px;
+}
+html.mac-list #win .sleeve-meta::before {
+  content: attr(data-label) " · ";
+  font-size: 12px;
+  color: #222;
+}
+html.mac-list #win .sleeve-card.is-air { background: #000; color: #fff; }
+html.mac-list #win .sleeve-card.is-air .sleeve-title a,
+html.mac-list #win .sleeve-card.is-air .sleeve-by,
+html.mac-list #win .sleeve-card.is-air .sleeve-meta,
+html.mac-list #win .sleeve-card.is-air .sleeve-meta span,
+html.mac-list #win .sleeve-card.is-air .sleeve-meta::before {
+  background: transparent;
+  color: #fff;
+}
+html.mac-list #win .sleeve-card.is-air .sleeve-meta::before {
+  content: "On air · " attr(data-label) " · ";
+}
 
 /* Lists ----------------------------------------------------------------- */
 html.mac #win .cat-list { padding: 0; }
 html.mac #win .cat-row {
-  grid-template-columns: 36px minmax(0, 1fr) auto;
-  gap: 8px 10px;
-  padding: 3px 8px;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  padding: 10px 8px;
   border-bottom: 1px solid #eee;
+  align-items: center;
 }
-html.mac #win .cat-cover { width: 36px; }
-html.mac #win .cat-title { font-family: var(--body); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+html.mac #win .cat-cover { width: 72px; }
+html.mac #win .cat-title { font-family: var(--body); font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 1.25; }
+html.mac #win .cat-line { gap: 4px 8px; }
 html.mac #win .cat-artist,
-html.mac #win .cat-id,
 html.mac #win .cat-tags,
-html.mac #win .cat-cue { font-size: 12px; letter-spacing: 0; text-transform: none; color: #333; }
+html.mac #win .cat-cue { font-size: 13px; letter-spacing: 0; text-transform: none; color: #333; }
+html.mac #win .cat-genre {
+  font-family: var(--ui);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+  background: #000;
+  border: 1px solid #000;
+  padding: 1px 6px 0;
+  line-height: 1.45;
+}
+html.mac #win .cat-row.is-air .cat-title::before { color: #fff; }
 html.mac #win .cat-row:hover,
 html.mac #win .cat-row.is-air,
 html.mac #win .cat-row.is-now-playing,
@@ -923,6 +1071,12 @@ html.mac #win .track-row.is-active .track-no,
 html.mac #win .track-row.is-active .track-dur { color: #fff; }
 html.mac #win .cat-row:hover .cat-add,
 html.mac #win .cat-row.is-air .cat-add { color: #fff; }
+html.mac #win .cat-row:hover .cat-genre,
+html.mac #win .cat-row.is-air .cat-genre {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
 html.mac #win .hero-track,
 html.mac #win .track-row {
   padding: 4px 8px;
@@ -940,8 +1094,32 @@ html.mac #win .cat-list[data-view="covers"] .cat-row:hover {
   color: #000;
 }
 html.mac #win .cat-list.is-covers .cat-row:hover a,
-html.mac #win .cat-list.is-covers .cat-title { color: #000; text-align: center; font-family: var(--ui); font-size: 12px; }
+html.mac #win .cat-list.is-covers .cat-title { color: #000; text-align: left; font-family: var(--ui); font-size: 13px; }
 html.mac #win .cat-list.is-covers .cat-row:hover .cat-title a { background: #000; color: #fff; }
+html.mac #win .cat-list.is-covers .cat-row,
+html.mac #win .cat-list[data-view="covers"] .cat-row,
+html.mac #win .cat-list--covers .cat-row {
+  grid-template-columns: 1fr;
+  grid-template-areas: none;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  align-items: start;
+}
+html.mac #win .cat-list.is-covers .cat-cover,
+html.mac #win .cat-list[data-view="covers"] .cat-cover,
+html.mac #win .cat-list--covers .cat-cover { width: 100%; grid-area: auto; }
+html.mac #win .cat-list.is-covers .cat-main,
+html.mac #win .cat-list[data-view="covers"] .cat-main,
+html.mac #win .cat-list--covers .cat-main { grid-area: auto; }
+html.mac #win .cat-list.is-covers .cat-side,
+html.mac #win .cat-list[data-view="covers"] .cat-side,
+html.mac #win .cat-list--covers .cat-side {
+  grid-area: auto;
+  grid-column: auto;
+  width: auto;
+  justify-content: space-between;
+}
 
 /* Controls -------------------------------------------------------------- */
 html.mac #win .btn,
@@ -1867,7 +2045,12 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   html.mac body.home #win .sleeve-title a {
     font-size: 14px;
     line-height: 1.2;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
+  }
+  html.mac body.home #win .sleeve-genre {
+    font-size: 12px;
+    padding: 3px 7px 2px;
+    max-width: calc(100% - 14px);
   }
   html.mac body.home #win .sleeve-by {
     font-size: 12px;
@@ -2659,9 +2842,10 @@ html.mac .home-filters[hidden] { display: none !important; }
   html.mac body.home #win .sleeve-title,
   html.mac body.home #win .sleeve-title a {
     text-align: left;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.2;
     min-height: 0;
+    -webkit-line-clamp: 3;
   }
   html.mac body.home #win .sleeve-by {
     text-align: left;
@@ -2755,6 +2939,60 @@ html.mac .home-filters[hidden] { display: none !important; }
   html.mac body.home #win .footer {
     padding: 22px 12px calc(24px + env(safe-area-inset-bottom, 0px));
   }
+
+  /* Release rows and the library, sized for a thumb. */
+  html.mac #win .row--release {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 8px 12px;
+    padding: 12px 0;
+  }
+  html.mac #win .row--release .row-art { width: 96px; }
+  html.mac #win .row--release .row-title { font-size: 16px; }
+  html.mac #win .row--release .row-actions .btn { min-height: 40px; }
+  html.mac #win .cat-row {
+    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-areas: "cover text" "cover price";
+    gap: 2px 12px;
+    padding: 12px 2px;
+    align-items: center;
+  }
+  html.mac #win .cat-cover { grid-area: cover; width: 80px; align-self: center; }
+  html.mac #win .cat-main { grid-area: text; align-self: end; }
+  html.mac #win .cat-title { font-size: 16px; }
+  html.mac #win .cat-side {
+    grid-area: price;
+    grid-column: auto;
+    justify-content: flex-end;
+    align-self: start;
+    width: 100%;
+  }
+  html.mac #win .cat-side .cat-add { min-height: 32px; padding: 4px 2px; }
+  html.mac #win .lead--release .lead-artist,
+  html.mac #win .lead--release .lead-title {
+    font-size: clamp(26px, 7.2vw, 34px);
+    line-height: 1.1;
+  }
+  html.mac #win .cat-list.is-covers,
+  html.mac #win .cat-list[data-view="covers"],
+  html.mac #win .cat-list--covers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+  html.mac #win .cat-list.is-covers .cat-row,
+  html.mac #win .cat-list[data-view="covers"] .cat-row,
+  html.mac #win .cat-list--covers .cat-row {
+    grid-template-columns: 1fr;
+    grid-template-areas: none;
+    gap: 8px;
+    padding: 0;
+  }
+  html.mac #win .cat-list.is-covers .cat-cover,
+  html.mac #win .cat-list[data-view="covers"] .cat-cover,
+  html.mac #win .cat-list--covers .cat-cover { width: 100%; }
+  html.mac #win .cat-list.is-covers .cat-side,
+  html.mac #win .cat-list[data-view="covers"] .cat-side,
+  html.mac #win .cat-list--covers .cat-side { justify-content: space-between; }
+  html.mac #win .lead--release .lead-cat { font-size: 12px; }
 
   /* Phone dock — same screen, slightly tighter. */
   html.mac {

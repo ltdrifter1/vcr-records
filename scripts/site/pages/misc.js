@@ -230,7 +230,7 @@ function thankYou(data) {
     <p class="ty-card-meta mono">MEMBER <b id="tyNumber">0000</b><br/><span id="tyLayer">DIGITAL</span> · PACIFIC NORTHWEST</p>
   </div>
   <p class="page-lede" id="fulfillNote">Physical orders leave British Columbia in 2–4 business days with tracking. Cassettes include a download code in the parcel.</p>
-  <a class="ty-plate row row--release" id="tyPlate" href="${attr(rel.page)}"><span class="row-main"><span class="mono row-meta"><span>${esc(rel.catalogue)}</span><span>${esc(rel.kind)}</span></span><span class="row-artist">${esc(rel.artist)}</span><span class="row-title">${esc(rel.title)}</span></span><span class="row-art"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title)}" width="480" height="480"/></span></a>
+  <a class="ty-plate row row--release" id="tyPlate" href="${attr(rel.page)}"><span class="row-main"><span class="mono row-meta"><span class="row-genre">${esc(rel.genre || "")}</span><span>${esc(rel.kind)}</span></span><span class="row-artist">${esc(rel.artist)}</span><span class="row-title">${esc(rel.title)}</span></span><span class="row-art"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title)}" width="480" height="480"/></span></a>
   <div class="lead-actions"><a class="btn btn-solid" id="tyPrimary" href="${attr(rel.page)}">Play ${esc(rel.title)}</a><a class="btn" href="/shipping">Shipping &amp; returns</a><a class="btn btn-text" href="/library">Library</a></div>
 </section>`;
   return L.page({ title: "Thank you", description: "Order confirmed.", path: "/thank-you", main, noindex: true, scripts: ["thank-you.js"] });
@@ -257,7 +257,7 @@ function notFound(data) {
   <p class="mono sec-kicker">404</p>
   <h1 class="page-title">This file isn't in the catalogue.</h1>
   <p class="page-lede">The link is old, or the page moved.</p>
-  <a class="miss-plate row row--release" href="${attr(rel.page)}"><span class="row-main"><span class="mono row-meta"><span>${esc(rel.catalogue)}</span><span>${esc(rel.kind)}</span><span>Digital $${money(rel.formats.digital.price)}</span></span><span class="row-artist">${esc(rel.artist)}</span><span class="row-title">${esc(rel.title)}</span></span><span class="row-art"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title)}" width="480" height="480"/></span></a>
+  <a class="miss-plate row row--release" href="${attr(rel.page)}"><span class="row-main"><span class="mono row-meta"><span class="row-genre">${esc(rel.genre || "")}</span><span>${esc(rel.kind)}</span><span>Digital $${money(rel.formats.digital.price)}</span></span><span class="row-artist">${esc(rel.artist)}</span><span class="row-title">${esc(rel.title)}</span></span><span class="row-art"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title)}" width="480" height="480"/></span></a>
   <div class="lead-actions"><a class="btn btn-solid" href="/">Home</a><a class="btn" href="/library">Library</a><a class="btn" href="/merch">Shop</a></div>
 </section>`;
   return L.page({ title: "Not found", description: "This page is not in the catalogue.", path: "/404", main, noindex: true });

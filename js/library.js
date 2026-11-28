@@ -114,25 +114,33 @@
     return "/api/bandcamp-stream?r=" + encodeURIComponent(rel.id) + "&t=" + encodeURIComponent(track) + "&download=1";
   }
 
+  function releaseClock(rel) {
+    var sec = (rel.tracks || []).reduce(function (sum, t) {
+      var d = Number(t && t.duration);
+      return sum + (isFinite(d) ? d : 0);
+    }, 0);
+    sec = Math.max(0, Math.floor(sec));
+    if (!sec) return '';
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    var p = function (v) { return (v < 10 ? '0' : '') + v; };
+    return h ? h + ':' + p(m) + ':' + p(s) : m + ':' + p(s);
+  }
+
   function formatCue(rel) {
     var bits = [];
-    var digital = rel.formats && rel.formats.digital;
-    if (rel.kind && digital && digital.price != null) {
-      bits.push(isFreeDownload(rel) ? rel.kind + ' · Free' : rel.kind + ' · $' + money(digital.price));
-    } else if (rel.kind) bits.push(rel.kind);
+    if (rel.kind) bits.push(rel.kind);
     if (String(rel.status || '').toLowerCase() === 'pre-order') bits.push('Pre-order');
-    if (rel.tracksCount) bits.push(rel.tracksCount + (rel.tracksCount === 1 ? ' track' : ' tracks'));
-    if (rel.year) bits.push(String(rel.year));
-    if (rel.genre) bits.push(rel.genre);
-    var formats = [];
-    if (rel.formats && rel.formats.cassette) {
-      formats.push(cassetteLabel(rel.formats.cassette));
-    }
-    if (rel.formats && rel.formats.vinyl) formats.push('12″');
-    if (rel.formats && rel.formats.digital) formats.push('Digital');
-    if (formats.length) bits.push(formats.join(' · '));
-    if (rel.legacyCatalogue) bits.push(String(rel.legacyCatalogue));
-    else if (rel.catalogue && /^VCR/i.test(String(rel.catalogue))) bits.push(String(rel.catalogue));
+    var n = rel.tracksCount || (rel.tracks && rel.tracks.length) || 0;
+    if (n > 1) bits.push(n + ' tracks');
+    var glyphs = [];
+    if (rel.formats && rel.formats.digital) glyphs.push(isFreeDownload(rel) ? 'Free' : 'DL');
+    if (rel.formats && rel.formats.cassette) glyphs.push('CS');
+    if (rel.formats && rel.formats.vinyl) glyphs.push('LP');
+    if (glyphs.length) bits.push(glyphs.join(' / '));
+    var clocked = releaseClock(rel);
+    if (clocked) bits.push(clocked);
     return bits.join(' · ');
   }
 
@@ -367,10 +375,9 @@
     var href = rel.page || '#';
     var alt = esc(rel.title + ' — ' + rel.artist);
     var cue = formatCue(rel);
-    var catNo = "";
-    if (rel.catalogue) {
-      catNo = '<p class="cat-id">' + esc(rel.catalogue) + '</p>';
-    }
+    var genre = rel.genre
+      ? '<span class="cat-id cat-genre">' + esc(rel.genre) + '</span>'
+      : '';
     var hasPreview = Array.isArray(rel.tracks) && rel.tracks.some(function (t) {
       return !!(t && (t.preview || t.bandcampTrackId || t.previewTrack || t.soundcloud));
     });
@@ -400,9 +407,8 @@
           pill +
         '</div>' +
         '<div class="cat-main">' +
-          catNo +
           '<a class="cat-title" href="' + esc(href) + '">' + esc(rel.title) + '</a>' +
-          '<span class="cat-artist">' + esc(rel.artist) + '</span>' +
+          '<p class="cat-line"><span class="cat-artist">' + esc(rel.artist) + '</span>' + genre + '</p>' +
           '<div class="cat-tags">' +
             (cue ? '<span class="cat-cue">' + esc(cue) + '</span>' : '') +
           '</div>' +
@@ -629,10 +635,10 @@
     if (!inspect || !rel) return;
     var thumb = coverSrc(rel);
     var full = rel.cover || thumb;
-    var catHtml = rel.catalogue
-      ? '<p class="album-inspect__cat"><span class="chip-acetate">' + esc(rel.catalogue) + '</span></p>'
+    var catHtml = rel.genre
+      ? '<p class="album-inspect__cat"><span class="chip-acetate">' + esc(rel.genre) + '</span></p>'
       : '';
-    var meta = [rel.kind, rel.year, rel.genre, rel.legacyCatalogue || ''].filter(Boolean).join(' · ');
+    var meta = [rel.kind, rel.year, rel.catalogue, rel.legacyCatalogue || ''].filter(Boolean).join(' · ');
     var tracks = Array.isArray(rel.tracks) ? rel.tracks : [];
     var hasPrev = tracks.some(function (t) {
       return !!(t && (t.preview || t.bandcampTrackId || t.soundcloud));
