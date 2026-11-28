@@ -82,17 +82,18 @@ function coverBlock(vol, article, zine) {
 </article>`;
 }
 
-/** Front page: the volume's cover photograph full width, then the cover story. */
+/** Front page: a pasted cover. The photograph is the xerox; the type sits on the sheet. */
 function frontCover(vol, article) {
   if (!article) return "";
   const count = vol.count;
   const credit = coverCreditText(article);
-  return `<a class="front-cover" href="${attr(article.slug)}" aria-label="${attr(article.headline)}">
+  return `<a class="front-cover" href="${attr(article.slug)}">
   ${article.image ? `<span class="front-cover-art"><img src="${asset(article.image)}" alt="${attr(article.imageAlt || "")}" width="1600" height="1066" loading="eager" fetchpriority="high"/></span>` : ""}
+  <span class="front-cover-stamp"><span>${esc(volLabel(vol.number))}</span><span>${esc(fmt(article))}</span></span>
   <span class="front-cover-copy">
-    <span class="mono row-meta front-cover-meta"><span>${esc(volLabel(vol.number))}</span><span>${esc(vol.dateLabel)}</span><span>${count} ${count === 1 ? "story" : "stories"}</span><span>${esc(fmt(article))}</span>${credit ? `<span>Cover: ${esc(credit)}</span>` : ""}</span>
-    <span class="front-cover-main"><strong class="display front-cover-headline">${esc(article.headline)}</strong><span class="front-cover-dek">${esc(article.dek || "")}</span></span>
-    <span class="front-cover-read">Read →</span>
+    <strong class="display front-cover-headline">${esc(article.headline)}</strong>
+    <span class="front-cover-dek">${esc(article.dek || "")}</span>
+    <span class="front-cover-foot"><span class="mono front-cover-meta"><span>${esc(vol.dateLabel)}</span><span>${count} ${count === 1 ? "story" : "stories"}</span>${credit ? `<span>Cover: ${esc(credit)}</span>` : ""}</span><span class="front-cover-read">Read the piece</span></span>
   </span>
 </a>`;
 }
@@ -205,7 +206,7 @@ function nameplate(issues, zine, opts) {
   const wordmark = opts.link
     ? `<span class="zine-logo-night">Night</span> <span class="zine-logo-shift">Shift</span>`
     : `<a class="zine-logo" href="/news"><span class="zine-logo-night">Night</span> <span class="zine-logo-shift">Shift</span></a>`;
-  const inner = `<span class="zine-plate-num"><span class="zine-plate-vol" aria-hidden="true">Vol.</span><span class="sr-only">Volume </span>${esc(num)}</span><${titleTag} class="${titleClass}" id="${titleId}">${wordmark}</${titleTag}><span class="zine-plate-rule" aria-hidden="true"></span>${when ? `<p class="zine-plate-filed">${when}</p>` : ""}<span class="zine-plate-beats">${beats}${open}</span>`;
+  const inner = `<span class="zine-plate-num"><span class="zine-plate-vol" aria-hidden="true">Vol.</span><span class="sr-only">Volume </span><span class="zine-plate-digit">${esc(num)}</span></span><${titleTag} class="${titleClass}" id="${titleId}">${wordmark}</${titleTag}><span class="zine-plate-rule" aria-hidden="true"></span>${when ? `<p class="zine-plate-filed">${when}</p>` : ""}<span class="zine-plate-beats">${beats}${open}</span>`;
   if (opts.link) return `<a class="zine-plate" href="/news">${inner}</a>`;
   return `<div class="zine-plate">${inner}</div>`;
 }
@@ -260,7 +261,7 @@ ${zineHead(issues, zine, "Night Shift")}
     title: "Night Shift",
     description: `Night Shift is the Club Copy zine: the floor, the fit, the afters. ${volLabel(cur)}, ${vol.dateLabel}.`,
     path: "/news",
-    bodyClass: "news-listing",
+    bodyClass: "news-listing zine-front",
     mainClass: "news-index",
     main,
     image: cover && cover.image,
