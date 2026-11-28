@@ -18,7 +18,7 @@ html.mac {
   --chrome-h: calc(var(--menu-h) + var(--report-h));
   --sky-h: var(--report-h);
   --nav-h: var(--chrome-h);
-  --dock-h: 124px;
+  --dock-h: 228px;
   --bg: #dddddd;
   --bg-2: #d4d4d4;
   --bg-3: #c8c8c8;
@@ -1384,30 +1384,32 @@ html.mac #win .is-error,
 html.mac #win .pdp-error,
 html.mac #win .join-status.is-error { color: #800000; }
 
-/* CD player ------------------------------------------------------------- */
+/* iPod dock — silver body, blue backlight, Now Playing on the screen. */
 html.mac .vcr-player {
   position: fixed;
   left: 50%;
   right: auto;
   bottom: 14px;
-  width: min(520px, calc(100vw - 24px));
+  width: min(460px, calc(100vw - 24px));
   height: auto;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "bar bar bar"
-    "art lcd controls"
-    "buy buy buy";
-  gap: 6px 8px;
-  align-items: center;
-  padding: 0 8px 8px;
-  background: #ddd;
-  background-image: none;
+    "lcd"
+    "controls"
+    "buy";
+  gap: 8px;
+  align-items: stretch;
+  padding: 20px 12px 12px;
+  background: #e6e6e6;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, .72), transparent 22%),
+    linear-gradient(180deg, #f4f4f4 0%, #e4e4e4 48%, #d2d2d2 100%);
   color: #000;
-  border: 1px solid #000;
-  border-radius: 8px;
+  border: 1px solid #111;
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: inset 1px 1px 0 #fff, 0 18px 40px rgba(0, 0, 0, .28);
+  box-shadow: inset 0 1px 0 #fff, 0 18px 40px rgba(0, 0, 0, .28);
   transform: translate(-50%, 130%);
   z-index: 500;
 }
@@ -1415,6 +1417,26 @@ html.mac .vcr-player.is-visible { transform: translate(-50%, 0); }
 html.mac body.vcr-dock-away .vcr-player.is-visible,
 html.mac body.vcr-stage-open .vcr-player.is-visible,
 html.mac body.vcr-ipod-open .vcr-player.is-visible { transform: translate(-50%, 140%); }
+html.mac .vcr-player__controls {
+  grid-area: controls;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+html.mac .vcr-player__controls [data-act="prev"],
+html.mac .vcr-player__controls [data-act="next"],
+html.mac .vcr-player__close { display: grid; }
+html.mac .vcr-player__btn {
+  width: 52px;
+  height: 34px;
+  min-height: 0;
+  border-radius: 9px;
+}
+html.mac .vcr-player__btn--play {
+  width: 64px;
+  height: 38px;
+  border-radius: 11px;
+}
 html.mac .vcr-player__actions {
   grid-area: buy;
   display: flex;
@@ -1435,52 +1457,193 @@ html.mac .vcr-player__ipod:active {
 }
 html.mac .ipod__unit:focus,
 html.mac .ipod__unit:focus-visible { outline: none; }
-html.mac .vcr-player::before {
-  content: "CD Player";
-  grid-area: bar;
-  display: flex;
+html.mac .vcr-player::before { content: none; display: none; }
+html.mac .vcr-player__face {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 10px;
   align-items: center;
-  justify-content: center;
-  height: 20px;
-  margin: 0 -8px 2px;
-  font-family: var(--ui);
-  font-size: 12px;
-  color: #000;
-  background:
-    linear-gradient(#ddd, #ddd) left center / 32px 100% no-repeat,
-    linear-gradient(#ddd, #ddd) center / 108px 14px no-repeat,
-    repeating-linear-gradient(to bottom, #111 0 1px, #e8e8e8 1px 3px);
-  border-bottom: 1px solid #000;
+  margin: 7px 0 2px;
+  text-align: left;
 }
+html.mac .vcr-player__copy { min-width: 0; display: grid; gap: 1px; text-align: left; }
 html.mac .vcr-player__jewel,
-html.mac .vcr-player__art { width: 44px; height: 44px; border: 1px solid #000; }
+html.mac .vcr-player__art { width: 68px; height: 68px; border: 1px solid #10200c; }
 html.mac .vcr-player__lcd {
-  background: #c9d7b8;
-  border: 2px solid;
-  border-color: #404040 #fff #fff #404040;
-  box-shadow: inset 1px 1px 0 #808080;
-  padding: 4px 8px;
-  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  padding: 7px 10px 8px;
+  border-radius: 4px;
+  border: 3px solid #1c1c1c;
+  background:
+    repeating-linear-gradient(to bottom, rgba(16, 32, 12, .045) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #d7e6f4 0%, #c5d7ea 40%, #b7cce3 100%);
+  box-shadow: inset 0 0 0 1px #8aa0b6, inset 0 0 14px rgba(255, 255, 255, .45);
+  text-align: center;
+  color: #10200c;
 }
 html.mac .vcr-player__bug,
 html.mac .vcr-player__sub,
 html.mac .vcr-player__upnext,
-html.mac .vcr-player__title {
+html.mac .vcr-player__title,
+html.mac .vcr-player__by,
+html.mac .vcr-player__pos,
+html.mac .vcr-player__err,
+html.mac .vcr-player__times {
   font-family: var(--ui);
   letter-spacing: 0;
   text-transform: none;
   color: #10200c;
 }
-html.mac .vcr-player__title { font-size: 13px; font-weight: 400; }
-html.mac .vcr-player__led::before { border-radius: 0; background: #10200c; }
+html.mac .vcr-player__bug {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 16px;
+  padding-bottom: 3px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(16, 32, 12, .5);
+  font-size: 11px;
+  text-align: left;
+}
+html.mac .vcr-player__bug [data-lcd-meta] {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+}
+html.mac .vcr-player__title {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: left;
+}
+html.mac .vcr-player__by,
+html.mac .vcr-player__sub,
+html.mac .vcr-player__upnext {
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: left;
+}
+html.mac .vcr-player__pos {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: left;
+  opacity: .72;
+}
+html.mac .vcr-player__by:empty,
+html.mac .vcr-player__sub:empty,
+html.mac .vcr-player__pos:empty { display: none; }
+html.mac .vcr-player__err {
+  text-align: left;
+  white-space: normal;
+}
+html.mac .vcr-player__led {
+  order: -1;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  overflow: hidden;
+  gap: 0;
+  font-size: 0;
+  line-height: 14px;
+  color: transparent;
+  background: none;
+}
+html.mac .vcr-player__led::before {
+  content: "▶";
+  font-family: "Noto Sans", Verdana, sans-serif;
+  font-size: 11px;
+  line-height: 14px;
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  background: none;
+  color: #10200c;
+  visibility: hidden;
+}
 html.mac .vcr-player.is-playing .vcr-player__led,
-html.mac .vcr-player.is-playing .vcr-player__led::before { color: #10200c; background: #10200c; }
+html.mac .vcr-player.is-playing .vcr-player__led::before {
+  color: #10200c;
+  background: none;
+  visibility: visible;
+}
+html.mac .vcr-player.is-signal .vcr-player__led,
+html.mac .vcr-player.is-tap-resume .vcr-player__led {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  font-size: 11px;
+  color: #10200c;
+}
+html.mac .vcr-player.is-signal .vcr-player__led::before,
+html.mac .vcr-player.is-tap-resume .vcr-player__led::before { content: none; display: none; }
+html.mac .vcr-player .vcr-player__progress-wrap {
+  position: relative;
+  display: block;
+  height: auto;
+  overflow: visible;
+  margin-top: 8px;
+}
+html.mac .vcr-player__progress-wrap::before {
+  content: "";
+  display: block;
+  height: 8px;
+  border: 1px solid #10200c;
+  background: rgba(255, 255, 255, .55);
+  box-sizing: border-box;
+}
+html.mac .vcr-player__progress-wrap::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  height: 6px;
+  width: var(--scrub, 0%);
+  max-width: calc(100% - 2px);
+  background: #10200c;
+  pointer-events: none;
+}
+html.mac .vcr-player__progress-wrap:focus-within::before {
+  outline: 1px solid #10200c;
+  outline-offset: 2px;
+}
+html.mac .vcr-player__scrub {
+  position: absolute;
+  left: 0;
+  top: -4px;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+html.mac .vcr-player__times {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+html.mac .vcr-player__times [data-cur] { text-align: left; }
+html.mac .vcr-player__times [data-dur] { text-align: right; }
 html.mac .vcr-player__close {
   position: absolute;
   top: 4px;
-  left: 8px;
+  right: 8px;
+  left: auto;
   width: 13px;
   height: 13px;
+  min-height: 0;
   padding: 0;
   background: #ddd;
   border: 1px solid #000;
@@ -1709,16 +1872,17 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   }
 
   html.mac .vcr-player {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "bar bar bar"
-      "art lcd controls"
-      "buy buy buy";
     width: calc(100vw - 16px);
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 18px 10px 10px;
+    border-radius: 20px;
   }
+  html.mac .vcr-player__face { grid-template-columns: 58px minmax(0, 1fr); gap: 8px; }
+  html.mac .vcr-player__jewel,
+  html.mac .vcr-player__art { width: 58px; height: 58px; }
+  html.mac .vcr-player__lcd { padding: 6px 8px 7px; }
+  html.mac .vcr-player__title { font-size: 15px; }
   html.mac .vcr-player__buy { display: block; }
-  html.mac .vcr-player::before { font-size: 11px; }
 
   /* Home phone — denser chrome, side-by-side filters, Finder grid that
      actually fits a hand. Releases first, mixtapes second, no banners. */
@@ -2830,49 +2994,48 @@ html.mac .home-filters[hidden] { display: none !important; }
   html.mac #win .cat-list--covers .cat-side { justify-content: space-between; }
   html.mac #win .lead--release .lead-cat { font-size: 12px; }
 
-  /* Slim Audio CD dock — hardware strip + buy row */
+  /* Phone dock — same screen, slightly tighter. */
   html.mac {
-    --dock-h: 96px;
+    --dock-h: 236px;
   }
   html.mac .vcr-player {
-    grid-template-columns: 48px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "art lcd controls"
-      "buy buy buy";
-    gap: 6px 8px;
-    width: calc(100vw - 18px);
-    max-width: 520px;
+    gap: 6px;
+    width: calc(100vw - 16px);
+    max-width: 460px;
     bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-    padding: 8px;
-    border-radius: 8px;
-    align-items: center;
+    padding: 28px 8px 8px;
+    border-radius: 18px;
   }
   html.mac .vcr-player::before { display: none; }
+  html.mac .vcr-player__face { grid-template-columns: 54px minmax(0, 1fr); gap: 8px; margin-top: 5px; }
   html.mac .vcr-player__jewel,
   html.mac .vcr-player__art {
-    width: 48px;
-    height: 48px;
+    width: 54px;
+    height: 54px;
   }
   html.mac .vcr-player__lcd {
-    min-height: 48px;
-    padding: 3px 8px;
+    padding: 5px 8px 6px;
   }
-  html.mac .vcr-player__title { font-size: 12px; }
+  html.mac .vcr-player__title { font-size: 14px; }
   html.mac .vcr-player__bug,
+  html.mac .vcr-player__by,
   html.mac .vcr-player__sub,
-  html.mac .vcr-player__upnext { font-size: 10px; }
-  html.mac .vcr-player__progress-wrap { display: none; }
+  html.mac .vcr-player__upnext { font-size: 11px; }
+  html.mac .vcr-player .vcr-player__progress-wrap { display: block; margin-top: 6px; }
   html.mac .vcr-player__eq { display: none; }
   html.mac .vcr-player__controls {
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 12px;
   }
-  html.mac .vcr-player__controls [data-act="prev"],
-  html.mac .vcr-player__controls [data-act="next"] { display: none; }
+  html.mac .vcr-player__btn {
+    width: 48px;
+    height: 34px;
+  }
   html.mac .vcr-player__btn--play {
-    width: 44px;
-    height: 44px;
+    width: 58px;
+    height: 36px;
   }
   html.mac .vcr-player__actions {
     position: static;
@@ -2880,11 +3043,10 @@ html.mac .home-filters[hidden] { display: none !important; }
     display: flex;
     gap: 8px;
   }
-  html.mac .vcr-player__ipod { display: none !important; }
   html.mac .vcr-player__buy {
     display: block;
     flex: 1;
-    min-height: 36px;
+    min-height: 34px;
     font-size: 13px;
   }
   html.mac .vcr-player__close {
