@@ -706,14 +706,14 @@
     if (now) el.setAttribute("data-sky-surf-now", "");
     var k = document.createElement("span");
     k.className = "sky-surf-k";
-    k.textContent = (!drawer && now && item.note) ? "Now · " + item.note : item.label;
+    k.textContent = item.label;
     var v = document.createElement("span");
     v.className = "sky-surf-v";
     v.textContent = item.value;
     el.appendChild(k);
     el.appendChild(v);
-    /* Day columns are narrow. A calm afternoon is the size, not a second line of "Calm wind". */
-    if (drawer && item.note && (now || item.note !== "Calm wind")) {
+    /* On the bar, wind sits beside the size. In the menu, a calm day is just the size. */
+    if (item.note && (drawer ? (now || item.note !== "Calm wind") : now)) {
       var n = document.createElement("span");
       n.className = "sky-surf-note";
       n.textContent = item.note;
