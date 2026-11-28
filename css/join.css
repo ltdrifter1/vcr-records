@@ -1,0 +1,308 @@
+/* Record Club — a System 7 desk with a black door pass.
+   The pass carries a number. It does not carry a name line. */
+
+html.mac #win .sec--join .join-board {
+  margin-top: 14px;
+  padding: 12px;
+  background: #c8c8c8;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #fff;
+}
+
+html.mac #win .sec--join .join-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  border: 0;
+}
+
+html.mac #win .sec--join .join-level {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  min-height: 118px;
+  margin: 0;
+  padding: 10px 10px 12px;
+  text-align: left;
+  color: #000;
+  background: #ddd;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #000;
+  cursor: default;
+}
+
+html.mac #win .sec--join .join-level:hover {
+  background: #e4e4e4;
+  text-decoration: none;
+}
+
+html.mac #win .sec--join .join-level:active {
+  border-color: #404040 #fff #fff #404040;
+  background: #d0d0d0;
+}
+
+html.mac #win .sec--join .join-level[aria-checked="true"] {
+  background: #111;
+  color: #fff;
+  border-color: #404040 #ececec #ececec #404040;
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000;
+}
+
+html.mac #win .sec--join .join-level[aria-checked="true"]:hover,
+html.mac #win .sec--join .join-level[aria-checked="true"]:active {
+  background: #000;
+  color: #fff;
+}
+
+html.mac #win .sec--join .join-level-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+html.mac #win .sec--join .join-level-radio {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 1px 1px 0 #808080;
+}
+
+html.mac #win .sec--join .join-level[aria-checked="true"] .join-level-radio {
+  border-color: #000;
+  background: #fff;
+  box-shadow: none;
+}
+
+html.mac #win .sec--join .join-level[aria-checked="true"] .join-level-radio::after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 2px;
+  background: #000;
+  border-radius: 50%;
+}
+
+html.mac #win .sec--join .join-level-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--ui);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+html.mac #win .sec--join .join-level-price {
+  padding-left: 21px;
+  font-family: var(--ui);
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: #222;
+}
+
+html.mac #win .sec--join .join-level[aria-checked="true"] .join-level-price {
+  color: #fff;
+}
+
+html.mac #win .sec--join .join-level-blurb {
+  font-family: var(--body);
+  font-size: 12px;
+  line-height: 1.35;
+  color: #1a1a1a;
+}
+
+html.mac #win .sec--join .join-level[aria-checked="true"] .join-level-blurb {
+  color: #f2f2f2;
+}
+
+html.mac #win .sec--join .join-level-state {
+  display: none;
+}
+
+html.mac #win .sec--join .join-level[aria-checked="true"] .join-level-state {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+html.mac #win .sec--join .join-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  gap: 16px 18px;
+  align-items: start;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #808080;
+}
+
+html.mac #win .sec--join .join-form {
+  display: grid;
+  gap: 14px;
+  max-width: none;
+}
+
+html.mac #win .sec--join .join-fields {
+  display: grid;
+  gap: 12px;
+}
+
+html.mac #win .sec--join .field-opt {
+  color: #444;
+  font-family: var(--body);
+}
+
+html.mac #win .sec--join .join-form .row-actions {
+  align-items: center;
+  gap: 12px;
+  margin-top: 0;
+}
+
+html.mac #win .sec--join .join-card-art {
+  aspect-ratio: auto;
+  width: 100%;
+  max-width: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+
+html.mac #win .sec--join .join-well {
+  padding: 8px;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .04) 0 1px, transparent 1px 3px),
+    #b5b5b5;
+  border: 2px solid;
+  border-color: #404040 #fff #fff #404040;
+  box-shadow: inset 1px 1px 0 #000;
+}
+
+html.mac #win .sec--join .join-pass {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  aspect-ratio: 1.62;
+  width: 100%;
+  margin: 0;
+  padding: 12px 12px 11px;
+  background: #111;
+  color: #f4f4f4;
+  border: 2px solid;
+  border-color: #fff #2a2a2a #2a2a2a #fff;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px #000, 3px 3px 0 #000;
+  overflow: hidden;
+}
+
+html.mac #win .sec--join .join-pass-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.mac #win .sec--join .join-pass .member-card-mark {
+  width: 104px;
+  height: auto;
+  filter: invert(1);
+  opacity: 1;
+}
+
+html.mac #win .sec--join .join-pass .member-card-tier {
+  position: static;
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+}
+
+html.mac #win .sec--join .join-pass-stripe {
+  height: 16px;
+  margin: 0 -12px;
+  background: repeating-linear-gradient(to bottom, #f4f4f4 0 1px, #111 1px 3px);
+}
+
+html.mac #win .sec--join .join-pass-foot {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+html.mac #win .sec--join .join-pass-kind {
+  font-family: var(--ui);
+  font-size: 11px;
+  line-height: 1.2;
+  color: #d8d8d8;
+}
+
+html.mac #win .sec--join .join-pass .member-card-no {
+  align-self: auto;
+  font-family: Monaco, "Courier New", "Liberation Mono", ui-monospace, monospace;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: .04em;
+  line-height: 1.15;
+  text-transform: none;
+  color: #fff;
+}
+
+html.mac #win .sec--join .join-pass .member-card-name {
+  min-height: 0;
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: none;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.mac #win .sec--join .join-pass .member-card-name:empty {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  html.mac #win .sec--join .join-levels {
+    grid-template-columns: 1fr;
+  }
+  html.mac #win .sec--join .join-level {
+    min-height: 0;
+  }
+  html.mac #win .sec--join .join-panel {
+    grid-template-columns: 1fr;
+  }
+  html.mac #win .sec--join .join-card-art {
+    order: -1;
+    width: min(100%, 360px);
+    max-width: 360px;
+  }
+}
+
+@media (max-width: 420px) {
+  html.mac #win .sec--join .join-level-name { font-size: 16px; }
+  html.mac #win .sec--join .join-pass .member-card-mark { width: 88px; }
+  html.mac #win .sec--join .join-pass .member-card-no { font-size: 15px; letter-spacing: .04em; }
+}

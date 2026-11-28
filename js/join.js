@@ -45,8 +45,9 @@
   var cardNo = document.getElementById('joinCardNo');
   var cardTier = document.getElementById('joinCardTier');
   var cardName = document.getElementById('joinCardName');
+  var tierLabel = { free: 'Free', club: 'Club', premium: 'Premium' };
   function syncCard() {
-    if (cardTier) cardTier.textContent = state.level;
+    if (cardTier) cardTier.textContent = tierLabel[state.level] || state.level;
     if (cardName) cardName.textContent = joinName ? joinName.value.trim() : '';
     if (!cardNo) return;
     var em = joinEmail && joinEmail.value.trim();
