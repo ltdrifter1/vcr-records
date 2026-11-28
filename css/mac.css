@@ -18,7 +18,7 @@ html.mac {
   --chrome-h: calc(var(--menu-h) + var(--report-h));
   --sky-h: var(--report-h);
   --nav-h: var(--chrome-h);
-  --dock-h: 176px;
+  --dock-h: 228px;
   --bg: #dddddd;
   --bg-2: #d4d4d4;
   --bg-3: #c8c8c8;
@@ -1212,16 +1212,17 @@ html.mac .vcr-player {
   left: 50%;
   right: auto;
   bottom: 14px;
-  width: min(540px, calc(100vw - 24px));
+  width: min(460px, calc(100vw - 24px));
   height: auto;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "art lcd controls"
-    "buy buy buy";
-  gap: 8px 10px;
-  align-items: center;
-  padding: 18px 10px 10px;
+    "lcd"
+    "controls"
+    "buy";
+  gap: 8px;
+  align-items: stretch;
+  padding: 20px 12px 12px;
   background: #e6e6e6;
   background-image:
     linear-gradient(180deg, rgba(255, 255, 255, .72), transparent 22%),
@@ -1238,6 +1239,26 @@ html.mac .vcr-player.is-visible { transform: translate(-50%, 0); }
 html.mac body.vcr-dock-away .vcr-player.is-visible,
 html.mac body.vcr-stage-open .vcr-player.is-visible,
 html.mac body.vcr-ipod-open .vcr-player.is-visible { transform: translate(-50%, 140%); }
+html.mac .vcr-player__controls {
+  grid-area: controls;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+html.mac .vcr-player__controls [data-act="prev"],
+html.mac .vcr-player__controls [data-act="next"],
+html.mac .vcr-player__close { display: grid; }
+html.mac .vcr-player__btn {
+  width: 52px;
+  height: 34px;
+  min-height: 0;
+  border-radius: 9px;
+}
+html.mac .vcr-player__btn--play {
+  width: 64px;
+  height: 38px;
+  border-radius: 11px;
+}
 html.mac .vcr-player__actions {
   grid-area: buy;
   display: flex;
@@ -1259,14 +1280,23 @@ html.mac .vcr-player__ipod:active {
 html.mac .ipod__unit:focus,
 html.mac .ipod__unit:focus-visible { outline: none; }
 html.mac .vcr-player::before { content: none; display: none; }
+html.mac .vcr-player__face {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin: 7px 0 2px;
+  text-align: left;
+}
+html.mac .vcr-player__copy { min-width: 0; display: grid; gap: 1px; text-align: left; }
 html.mac .vcr-player__jewel,
-html.mac .vcr-player__art { width: 72px; height: 72px; border: 1px solid #10200c; }
+html.mac .vcr-player__art { width: 68px; height: 68px; border: 1px solid #10200c; }
 html.mac .vcr-player__lcd {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 108px;
-  padding: 6px 10px 7px;
+  min-height: 0;
+  padding: 7px 10px 8px;
   border-radius: 4px;
   border: 3px solid #1c1c1c;
   background:
@@ -1280,6 +1310,8 @@ html.mac .vcr-player__bug,
 html.mac .vcr-player__sub,
 html.mac .vcr-player__upnext,
 html.mac .vcr-player__title,
+html.mac .vcr-player__by,
+html.mac .vcr-player__pos,
 html.mac .vcr-player__err,
 html.mac .vcr-player__times {
   font-family: var(--ui);
@@ -1308,17 +1340,28 @@ html.mac .vcr-player__bug [data-lcd-meta] {
 html.mac .vcr-player__title {
   font-size: 16px;
   font-weight: 400;
-  line-height: 1.2;
-  text-align: center;
+  line-height: 1.15;
+  text-align: left;
 }
+html.mac .vcr-player__by,
 html.mac .vcr-player__sub,
 html.mac .vcr-player__upnext {
   font-size: 12px;
-  line-height: 1.25;
-  text-align: center;
+  line-height: 1.2;
+  text-align: left;
 }
+html.mac .vcr-player__pos {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: left;
+  opacity: .72;
+}
+html.mac .vcr-player__by:empty,
+html.mac .vcr-player__sub:empty,
+html.mac .vcr-player__pos:empty { display: none; }
 html.mac .vcr-player__err {
-  text-align: center;
+  text-align: left;
   white-space: normal;
 }
 html.mac .vcr-player__led {
@@ -1651,18 +1694,16 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   }
 
   html.mac .vcr-player {
-    grid-template-columns: 56px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "art lcd controls"
-      "buy buy buy";
     width: calc(100vw - 16px);
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    padding: 16px 8px 8px;
+    padding: 18px 10px 10px;
+    border-radius: 20px;
   }
+  html.mac .vcr-player__face { grid-template-columns: 58px minmax(0, 1fr); gap: 8px; }
   html.mac .vcr-player__jewel,
-  html.mac .vcr-player__art { width: 56px; height: 56px; }
-  html.mac .vcr-player__lcd { min-height: 96px; padding: 5px 8px 6px; }
-  html.mac .vcr-player__title { font-size: 14px; }
+  html.mac .vcr-player__art { width: 58px; height: 58px; }
+  html.mac .vcr-player__lcd { padding: 6px 8px 7px; }
+  html.mac .vcr-player__title { font-size: 15px; }
   html.mac .vcr-player__buy { display: block; }
 
   /* Home phone — denser chrome, side-by-side filters, Finder grid that
@@ -2715,49 +2756,48 @@ html.mac .home-filters[hidden] { display: none !important; }
     padding: 22px 12px calc(24px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Phone dock — same Now Playing screen, one transport key. */
+  /* Phone dock — same screen, slightly tighter. */
   html.mac {
-    --dock-h: 188px;
+    --dock-h: 236px;
   }
   html.mac .vcr-player {
-    grid-template-columns: 52px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "art lcd controls"
-      "buy buy buy";
-    gap: 6px 8px;
+    gap: 6px;
     width: calc(100vw - 16px);
-    max-width: 540px;
+    max-width: 460px;
     bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-    padding: 16px 8px 8px;
-    border-radius: 16px;
-    align-items: center;
+    padding: 28px 8px 8px;
+    border-radius: 18px;
   }
   html.mac .vcr-player::before { display: none; }
+  html.mac .vcr-player__face { grid-template-columns: 54px minmax(0, 1fr); gap: 8px; margin-top: 5px; }
   html.mac .vcr-player__jewel,
   html.mac .vcr-player__art {
-    width: 52px;
-    height: 52px;
+    width: 54px;
+    height: 54px;
   }
   html.mac .vcr-player__lcd {
-    min-height: 92px;
-    padding: 4px 8px 5px;
+    padding: 5px 8px 6px;
   }
-  html.mac .vcr-player__title { font-size: 13px; }
+  html.mac .vcr-player__title { font-size: 14px; }
   html.mac .vcr-player__bug,
+  html.mac .vcr-player__by,
   html.mac .vcr-player__sub,
-  html.mac .vcr-player__upnext { font-size: 10px; }
-  html.mac .vcr-player .vcr-player__progress-wrap { display: block; margin-top: 5px; }
+  html.mac .vcr-player__upnext { font-size: 11px; }
+  html.mac .vcr-player .vcr-player__progress-wrap { display: block; margin-top: 6px; }
   html.mac .vcr-player__eq { display: none; }
   html.mac .vcr-player__controls {
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 12px;
   }
-  html.mac .vcr-player__controls [data-act="prev"],
-  html.mac .vcr-player__controls [data-act="next"] { display: none; }
+  html.mac .vcr-player__btn {
+    width: 48px;
+    height: 34px;
+  }
   html.mac .vcr-player__btn--play {
-    width: 44px;
-    height: 44px;
+    width: 58px;
+    height: 36px;
   }
   html.mac .vcr-player__actions {
     position: static;
@@ -2765,11 +2805,10 @@ html.mac .home-filters[hidden] { display: none !important; }
     display: flex;
     gap: 8px;
   }
-  html.mac .vcr-player__ipod { display: none !important; }
   html.mac .vcr-player__buy {
     display: block;
     flex: 1;
-    min-height: 36px;
+    min-height: 34px;
     font-size: 13px;
   }
   html.mac .vcr-player__close {

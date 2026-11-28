@@ -419,6 +419,7 @@
         releaseTitle: track.releaseTitle || "",
         cover: track.cover || "",
         catalogue: track.catalogue || "",
+        genre: track.genre || "",
         trackNum: track.trackNum || 1,
         tracksCount: track.tracksCount || 0,
         durationSec: Number(track.durationSec) || 0,
@@ -799,14 +800,20 @@
     dock.setAttribute("aria-label", "Now playing");
     dock.innerHTML =
       '<button type="button" class="vcr-player__stage-hit" aria-label="Open Now Playing"></button>' +
-      '<div class="vcr-player__jewel jewel">' +
-      '<img class="vcr-player__art" alt="" width="56" height="56" />' +
-      "</div>" +
       '<div class="vcr-player__lcd">' +
-      '<p class="vcr-player__bug"><span data-lcd-meta>01</span><span class="vcr-player__led" data-lcd-led>STANDBY</span><span class="vcr-meter" data-lcd-meter hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></p>' +
+      '<p class="vcr-player__bug"><span class="vcr-player__led" data-lcd-led>STANDBY</span><span data-lcd-meta></span><span class="vcr-meter" data-lcd-meter hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></p>' +
+      '<div class="vcr-player__face">' +
+      '<div class="vcr-player__jewel jewel">' +
+      '<img class="vcr-player__art" alt="" width="64" height="64" />' +
+      "</div>" +
+      '<div class="vcr-player__copy">' +
       '<p class="vcr-player__title"></p>' +
+      '<p class="vcr-player__by" data-lcd-by></p>' +
       '<p class="vcr-player__sub"></p>' +
+      '<p class="vcr-player__pos" data-lcd-pos></p>' +
       '<p class="vcr-player__err" data-player-err hidden></p>' +
+      "</div>" +
+      "</div>" +
       '<p class="vcr-player__upnext" data-upnext hidden></p>' +
       '<div class="vcr-player__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
       '<div class="vcr-player__progress-wrap">' +
@@ -948,20 +955,28 @@
   }
 
   function dockLcdMeta(track) {
-    var no = pad2(track && track.trackNum ? track.trackNum : 1);
-    var of = track && track.tracksCount ? pad2(track.tracksCount) : "";
-    var idx = of ? no + " / " + of : no;
-    /* Catalogue number leads so a narrow dock truncates the track count, not the CC number. */
-    if (track && track.catalogue) return track.catalogue + "  ·  " + idx;
-    return idx;
+    if (!track) return "";
+    if (track.genre) return track.genre;
+    if (track.isSoundcloud) return "Mixtape";
+    return "";
   }
 
-  function dockLcdSub(track) {
-    if (!track) return "";
-    if (track.artist && track.releaseTitle && track.releaseTitle !== track.title) {
-      return track.artist + " — " + track.releaseTitle;
-    }
-    return track.artist || track.releaseTitle || "";
+  function dockTrackPos(track) {
+    var count = track ? Number(track.tracksCount) || 0 : 0;
+    if (count < 2) return "";
+    return pad2(track.trackNum || 1) + " / " + pad2(count);
+  }
+
+  function paintDockIdentity(track) {
+    if (!ui || !ui.dock) return;
+    var by = ui.dock.querySelector("[data-lcd-by]");
+    var sub = ui.dock.querySelector(".vcr-player__sub");
+    var pos = ui.dock.querySelector("[data-lcd-pos]");
+    var artist = (track && track.artist) || "";
+    var album = track && track.releaseTitle && track.releaseTitle !== track.title ? track.releaseTitle : "";
+    if (by) by.textContent = artist;
+    if (sub) sub.textContent = album;
+    if (pos) pos.textContent = dockTrackPos(track);
   }
 
   function setScrubUi(ratio) {
@@ -1428,7 +1443,7 @@
 
     dock.querySelector(".vcr-player__art").src = track.cover;
     dock.querySelector(".vcr-player__title").textContent = track.title;
-    dock.querySelector(".vcr-player__sub").textContent = dockLcdSub(track);
+    paintDockIdentity(track);
     var dockUp = dock.querySelector("[data-upnext]");
     if (dockUp) {
       var n1 = peekNext();
@@ -1503,16 +1518,16 @@
   function paintSignal(track) {
     if (!ui || !ui.dock) return;
     var errEl = ui.dock.querySelector("[data-player-err]");
-    var sub = ui.dock.querySelector(".vcr-player__sub");
+    var lines = ui.dock.querySelectorAll("[data-lcd-by], .vcr-player__sub, [data-lcd-pos]");
     if (!signalLost) {
       if (errEl) {
         errEl.hidden = true;
         errEl.textContent = "";
       }
-      if (sub) sub.hidden = false;
+      lines.forEach(function (el) { el.hidden = false; });
       return;
     }
-    if (sub) sub.hidden = true;
+    lines.forEach(function (el) { el.hidden = true; });
     if (errEl) {
       var href = track && track.bandcampUrl ? track.bandcampUrl : "";
       errEl.hidden = false;
@@ -1975,8 +1990,9 @@
       errEl.hidden = true;
       errEl.textContent = "";
     }
-    var sub = ui.dock.querySelector(".vcr-player__sub");
-    if (sub) sub.hidden = false;
+    ui.dock.querySelectorAll("[data-lcd-by], .vcr-player__sub, [data-lcd-pos]").forEach(function (el) {
+      el.hidden = false;
+    });
   }
 
   function showStreamFailure(track) {
@@ -2493,7 +2509,7 @@
     if (album) {
       var bits = [];
       if (track.releaseTitle && track.releaseTitle !== track.title) bits.push(track.releaseTitle);
-      if (track.catalogue) bits.push(track.catalogue);
+      if (track.genre) bits.push(track.genre);
       album.textContent = bits.join(" · ");
     }
     applyBuyButton(box.querySelector(".ipod__buy"), track);
@@ -2932,7 +2948,7 @@
 
   function albumLine(track) {
     var title = (track && (track.releaseTitle || track.title)) || "";
-    if (track && track.catalogue) return title + " · " + track.catalogue;
+    if (track && track.genre) return title + " · " + track.genre;
     return title;
   }
 
@@ -2960,7 +2976,7 @@
     var n = Number(track.trackNum) || 1;
     var of = Number(track.tracksCount) || 0;
     var line = "Now playing " + (track.title || "track");
-    if (track.catalogue) line += " — " + track.catalogue;
+    if (track.genre) line += " — " + track.genre;
     if (of) line += ", track " + n + " of " + of;
     live.textContent = line;
   }
@@ -3431,21 +3447,19 @@
     }
     var title = dock.querySelector(".vcr-player__title");
     if (title) title.textContent = saved.title || "";
-    var sub = dock.querySelector(".vcr-player__sub");
-    if (sub) {
-      sub.hidden = false;
-      sub.textContent = saved.artist && saved.releaseTitle
-        ? saved.artist + " — " + saved.releaseTitle
-        : (saved.artist || saved.releaseTitle || "");
-    }
+    paintDockIdentity({
+      artist: saved.artist,
+      releaseTitle: saved.releaseTitle,
+      title: saved.title,
+      trackNum: saved.trackNum,
+      tracksCount: saved.tracksCount,
+    });
     var meta = dock.querySelector("[data-lcd-meta]");
     if (meta) {
-      var fake = {
-        catalogue: saved.catalogue,
-        trackNum: saved.trackNum,
-        tracksCount: saved.tracksCount,
-      };
-      meta.textContent = dockLcdMeta(fake);
+      meta.textContent = dockLcdMeta({
+        genre: saved.genre,
+        isSoundcloud: saved.kind === "mix" || saved.releaseId === "mixes",
+      });
     }
     var led = dock.querySelector("[data-lcd-led]");
     if (led) led.textContent = saved.intent ? "ON AIR" : "STANDBY";

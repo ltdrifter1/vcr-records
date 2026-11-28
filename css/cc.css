@@ -1204,13 +1204,17 @@ a.zine-plate:focus-visible .zine-plate-open { color: var(--signal); }
 @media (max-width: 859px) { .cart-layout { grid-template-columns: 1fr; } }
 
 /* Player dock (markup from js/player.js) --------------------------------- */
-.vcr-player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto 40px; grid-template-areas: "art lcd controls buy close"; gap: 0 16px; align-items: center; height: var(--dock-h); padding: 0 var(--gutter) var(--safe-b); background: var(--bg); border-top: 1px solid var(--line-2); color: var(--ink); transform: translateY(110%); transition: transform .3s var(--ease); }
+.vcr-player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; display: grid; grid-template-columns: minmax(0, 1fr) auto auto 40px; grid-template-areas: "lcd controls buy close"; gap: 0 16px; align-items: center; height: var(--dock-h); padding: 0 var(--gutter) var(--safe-b); background: var(--bg); border-top: 1px solid var(--line-2); color: var(--ink); transform: translateY(110%); transition: transform .3s var(--ease); }
 .vcr-player.is-visible { transform: none; }
 body.vcr-dock-away .vcr-player.is-visible, body.vcr-stage-open .vcr-player.is-visible, body.vcr-ipod-open .vcr-player.is-visible { transform: translateY(110%); }
 .vcr-player::before { content: ""; position: absolute; left: 0; top: -1px; height: 1px; width: var(--scrub, 0%); background: var(--signal); transition: width .25s linear; }
 .vcr-player__stage-hit { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.vcr-player__jewel { grid-area: art; width: 48px; height: 48px; background: var(--bg-2); position: relative; z-index: 1; }
-.vcr-player__art { width: 48px; height: 48px; object-fit: cover; }
+.vcr-player__face { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.vcr-player__copy { min-width: 0; display: grid; gap: 1px; }
+.vcr-player__jewel { width: 48px; height: 48px; flex: none; background: var(--bg-2); position: relative; z-index: 1; }
+.vcr-player__art { width: 48px; height: 48px; object-fit: cover; display: block; }
+.vcr-player__by, .vcr-player__pos { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vcr-player__by:empty, .vcr-player__sub:empty, .vcr-player__pos:empty { display: none; }
 .vcr-player__lcd { grid-area: lcd; min-width: 0; position: relative; z-index: 1; pointer-events: none; display: grid; gap: 2px; }
 .vcr-player__bug { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
 .vcr-player__bug [data-lcd-meta] { overflow: hidden; text-overflow: ellipsis; }
@@ -1293,7 +1297,7 @@ body.vcr-dock-away .vcr-player.is-visible, body.vcr-stage-open .vcr-player.is-vi
 .vcr-sc-close { width: 44px; height: 44px; color: var(--ink); font-size: 24px; line-height: 1; }
 .vcr-sc-wrap.is-open .vcr-sc-frame { height: 120px; background: var(--bg-2); filter: grayscale(1) contrast(1.05); }
 @media (max-width: 699px) {
-  .vcr-player { grid-template-columns: 40px minmax(0, 1fr) auto 32px; grid-template-areas: "art lcd controls close"; gap: 0 10px; }
+  .vcr-player { grid-template-columns: minmax(0, 1fr) auto 32px; grid-template-areas: "lcd controls close"; gap: 0 10px; }
   .vcr-player__jewel, .vcr-player__art { width: 40px; height: 40px; }
   .vcr-player__buy { display: none; }
   .vcr-player__btn:not(.vcr-player__btn--play) { display: none; }
