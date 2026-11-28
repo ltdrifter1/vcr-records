@@ -421,6 +421,7 @@
         catalogue: track.catalogue || "",
         trackNum: track.trackNum || 1,
         tracksCount: track.tracksCount || 0,
+        durationSec: Number(track.durationSec) || 0,
         permalink: track.permalink || "",
         page: track.page || "",
         year: track.year || "",
@@ -970,6 +971,36 @@
     if (ui.stage) ui.stage.style.setProperty("--scrub", pct);
   }
 
+  function knownTrackDuration(track) {
+    if (!track) return 0;
+    var cap = track.isPreview ? Number(track.previewDuration) || 0 : 0;
+    if (cap) return cap;
+    if (isScTrack(track)) return scDuration || Number(track.durationSec) || 0;
+    var mediaDur = audio && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+    return mediaDur || Number(track.durationSec) || 0;
+  }
+
+  function paintDockClock() {
+    if (!ui || !ui.dock) return;
+    var track = current();
+    var cur = 0;
+    if (isScTrack(track)) cur = scPosition || 0;
+    else if (audio && isFinite(audio.currentTime)) cur = audio.currentTime || 0;
+    var dur = knownTrackDuration(track);
+    if (!isFinite(dur) || dur < 0) dur = 0;
+    if (!isFinite(cur) || cur < 0) cur = 0;
+    if (dur && cur > dur) cur = dur;
+    var cEl = ui.dock.querySelector("[data-cur]");
+    var dEl = ui.dock.querySelector("[data-dur]");
+    if (cEl) cEl.textContent = fmt(cur);
+    if (dEl) dEl.textContent = fmt(dur);
+    var ratio = dur ? Math.round((cur / dur) * 1000) : 0;
+    setScrubUi(ratio);
+    var scrub = ui.dock.querySelector(".vcr-player__scrub");
+    if (scrub && document.activeElement !== scrub) scrub.value = String(ratio);
+    paintScrubA11y(cur, dur);
+  }
+
   function updateDockLcd(track, playing) {
     if (!ui || !ui.dock) return;
     var meta = ui.dock.querySelector("[data-lcd-meta]");
@@ -1464,6 +1495,7 @@
     updateMediaSession(track, playing && !signalLost);
     announceTrack(track);
     loadPeaks(track);
+    paintDockClock();
     measureDock();
     ipodSync();
   }
@@ -3417,9 +3449,14 @@
     }
     var led = dock.querySelector("[data-lcd-led]");
     if (led) led.textContent = saved.intent ? "ON AIR" : "STANDBY";
-    if (saved.time) {
-      var cur = dock.querySelector("[data-cur]");
-      if (cur) cur.textContent = fmt(saved.time);
+    var dur = Number(saved.durationSec) || 0;
+    var time = Number(saved.time) || 0;
+    var cur = dock.querySelector("[data-cur]");
+    var durEl = dock.querySelector("[data-dur]");
+    if (cur) cur.textContent = fmt(time);
+    if (durEl) durEl.textContent = fmt(dur);
+    if (dur > 0) {
+      dock.style.setProperty("--scrub", Math.max(0, Math.min(100, (time / dur) * 100)) + "%");
     }
     measureDock();
   }
