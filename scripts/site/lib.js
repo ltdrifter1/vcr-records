@@ -388,7 +388,7 @@ function scriptTags(list) {
 }
 
 /**
- * page({ title, description, path, canonical, bodyClass, main, scripts, jsonld, image, noindex })
+ * page({ title, description, path, canonical, bodyClass, main, scripts, styles, jsonld, image, noindex })
  */
 function page(o) {
   const title = o.title ? `${o.title} — Club Copy` : "Club Copy";
@@ -425,7 +425,7 @@ function page(o) {
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Silom&display=swap" rel="stylesheet"/>
   ${THEME_BOOT}
   <link rel="stylesheet" href="/css/cc.css?v=${CSS_VERSION}"/>
-  <link rel="stylesheet" href="/css/mac.css?v=${CSS_VERSION}"/>
+  <link rel="stylesheet" href="/css/mac.css?v=${CSS_VERSION}"/>${(o.styles || []).map((href) => `\n  <link rel="stylesheet" href="${attr(href)}"/>`).join("")}
   ${o.preload ? `<link rel="preload" as="image" href="${asset(o.preload)}" fetchpriority="high"/>` : ""}
   ${jsonld}
 </head>

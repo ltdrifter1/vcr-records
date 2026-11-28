@@ -12,7 +12,7 @@ function head(title, lede, crumbsList) {
 }
 
 function joinPage() {
-  return L.page({ title: "Record Club", description: "Join the Club Copy Record Club: Free alerts, Club at $5 a year for 30% off music, Premium from $10 a year for 50% off plus Club Credit.", path: "/join", main: head("Record Club", "Three levels. Nothing ships unless you pick it.", [["/", "Home"], [null, "Record Club"]]) + joinSection({ h1: false }), scripts: ["join.js"] });
+  return L.page({ title: "Record Club", description: "Join the Club Copy Record Club: Free alerts, Club at $5 a year for 30% off music, Premium from $10 a year for 50% off plus Club Credit.", path: "/join", bodyClass: "join", styles: ["/css/join.css?v=j1"], main: head("Record Club", "Three levels. Nothing ships unless you pick it.", [["/", "Home"], [null, "Record Club"]]) + joinSection({ h1: false }), scripts: ["join.js"] });
 }
 
 function about() {
