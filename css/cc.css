@@ -157,11 +157,15 @@ main { display: block; }
 .sky-live > * { white-space: nowrap; color: var(--ink-2); }
 .sky-live > * + *::before { content: "·"; margin: 0 .7em; color: var(--ink-3); }
 .sky-live a:hover { color: var(--ink); text-decoration: none; }
-.sky-surf { display: inline-flex; align-items: baseline; }
-.sky-surf > * + *::before { content: "·"; margin: 0 .7em; color: var(--ink-3); }
-.sky-surf-cast { display: inline-flex; align-items: baseline; gap: .7em; color: var(--ink-3); }
+.sky-surf { display: inline-flex; align-items: stretch; }
+.sky-surf > * + *::before { content: none; margin: 0; }
+.sky-surf-place { display: inline-flex; align-items: center; padding: 0 .65em; font-weight: 700; }
+.sky-surf-cast { display: inline-flex; align-items: stretch; }
 .sky-surf-cast:empty { display: none; }
-.sky-surf-cast .is-high { color: var(--signal); }
+.sky-surf-cell { display: inline-flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0 .7em; line-height: 1.05; }
+.sky-surf-k { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.sky-surf-v { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sky-surf-cell.is-high .sky-surf-v { color: var(--signal); }
 .sky-wx-words { margin-left: .45em; }
 .sky-theme {
   flex: none; display: inline-flex; align-items: center; gap: 8px;
@@ -183,7 +187,7 @@ html:not([data-theme="day"]) .sky-knob::after { transform: translateX(12px); }
 html[data-theme="day"] .sky-lab-night { display: none; }
 html:not([data-theme="day"]) .sky-lab-day { display: none; }
 @media (max-width: 899px) {
-  /* The surf line is a desktop ticker. On a phone it runs under the toggle and cuts a word in half. */
+  /* The report strip is too narrow for the surf row. Phones read it in the menu. */
   .sky-surf { display: none; }
 }
 @media (max-width: 719px) {
