@@ -805,6 +805,21 @@ html.mac body.home #win .sec.sec--list {
   padding: 14px 16px;
   border-top-color: #e4e4e4;
 }
+html.mac body.home #win .home-line {
+  margin: 0;
+  padding: 18px 16px 2px;
+  max-width: 40rem;
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: #000;
+}
+html.mac body.home #win .home-line a,
+html.mac body.home #win .home-line a:visited {
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 html.mac #win .sec-head,
 html.mac #win .home-sec-head,
 html.mac #win .page-head { border-bottom: 1px solid #ccc; padding-bottom: 6px; margin-bottom: 8px; }
@@ -1883,8 +1898,22 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   html.mac body.home #sky .sky-live {
     font-size: 11px;
   }
+  html.mac body.home #win .home-line {
+    margin: 0;
+    padding: 16px 16px 4px;
+    max-width: 38rem;
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.45;
+    color: #000;
+  }
+  html.mac body.home #win .home-line a {
+    color: #000;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   html.mac body.home #win .sec.sec--list {
-    padding: 14px 14px 26px;
+    padding: 10px 14px 26px;
   }
   html.mac body.home #win .sec.sec--tapes {
     padding: 22px 14px 32px;
@@ -3737,6 +3766,7 @@ html.mac .home-filters[hidden] { display: none !important; }
     padding-left: 10px;
     padding-right: 10px;
   }
+  html.mac body.home #win .home-line { padding: 12px 10px 2px; }
   html.mac body.home #win .home-sec-title { font-size: 18px; }
   html.mac #win,
   html.mac-zoomed #win,
@@ -3748,32 +3778,20 @@ html.mac .home-filters[hidden] { display: none !important; }
   }
 }
 
-/* About — a short About This Macintosh note. */
+/* About — the same line as the front window. */
 html.mac body.about #win .about-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  min-height: 240px;
-  padding: 48px 24px 56px;
-}
-html.mac body.about #win .about-glyph {
-  flex: none;
-  width: 64px;
-  height: 64px;
-}
-html.mac body.about #win .about-glyph svg {
   display: block;
-  width: 64px;
-  height: 64px;
+  max-width: 36rem;
+  min-height: 0;
+  padding: 28px 22px 64px;
 }
 html.mac body.about #win .about-words h1 {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-family: var(--ui);
   font-weight: 400;
   font-stretch: 100%;
   font-variation-settings: normal;
-  font-size: 16px;
+  font-size: 20px;
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
@@ -3782,20 +3800,12 @@ html.mac body.about #win .about-words h1 {
 html.mac body.about #win .about-words p {
   margin: 0;
   font-family: var(--body);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.5;
   color: #000;
 }
-html.mac body.about #win .about-words .about-fine {
-  margin-top: 14px;
-  font-size: 11px;
-  color: #333;
-}
-@media (max-width: 420px) {
-  html.mac body.about #win .about-box {
-    flex-direction: column;
-    text-align: center;
-    min-height: 0;
-    padding-top: 36px;
-  }
+html.mac body.about #win .about-words a {
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

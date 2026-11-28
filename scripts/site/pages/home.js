@@ -12,9 +12,10 @@ module.exports = function home(data) {
   const teaserIds = new Set(teaser.map((r) => r.id));
   const featured = releases[0];
   const main = `
+<p class="home-line">${L.labelHtml()}</p>
 <section class="sec sec--list" aria-labelledby="releases-title" id="listen">
   <header class="home-sec-head">
-    <h1 class="home-sec-title" id="releases-title">New Arrivals</h1>
+    <h1 class="home-sec-title" id="releases-title">Releases</h1>
     <div class="home-sec-tools">
       <button type="button" class="btn btn-small home-find" id="listenFind" aria-expanded="false" aria-controls="listenFilters">Find…</button>
       <a class="sec-link" href="/library">Library</a>
@@ -54,8 +55,8 @@ module.exports = function home(data) {
 
   return L.page({
     title: "",
-    winTitle: "New Arrivals",
-    description: "Club Copy is an independent record label from the Pacific Northwest. House, jungle and instrumental hip-hop on digital and cassette, streamed on site.",
+    winTitle: "Club Copy",
+    description: L.LABEL,
     path: "/",
     canonical: L.ORIGIN + "/",
     bodyClass: "home",

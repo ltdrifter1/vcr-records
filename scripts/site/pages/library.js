@@ -24,7 +24,7 @@ module.exports = function library(data) {
 <header class="page-head">
   ${L.crumbs([["/", "Home"], [null, "Library"]])}
   <h1 class="page-title">Library</h1>
-  <p class="page-lede" id="libLead">Pacific Northwest house, jungle, and instrumental hip-hop. Files you keep. Edits, remixes and bootlegs are free downloads. <a href="/join">Club members 30% off music</a>.</p>
+  <p class="page-lede" id="libLead">${L.labelHtml()}</p>
 </header>
 
 ${filters}
