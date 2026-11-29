@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>CC-ROM — Club Copy</title>
-  <meta name="description" content="CC-ROM is a Club Copy desk accessory. A 1996 Macintosh game, with the catalogue shuffled underneath."/>
+  <meta name="description" content="CC-ROM. Dodge the bombs, catch the happy Macs. A Club Copy desk accessory."/>
   <meta name="theme-color" content="#808080"/>
   <meta name="color-scheme" content="light"/>
   <link rel="canonical" href="https://www.clubcopy.ca/cc-rom"/>
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="Club Copy"/>
   <meta property="og:type" content="website"/>
   <meta property="og:title" content="CC-ROM"/>
-  <meta property="og:description" content="CC-ROM is a Club Copy desk accessory. A 1996 Macintosh game, with the catalogue shuffled underneath."/>
+  <meta property="og:description" content="CC-ROM. Dodge the bombs, catch the happy Macs. A Club Copy desk accessory."/>
   <meta property="og:url" content="https://www.clubcopy.ca/cc-rom"/>
   <meta property="og:image" content="https://www.clubcopy.ca/pitch-black-cover.webp"/>
   <meta name="twitter:card" content="summary_large_image"/>
@@ -53,9 +53,9 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc59"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc59"/>
-  <link rel="stylesheet" href="/css/cc-rom.css?v=1"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc60"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc60"/>
+  <link rel="stylesheet" href="/css/cc-rom.css?v=2"/>
   
   
 </head>
@@ -187,59 +187,35 @@
     <main id="main">
 
 <div class="crom" id="crom">
-  <div class="crom-hud" aria-label="Score">
-    <span class="crom-hud-score"><span class="crom-hud-lab">Score</span> <b id="cromScore">0</b></span>
-    <span class="crom-hud-wave" id="cromWave">Wave 1</span>
-    <span class="crom-lives" id="cromLives" aria-label="3 lives"><span class="crom-hud-lab">Lives</span><i></i><i></i><i></i><i></i><i></i></span>
-    <span class="crom-hud-best" id="cromBest">Best 0</span>
-    <span class="crom-hud-era">1996 / 2026</span>
+  <div class="crom-hud">
+    <span class="crom-hud-score">Score <b id="cromScore">0</b></span>
+    <span class="crom-combo" id="cromCombo" aria-live="polite"></span>
+    <span class="crom-hud-best">Best <b id="cromBest">0</b></span>
+    <button type="button" class="crom-sound" id="cromSound" aria-pressed="true" aria-label="Sound">
+      <svg class="crom-sound-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.6 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+      <svg class="crom-sound-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 5.5l4 5M15 5.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+    </button>
   </div>
   <div class="crom-screen">
-    <canvas id="cromCanvas" width="960" height="540">CC-ROM. Catch the records. Avoid bombs, sad Macs, and out-of-memory windows.</canvas>
+    <canvas id="cromCanvas" width="960" height="540">CC-ROM. Dodge the bombs. Catch the happy Macs.</canvas>
     <div class="crom-scan" aria-hidden="true"></div>
     <div class="crom-alert" id="cromAlert" role="dialog" aria-modal="true" aria-labelledby="cromAlertTitle">
       <div class="crom-alert-row">
-        <div class="crom-alert-icon" id="cromAlertIcon" aria-hidden="true">
-          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#111"/><circle cx="24" cy="24" r="5" fill="#ddd"/><path d="M16 14a16 16 0 0 1 18 6" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg>
-        </div>
+        <div class="crom-alert-icon" id="cromAlertIcon" aria-hidden="true"></div>
         <div class="crom-alert-copy">
-          <p class="crom-alert-kicker" id="cromAlertKicker">Desk accessory</p>
           <h1 id="cromAlertTitle">CC-ROM</h1>
-          <p id="cromAlertBody">You are the disc. Catch the records before the desktop gives out. Bombs, sad Macs, and out-of-memory windows cost a life.</p>
-          <p class="crom-alert-note" id="cromAlertNote">The catalogue plays underneath, shuffled into a new order every time. Pointer or arrow keys. Space pauses the game. The record keeps going.</p>
+          <p id="cromAlertBody">Dodge the bombs. Catch the happy Macs.</p>
           <p class="crom-alert-score" id="cromAlertScore" hidden></p>
+          <p class="crom-alert-keys" id="cromAlertKeys">Pointer or ← → to move</p>
         </div>
       </div>
       <div class="crom-alert-actions">
-        <a class="crom-btn" id="cromAlertAlt" href="/library" hidden>Library</a>
-        <button type="button" class="crom-btn crom-btn-default" id="cromAlertGo">Play</button>
+        <button type="button" class="crom-btn crom-btn-default" id="cromAlertGo">Start</button>
       </div>
     </div>
   </div>
-  <section class="crom-cd" aria-label="CD Audio Player">
-    <div class="crom-sleeve" aria-hidden="true">
-      <img id="cromArt" alt="" width="72" height="72"/>
-      <span class="crom-hole"></span>
-    </div>
-    <div class="crom-lcd">
-      <p class="crom-lcd-top">
-        <span id="cromLcdCat">SHUF</span>
-        <span id="cromLcdTime">–:––</span>
-        <span class="crom-led is-on" id="cromLed">RANDOM</span>
-      </p>
-      <a class="crom-lcd-title" id="cromLcdTitle" href="/library">Press play</a>
-      <p class="crom-lcd-by" id="cromLcdBy">Club Copy · the catalogue, shuffled</p>
-    </div>
-    <div class="crom-transport">
-      <button type="button" id="cromPrev" aria-label="Previous track"><span aria-hidden="true">|◀</span></button>
-      <button type="button" class="crom-play" id="cromMusic" aria-label="Play music" aria-pressed="false"><span aria-hidden="true">▶</span></button>
-      <button type="button" id="cromNext" aria-label="Next track"><span aria-hidden="true">▶|</span></button>
-      <button type="button" class="is-on" id="cromShuffle" aria-pressed="true" aria-label="Shuffle the catalogue again">SHUF</button>
-      <label class="crom-vol">VOL <input id="cromVol" type="range" min="0" max="100" value="80" aria-label="Volume"/></label>
-    </div>
-  </section>
 </div>
-<noscript><p class="page-lede">CC-ROM needs JavaScript. The records are in the <a href="/library">library</a>.</p></noscript>
+<noscript><p class="page-lede">CC-ROM needs JavaScript.</p></noscript>
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -289,11 +265,11 @@
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>
-<script src="/js/site.js?v=cc58"></script>
-<script src="/js/cart.js?v=cc58"></script>
-<script src="/js/member.js?v=cc58"></script>
-<script src="/js/player.js?v=cc58"></script>
-<script src="/js/cc-rom.js?v=cc58"></script>
+<script src="/js/site.js?v=cc60"></script>
+<script src="/js/cart.js?v=cc60"></script>
+<script src="/js/member.js?v=cc60"></script>
+<script src="/js/player.js?v=cc60"></script>
+<script src="/js/cc-rom.js?v=cc60"></script>
 
 </body>
 </html>
