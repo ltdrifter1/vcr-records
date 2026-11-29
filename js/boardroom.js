@@ -283,12 +283,53 @@
   var deadAt = 0;
   var lastReport = null;
   var lastRun = null;
+  var freeze = 0;
+  var runRank = 1;
+  var punch = 0;
+  var downHeld = false;
+  var pbRec = [];
+  var pb = null;
+  var rival = null;
+  var chase = [];
+  var chaseAt = 0;
+  var passed = [];
+  var bestBefore = 0;
+  var bestCalled = false;
+  var flopChain = 0;
+  var flopAt = -9;
+  var coarse = false;
+  try { coarse = window.matchMedia("(pointer: coarse)").matches; } catch (e) {}
 
   var GRIND_NAMES = { rail: "50-50", ledge: "Nosegrind", box: "Boardslide", log: "Log Ride" };
   var STRIPES = ["#61bb46", "#fdb827", "#f5821f", "#e03a3e", "#963d97", "#009ddc"];
+  var PB_PREFIX = "boardroom.pb.";
 
-  function speedFor(meters) {
-    return 210 + 270 * (1 - Math.exp(-meters / 1300));
+  function buzz(pattern) {
+    if (!coarse || reduce || !navigator.vibrate) return;
+    try { navigator.vibrate(pattern); } catch (e) {}
+  }
+
+  /* Personal-best ghosts are stored as [x, height above ground, pose, score] so they
+     ride any course in a world, not just the seed they were recorded on. */
+  function pbSlot(kind, world) {
+    return kind === "daily" ? "daily" : kind === "free" ? world : "";
+  }
+  function loadPb(kind, world, seed) {
+    var slot = pbSlot(kind, world);
+    if (!slot) return null;
+    try {
+      var p = JSON.parse(localStorage.getItem(PB_PREFIX + slot) || "null");
+      if (!p || !Array.isArray(p.g) || p.g.length < 8) return null;
+      if (slot === "daily" && (p.date !== C.dayKey() || p.seed !== seed)) return null;
+      return p;
+    } catch (e) { return null; }
+  }
+  function storePb(kind, world, seed, score) {
+    var slot = pbSlot(kind, world);
+    if (!slot || pbRec.length < 8) return;
+    var old = loadPb(kind, world, seed);
+    if (old && old.score >= score) return;
+    try { localStorage.setItem(PB_PREFIX + slot, JSON.stringify({ score: score, seed: seed, date: C.dayKey(), g: pbRec })); } catch (e) {}
   }
 
   function newRider() {
@@ -297,6 +338,7 @@
       trick: null, queued: null, combo: null, land: 0, stun: 0, invuln: 0,
       lives: 3, shield: false, magnet: 0, doubler: 0, crouch: 0, bailSpin: 0,
       board: null, prevY: 0, prevX: 0, clean: 0, armPhase: 0,
+      manual: 0, manualDone: false, lastTrickEnd: -9, fever: 0, feverMeter: 0, zone: 0,
     };
   }
 
@@ -317,9 +359,21 @@
     shake = 0;
     runTime = 0;
     ghostRec = [];
+    pbRec = [];
     ghostAt = 0;
     goalsSeen = {};
+    freeze = 0;
+    punch = 0;
+    flopChain = 0;
+    chase = [];
+    chaseAt = 0;
+    passed = [];
+    rival = null;
+    bestCalled = false;
     ghost = opts.dare && opts.dare.ghost && opts.dare.ghost.length ? opts.dare.ghost : null;
+    runRank = save && C.rankCounts(kind) ? C.rankOf(save) : 1;
+    pb = loadPb(kind, world, seed);
+    bestBefore = !save ? 0 : kind === "daily" ? save.daily.courseBest : kind === "free" ? save.best[world] : 0;
     if (save) C.liveGoals(save, run, C.dayKey()).forEach(function (g) { if (g.done) goalsSeen[g.id] = true; });
     state = "play";
     hideDialog();
@@ -331,18 +385,48 @@
       hud.goal.hidden = !target;
       hud.goal.textContent = target ? (mode.dare ? "Beat @" + mode.dare.from + ": " : "Target ") + fmt(target) : "";
     }
+    loadChase(kind, world, seed);
     showHint();
     try { canvas.focus({ preventScroll: true }); } catch (e) {}
   }
 
+  /** Scores to pass during the run: the leaderboard plus buddies, lowest first. */
+  function loadChase(kind, world, seed) {
+    if (kind !== "free" && kind !== "daily") return;
+    if (online === false && !saveKey) return;
+    var token = run;
+    var me = save ? save.handle : "";
+    var byHandle = {};
+    function add(handle, name, score, buddy) {
+      if (!handle || handle === me || !(score > 0)) return;
+      var cur = byHandle[handle];
+      if (!cur || cur.score < score) byHandle[handle] = { handle: handle, name: name || handle, score: score, buddy: buddy || (cur && cur.buddy) };
+    }
+    if (buddiesCache && buddiesCache.buddies) {
+      buddiesCache.buddies.forEach(function (b) { add(b.handle, b.name, kind === "daily" ? b.daily : b.best && b.best[world], true); });
+    }
+    api("leaderboard", { board: kind === "daily" ? "daily" : world }).then(function (res) {
+      if (run !== token || !res.ok) return;
+      res.data.rows.forEach(function (r) { add(r.handle, r.name, r.score, false); });
+      chase = Object.keys(byHandle).map(function (h) { return byHandle[h]; }).sort(function (a, b) { return a.score - b.score; });
+      chaseAt = 0;
+      while (chaseAt < chase.length && chase[chaseAt].score < run.score) chaseAt++;
+    });
+    if (kind === "daily") {
+      api("rival", {}).then(function (res) {
+        if (run !== token || !res.ok || !res.data.rival || ghost) return;
+        rival = res.data.rival;
+        if (rival.ghost.length < 6) rival = null;
+      });
+    }
+  }
+
   function showHint() {
     if (!hint) return;
-    var coarse = false;
-    try { coarse = window.matchMedia("(pointer: coarse)").matches; } catch (e) {}
     var t = C.TRICKS[run.world];
     hint.innerHTML = coarse
-      ? "Tap to jump · swipe in the air for tricks · land on rails to grind"
-      : "<b>Space</b> jump (hold = higher) · in the air: <b>←</b> " + esc(t.left.name) + " <b>→</b> " + esc(t.right.name) + " <b>↑</b> " + esc(t.up.name) + " <b>↓</b> " + esc(t.down.name) + " · jump onto rails to grind";
+      ? "Tap to jump · swipe in the air for tricks · keep holding as you land to manual · land as the trick finishes for a PERFECT"
+      : "<b>Space</b> jump · air: <b>←</b> " + esc(t.left.name) + " <b>→</b> " + esc(t.right.name) + " <b>↑</b> " + esc(t.up.name) + " <b>↓</b> " + esc(t.down.name) + " · hold <b>↓</b> on landing to manual · <b>R</b> restart";
     hint.hidden = false;
     hint.classList.remove("is-out");
     clearTimeout(showHint.t);
@@ -350,7 +434,39 @@
   }
 
   function mult() {
-    return (save ? C.rankOf(save) : 1) * (rider && rider.doubler > 0 ? 2 : 1);
+    return runRank * (rider && rider.doubler > 0 ? 2 : 1) * (rider && rider.fever > 0 ? 2 : 1);
+  }
+
+  function hitstop(t) {
+    if (reduce) return;
+    freeze = Math.max(freeze, t);
+  }
+
+  function feed(n) {
+    var r = rider;
+    if (r.fever > 0 || n <= 0) return;
+    r.feverMeter = Math.min(C.FEVER_NEED, r.feverMeter + n);
+    if (r.feverMeter >= C.FEVER_NEED) {
+      r.feverMeter = 0;
+      r.fever = C.FEVER_TIME;
+      r.magnet = Math.max(r.magnet, C.FEVER_TIME);
+      run.fevers += 1;
+      banner("FEVER!", "#ff2bd6");
+      flash = 0.35;
+      punch = 0.12;
+      hitstop(0.08);
+      buzz([20, 30, 40]);
+      chime([523, 659, 784, 1047, 1319, 1568], 0.04, "triangle");
+    }
+  }
+
+  function extraBoard(why) {
+    if (rider.lives >= 3) return;
+    rider.lives += 1;
+    pop(rider.x, rider.y + 64, "EXTRA BOARD", "#7CFF6B", true);
+    toast("Extra board", why);
+    chime([784, 1047, 1568], 0.06, "triangle");
+    paintHud(true);
   }
 
   function pop(x, y, text, color, big) {
@@ -377,9 +493,12 @@
       var sl = rider.grind ? course.slope(rider.x) : course.slope(rider.x);
       rider.vy = Math.max(0, sl * rider.v) + JUMP;
       if (rider.grind) endGrind();
+      endManual(false);
       rider.grounded = false;
       rider.air = 0;
       rider.land = 0;
+      rider.lastTrickEnd = -9;
+      rider.manualDone = false;
       sfx(330, 0.07, "square", 0.035, 520);
     }
   }
@@ -420,7 +539,9 @@
     run.tricks += 1;
     if (tr.dir === "left" || tr.dir === "right") run.flips += 1;
     run.trickCounts[tr.def.name] = (run.trickCounts[tr.def.name] || 0) + 1;
-    sfx(880, 0.06, "square", 0.03, 1320);
+    rider.lastTrickEnd = runTime;
+    var step = Math.pow(2, Math.min(cb.n - 1, 12) / 12);
+    sfx(880 * step, 0.06, "square", 0.03, 1320 * step);
     if (rider.queued) {
       var q = rider.queued;
       rider.queued = null;
@@ -437,10 +558,81 @@
     run.combo = Math.max(run.combo, cb.n);
     pop(rider.x, rider.y + 52, "+" + fmt(pts), cb.n >= 3 ? "#ffe14a" : "#7CFF6B", cb.n >= 3);
     if (cb.n >= 4) {
-      banner(cb.n >= 6 ? "SICK!" : "RADICAL!", "#ff2bd6");
+      banner(cb.n >= 10 ? "LEGENDARY!" : cb.n >= 8 ? "INSANE!" : cb.n >= 6 ? "SICK!" : "RADICAL!", "#ff2bd6");
       flash = 0.2;
     }
-    chime(cb.n >= 3 ? [659, 880, 1175] : [659, 988], 0.05);
+    if (cb.n >= 3) {
+      hitstop(Math.min(0.12, 0.03 + cb.n * 0.012));
+      punch = Math.max(punch, Math.min(0.12, 0.025 * cb.n));
+      shake = Math.max(shake, Math.min(0.5, 0.08 * cb.n));
+    }
+    buzz(cb.n >= 4 ? 30 : 12);
+    chime([523, 659, 784, 1047, 1319, 1568, 2093].slice(0, Math.min(7, 2 + cb.n)), 0.045);
+    feed(Math.floor(cb.n / 2));
+    if (cb.n >= 8) extraBoard("×" + cb.n + " combo");
+  }
+
+  function startManual() {
+    var r = rider;
+    var cb = r.combo;
+    if (!cb || r.manual > 0 || r.manualDone) return;
+    var before = cb.counts.Manual || 0;
+    cb.counts.Manual = before + 1;
+    cb.n += 1;
+    cb.names.push("Manual");
+    cb.pot += C.trickPoints(80, before);
+    r.manual = 0.0001;
+    r.land = 0;
+    sfx(420, 0.08, "triangle", 0.03, 620);
+  }
+  /** Stepping off a manual reopens the link window; running out of balance banks the combo. */
+  function endManual(bank) {
+    var r = rider;
+    if (!r || r.manual <= 0) return;
+    r.manual = 0;
+    r.manualDone = true;
+    if (bank) {
+      pop(r.x, r.y + 40, "BALANCE!", "#3dfff2");
+      bankCombo();
+    } else if (r.grounded) {
+      r.land = C.LINK_WINDOW;
+    }
+  }
+
+  /** Grade a touchdown on ground or rail. Returns false when it was a bail. */
+  function gradeLanding() {
+    var r = rider;
+    var grade = C.landGrade(r.trick ? r.trick.p : null, runTime - r.lastTrickEnd);
+    r.queued = null;
+    if (grade === "bail") {
+      crash("BAILED");
+      return false;
+    }
+    if (grade === "sketchy") {
+      r.trick = null;
+      r.combo = null;
+      r.clean = 0;
+      r.v *= 0.75;
+      r.feverMeter = Math.max(0, r.feverMeter - 2);
+      shake = Math.max(shake, 0.35);
+      pop(r.x, r.y + 50, "SKETCHY", "#ff9a3d", true);
+      sfx(200, 0.18, "sawtooth", 0.045, 110);
+      buzz(25);
+      return true;
+    }
+    if (r.trick) finishTrick();
+    if (grade === "perfect" && r.combo) {
+      r.combo.pot = Math.round(r.combo.pot * 1.25) + 50;
+      run.perfects += 1;
+      pop(r.x, r.y + 64, "PERFECT", "#3dfff2", true);
+      burst(r.x, r.y + 4, ["#3dfff2", "#fff", "#ff2bd6"], 14, 150);
+      chime([1319, 1760], 0.035, "triangle");
+      hitstop(0.045);
+      punch = Math.max(punch, 0.05);
+      buzz(15);
+      feed(1);
+    }
+    return true;
   }
 
   function startGrind(rail) {
@@ -477,6 +669,11 @@
     rider.queued = null;
     rider.grind = null;
     rider.clean = 0;
+    rider.manual = 0;
+    rider.fever = 0;
+    rider.feverMeter = 0;
+    hitstop(0.08);
+    buzz([40, 30, 60]);
     rider.stun = 0.9;
     rider.bailSpin = 0;
     rider.board = { x: rider.x, y: rider.y + 4, vx: rider.v * 0.6, vy: 260, spin: 0 };
@@ -498,29 +695,31 @@
   function land() {
     var airTime = rider.air;
     rider.grounded = true;
-    if (rider.trick) {
-      if (rider.trick.p >= 0.72) finishTrick();
-      else {
-        crash("BAILED");
-        return;
-      }
-    }
-    rider.queued = null;
+    rider.manualDone = false;
+    if (!gradeLanding()) return;
     if (airTime > 0.3) {
       rider.clean += 1;
       run.clean = Math.max(run.clean, rider.clean);
       burst(rider.x, rider.y, run.world === "snow" ? ["#fff", "#cfe3ff"] : run.world === "surf" ? ["#fff", "#9fe8ff"] : ["#ccc", "#999"], 6, 90);
       sfx(120, 0.06, "square", 0.03);
+      if (airTime > 0.6) sfx(70, 0.2, "sine", 0.12, 40);
+      buzz(8);
+      feed(1);
     }
-    if (rider.combo) rider.land = 0.55;
+    if (rider.combo) {
+      rider.land = C.LINK_WINDOW;
+      if (downHeld || (coarse && swipe)) startManual();
+    }
   }
 
   function collect(x, y, kind) {
     if (kind === "floppy") {
       run.floppies += 1;
       run.score += 10 * mult();
+      flopChain = runTime - flopAt < 0.45 ? flopChain + 1 : 0;
+      flopAt = runTime;
       burst(x, y, ["#3dfff2", "#fff"], 4, 80);
-      sfx(1200 + (run.floppies % 5) * 120, 0.05, "square", 0.025);
+      sfx(1047 * Math.pow(2, Math.min(flopChain, 12) / 12), 0.05, "square", 0.025);
       return;
     }
     if (kind === "shield") {
@@ -545,8 +744,13 @@
     if (r.invuln > 0) r.invuln -= dt;
     if (r.magnet > 0) r.magnet -= dt;
     if (r.doubler > 0) r.doubler -= dt;
+    if (r.fever > 0) {
+      r.fever -= dt;
+      if (r.fever <= 0) { r.fever = 0; pop(r.x, r.y + 56, "FEVER OVER", "#ff9ae8"); }
+      else if (!reduce && Math.random() < 0.8) parts.push({ x: r.x - 6, y: r.y + 6 + Math.random() * 16, vx: -80 - Math.random() * 60, vy: 10, life: 0.35, max: 0.4, color: STRIPES[Math.floor(Math.random() * 6)] });
+    }
 
-    var target = speedFor(run.meters);
+    var target = C.speedFor(run.meters) * (r.fever > 0 ? 1.15 : 1);
     if (r.stun > 0) {
       r.stun -= dt;
       r.bailSpin += dt * 9;
@@ -587,7 +791,19 @@
         r.y = g;
         r.vy = course.slope(r.x) * r.v;
       }
-      if (r.land > 0) {
+      var wantManual = downHeld || (coarse && !!swipe);
+      if (r.manual > 0) {
+        if (!r.combo) r.manual = 0;
+        else if (!wantManual) endManual(false);
+        else {
+          r.manual += dt;
+          r.combo.pot += 50 * dt;
+          if (r.manual >= C.MANUAL_MAX) endManual(true);
+        }
+      } else if (wantManual && r.combo && r.land > 0 && r.stun <= 0) {
+        startManual();
+      }
+      if (r.land > 0 && r.manual <= 0) {
         r.land -= dt;
         if (r.land <= 0) bankCombo();
       }
@@ -609,10 +825,7 @@
           var top = course.ground(r.x) + rl.h;
           if (r.prevY >= top - 2 && r.y <= top) {
             r.y = top;
-            if (r.trick) {
-              if (r.trick.p >= 0.72) finishTrick();
-              else { crash("BAILED"); break; }
-            }
+            if (!gradeLanding()) break;
             startGrind(rl);
             break;
           }
@@ -643,6 +856,24 @@
     run.meters += moved / 10;
     run.score += (moved / 10) * mult();
 
+    var zone = C.zoneFor(run.meters);
+    if (zone > r.zone && state === "play") {
+      r.zone = zone;
+      run.zone = zone;
+      var bonus = 100 * zone * mult();
+      run.score += bonus;
+      banner("ZONE " + (zone + 1) + " · " + C.zoneName(run.world, zone).toUpperCase(), "#3dfff2");
+      pop(r.x, r.y + 70, "+" + fmt(bonus), "#3dfff2");
+      chime([392, 523, 784], 0.08, "triangle");
+      punch = Math.max(punch, 0.07);
+      if (zone % 2 === 0) extraBoard(fmt(zone * C.ZONE_M) + " m cleared");
+    }
+
+    if (bedAudio && !bedAudio.paused) {
+      var vol = r.fever > 0 ? 0.6 : !r.grounded && !r.grind && r.air > 0.45 ? 0.22 : 0.45;
+      bedAudio.volume = Math.max(0, Math.min(1, bedAudio.volume + (vol - bedAudio.volume) * Math.min(1, dt * 6)));
+    }
+
     var desired = course.ground(r.x);
     var lift = r.y - desired - view.h * 0.42;
     if (lift > 0) desired += lift;
@@ -659,6 +890,22 @@
       ghostAt -= 0.1;
       var code = r.stun > 0 ? 4 : r.grind ? 3 : r.trick ? 2 : r.grounded ? 0 : 1;
       ghostRec.push(Math.round(r.x), Math.round(r.y), code);
+      pbRec.push(Math.round(r.x), Math.round(r.y - course.ground(r.x)), code, Math.floor(run.score));
+    }
+
+    if (state === "play") {
+      if (!bestCalled && bestBefore > 0 && run.score > bestBefore) {
+        bestCalled = true;
+        banner("NEW BEST!", "#7CFF6B");
+        chime([523, 659, 784, 1047, 1319], 0.06, "triangle");
+        buzz([15, 40, 15]);
+      }
+      while (chaseAt < chase.length && run.score > chase[chaseAt].score) {
+        var who = chase[chaseAt++];
+        passed.push(who.handle);
+        pop(r.x, r.y + 78, "PASSED @" + who.handle, who.buddy ? "#ff9ae8" : "#fff", true);
+        chime([659, 988], 0.05, "triangle");
+      }
     }
 
     goalCheck -= dt;
@@ -698,10 +945,11 @@
         continue;
       }
       o.hit = true;
+      if (r.fever > 0) { smash(o.x + o.w / 2, top); continue; }
       crash("WIPEOUT");
       return;
     }
-    if (!r.grind) {
+    if (!r.grind && r.fever <= 0) {
       for (i = 0; i < course.rails.length; i++) {
         var rl = course.rails[i];
         if (r.prevX < rl.x && r.x >= rl.x) {
@@ -716,10 +964,22 @@
       var by = course.ground(b.x) + b.dy;
       if (Math.abs(b.x - r.x) < 10 && by > r.y - 2 && by < r.y + 28) {
         b.hit = true;
+        if (r.fever > 0) { smash(b.x, by); continue; }
         crash("BIRDSTRIKE");
         return;
       }
     }
+  }
+
+  function smash(x, y) {
+    var pts = 100 * mult();
+    run.score += pts;
+    pop(x, y + 16, "SMASH +" + fmt(pts), "#ff2bd6");
+    burst(x, y, STRIPES, 18, 220);
+    shake = Math.max(shake, 0.4);
+    hitstop(0.03);
+    sfx(160, 0.12, "square", 0.05, 60);
+    buzz(12);
   }
 
   function collectItems(dt) {
@@ -773,13 +1033,21 @@
     }
     if (flash > 0) flash = Math.max(0, flash - dt * 2.4);
     if (shake > 0) shake = Math.max(0, shake - dt * 2.2);
+    if (punch > 0) punch = Math.max(0, punch - dt * (0.06 + punch * 1.6));
   }
 
-  function finishRun() {
+  /** Close the run. `quick` skips the results dialog for an instant restart. */
+  function finishRun(quick) {
     state = "results";
     var key = C.dayKey();
     run.score = Math.floor(run.score);
-    lastRun = { world: run.world, seed: run.seed, score: run.score, ghost: ghostRec.slice(), kind: mode.kind, dare: mode.dare, dareTo: mode.dareTo };
+    if (bedAudio) bedAudio.volume = 0.45;
+    var dailyBefore = save ? save.daily.courseBest : 0;
+    lastRun = {
+      world: run.world, seed: run.seed, score: run.score, ghost: ghostRec.slice(), kind: mode.kind, dare: mode.dare, dareTo: mode.dareTo,
+      raw: Math.floor(run.score / runRank), bestBefore: bestBefore, passed: passed.slice(), next: chaseAt < chase.length ? chase[chaseAt] : null,
+    };
+    storePb(mode.kind, run.world, run.seed, run.score);
     lastReport = save ? C.applyRun(save, run, key) : null;
     var dareResult = null;
     if (mode.kind === "dare" && mode.dare && save) {
@@ -794,10 +1062,34 @@
     }
     lastReport.dare = dareResult;
     persist(true);
-    if (saveKey) api("run", { world: run.world, score: run.score, daily: run.daily, seed: run.seed, date: key });
+    if (saveKey) {
+      var improved = run.daily && run.score > dailyBefore;
+      api("run", { world: run.world, score: run.score, daily: run.daily, seed: run.seed, date: key, ghost: improved ? lastRun.ghost : undefined }).then(function (res) {
+        if (res.ok && res.data.dailyRank && res.data.dailyBest) toast("Daily Course", "You're #" + res.data.dailyRank + " today.");
+      });
+    }
     paintHud(true);
-    showResults();
     if (lastReport.levelUps.length) chime([392, 523, 659, 784, 1047], 0.09);
+    if (quick) {
+      if (lastReport.newBest) toast("New best", fmt(run.score));
+      lastReport.levelUps.forEach(function (lu) { toast("Level " + lu.level, "+" + lu.floppies + " floppies"); });
+      lastReport.missions.forEach(function (m) { toast("Mission complete", m.text); });
+      return;
+    }
+    showResults();
+  }
+
+  function rideAgain() {
+    if (lastRun && lastRun.kind === "daily") startRun("daily", { world: lastRun.world, seed: lastRun.seed });
+    else if (lastRun && (lastRun.kind === "dare" || lastRun.kind === "practice")) startRun("practice", { world: lastRun.world, seed: lastRun.seed, dare: lastRun.dare });
+    else startRun("free", { world: lastRun ? lastRun.world : board, dareTo: lastRun && lastRun.dareTo });
+  }
+
+  /** R: bin this run (it still counts) and drop straight into the next one. */
+  function quickRetry() {
+    if (state === "play" || state === "over" || state === "pause") finishRun(true);
+    else if (state !== "results") return;
+    rideAgain();
   }
 
   /* View + drawing ------------------------------------------------------- */
@@ -806,6 +1098,7 @@
   var g = buf.getContext("2d");
   var view = { w: 480, h: 270, s: 2, base: 189, lead: 0.28 };
   var skyCache = {};
+  var zoom = { z: 1, x: 0, y: 0 };
 
   function resize() {
     var rect = canvas.getBoundingClientRect();
@@ -1496,7 +1789,12 @@
 
   function riderPose(r) {
     var pose = { crouch: 0.15, lean: 0, arms: 0, flip: 0, shove: 0, grab: 0, method: 0, armSwing: 0 };
-    if (r.grounded) {
+    if (r.grounded && r.manual > 0) {
+      pose.crouch = 0.3;
+      pose.arms = 0.9;
+      pose.lean = -2;
+      pose.armSwing = reduce ? 0 : Math.sin(clock * 11) * 2;
+    } else if (r.grounded) {
       pose.crouch = r.land > 0 ? 0.5 : 0.15 + Math.max(0, Math.sin(clock * 3)) * 0.08;
       pose.armSwing = reduce ? 0 : Math.sin(clock * 5) * 1.5;
     } else if (r.grind) {
@@ -1555,6 +1853,15 @@
     }
     var slopeRot = r.grounded || r.grind ? -Math.atan(course.slope(r.x)) : -Math.atan(r.vy / Math.max(1, r.v)) * 0.35;
     g.rotate(slopeRot);
+    if (r.manual > 0 && r.grounded) {
+      g.translate(-7, 0);
+      g.rotate(-0.2 - (reduce ? 0 : Math.sin(clock * 9) * 0.05) - (r.manual / C.MANUAL_MAX) * 0.08);
+      g.translate(7, 0);
+    }
+    if (r.fever > 0 && !reduce) {
+      g.shadowColor = STRIPES[Math.floor(clock * 12) % 6];
+      g.shadowBlur = 8;
+    }
     var pose = riderPose(r);
     var tt = trickTransform(r, pose);
     if (tt.rot) {
@@ -1584,35 +1891,79 @@
     }
   }
 
-  function ghostSample(t) {
-    if (!ghost) return null;
-    var n = ghost.length / 3;
+  /** Samples every 0.1 s, `stride` numbers each: [x, y, pose] or, for PB ghosts, [x, dy, pose, score]. */
+  function ghostSample(list, stride, t) {
+    if (!list) return null;
+    var n = Math.floor(list.length / stride);
     var i = Math.floor(t * 10);
     if (i >= n - 1) return null;
     var f = t * 10 - i;
-    var a = i * 3;
-    var b = a + 3;
-    return { x: ghost[a] + (ghost[b] - ghost[a]) * f, y: ghost[a + 1] + (ghost[b + 1] - ghost[a + 1]) * f, code: ghost[a + 2] };
+    var a = i * stride;
+    var b = a + stride;
+    return {
+      x: list[a] + (list[b] - list[a]) * f,
+      y: list[a + 1] + (list[b + 1] - list[a + 1]) * f,
+      code: list[a + 2],
+      score: stride > 3 ? list[a + 3] + (list[b + 3] - list[a + 3]) * f : 0,
+    };
   }
 
-  function drawGhost() {
-    var s = ghostSample(runTime);
-    if (!s) return;
+  function drawGhostAt(s, riderId, label, alpha, color) {
     var x = Math.round(sx(s.x));
     if (x < -30 || x > view.w + 30) return;
     var y = Math.round(sy(s.y));
     g.save();
-    g.globalAlpha = 0.45;
+    g.globalAlpha = alpha;
     g.translate(x, y);
     if (s.code === 4) g.rotate(clock * 9);
-    drawRiderAt(g, mode.dare.fromRider || "ghost", "platinum", run.world, { crouch: s.code === 0 ? 0.15 : 0.5, arms: s.code ? 0.6 : 0, grab: s.code === 2 ? 1 : 0 });
+    drawRiderAt(g, riderId || "ghost", "platinum", run.world, { crouch: s.code === 0 ? 0.15 : 0.5, arms: s.code ? 0.6 : 0, grab: s.code === 2 ? 1 : 0 });
     g.restore();
     g.globalAlpha = 0.85;
-    g.fillStyle = "#fff";
+    g.fillStyle = color || "#fff";
     g.font = "8px Silom, Chicago, Geneva, sans-serif";
     g.textAlign = "center";
-    g.fillText("@" + mode.dare.from, x, y - 36);
+    g.fillText(label, x, y - 36);
     g.globalAlpha = 1;
+  }
+
+  function drawGhosts() {
+    if (pb) {
+      var p = ghostSample(pb.g, 4, runTime);
+      if (p) drawGhostAt({ x: p.x, y: course.ground(p.x) + p.y, code: p.code }, save ? save.rider : "ghost", "PB", 0.3, "#7CFF6B");
+    }
+    if (ghost && mode.dare) {
+      var d = ghostSample(ghost, 3, runTime);
+      if (d) drawGhostAt(d, mode.dare.fromRider, "@" + mode.dare.from, 0.45);
+    } else if (rival) {
+      var rv = ghostSample(rival.ghost, 3, runTime);
+      if (rv) drawGhostAt(rv, rival.rider, "#" + rival.place + " @" + rival.handle, 0.45, "#ff9ae8");
+    }
+  }
+
+  function drawSpeedLines() {
+    if (reduce || !rider) return;
+    var heat = Math.max(0, (rider.v - 420) / 160) + (rider.fever > 0 ? 0.8 : 0);
+    if (heat <= 0.05) return;
+    var fever = rider.fever > 0;
+    var n = Math.min(fever ? 22 : 14, Math.round(heat * (fever ? 14 : 10)));
+    g.fillStyle = "rgba(255,255,255,0.4)";
+    for (var i = 0; i < n; i++) {
+      var y = Math.floor(hash(i, 7) * view.h * 0.8);
+      var len = 20 + hash(i, 11) * 50;
+      var x = view.w - (((clock * (600 + hash(i, 3) * 500)) + hash(i, 5) * view.w) % (view.w + len));
+      if (fever) g.fillStyle = STRIPES[(i + Math.floor(clock * 10)) % 6];
+      g.fillRect(Math.round(x), y, Math.round(len), fever ? 2 : 1);
+    }
+    if (fever) {
+      var band = Math.max(2, Math.round(view.h * 0.012));
+      for (var s = 0; s < 6; s++) {
+        g.fillStyle = STRIPES[(s + Math.floor(clock * 12)) % 6];
+        g.globalAlpha = rider.fever < 1.5 && Math.floor(clock * 8) % 2 ? 0.3 : 0.8;
+        g.fillRect(0, s * band, view.w, band);
+        g.fillRect(0, view.h - (s + 1) * band, view.w, band);
+      }
+      g.globalAlpha = 1;
+    }
   }
 
   function drawWorld() {
@@ -1639,7 +1990,7 @@
     }
     for (i = 0; i < course.powers.length; i++) if (!course.powers[i].got) drawPower(course.powers[i]);
     for (i = 0; i < course.birds.length; i++) if (!course.birds[i].hit) drawBird(course.birds[i]);
-    if (ghost && mode.dare) drawGhost();
+    drawGhosts();
     drawPlayer();
     for (i = 0; i < parts.length; i++) {
       var p = parts[i];
@@ -1648,6 +1999,7 @@
       g.fillRect(Math.round(sx(p.x)), Math.round(sy(p.y)), 2, 2);
     }
     g.globalAlpha = 1;
+    drawSpeedLines();
   }
 
   var menuCourse = null;
@@ -1695,8 +2047,8 @@
     for (i = 0; i < pops.length; i++) {
       var q = pops[i];
       ctx.globalAlpha = Math.max(0, Math.min(1, (q.life / q.max) * 1.8));
-      if (q.world) hiText(q.text, sx(q.x) * S, sy(q.y) * S, Math.round((q.big ? 15 : 10) * S), q.color);
-      else hiText(q.text, W / 2, canvas.height * 0.3, Math.round(22 * S), q.color);
+      if (q.world) hiText(q.text, (sx(q.x) - zoom.x) * zoom.z * S, (sy(q.y) - zoom.y) * zoom.z * S, Math.round((q.big ? 15 : 10) * S), q.color);
+      else hiText(q.text, W / 2, canvas.height * 0.4, Math.round(Math.min(22, 300 / Math.max(8, q.text.length)) * S), q.color);
     }
     ctx.globalAlpha = 1;
     if (state === "play" && rider && rider.combo && rider.combo.n) {
@@ -1704,15 +2056,53 @@
       var names = cb.names.slice(-4).join(" + ");
       if (cb.names.length > 4) names = "… + " + names;
       hiText(names, W / 2, 26 * S, Math.round(9 * S), "#fff");
-      hiText(fmt(Math.round(cb.pot)) + " × " + cb.n, W / 2, 40 * S, Math.round(12 * S), rider.land > 0 ? "#7CFF6B" : "#ffe14a");
+      hiText(fmt(Math.round(cb.pot)) + " × " + cb.n, W / 2, 40 * S, Math.round(12 * S), rider.manual > 0 ? "#3dfff2" : rider.land > 0 ? "#7CFF6B" : "#ffe14a");
+      if (rider.manual > 0) meter(W / 2, 45 * S, 70 * S, 1 - rider.manual / C.MANUAL_MAX, rider.manual > C.MANUAL_MAX * 0.7 ? "#ff5252" : "#3dfff2", "MANUAL");
+      else if (rider.land > 0) meter(W / 2, 45 * S, 70 * S, rider.land / C.LINK_WINDOW, "#7CFF6B", coarse ? "HOLD OR JUMP" : "↓ MANUAL · JUMP");
     }
     if (state === "play" && rider) {
       var tags = [];
+      if (rider.fever > 0) tags.push(["FEVER ×2 " + Math.ceil(rider.fever), STRIPES[Math.floor(clock * 8) % 6]]);
       if (rider.doubler > 0) tags.push(["RAM ×2 " + Math.ceil(rider.doubler), "#ffe14a"]);
-      if (rider.magnet > 0) tags.push(["MAGNET " + Math.ceil(rider.magnet), "#ff7a7a"]);
+      if (rider.magnet > 0 && rider.fever <= 0) tags.push(["MAGNET " + Math.ceil(rider.magnet), "#ff7a7a"]);
       if (rider.shield) tags.push(["HAPPY MAC", "#7CFF6B"]);
       for (i = 0; i < tags.length; i++) hiText(tags[i][0], 8 * S, (16 + i * 11) * S, Math.round(8 * S), tags[i][1], "left");
+
+      var bw = 54 * S;
+      var bx = 8 * S;
+      var by = canvas.height - 10 * S;
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillRect(bx, by - 4 * S, bw, 4 * S);
+      var fill = rider.fever > 0 ? rider.fever / C.FEVER_TIME : rider.feverMeter / C.FEVER_NEED;
+      ctx.fillStyle = rider.fever > 0 ? STRIPES[Math.floor(clock * 10) % 6] : "#ff2bd6";
+      ctx.fillRect(bx, by - 4 * S, Math.round(bw * fill), 4 * S);
+      hiText("FEVER", bx, by - 6 * S, Math.round(7 * S), "#fff", "left");
+
+      var right = W - 8 * S;
+      var line = canvas.height - 6 * S;
+      if (chase.length) {
+        var ahead = chase.length - chaseAt;
+        var next = chaseAt < chase.length ? chase[chaseAt] : null;
+        var place = next ? "#" + (ahead + 1) : "#1";
+        hiText(next ? place + " · " + fmt(Math.ceil(next.score - run.score)) + " to @" + next.handle : place + " · top of the board", right, line, Math.round(8 * S), next && next.buddy ? "#ff9ae8" : "#fff", "right");
+        line -= 11 * S;
+      }
+      var ps = pb ? ghostSample(pb.g, 4, runTime) : null;
+      if (ps && pb.score > 0) {
+        var delta = Math.floor(run.score - ps.score);
+        hiText("vs PB " + (delta >= 0 ? "+" : "−") + fmt(Math.abs(delta)), right, line, Math.round(8 * S), delta >= 0 ? "#7CFF6B" : "#ff7a7a", "right");
+      }
     }
+  }
+
+  function meter(cx, y, w, frac, color, label) {
+    var S = view.s;
+    var h = Math.max(2, Math.round(2.5 * S));
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(Math.round(cx - w / 2) - 1, y - 1, Math.round(w) + 2, h + 2);
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(cx - w / 2), y, Math.round(w * Math.max(0, Math.min(1, frac))), h);
+    if (label) hiText(label, cx, y + h + 8 * S, Math.round(6 * S), "#fff");
   }
 
   function draw(dt) {
@@ -1732,7 +2122,16 @@
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
+    var z = state === "menu" || reduce ? 1 : 1 + punch;
+    zoom = { z: 1, x: 0, y: 0 };
+    if (z > 1.001) {
+      var cw = view.w / z;
+      var ch = view.h / z;
+      zoom = { z: z, x: rider ? Math.max(0, Math.min(view.w - cw, sx(rider.x) - cw * view.lead)) : (view.w - cw) / 2, y: (view.h - ch) * 0.6 };
+      ctx.drawImage(buf, zoom.x, zoom.y, cw, ch, 0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
+    }
     if (state !== "menu" && course && rider) drawOverlay();
   }
 
@@ -1742,7 +2141,7 @@
   function paintHud(force) {
     var vals = {
       score: run ? fmt(Math.floor(run.score)) : "0",
-      mult: "×" + mult(),
+      mult: "×" + (state === "menu" && save ? C.rankOf(save) : mult()),
       flop: fmt((save ? save.floppies : 0) + (state === "play" && run ? run.floppies : 0)),
       dist: run ? fmt(Math.floor(run.meters)) : "0",
       lives: rider ? rider.lives : 3,
@@ -1930,7 +2329,7 @@
       '<p class="brd-me-stats"><b>Level ' + s.level + "</b> · Rank ×" + C.rankOf(s) + " · " + fmt(s.floppies) + " floppies · " + s.streak.count + "-day streak</p>" + xpBar(s) + "</div></div>" +
       '<div class="brd-worlds">' + worlds + "</div>" +
       '<p class="brd-world-blurb">' + esc(C.WORLDS[board].blurb) + "</p>" +
-      '<div class="brd-daily"><div>' + worldIcon(dc.world) + "</div><div><b>Daily Course · " + C.WORLDS[dc.world].name + "</b><span>Same course for every rider today. Target " + fmt(dc.target) + " · your best " + fmt(s.daily.courseBest) + "</span></div>" +
+      '<div class="brd-daily"><div>' + worldIcon(dc.world) + "</div><div><b>Daily Course · " + C.WORLDS[dc.world].name + "</b><span>Same course for every rider, raw score, race the ghost above you. Target " + fmt(dc.target) + " · your best " + fmt(s.daily.courseBest) + "</span></div>" +
       '<button type="button" class="brd-btn" data-act="daily">Ride daily</button></div>' +
       '<div class="brd-actions"><span class="brd-small brd-keys">Enter to ride</span><button type="button" class="brd-btn brd-btn-default" data-act="ride">Ride ' + C.WORLDS[board].name + "</button></div>";
   }
@@ -1961,7 +2360,7 @@
       '<p class="brd-small">Finish all three for a Daily Sweep: +' + C.DAILY_SWEEP.floppies + " floppies" + (s.daily.sweep ? " ✓" : "") + ".</p>" +
       '<h2 class="brd-h">Missions <span class="brd-small">Rank ×' + C.rankOf(s) + " · " + toRank + " more to rank up</span></h2>" +
       '<ul class="brd-goals brd-goals--missions">' + missions + "</ul>" +
-      '<p class="brd-small">Your rank multiplies every point you score.</p>' +
+      '<p class="brd-small">Your rank multiplies every point you score on free rides. The Daily Course and dares are scored raw.</p>' +
       '<h2 class="brd-h">Login streak</h2><ol class="brd-streak">' + streak + "</ol>";
   }
 
@@ -2000,9 +2399,9 @@
       '<div id="brdBuddyList"><p class="brd-small">Loading buddies…</p></div>' +
       '<h2 class="brd-h">Dares</h2><div id="brdInbox"><p class="brd-small">Loading…</p></div>' +
       '<h2 class="brd-h">Leaderboards</h2><div class="brd-seg" role="group" aria-label="Leaderboard">' +
-      ["daily", "skate", "snow", "surf"].map(function (b) {
-        return '<button type="button" class="brd-seg-btn" data-board="' + b + '">' + (b === "daily" ? "Daily" : C.WORLDS[b].name) + "</button>";
-      }).join("") + '</div><div id="brdBoard"></div>';
+      ["daily", "week", "skate", "snow", "surf"].map(function (b) {
+        return '<button type="button" class="brd-seg-btn" data-board="' + b + '">' + (b === "daily" ? "Daily" : b === "week" ? "Week" : C.WORLDS[b].name) + "</button>";
+      }).join("") + '</div><p class="brd-small">Daily and Week are raw scores, no rank multiplier. Week adds up your best Daily Course each day since Monday.</p><div id="brdBoard"></div>';
   }
 
   function profilePanel() {
@@ -2051,6 +2450,7 @@
     state = "pause";
     keys = {};
     jumpHeld = false;
+    downHeld = false;
     showDialog("Paused",
       '<div class="brd-alert"><svg class="brd-alert-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="6" fill="#ddd" stroke="#000" stroke-width="2"/><rect x="15" y="13" width="6" height="22" fill="#111"/><rect x="27" y="13" width="6" height="22" fill="#111"/></svg>' +
       "<div><p>Score <b>" + fmt(Math.floor(run.score)) + "</b> · " + fmt(Math.floor(run.meters)) + " m</p><p class=\"brd-small\">Space to resume</p></div></div>" +
@@ -2060,7 +2460,9 @@
   function showResults() {
     var r = lastReport;
     var s = save;
-    var title = r.dare ? (r.dare.won ? "You beat @" + r.dare.from + "!" : "@" + r.dare.from + " still wins.") : lastRun.kind === "daily" ? "Daily Course" : "Wipeout.";
+    var gap = lastRun.bestBefore > 0 && !r.newBest && lastRun.score < lastRun.bestBefore ? lastRun.bestBefore - lastRun.score : 0;
+    var close = gap > 0 && gap <= lastRun.bestBefore * 0.2;
+    var title = r.dare ? (r.dare.won ? "You beat @" + r.dare.from + "!" : "@" + r.dare.from + " still wins.") : r.newBest ? "New best!" : close ? "So close." : lastRun.kind === "daily" ? "Daily Course" : "Wipeout.";
     var icon = r.dare && r.dare.won || r.newBest
       ? '<svg class="brd-alert-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="3" width="30" height="38" rx="4" fill="#e6e2d8" stroke="#000" stroke-width="2"/><rect x="14" y="8" width="20" height="16" fill="#111"/><circle cx="20" cy="14" r="1.6" fill="#7CFF6B"/><circle cx="28" cy="14" r="1.6" fill="#7CFF6B"/><path d="M19 18q5 4 10 0" fill="none" stroke="#7CFF6B" stroke-width="1.6"/><rect x="12" y="41" width="24" height="4" fill="#bbb" stroke="#000" stroke-width="1.5"/></svg>'
       : '<svg class="brd-alert-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="28" r="15" fill="#111"/><path d="M14 22a9 9 0 0 1 8-5" fill="none" stroke="#fff" stroke-width="2"/><path d="M31 16q6-9 12-4" fill="none" stroke="#111" stroke-width="2.5"/><path d="M42 6l2 4 4 1-4 2-1 4-2-4-4-1 4-2z" fill="#ffb800" stroke="#000" stroke-width=".8"/></svg>';
@@ -2076,19 +2478,28 @@
     r.dailies.forEach(function (d) { lines.push("<li><b>Daily</b> " + esc(d.text) + " <em>+" + d.reward.floppies + "</em></li>"); });
     if (r.sweep) lines.push("<li><b>Daily Sweep!</b> All three done <em>+" + C.DAILY_SWEEP.floppies + "</em></li>");
     if (r.rankAfter > r.rankBefore) lines.push('<li class="brd-lvl"><b>Rank up!</b> Every point now counts ×' + r.rankAfter + "</li>");
-    if (r.dare) lines.push("<li><b>Dare</b> " + (r.dare.won ? "Won. +75 floppies" : "Target was " + fmt(r.dare.target) + ". Run it back.") + "</li>");
+    if (r.dare) lines.push("<li><b>Dare</b> " + (r.dare.won ? "Won. +75 floppies" : "Only " + fmt(r.dare.target - lastRun.score + 1) + " short of @" + esc(r.dare.from) + ". Run it back.") + "</li>");
+    if (gap) lines.unshift('<li class="brd-lvl"><b>' + (close ? "So close!" : "Your best") + "</b> " + fmt(gap) + " short of " + fmt(lastRun.bestBefore) + "</li>");
+    if (lastRun.kind === "daily") {
+      var target = C.dailyFor(C.dayKey()).course.target;
+      if (lastRun.score < target) lines.push("<li><b>Target</b> " + fmt(target - lastRun.score) + " to go on today's course</li>");
+    }
+    if (lastRun.passed.length) lines.push("<li><b>Passed</b> " + lastRun.passed.slice(-4).map(function (h) { return "@" + esc(h); }).join(", ") + (lastRun.passed.length > 4 ? " +" + (lastRun.passed.length - 4) : "") + "</li>");
+    if (lastRun.next) lines.push("<li><b>Next up</b> @" + esc(lastRun.next.handle) + " · " + fmt(lastRun.next.score - lastRun.score + 1) + " to pass</li>");
+    var nu = C.nextUnlock(s.level);
+    if (nu) lines.push("<li><b>Level " + nu.level + "</b> unlocks " + esc(nu.names.join(", ")) + " · " + fmt(C.xpForLevel(nu.level) - s.xp) + " XP to go</li>");
     var canDare = saveKey && lastRun.kind === "free";
     var dareBtn = canDare ? '<button type="button" class="brd-btn" data-act="dare-pick">' + (lastRun.dareTo ? "Send dare to @" + esc(lastRun.dareTo) : "Dare a buddy…") + "</button>" : "";
     showDialog(title,
       '<div class="brd-alert">' + icon + '<div><p class="brd-big">' + fmt(lastRun.score) + (r.newBest ? ' <span class="brd-new">New best</span>' : "") + "</p>" +
-      '<p class="brd-small">' + fmt(Math.floor(run.meters)) + " m · " + run.floppies + " floppies · " + run.tricks + " tricks" + (run.combo > 1 ? " · best combo ×" + run.combo : "") + " · +" + r.xp + " XP</p>" +
+      '<p class="brd-small">' + fmt(Math.floor(run.meters)) + " m · zone " + (run.zone + 1) + " · " + run.floppies + " floppies · " + run.tricks + " tricks" + (run.perfects ? " · " + run.perfects + " perfect" : "") + (run.combo > 1 ? " · best combo ×" + run.combo : "") + " · +" + r.xp + " XP</p>" +
       "<p><b>Level " + s.level + "</b></p>" + xpBar(s) + "</div></div>" +
       (lines.length ? '<ul class="brd-report">' + lines.join("") + "</ul>" : "") +
       '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="menu">Menu</button>' + dareBtn + '<button type="button" class="brd-btn brd-btn-default" data-act="again">Ride again</button></div>', "brd-dlg--results");
   }
 
   function showDarePicker() {
-    showDialog("Dare a buddy", '<p class="brd-small">They ride your exact course with your ghost alongside. Beat ' + fmt(lastRun.score) + " to win.</p><div id=\"brdDareList\"><p class=\"brd-small\">Loading…</p></div>" +
+    showDialog("Dare a buddy", '<p class="brd-small">They ride your exact course with your ghost alongside. Beat ' + fmt(lastRun.raw) + " to win (raw score, no rank multiplier).</p><div id=\"brdDareList\"><p class=\"brd-small\">Loading…</p></div>" +
       '<div class="brd-actions"><button type="button" class="brd-btn" data-act="results">Back</button></div>');
     api("buddies").then(function (res) {
       var el = $("brdDareList");
@@ -2105,9 +2516,9 @@
 
   function sendDare(handle, btn) {
     if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
-    api("dare", { to: handle, world: lastRun.world, seed: lastRun.seed, score: lastRun.score, ghost: lastRun.ghost }).then(function (res) {
+    api("dare", { to: handle, world: lastRun.world, seed: lastRun.seed, score: lastRun.raw, ghost: lastRun.ghost }).then(function (res) {
       if (res.ok) {
-        toast("Dare sent", "@" + handle + " has to beat " + fmt(lastRun.score));
+        toast("Dare sent", "@" + handle + " has to beat " + fmt(lastRun.raw));
         lastRun.kind = "sent";
         showResults();
       } else if (btn) {
@@ -2177,7 +2588,7 @@
         ? '<table class="brd-table brd-table--board"><tbody>' + rows.map(function (r) {
             return "<tr" + (save && r.handle === save.handle ? ' class="is-me"' : "") + "><td>" + r.place + "</td><th>" + esc(r.name) + " <small>@" + esc(r.handle) + "</small></th><td>L" + r.level + "</td><td>" + fmt(r.score) + "</td></tr>";
           }).join("") + "</tbody></table>"
-        : '<p class="brd-small">' + (which === "daily" ? "Nobody has ridden today's course yet. Be first." : "No scores yet.") + "</p>";
+        : '<p class="brd-small">' + (which === "daily" ? "Nobody has ridden today's course yet. Be first." : which === "week" ? "No Daily Course scores this week yet." : "No scores yet.") + "</p>";
     });
   }
 
@@ -2232,11 +2643,7 @@
         var dc = C.dailyFor(C.dayKey()).course;
         startRun("daily", { world: dc.world, seed: dc.seed });
         break;
-      case "again":
-        if (lastRun && lastRun.kind === "daily") startRun("daily", { world: lastRun.world, seed: lastRun.seed });
-        else if (lastRun && lastRun.kind === "dare") startRun("practice", { world: lastRun.world, seed: lastRun.seed, dare: lastRun.dare });
-        else startRun("free", { world: lastRun ? lastRun.world : board, dareTo: lastRun && lastRun.dareTo });
-        break;
+      case "again": rideAgain(); break;
       case "menu": showMenu("ride"); break;
       case "results": showResults(); break;
       case "resume": state = "play"; hideDialog(); break;
@@ -2368,14 +2775,17 @@
     var real = last ? Math.min(0.033, (now - last) / 1000) : 0.016;
     last = now;
     clock += real;
-    if (state === "play") {
+    if (freeze > 0 && (state === "play" || state === "over")) {
+      freeze -= real;
+      tickFx(real * 0.2);
+    } else if (state === "play") {
       update(real);
       tickFx(real);
       paintHud();
     } else if (state === "over") {
       update(real);
       tickFx(real);
-      if (clock - deadAt > 1.1) finishRun();
+      if (clock - deadAt > 0.9) finishRun();
     } else {
       tickFx(real);
     }
@@ -2395,6 +2805,17 @@
   window.addEventListener("keydown", function (e) {
     if (typing(e)) return;
     if (e.target && e.target.closest && e.target.closest("#nav, #navDrawer")) return;
+    if (e.code === "KeyR" && !e.repeat && !e.metaKey && !e.ctrlKey && (state === "play" || state === "over" || state === "pause" || state === "results")) {
+      e.preventDefault();
+      quickRetry();
+      return;
+    }
+    if (e.code === "ArrowDown" || e.code === "KeyS") downHeld = true;
+    if (state === "over" && (e.code === "Space" || e.code === "Enter")) {
+      e.preventDefault();
+      if (!e.repeat) finishRun();
+      return;
+    }
     if (state === "play") {
       if (e.code === "Space" || e.code === "KeyW" || e.code === "KeyZ") {
         e.preventDefault();
@@ -2428,8 +2849,9 @@
   }, true);
   window.addEventListener("keyup", function (e) {
     if (e.code === "Space" || e.code === "KeyW" || e.code === "KeyZ" || e.code === "ArrowUp") jumpHeld = false;
+    if (e.code === "ArrowDown" || e.code === "KeyS") downHeld = false;
   });
-  window.addEventListener("blur", function () { if (state === "play") showPause(); });
+  window.addEventListener("blur", function () { downHeld = false; if (state === "play") showPause(); });
   document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play") showPause(); });
   hud.pause.addEventListener("click", function () {
     hud.pause.blur();
@@ -2440,6 +2862,7 @@
   canvas.tabIndex = 0;
   var swipe = null;
   canvas.addEventListener("pointerdown", function (e) {
+    if (state === "over") { e.preventDefault(); finishRun(); return; }
     if (state !== "play") return;
     e.preventDefault();
     swipe = { x: e.clientX, y: e.clientY, used: false, id: e.pointerId };
