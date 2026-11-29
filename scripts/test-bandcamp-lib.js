@@ -371,7 +371,7 @@ assert.deepStrictEqual(
 assert.ok(!catalog.releases.some((r) => r.catalogue === "CC054"));
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "archie").map((r) => r.id),
-  ["say-it", "the-jamz", "call-ur-name-girl", "get-u-now", "st-germain-rose-rouge", "give-everything", "were-all-mad-here", "wake-up-mr-mac", "outta-tha-woods", "ipod-touch", "so-good"]
+  ["missing", "say-it", "the-jamz", "call-ur-name-girl", "get-u-now", "st-germain-rose-rouge", "give-everything", "were-all-mad-here", "wake-up-mr-mac", "outta-tha-woods", "ipod-touch", "so-good"]
 );
 assert.ok(!catalog.releases.some((r) => r.id === "w-h-a-t-s-l-u-v" || r.catalogue === "CC055"));
 assert.ok(!products["dg-w-h-a-t-s-l-u-v"]);
@@ -430,7 +430,7 @@ assert.strictEqual(neighbourhoodSpy.bandcamp, "https://neighbourhoodspy.bandcamp
 assert.strictEqual(neighbourhoodSpy.photo, "artists/neighbourhood-spy.webp");
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "neighbourhood-spy").map((r) => r.id),
-  ["modern-sounds", "you-dont-know-me", "doomsday"]
+  ["neighbourhood-spy-2", "modern-sounds", "you-dont-know-me", "doomsday"]
 );
 const modernSounds = catalog.releases.find((r) => r.id === "modern-sounds");
 assert.deepStrictEqual(
@@ -468,6 +468,36 @@ assert.deepStrictEqual(
     [6, "dmd-06", "The Mystery of Doom", 16, 1443728357],
     [7, "dmd-07", "Answered Prayer", 331, 141250499],
     [8, "dmd-08", "Fall", 284, 2769534421],
+  ]
+);
+const neighbourhoodSpy2 = catalog.releases.find((r) => r.id === "neighbourhood-spy-2");
+assert.deepStrictEqual(
+  [neighbourhoodSpy2.catalogue, neighbourhoodSpy2.title, neighbourhoodSpy2.artistId, neighbourhoodSpy2.kind, neighbourhoodSpy2.genre, neighbourhoodSpy2.released, neighbourhoodSpy2.page, neighbourhoodSpy2.formats.digital.price, neighbourhoodSpy2.formats.digital.sku, neighbourhoodSpy2.bandcampUrl, neighbourhoodSpy2.tracks.length, products[neighbourhoodSpy2.formats.digital.sku].unitAmount],
+  ["CC070", "NEIGHBOURHOOD SPY 2", "neighbourhood-spy", "Album", "House", "2026-11-29", "/neighbourhood-spy-2", 7, "dg-neighbourhood-spy-2", "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy-2", 7, 700]
+);
+assert.deepStrictEqual(
+  neighbourhoodSpy2.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
+  [
+    [1, "ns2-01", "Cry", 229, 3254721655],
+    [2, "ns2-02", "Venus", 310, 2984499045],
+    [3, "ns2-03", "Soul Girl", 240, 3109130585],
+    [4, "ns2-04", "Interstellar Love", 323, 3597456417],
+    [5, "ns2-05", "281-330", 309, 347205314],
+    [6, "ns2-06", "Tracey In My Room", 232, 3550093117],
+    [7, "ns2-07", "All I Need To Get By", 226, 4087908497],
+  ]
+);
+const missing = catalog.releases.find((r) => r.id === "missing");
+assert.deepStrictEqual(
+  [missing.catalogue, missing.title, missing.artistId, missing.kind, missing.genre, missing.released, missing.page, missing.formats.digital.price, missing.formats.digital.sku, missing.bandcampUrl, missing.tracks.length, products[missing.formats.digital.sku].unitAmount],
+  ["CC069", "Missing", "archie", "Album", "UK Garage", "2026-11-29", "/missing", 4.5, "dg-missing", "https://archie4ever.bandcamp.com/album/missing", 3, 450]
+);
+assert.deepStrictEqual(
+  missing.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
+  [
+    [1, "mis-01", "It Could Be Sweet", 326, 3189907514],
+    [2, "mis-02", "Teardrop", 329, 1363663787],
+    [3, "mis-03", "Missing", 326, 2259453345],
   ]
 );
 

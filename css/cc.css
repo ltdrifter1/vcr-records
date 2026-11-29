@@ -2012,8 +2012,8 @@ main.news-index, .news-index-front { overflow-x: clip; }
   .home .sec--list .filter-meta { margin: 0; padding-bottom: 8px; }
   .home .sec--list .filter-count { white-space: nowrap; }
 }
-/* Sleeves. The cover is the record. Genre is a sticker on the art.
-   Date and price sit in the caption. The price is the buy control. */
+/* Sleeves. The cover is the record. Genre is its own tile in the caption.
+   The price is the buy control. */
 .release-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2031,13 +2031,10 @@ main.news-index, .news-index-front { overflow-x: clip; }
 }
 .sleeve-face { position: relative; }
 .sleeve-genre {
-  position: absolute;
-  z-index: 1;
-  top: 8px;
-  left: 8px;
-  max-width: calc(100% - 18px);
-  margin: 0;
-  padding: 3px 8px 2px;
+  display: inline-block;
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 2px 8px 1px;
   background: #fff;
   color: #000;
   border: 1px solid #000;
@@ -2047,8 +2044,16 @@ main.news-index, .news-index-front { overflow-x: clip; }
   font-weight: 400;
   letter-spacing: .04em;
   line-height: 1.25;
+  text-align: center;
   text-transform: uppercase;
   pointer-events: none;
+}
+.sleeve-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: auto;
 }
 .sleeve-art {
   display: block;

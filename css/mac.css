@@ -839,20 +839,31 @@ html.mac #win .row:hover { background: #f4f4f4; }
 /* Finder icon view — base metrics. The desktop home boxes are restated
    at the end of this file; phone and list view keep the rules below. */
 html.mac #win .release-grid { gap: 26px 18px; padding-top: 14px; }
+/* Genre is a sunken label well, the same family as a System 7 text field.
+   It stays in the card, separate from the raised price button. */
 html.mac #win .sleeve-genre {
-  top: 8px;
-  left: 8px;
-  max-width: calc(100% - 18px);
-  padding: 3px 8px 2px;
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 1px 8px 0;
+  min-height: 20px;
   background: #fff;
   color: #000;
-  border: 1px solid #000;
-  box-shadow: 2px 2px 0 #000;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  border-radius: 3px;
+  box-shadow: inset 1px 1px 0 #000, 0 0 0 1px #000;
   font-family: var(--ui);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 400;
   letter-spacing: 0;
+  text-align: center;
   text-transform: none;
-  line-height: 1.25;
+  line-height: 1.2;
+  white-space: normal;
 }
 html.mac #win .sleeve-copy {
   align-items: stretch;
@@ -979,19 +990,26 @@ html.mac-list #win .sleeve-copy {
 }
 html.mac-list #win .sleeve-title,
 html.mac-list #win .sleeve-title a { text-align: left; font-size: 13px; -webkit-line-clamp: 1; }
-html.mac-list #win .sleeve-key,
-html.mac-list #win .sleeve-genre { display: none; }
+html.mac-list #win .sleeve-key { display: none; }
+html.mac-list #win .sleeve-genre {
+  flex: none;
+  margin-left: 6px;
+  min-height: 18px;
+  padding: 0 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+html.mac-list #win .sleeve-card:hover .sleeve-genre,
+html.mac-list #win .sleeve-card.is-air .sleeve-genre {
+  background: #fff;
+  color: #000;
+}
 html.mac-list #win .sleeve-foot {
   flex: 1;
   width: auto;
   margin: 0;
   justify-content: flex-end;
   gap: 12px;
-}
-html.mac-list #win .sleeve-meta::before {
-  content: attr(data-label) " · ";
-  font-size: 12px;
-  color: #222;
 }
 html.mac-list #win .sleeve-card.is-air { background: #000; color: #fff; }
 html.mac-list #win .sleeve-card.is-air .sleeve-title a,
@@ -1001,9 +1019,6 @@ html.mac-list #win .sleeve-card.is-air .sleeve-meta span,
 html.mac-list #win .sleeve-card.is-air .sleeve-meta::before {
   background: transparent;
   color: #fff;
-}
-html.mac-list #win .sleeve-card.is-air .sleeve-meta::before {
-  content: "On air · " attr(data-label) " · ";
 }
 
 /* Lists ----------------------------------------------------------------- */
@@ -2035,9 +2050,11 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     -webkit-line-clamp: 3;
   }
   html.mac body.home #win .sleeve-genre {
+    align-self: center;
+    margin-top: 5px;
+    max-width: 100%;
     font-size: 12px;
-    padding: 3px 7px 2px;
-    max-width: calc(100% - 14px);
+    padding: 1px 8px 0;
   }
   html.mac body.home #win .sleeve-by {
     font-size: 12px;
@@ -3625,35 +3642,40 @@ html.mac .home-filters[hidden] { display: none !important; }
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* The sticker would cover type on these small sleeves. The genre
-     sits under the art, and the play key stays in the cover's corner. */
+  /* The play key stays in the cover's corner. Genre is its own well under the name. */
   html.mac body.home #win .sleeve-face { display: grid; }
   html.mac body.home #win .sleeve-art,
   html.mac body.home #win .sleeve-key { grid-area: 1 / 1; }
   html.mac body.home #win .sleeve-genre {
-    display: inline-block;
+    display: inline-flex;
     position: static;
-    grid-area: 2 / 1;
+    order: 2;
+    grid-area: auto;
     justify-self: center;
-    align-self: start;
-    width: auto;
+    align-self: center;
+    width: max-content;
     max-width: calc(100% - 8px);
-    margin: 4px 0 0;
+    height: auto;
+    margin: 5px auto 0;
     top: auto;
     left: auto;
-    padding: 1px 6px 0;
-    background: #000;
-    color: #fff;
-    border: 0;
-    box-shadow: none;
+    padding: 1px 8px 0;
+    background: #fff;
+    color: #000;
+    border: 2px solid;
+    border-color: #808080 #fff #fff #808080;
+    border-radius: 3px;
+    box-shadow: inset 1px 1px 0 #000, 0 0 0 1px #000;
     font-family: var(--ui);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 400;
     letter-spacing: 0;
-    line-height: 1.35;
+    line-height: 1.2;
     text-transform: none;
     text-align: center;
     white-space: normal;
+    clip: auto;
+    clip-path: none;
   }
   html.mac body.home #win .sleeve-card.is-air .sleeve-title a {
     background: #000;
@@ -3897,6 +3919,12 @@ html.mac .home-filters[hidden] { display: none !important; }
   html.mac body.home #win .sleeve-face,
   html.mac body.home #win .sleeve-foot { width: 100%; }
   html.mac body.home #win .sleeve-by { display: none; }
+  html.mac body.home #win .sleeve-genre {
+    margin-top: 2px;
+    min-height: 16px;
+    padding: 0 5px;
+    font-size: 10px;
+  }
 }
 @media (max-width: 860px) and (hover: none) {
   html.mac body.home #win .sleeve-card:hover:not(.is-air) .sleeve-title a {
@@ -3976,9 +4004,9 @@ html.mac body.about #win .about-words .about-fine {
 }
 
 /* Desktop home — each release is a platinum Launcher button.
-   Square sleeve in a gray mat, Chicago name, Geneva spec line,
-   beveled Play and price. The window can be resized, so the count
-   of columns follows the document, not the screen. */
+   Square sleeve in a gray mat, Chicago name, Geneva artist,
+   a sunken genre well, and a beveled price. The window can be
+   resized, so the count of columns follows the document, not the screen. */
 @media (min-width: 861px) {
   html.mac:not(.mac-list) body.home #win .sec.sec--list {
     container-type: inline-size;
@@ -4047,20 +4075,15 @@ html.mac body.about #win .about-words .about-fine {
     outline: none;
     box-shadow: none;
   }
-  /* Genre stays available to assistive tech. On screen it sits in the spec line. */
+  /* Genre well sits on the left of the caption row. The price stays raised on the right. */
   html.mac:not(.mac-list) body.home #win .sleeve-genre {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-    box-shadow: none;
-    background: none;
+    grid-column: 1;
+    grid-row: 4;
+    justify-self: start;
+    align-self: center;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
   }
   html.mac:not(.mac-list) body.home #win .sleeve-key {
     width: 26px;
@@ -4097,15 +4120,19 @@ html.mac body.about #win .about-words .about-fine {
   }
   html.mac:not(.mac-list) body.home #win .sleeve-copy {
     flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(6px, 1fr) auto;
+    align-items: start;
     text-align: center;
-    gap: 1px;
+    column-gap: 8px;
+    row-gap: 1px;
     min-width: 0;
     padding: 7px 2px 0;
   }
   html.mac:not(.mac-list) body.home #win .sleeve-title {
+    grid-column: 1 / -1;
+    grid-row: 1;
     margin: 0;
     overflow: hidden;
     text-align: center;
@@ -4137,6 +4164,8 @@ html.mac body.about #win .about-words .about-fine {
     text-decoration: none;
   }
   html.mac:not(.mac-list) body.home #win .sleeve-by {
+    grid-column: 1 / -1;
+    grid-row: 2;
     width: 100%;
     margin: 0;
     overflow: hidden;
@@ -4151,51 +4180,19 @@ html.mac body.about #win .about-words .about-fine {
     color: #222;
   }
   html.mac:not(.mac-list) body.home #win .sleeve-foot {
+    grid-column: 2;
+    grid-row: 4;
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 8px;
-    width: 100%;
-    min-width: 0;
-    margin-top: auto;
-    padding-top: 6px;
-    border-top: 1px solid #8a8a8a;
-    box-shadow: inset 0 1px 0 #fff;
-  }
-  html.mac:not(.mac-list) body.home #win .sleeve-meta {
+    width: auto;
     min-width: 0;
     margin: 0;
-    overflow: hidden;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-family: var(--body);
-    font-size: 11px;
-    line-height: 1.3;
-    letter-spacing: 0;
-    text-transform: none;
-    color: #333;
-  }
-  html.mac:not(.mac-list) body.home #win .sleeve-meta::before {
-    content: attr(data-label) " · ";
-    margin: 0;
-    font-family: var(--body);
-    font-size: 11px;
-    letter-spacing: 0;
-    text-transform: none;
-    color: #222;
-  }
-  html.mac:not(.mac-list) body.home #win .sleeve-card.is-air .sleeve-meta::before {
-    content: "On air · ";
-    color: #000;
-  }
-  html.mac:not(.mac-list) body.home #win .sleeve-meta span {
-    font-family: var(--body);
-    font-size: 11px;
-    letter-spacing: 0;
-    text-transform: none;
-    color: #333;
+    padding: 0;
+    border-top: 0;
+    box-shadow: none;
   }
   html.mac:not(.mac-list) body.home #win .sleeve-offer {
     display: inline-flex;
