@@ -73,17 +73,28 @@ function verifyStripeSignature(payload, header, secret, toleranceSec = 300) {
   return ok ? JSON.parse(payload) : null;
 }
 
+/**
+ * Signature checks need the exact bytes Stripe sent. Vercel's Node helpers
+ * buffer the body, replay it through req.on("data"/"end"), and expose a parsed
+ * object on req.body, so read the stream before touching req.body.
+ */
+function readStream(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on("data", (chunk) =>
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+    );
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
+}
+
 async function readRawBody(req) {
+  const raw = await readStream(req);
+  if (raw.length) return raw.toString("utf8");
   if (typeof req.body === "string") return req.body;
   if (Buffer.isBuffer(req.body)) return req.body.toString("utf8");
-  if (req.body && typeof req.body === "object") {
-    // Vercel may have parsed JSON — reconstruct is unsafe for sig verify.
-    // Prefer disabling body parsing via vercel.json / config when possible.
-    return JSON.stringify(req.body);
-  }
-  const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
-  return Buffer.concat(chunks).toString("utf8");
+  return "";
 }
 
 function sessionEmail(session) {
