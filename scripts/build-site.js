@@ -20,6 +20,7 @@ const tapes = require("./site/pages/tapes");
 const videos = require("./site/pages/videos");
 const { shopIndex, productPage } = require("./site/pages/shop");
 const misc = require("./site/pages/misc");
+const ccrom = require("./site/pages/ccrom");
 
 const data = {
   catalog: L.readJSON("data/catalog.json"),
@@ -65,6 +66,7 @@ out("cart.html", misc.cart());
 out("account.html", misc.account());
 out("thank-you.html", misc.thankYou(data));
 out("planet.html", misc.planet());
+out("cc-rom.html", ccrom());
 out("404.html", misc.notFound(data));
 
 /* Sitemap ---------------------------------------------------------------- */
