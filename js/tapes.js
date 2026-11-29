@@ -127,6 +127,7 @@
   //      and mean nothing by it). A mix that matches nothing shows no tags rather than a guess.
   // To tag a series by hand, add a rule: [/title regex/i, ["Tag", "Tag"]].
   var scTags = {};
+  var sourceTapes = [];
 
   var GENRE_RULES = [
     [/jungle/i, ["Jungle"]],
@@ -144,6 +145,13 @@
     [/\bdub\b/i, ["Dub"]],
     [/\blo[\s-]*fi\b/i, ["Lo-fi"]],
   ];
+
+  // "h o u s e" is still the word house. Letters spaced out one by one collapse before the rules run.
+  function plainTitle(title) {
+    return String(title || "").replace(/(^|[^a-z])([a-z](?:\s+[a-z]){2,})(?![a-z])/gi, function (_, lead, word) {
+      return lead + word.replace(/\s+/g, "");
+    });
+  }
 
   function slugGenre(name) {
     return String(name || "")
@@ -175,6 +183,20 @@
     if (more) more.setAttribute("href", "/tapes" + (tapeGenre ? "?mix=" + encodeURIComponent(tapeGenre) : ""));
   }
 
+  // Another volume of the same mix may be the one SoundCloud actually tagged.
+  function tagsFor(t) {
+    if (!t) return null;
+    if (scTags[t.id]) return scTags[t.id];
+    if (t.genres || t.genre) return t.genres || t.genre;
+    for (var i = 0; i < sourceTapes.length; i++) {
+      var other = sourceTapes[i];
+      if (!other || other.id === t.id || !sameMix(other, t)) continue;
+      if (scTags[other.id]) return scTags[other.id];
+      if (other.genres || other.genre) return other.genres || other.genre;
+    }
+    return null;
+  }
+
   function genresOf(t) {
     var out = [];
     function add(g) {
@@ -185,11 +207,11 @@
       }
       out.push(s);
     }
-    var given = (t && scTags[t.id]) || (t && (t.genres || t.genre));
+    var given = tagsFor(t);
     if (given) {
       (Array.isArray(given) ? given : String(given).split(/[,|]/)).forEach(add);
     } else {
-      var title = String((t && t.title) || "");
+      var title = plainTitle(t && t.title);
       GENRE_RULES.forEach(function (rule) {
         if (rule[0].test(title)) rule[1].forEach(add);
       });
@@ -213,8 +235,8 @@
   ];
 
   function filterGenresOf(t) {
-    var hay = genresOf(t).concat([t && t.title, t && t.dek]).join(" ");
-    var given = (t && scTags[t.id]) || (t && (t.genres || t.genre));
+    var hay = genresOf(t).concat([plainTitle(t && t.title), t && t.dek]).join(" ");
+    var given = tagsFor(t);
     if (given) hay += " " + (Array.isArray(given) ? given.join(" ") : String(given));
     var out = [];
     FILTER_GENRES.forEach(function (pair) {
@@ -291,11 +313,15 @@
       "</span>" +
       (t.runtime ? "<span>" + esc(t.runtime) + "</span>" : "") +
       (t.year ? "<span>" + esc(t.year) + "</span>" : "") +
-      genres
-        .map(function (g) {
-          return "<span>" + esc(g) + "</span>";
-        })
-        .join("") +
+      (genres.length
+        ? '<span class="tape-genres">' +
+          genres
+            .map(function (g) {
+              return "<span>" + esc(g) + "</span>";
+            })
+            .join("") +
+          "</span>"
+        : "") +
       "</p></article>"
     );
   }
@@ -379,7 +405,7 @@
     for (var i = 0; i < NIGHT_RULES.length; i++) {
       if (NIGHT_RULES[i].test(hay)) return "night";
     }
-    var given = (t && scTags[t.id]) || (t && (t.genres || t.genre));
+    var given = tagsFor(t);
     if (given) {
       var list = Array.isArray(given) ? given : String(given).split(/[,|]/);
       if (NIGHT_GENRE.test(list.join(" "))) return "night";
@@ -528,6 +554,7 @@
   }
 
   function paint(tapes) {
+    sourceTapes = tapes || [];
     mixes = onePerMix(tapes);
     ensureFilterBind();
     renderGenreBar();

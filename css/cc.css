@@ -94,7 +94,8 @@ hr { border: 0; border-top: 1px solid var(--line); }
 .row-meta > span:has(+ span)::after,
 .zine-slug > span:has(+ span)::after,
 .sec-kicker > span:has(+ span)::after,
-.tape-spec > span:has(+ span)::after { content: "·"; margin: 0 .7em; color: var(--ink-3); }
+.tape-spec > span:has(+ span)::after,
+.tape-genres > span:has(+ span)::after { content: "·"; margin: 0 .7em; color: var(--ink-3); }
 .mono.zine-stars-pin-count > span:has(+ span)::after { content: none; margin: 0; }
 .display, .lead-title, .page-title, .row-artist, .zine-headline, .lead-artist, .lead-title a {
   font-family: var(--sans);
@@ -699,6 +700,7 @@ body.nav-open { overflow: hidden; }
 .mix-card:has(.is-live) .tape-spec::before { content: "ON AIR"; color: var(--signal); margin-right: 12px; letter-spacing: .1em; }
 .mix-eq { display: none; }
 .tape-spec { display: flex; flex-wrap: wrap; margin-bottom: 12px; }
+.tape-genres { display: contents; }
 .tape-spec span { white-space: nowrap; }
 .mix-card:has(.is-live) .tape-spec::before { white-space: nowrap; }
 .tape-spec > span { white-space: nowrap; }
