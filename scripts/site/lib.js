@@ -264,6 +264,8 @@ function navHtml(current) {
       <div class="menu menu--special">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Special</button>
         <div class="menu-list" role="menu">
+          ${menuItem("/cc-rom", "CC-ROM…", current)}
+          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up</button>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
@@ -299,6 +301,7 @@ function drawerHtml(current) {
     <a href="/account"${onPath(current, "/account") ? ' aria-current="page"' : ""}>Account</a>
     <a href="/about"${onPath(current, "/about") ? ' aria-current="page"' : ""}>About</a>
     <a href="/planet"${onPath(current, "/planet") ? ' aria-current="page"' : ""}>Planet MP3</a>
+    <a href="/cc-rom"${onPath(current, "/cc-rom") ? ' aria-current="page"' : ""}>CC-ROM</a>
     <a href="/shipping"${onPath(current, "/shipping") ? ' aria-current="page"' : ""}>Shipping &amp; Returns</a>
     <a href="/contact"${onPath(current, "/contact") ? ' aria-current="page"' : ""}>Contact</a>
   </div>

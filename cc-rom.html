@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" class="mac">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>CC-ROM — Club Copy</title>
+  <meta name="description" content="CC-ROM is a Club Copy desk accessory. A 1996 Macintosh game, with the catalogue shuffled underneath."/>
+  <meta name="theme-color" content="#808080"/>
+  <meta name="color-scheme" content="light"/>
+  <link rel="canonical" href="https://www.clubcopy.ca/cc-rom"/>
+  
+  <meta property="og:site_name" content="Club Copy"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="CC-ROM"/>
+  <meta property="og:description" content="CC-ROM is a Club Copy desk accessory. A 1996 Macintosh game, with the catalogue shuffled underneath."/>
+  <meta property="og:url" content="https://www.clubcopy.ca/cc-rom"/>
+  <meta property="og:image" content="https://www.clubcopy.ca/pitch-black-cover.webp"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" href="/apple-touch-icon.png"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Silom&display=swap" rel="stylesheet"/>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("cc.theme");
+        if (t !== "day" && t !== "night") t = "night";
+        document.documentElement.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", t === "day" ? "#c6c6c6" : "#808080");
+        var s = document.querySelector('meta[name="color-scheme"]');
+        if (s) s.setAttribute("content", "light");
+        if (localStorage.getItem("cc.macView") === "list") document.documentElement.classList.add("mac-list");
+        var w = JSON.parse(sessionStorage.getItem("cc.macWin2") || "null");
+        if (w && typeof w === "object") {
+          if (w.shut) document.documentElement.classList.add("mac-shut");
+          if (w.zoomed) document.documentElement.classList.add("mac-zoomed");
+          if (w.shaded) document.documentElement.classList.add("mac-shaded");
+          if (!w.zoomed && !w.shut && isFinite(w.left) && isFinite(w.top) && isFinite(w.width) && isFinite(w.height)) {
+            var L = Math.max(-40, Math.min(1600, w.left));
+            var T = Math.max(24, Math.min(1200, w.top));
+            var W = Math.max(280, Math.min(1600, w.width));
+            var H = Math.max(160, Math.min(1400, w.height));
+            var root = document.documentElement;
+            root.style.setProperty("--win-l", L + "px");
+            root.style.setProperty("--win-t", T + "px");
+            root.style.setProperty("--win-w", W + "px");
+            root.style.setProperty("--win-h", H + "px");
+            root.classList.add("mac-placed");
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/cc.css?v=cc59"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc59"/>
+  <link rel="stylesheet" href="/css/cc-rom.css?v=1"/>
+  
+  
+</head>
+<body class="cc cc-rom">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo" aria-label="Club Copy home"><img src="/club-copy-nav-ink.webp" alt="Club Copy" width="901" height="418"/></a>
+    <nav class="nav-links" aria-label="Menu bar">
+      <div class="menu menu--app">
+        <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
+        <div class="menu-list" role="menu">
+          <a role="menuitem" href="/">Home</a>
+          <a role="menuitem" href="/about">About This Label</a>
+          <a role="menuitem" href="/planet">Planet MP3</a>
+          <div class="menu-rule" role="separator"></div>
+          <a role="menuitem" href="/account">Account</a>
+          <a role="menuitem" href="/join">Record Club</a>
+          <a role="menuitem" href="/shipping">Shipping &amp; Returns</a>
+          <div class="menu-rule" role="separator"></div>
+          <a role="menuitem" href="/contact">Contact</a>
+        </div>
+      </div>
+      <div class="menu menu--file">
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">File</button>
+        <div class="menu-list" role="menu">
+          <a role="menuitem" href="/library">Library</a>
+          <a role="menuitem" href="/artists">Artists</a>
+          <a role="menuitem" href="/tapes">Mixtapes</a>
+          <a role="menuitem" href="/videos">Videos</a>
+          <a role="menuitem" href="/news">Zine</a>
+          <a role="menuitem" href="/merch">Shop</a>
+          <a role="menuitem" href="/join">Join</a>
+          <a role="menuitem" href="/contact">Contact</a>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="close">Close</button>
+        </div>
+      </div>
+      <div class="menu menu--edit">
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Edit</button>
+        <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-mac="undo" disabled>Undo</button>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="cut" disabled>Cut</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="copy">Copy</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="paste" disabled>Paste</button>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="select-all">Select All</button>
+        </div>
+      </div>
+      <div class="menu menu--view">
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">View</button>
+        <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="icon">by Icon</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="list">by List</button>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
+          <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="night">Night</button>
+        </div>
+      </div>
+      <div class="menu menu--special">
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Special</button>
+        <div class="menu-list" role="menu">
+          <a role="menuitem" href="/cc-rom" aria-current="page">CC-ROM…</a>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up</button>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="shutdown">Shut Down</button>
+        </div>
+      </div>
+    </nav>
+    <div class="nav-end">
+      <a href="/account" class="nav-account" id="navAccount">Account</a>
+      <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
+      <button class="nav-ham" id="navHam" aria-label="Club Copy menu" aria-expanded="false"><span></span><span></span></button>
+      <div class="sky" id="sky" role="region" aria-label="Cumberland weather and Long Beach surf">
+  <p class="sky-live">
+    <a class="sky-home" href="/">clubcopy.ca</a>
+    <span>Cumberland</span>
+    <time data-sky-time>··:·· PT</time>
+    <span data-sky-wx hidden>··</span>
+    <span class="sky-surf" data-sky-surf hidden><span data-sky-surf-now></span><span class="sky-surf-cast" data-sky-surf-cast></span></span>
+  </p>
+  <button type="button" class="sky-theme" id="themeToggle" aria-pressed="true" aria-label="Switch colour mode">
+    <span class="sky-knob" aria-hidden="true"></span>
+    <span class="sky-theme-lab" aria-hidden="true"><span class="sky-lab-day">Day</span><span class="sky-lab-night">Night</span></span>
+  </button>
+</div>
+    </div>
+  </div>
+</header>
+<div class="nav-drawer" id="navDrawer" aria-hidden="true">
+  <p class="drawer-now" id="drawerNow" hidden></p>
+  <div class="drawer-icons" aria-label="Shop">
+    <a class="drawer-icon" href="/library"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="drawer-name">Library</span></a><a class="drawer-icon" href="/artists"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="drawer-name">Artists</span></a><a class="drawer-icon" href="/tapes"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="drawer-name">Mixtapes</span></a><a class="drawer-icon" href="/news"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="drawer-name">Zine</span></a><a class="drawer-icon" href="/merch"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Shop</span></a><a class="drawer-icon" href="/contact"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Contact</span></a>
+  </div>
+  <div class="drawer-list" role="navigation" aria-label="More">
+    <a href="/">Home</a>
+    <a href="/join">Record Club</a>
+    <a href="/videos">Videos</a>
+    <a href="/account">Account</a>
+    <a href="/about">About</a>
+    <a href="/planet">Planet MP3</a>
+    <a href="/cc-rom" aria-current="page">CC-ROM</a>
+    <a href="/shipping">Shipping &amp; Returns</a>
+    <a href="/contact">Contact</a>
+  </div>
+  <div class="drawer-controls">
+    <p class="drawer-controls-label">Appearance</p>
+    <div class="drawer-theme" role="group" aria-label="Colour mode">
+      <button type="button" class="drawer-theme-btn" data-mac="theme" data-theme="day">Day</button>
+      <button type="button" class="drawer-theme-btn is-checked" data-mac="theme" data-theme="night">Night</button>
+    </div>
+    <p class="drawer-wx mono" data-drawer-wx>Cumberland</p>
+  </div>
+</div>
+<nav class="desk-icons" id="deskIcons" aria-label="Desktop"><button type="button" class="desk-icon desk-icon--app" id="deskApp"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.4"/><rect x="6" y="6" width="20" height="13" fill="#b7ddd4"/><path d="M11 27h10M16 23v4" stroke="#000" stroke-width="1.5" fill="none"/></svg></span><span class="desk-name">Club Copy</span></button><a class="desk-icon" href="/library"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="desk-name">Library</span></a><a class="desk-icon" href="/artists"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="desk-name">Artists</span></a><a class="desk-icon" href="/tapes"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="desk-name">Mixtapes</span></a><a class="desk-icon" href="/news"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="desk-name">Zine</span></a><a class="desk-icon" href="/merch"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Shop</span></a><a class="desk-icon" href="/contact"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Contact</span></a></nav>
+<div class="win" id="win">
+  <div class="win-bar" id="winBar">
+    <div class="win-boxes">
+      <button type="button" class="win-box win-close" id="winClose" aria-label="Close"></button>
+      <button type="button" class="win-box win-shade" id="winShade" aria-label="Collapse"></button>
+      <button type="button" class="win-box win-zoom" id="winZoom" aria-label="Zoom"></button>
+    </div>
+    <div class="win-title" id="winTitle"><span>CC-ROM</span></div>
+  </div>
+  <div class="win-body" id="winBody">
+    <main id="main">
+
+<div class="crom" id="crom">
+  <div class="crom-hud" aria-label="Score">
+    <span class="crom-hud-score"><span class="crom-hud-lab">Score</span> <b id="cromScore">0</b></span>
+    <span class="crom-hud-wave" id="cromWave">Wave 1</span>
+    <span class="crom-lives" id="cromLives" aria-label="3 lives"><span class="crom-hud-lab">Lives</span><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="crom-hud-best" id="cromBest">Best 0</span>
+    <span class="crom-hud-era">1996 / 2026</span>
+  </div>
+  <div class="crom-screen">
+    <canvas id="cromCanvas" width="960" height="540">CC-ROM. Catch the records. Avoid bombs, sad Macs, and out-of-memory windows.</canvas>
+    <div class="crom-scan" aria-hidden="true"></div>
+    <div class="crom-alert" id="cromAlert" role="dialog" aria-modal="true" aria-labelledby="cromAlertTitle">
+      <div class="crom-alert-row">
+        <div class="crom-alert-icon" id="cromAlertIcon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#111"/><circle cx="24" cy="24" r="5" fill="#ddd"/><path d="M16 14a16 16 0 0 1 18 6" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg>
+        </div>
+        <div class="crom-alert-copy">
+          <p class="crom-alert-kicker" id="cromAlertKicker">Desk accessory</p>
+          <h1 id="cromAlertTitle">CC-ROM</h1>
+          <p id="cromAlertBody">You are the disc. Catch the records before the desktop gives out. Bombs, sad Macs, and out-of-memory windows cost a life.</p>
+          <p class="crom-alert-note" id="cromAlertNote">The catalogue plays underneath, shuffled into a new order every time. Pointer or arrow keys. Space pauses the game. The record keeps going.</p>
+          <p class="crom-alert-score" id="cromAlertScore" hidden></p>
+        </div>
+      </div>
+      <div class="crom-alert-actions">
+        <a class="crom-btn" id="cromAlertAlt" href="/library" hidden>Library</a>
+        <button type="button" class="crom-btn crom-btn-default" id="cromAlertGo">Play</button>
+      </div>
+    </div>
+  </div>
+  <section class="crom-cd" aria-label="CD Audio Player">
+    <div class="crom-sleeve" aria-hidden="true">
+      <img id="cromArt" alt="" width="72" height="72"/>
+      <span class="crom-hole"></span>
+    </div>
+    <div class="crom-lcd">
+      <p class="crom-lcd-top">
+        <span id="cromLcdCat">SHUF</span>
+        <span id="cromLcdTime">–:––</span>
+        <span class="crom-led is-on" id="cromLed">RANDOM</span>
+      </p>
+      <a class="crom-lcd-title" id="cromLcdTitle" href="/library">Press play</a>
+      <p class="crom-lcd-by" id="cromLcdBy">Club Copy · the catalogue, shuffled</p>
+    </div>
+    <div class="crom-transport">
+      <button type="button" id="cromPrev" aria-label="Previous track"><span aria-hidden="true">|◀</span></button>
+      <button type="button" class="crom-play" id="cromMusic" aria-label="Play music" aria-pressed="false"><span aria-hidden="true">▶</span></button>
+      <button type="button" id="cromNext" aria-label="Next track"><span aria-hidden="true">▶|</span></button>
+      <button type="button" class="is-on" id="cromShuffle" aria-pressed="true" aria-label="Shuffle the catalogue again">SHUF</button>
+      <label class="crom-vol">VOL <input id="cromVol" type="range" min="0" max="100" value="80" aria-label="Volume"/></label>
+    </div>
+  </section>
+</div>
+<noscript><p class="page-lede">CC-ROM needs JavaScript. The records are in the <a href="/library">library</a>.</p></noscript>
+    </main>
+    <footer class="footer">
+  <div class="footer-row footer-row--mark">
+    <a class="footer-wordmark" href="/">Club Copy</a>
+    <p class="footer-fact mono"><span>Independent record label</span><span>British Columbia, Canada</span><span>© 2024 — 2026</span></p>
+  </div>
+  <div class="footer-row">
+    <p class="footer-label">Contact</p>
+    <p class="footer-fact"><a href="mailto:charlie@clubcopy.ca">charlie@clubcopy.ca</a> · Press, bookings, demos: <a href="/contact">contact</a></p>
+  </div>
+  <div class="footer-row">
+    <p class="footer-label">Orders</p>
+    <p class="footer-fact">Ships to Canada and the United States · <a href="/shipping">Shipping &amp; returns</a> · Streaming on site via Bandcamp, files after checkout</p>
+  </div>
+  <div class="footer-row">
+    <p class="footer-label">Published by</p>
+    <p class="footer-fact"><a href="/about">Copy House Publishing</a> · <a href="/about">About the label</a></p>
+  </div>
+  <div class="footer-row">
+    <p class="footer-label">Newsletter</p>
+    <div class="footer-news">
+      <form class="footer-form" action="https://formspree.io/f/xqpprzjk" method="POST">
+        <label class="sr-only" for="footerEmail">Email</label>
+        <input type="email" id="footerEmail" name="email" placeholder="Email address" required autocomplete="email"/>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only"/>
+        <button type="submit">Subscribe</button>
+      </form>
+      <p class="footer-fact">Release alerts and first listens. No noise.</p>
+    </div>
+  </div>
+  <div class="footer-row footer-row--end">
+    <p class="footer-label">Pages</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/library">Library</a>
+      <a href="/artists">Artists</a>
+      <a href="/tapes">Mixtapes</a>
+      <a href="/videos">Videos</a>
+      <a href="/news">Zine</a>
+      <a href="/merch">Shop</a>
+      <a href="/join">Record Club</a>
+      <a href="/about">About</a>
+      <a href="/planet">Planet MP3</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+  </div>
+  <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
+</div>
+<script src="/js/site.js?v=cc58"></script>
+<script src="/js/cart.js?v=cc58"></script>
+<script src="/js/member.js?v=cc58"></script>
+<script src="/js/player.js?v=cc58"></script>
+<script src="/js/cc-rom.js?v=cc58"></script>
+
+</body>
+</html>
