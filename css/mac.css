@@ -1339,28 +1339,166 @@ html.mac #win .join-level[aria-checked="true"] .join-level-dot::after {
   background: #fff;
   border-radius: 50%;
 }
+/* Footer: a Get Info sheet. Pinstripe band, etched group boxes, control strip. */
 html.mac #win .footer {
-  display: block;
-  background: #ddd;
+  --foot-bg: #ddd;
+  --foot-pad: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 22px 14px;
+  align-items: stretch;
+  background: var(--foot-bg);
   color: #000;
-  border-top: 1px solid #808080;
-  padding: 12px 14px 18px;
+  border-top: 1px solid #000;
+  box-shadow: inset 0 1px 0 #fff;
+  padding: 0 var(--foot-pad) 18px;
   font-size: 12px;
 }
 html.mac #win .footer-row,
-html.mac #win .footer-row--mark,
 html.mac #win .footer-row--end {
+  position: relative;
   display: block;
-  border: 0;
-  padding: 0;
-  margin: 0 0 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 12px 12px;
+  border: 1px solid #808080;
+  border-radius: 3px;
+  box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #fff;
 }
-html.mac #win .footer-label { font-family: var(--ui); letter-spacing: 0; text-transform: none; color: #000; margin: 0 0 2px; }
-html.mac #win .footer-fact,
-html.mac #win .footer-row--mark .footer-fact { color: #000; max-width: none; margin: 0; justify-content: flex-start; }
-html.mac #win .footer-links { font-family: var(--ui); letter-spacing: 0; text-transform: none; gap: 4px 12px; }
-html.mac #win .footer-form { border: 0; max-width: 360px; gap: 6px; background: transparent; }
-html.mac #win .footer-form input { width: auto; flex: 1; }
+html.mac #win .footer-row--end { grid-column: 1 / -1; padding: 18px 12px 12px; }
+html.mac #win .footer-label {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  margin: 0;
+  padding: 0 5px;
+  background: var(--foot-bg);
+  font-family: var(--ui);
+  font-size: 12px;
+  line-height: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #000;
+}
+html.mac #win .footer-fact { color: #1a1a1a; max-width: none; margin: 0; font-size: 13px; line-height: 1.5; }
+
+html.mac #win .footer-row--mark {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 calc(var(--foot-pad) * -1);
+  padding: 8px var(--foot-pad);
+  border: 0;
+  border-bottom: 1px solid #000;
+  border-radius: 0;
+  background: repeating-linear-gradient(to bottom, #b9b9b9 0 1px, #e8e8e8 1px 3px);
+  box-shadow: inset 0 -2px 0 #8eadd0;
+}
+html.mac #win .footer-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  background: var(--foot-bg);
+  border: 1px solid #000;
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 2px 2px 0 rgba(0, 0, 0, .18);
+  font-size: 18px;
+  line-height: 1.1;
+  color: #000;
+}
+html.mac #win .footer-wordmark::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d9e6f6, #2f5f9e 70%);
+  box-shadow: 0 0 6px rgba(47, 95, 158, .55);
+}
+html.mac #win .footer-wordmark:hover { text-decoration: none; background: #000; color: #fff; }
+html.mac #win .footer-row--mark .footer-fact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 0;
+  margin: 0;
+  padding: 3px 10px;
+  max-width: none;
+  background: #fff;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  box-shadow: inset 1px 1px 0 #000;
+  color: #000;
+}
+html.mac #win .footer-row--mark .footer-fact span { white-space: nowrap; }
+html.mac #win .footer-row--mark .footer-fact > span:has(+ span)::after { margin: 0 .6em; color: #808080; }
+
+html.mac #win .footer-news { display: grid; gap: 8px; }
+html.mac #win .footer-form {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: none;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+}
+html.mac #win .footer-form input { width: auto; min-width: 0; flex: 1; min-height: 26px; }
+html.mac #win .footer-form button {
+  flex: none;
+  min-height: 24px;
+  padding: 2px 14px;
+  border-radius: 5px;
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 0 0 0 1px #000, 0 0 0 3px var(--foot-bg), 0 0 0 5px #000;
+  margin: 0 5px;
+}
+html.mac #win .footer-form button:hover { background: #000; color: #fff; border-color: #000; }
+html.mac #win .footer-form button:active { border-color: #404040 #fff #fff #404040; box-shadow: inset 1px 1px 0 #808080, 0 0 0 1px #000, 0 0 0 3px var(--foot-bg), 0 0 0 5px #000; }
+
+html.mac #win .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  background: #808080;
+  border: 1px solid #000;
+  border-radius: 3px;
+  overflow: hidden;
+  font-family: var(--ui);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html.mac #win .footer-links a {
+  flex: 1 1 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 8px;
+  background: linear-gradient(#ececec, #d6d6d6);
+  box-shadow: inset 1px 1px 0 #fff;
+  color: #000;
+  text-align: center;
+  white-space: nowrap;
+}
+html.mac #win .footer-links a:hover,
+html.mac #win .footer-links a:focus-visible { background: #000; color: #fff; text-decoration: none; box-shadow: none; }
+html.mac #win .footer-links a[aria-current="page"] { background: #2f5f9e; color: #fff; box-shadow: inset 1px 1px 0 #8eadd0; }
+
+@media (max-width: 1100px) {
+  html.mac #win .footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  html.mac #win .footer { --foot-pad: 12px; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 16px; }
+  html.mac #win .footer-row--mark { flex-direction: column; align-items: stretch; }
+  html.mac #win .footer-wordmark { align-self: flex-start; }
+  html.mac #win .footer-row--mark .footer-fact { flex-direction: column; padding: 5px 10px; }
+  html.mac #win .footer-row--mark .footer-fact > span:has(+ span)::after { content: none; }
+  html.mac #win .footer-links a { flex-basis: calc(50% - 1px); }
+  html.mac #win .footer-links a { min-height: 40px; }
+}
 html.mac #win .fact-row,
 html.mac #win .mix-card,
 html.mac #win .cart-line,
@@ -2209,20 +2347,8 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   }
 
   html.mac body.home #win .footer {
-    padding: 24px 14px calc(28px + env(safe-area-inset-bottom, 0px));
-  }
-  html.mac body.home #win .footer-wordmark {
-    font-family: var(--ui);
-    font-size: 28px;
-    line-height: 1;
-    letter-spacing: 0;
-  }
-  html.mac body.home #win .footer-links {
-    gap: 8px 12px;
-  }
-  html.mac body.home #win .footer-fact {
-    font-size: 13px;
-    line-height: 1.45;
+    --foot-pad: 14px;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   }
 }
 @keyframes cc-home-rise {
@@ -2247,6 +2373,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     padding-left: 12px;
     padding-right: 12px;
   }
+  html.mac body.home #win .footer { --foot-pad: 12px; }
   html.mac body.home #win .release-grid,
   html.mac body.home #win .tapes-grid,
   html.mac body.home #win .sec--tapes .tapes-grid {
@@ -3786,9 +3913,8 @@ html.mac .home-filters[hidden] { display: none !important; }
     background: transparent;
   }
   html.mac body.home #win .footer {
-    padding: 22px 12px calc(24px + env(safe-area-inset-bottom, 0px));
-    background: transparent;
-    border-top-color: #9a9a9a;
+    --foot-pad: 12px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
 
   /* Release rows and the library, sized for a thumb. */
@@ -3940,6 +4066,7 @@ html.mac .home-filters[hidden] { display: none !important; }
     padding-left: 10px;
     padding-right: 10px;
   }
+  html.mac body.home #win .footer { --foot-pad: 10px; }
   html.mac body.home #win .home-sec-title { font-size: 16px; }
   html.mac #win,
   html.mac-zoomed #win,
