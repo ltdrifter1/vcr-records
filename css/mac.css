@@ -1692,7 +1692,7 @@ html.mac #win .tapes-grid .tape-spec {
   text-align: center;
 }
 html.mac #win .tapes-grid .tape-spec,
-html.mac #win .tapes-grid .tape-spec > span {
+html.mac #win .tapes-grid .tape-spec span {
   font-family: var(--body);
   font-size: 11px;
   letter-spacing: 0;
@@ -2135,12 +2135,13 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   }
   html.mac body.home #win .tapes-grid .tape-spec {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: baseline;
     gap: 0;
     max-width: 100%;
     margin: 0;
-    overflow: hidden;
+    overflow: visible;
     font-size: 11px;
     line-height: 1.3;
     color: #333;
@@ -2150,13 +2151,34 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     font-size: inherit;
     white-space: nowrap !important;
   }
-  /* Keep artist · runtime · year. Drop genre tags so the line stays one beat. */
-  html.mac body.home #win .tapes-grid .tape-spec > span:nth-child(n + 4) {
-    display: none;
+  /* Artist · runtime · year stay on one line. Genre sits under them. */
+  html.mac body.home #win .tapes-grid .tape-spec > .tape-genres {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    margin-top: 4px;
+    white-space: normal !important;
   }
-  html.mac body.home #win .tapes-grid .tape-spec > span:nth-child(3)::after {
-    content: none !important;
-    margin: 0 !important;
+  html.mac body.home #win .tapes-grid .tape-genres > span {
+    padding: 1px 0 0;
+    background: #000;
+    color: #fff;
+    font-family: var(--ui);
+    font-size: 12px;
+    line-height: 1.45;
+    text-transform: none;
+  }
+  html.mac body.home #win .tapes-grid .tape-genres > span:first-child { padding-left: 7px; }
+  html.mac body.home #win .tapes-grid .tape-genres > span:last-child { padding-right: 7px; }
+  html.mac body.home #win .tapes-grid .tape-genres > span:has(+ span)::after {
+    color: #fff;
+    margin: 0 .4em;
+  }
+  html.mac body.home #win .tapes-grid .tape-spec > span:has(+ .tape-genres)::after {
+    content: none;
+    margin: 0;
   }
   html.mac body.home #win .tapes-grid .mix-art-play {
     width: 40px;
@@ -3528,8 +3550,39 @@ html.mac .home-filters[hidden] { display: none !important; }
     white-space: nowrap;
     border: 0;
   }
-  html.mac body.home #win .sleeve-genre,
-  html.mac body.home #win .sleeve-foot { display: none; }
+  /* Artwork stays clear. Genre is the line under the artist. */
+  html.mac body.home #win .sleeve-genre { display: none; }
+  html.mac body.home #win .sleeve-foot {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 0;
+  }
+  html.mac body.home #win .sleeve-title { order: 0; }
+  html.mac body.home #win .sleeve-by { order: 1; }
+  html.mac body.home #win .sleeve-foot { order: 2; }
+  html.mac body.home #win .sleeve-offer,
+  html.mac body.home #win .sleeve-meta > span { display: none; }
+  html.mac body.home #win .sleeve-meta { margin: 0; text-align: center; }
+  html.mac body.home #win .sleeve-meta[data-label]:not([data-label=""])::before {
+    content: attr(data-label);
+    display: inline-block;
+    padding: 1px 7px 0;
+    background: #000;
+    color: #fff;
+    font-family: var(--ui);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.45;
+    text-transform: none;
+  }
+  html.mac body.home #win .sleeve-card.is-air .sleeve-meta::before {
+    content: attr(data-label);
+    margin: 0;
+    color: #fff;
+  }
   html.mac body.home #win .sleeve-art {
     border-radius: 2px;
     box-shadow: 1px 1px 0 rgba(0, 0, 0, .18);
