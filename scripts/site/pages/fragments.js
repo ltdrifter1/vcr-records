@@ -35,12 +35,12 @@ function releaseRow(rel, opts) {
 </article>`;
 }
 
-/** Homepage sleeve: the cover is the record, the genre is the label. */
+/** Homepage sleeve: the cover is the record. Genre is a tile under the name. */
 function releaseCard(rel, opts) {
   opts = opts || {};
   const digital = rel.formats && rel.formats.digital;
   const extra = opts.extra ? ' data-extra="" hidden' : "";
-  const genre = rel.genre ? `<p class="sleeve-genre">${esc(rel.genre)}</p>` : "";
+  const genre = rel.genre ? `<p class="sleeve-genre" title="${attr(rel.genre)}">${esc(rel.genre)}</p>` : "";
   const buy = !digital || !digital.sku
     ? ""
     : freeDownload(rel)
@@ -49,14 +49,13 @@ function releaseCard(rel, opts) {
   return `<article class="sleeve-card" data-release="${attr(rel.id)}" data-artist-id="${attr(rel.artistId || "")}" data-genre="${attr(L.slugify(rel.genre))}"${extra}>
   <div class="sleeve-face">
     <a class="sleeve-art" href="${attr(rel.page)}" tabindex="-1" aria-hidden="true"><img src="${asset(rel.coverThumb || rel.cover)}" srcset="${asset(rel.coverThumb || rel.cover)} 480w, ${asset(rel.cover)} 1200w" sizes="${attr(opts.sizes || "(min-width: 1100px) 22vw, 46vw")}" alt="" width="1200" height="1200"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy"'}/></a>
-    ${genre}
     ${playKey(rel, { className: "sleeve-key" })}
   </div>
   <div class="sleeve-copy">
     <h3 class="sleeve-title"><a href="${attr(rel.page)}">${esc(L.dashTitle(rel.title))}</a></h3>
     ${opts.hideArtist ? "" : `<p class="sleeve-by row-artist">${esc(rel.artist)}</p>`}
+    ${genre}
     <div class="sleeve-foot">
-      <p class="mono sleeve-meta" data-label="${attr(rel.genre || "")}"><span>${esc(dateShort(rel.released))}</span></p>
       ${buy}
     </div>
   </div>
