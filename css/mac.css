@@ -1693,7 +1693,7 @@ html.mac #win .tapes-grid .tape-spec {
   text-align: center;
 }
 html.mac #win .tapes-grid .tape-spec,
-html.mac #win .tapes-grid .tape-spec > span {
+html.mac #win .tapes-grid .tape-spec span {
   font-family: var(--body);
   font-size: 11px;
   letter-spacing: 0;
@@ -2136,12 +2136,13 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   }
   html.mac body.home #win .tapes-grid .tape-spec {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: baseline;
     gap: 0;
     max-width: 100%;
     margin: 0;
-    overflow: hidden;
+    overflow: visible;
     font-size: 11px;
     line-height: 1.3;
     color: #333;
@@ -2151,13 +2152,34 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     font-size: inherit;
     white-space: nowrap !important;
   }
-  /* Keep artist · runtime · year. Drop genre tags so the line stays one beat. */
-  html.mac body.home #win .tapes-grid .tape-spec > span:nth-child(n + 4) {
-    display: none;
+  /* Artist · runtime · year stay on one line. Genre sits under them. */
+  html.mac body.home #win .tapes-grid .tape-spec > .tape-genres {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    margin-top: 4px;
+    white-space: normal !important;
   }
-  html.mac body.home #win .tapes-grid .tape-spec > span:nth-child(3)::after {
-    content: none !important;
-    margin: 0 !important;
+  html.mac body.home #win .tapes-grid .tape-genres > span {
+    padding: 1px 0 0;
+    background: #000;
+    color: #fff;
+    font-family: var(--ui);
+    font-size: 12px;
+    line-height: 1.45;
+    text-transform: none;
+  }
+  html.mac body.home #win .tapes-grid .tape-genres > span:first-child { padding-left: 7px; }
+  html.mac body.home #win .tapes-grid .tape-genres > span:last-child { padding-right: 7px; }
+  html.mac body.home #win .tapes-grid .tape-genres > span:has(+ span)::after {
+    color: #fff;
+    margin: 0 .4em;
+  }
+  html.mac body.home #win .tapes-grid .tape-spec > span:has(+ .tape-genres)::after {
+    content: none;
+    margin: 0;
   }
   html.mac body.home #win .tapes-grid .mix-art-play {
     width: 40px;
@@ -3510,12 +3532,12 @@ html.mac .home-filters[hidden] { display: none !important; }
     gap: 6px;
   }
   /* Four releases in the first screen. Finder icon view: a square
-     sleeve, a Chicago name, a Geneva artist. --quad-sleeve caps the
+     sleeve, a Chicago name, a Geneva artist, and the genre. --quad-sleeve caps the
      cover on a short phone so two rows clear the menu bar, the window
      chrome, this toolbar, and both captions. Taller phones keep the
      column width, so the next row can peek in. */
   html.mac body.home {
-    --quad-budget: 176px;
+    --quad-budget: 216px;
     --quad-sleeve: calc((100svh - var(--chrome-h) - env(safe-area-inset-bottom, 0px) - var(--quad-budget)) / 2);
   }
   html.mac body.home #win .home-sec-head {
@@ -3569,8 +3591,6 @@ html.mac .home-filters[hidden] { display: none !important; }
       3px 3px 0 #000,
       inset 0 1px 0 rgba(255, 255, 255, .45);
   }
-  /* Genre stickers sit on top of cover type. The name is under the icon. */
-  html.mac body.home #win .sleeve-genre { display: none; }
   /* Labels stay in the card flow. The price chip is pulled onto the cover. */
   html.mac body.home #win .sleeve-copy { display: contents; }
   html.mac body.home #win .sleeve-title {
@@ -3604,6 +3624,36 @@ html.mac .home-filters[hidden] { display: none !important; }
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* The sticker would cover type on these small sleeves. The genre
+     sits under the art, and the play key stays in the cover's corner. */
+  html.mac body.home #win .sleeve-face { display: grid; }
+  html.mac body.home #win .sleeve-art,
+  html.mac body.home #win .sleeve-key { grid-area: 1 / 1; }
+  html.mac body.home #win .sleeve-genre {
+    display: inline-block;
+    position: static;
+    grid-area: 2 / 1;
+    justify-self: center;
+    align-self: start;
+    width: auto;
+    max-width: calc(100% - 8px);
+    margin: 4px 0 0;
+    top: auto;
+    left: auto;
+    padding: 1px 6px 0;
+    background: #000;
+    color: #fff;
+    border: 0;
+    box-shadow: none;
+    font-family: var(--ui);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.35;
+    text-transform: none;
+    text-align: center;
+    white-space: normal;
   }
   html.mac body.home #win .sleeve-card.is-air .sleeve-title a {
     background: #000;
@@ -3681,10 +3731,15 @@ html.mac .home-filters[hidden] { display: none !important; }
   /* Platinum play key. The drawn control stays small so the cover
      reads; the hit slop stays thumb-sized. */
   html.mac body.home #win .sleeve-key {
+    position: relative;
+    align-self: end;
+    justify-self: end;
+    z-index: 1;
     width: 30px;
     height: 30px;
-    right: 4px;
-    bottom: 4px;
+    right: auto;
+    bottom: auto;
+    margin: 0 4px 4px 0;
     border-radius: 3px;
     background: #ddd;
     border: 2px solid;
@@ -3841,7 +3896,6 @@ html.mac .home-filters[hidden] { display: none !important; }
   }
   html.mac body.home #win .sleeve-face,
   html.mac body.home #win .sleeve-foot { width: 100%; }
-  html.mac body.home #win .sleeve-genre,
   html.mac body.home #win .sleeve-by { display: none; }
 }
 @media (max-width: 860px) and (hover: none) {
