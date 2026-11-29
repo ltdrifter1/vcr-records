@@ -56,6 +56,33 @@ const catalog = require("../data/catalog.json");
   assert.ok(rp, "street has kickers");
   assert.ok(sk.slope(rp.x + rp.w - 3) > 0.5, "kickers launch");
 
+  /* Feel: landings, zones, speed ----------------------------------------- */
+  assert.strictEqual(C.landGrade(0.95, null), "perfect");
+  assert.strictEqual(C.landGrade(0.8, null), "clean");
+  assert.strictEqual(C.landGrade(0.6, null), "sketchy", "a nearly-finished trick costs the combo, not a life");
+  assert.strictEqual(C.landGrade(0.3, null), "bail");
+  assert.strictEqual(C.landGrade(null, 0.1), "perfect", "landing right after a trick is perfect");
+  assert.strictEqual(C.landGrade(null, 0.5), "clean");
+  assert.strictEqual(C.landGrade(null, -9 - 1), "clean", "a plain jump is clean");
+  assert.strictEqual(C.zoneFor(0), 0);
+  assert.strictEqual(C.zoneFor(499), 0);
+  assert.strictEqual(C.zoneFor(1000), 2);
+  assert.ok(C.zoneName("snow", 0) && C.zoneName("snow", 40).length, "zones always have a name");
+  assert.ok(C.speedFor(5000) > C.speedFor(1500) + 100, "late zones keep getting faster");
+  assert.ok(C.speedFor(1e6) <= 630, "speed tops out at something you can still ride");
+  assert.ok(C.rankCounts("free") && !C.rankCounts("daily") && !C.rankCounts("dare") && !C.rankCounts("practice"), "rank only multiplies free rides");
+  assert.strictEqual(C.weekKey("2026-11-29"), "2026-11-23", "weeks start on Monday");
+  assert.strictEqual(C.weekKey("2026-11-30"), "2026-11-30");
+  assert.deepStrictEqual(C.nextUnlock(1), { level: 2, names: ["Platinum deck"] });
+  assert.strictEqual(C.nextUnlock(5).level, 6);
+  const early = new C.Course("skate", 4242);
+  early.ensure(60000);
+  const pairs = early.obstacles.filter((o, i, a) => i > 0 && o.x - a[i - 1].x < 140);
+  assert.ok(pairs.some((o) => o.x > 30000), "late zones stack obstacles");
+  const lateSegs = early.obstacles.filter((o) => o.x > 40000).length / 2;
+  const earlySegs = early.obstacles.filter((o) => o.x > 2000 && o.x < 22000).length;
+  assert.ok(lateSegs >= earlySegs * 0.9, "the back half is at least as busy as the front");
+
   /* Progression --------------------------------------------------------- */
   assert.strictEqual(C.levelForXp(0), 1);
   assert.strictEqual(C.levelForXp(99), 1);
@@ -198,6 +225,23 @@ const catalog = require("../data/catalog.json");
   assert.ok(street.rows[0].score <= 5000000, "scores are capped");
   const aBuddies = await call("buddies", {}, a.key);
   assert.strictEqual(aBuddies.buddies[0].daily, 3100, "buddy list shows today's daily score");
+
+  assert.strictEqual((await call("rival", {}, b.key)).rival, null, "no rival without a ghost to race");
+  const g1 = Array.from({ length: 60 }, (_, i) => i);
+  const top = await call("run", { world: dc.world, score: 5200, daily: true, seed: dc.seed, date: today, ghost: g1 }, a.key);
+  assert.ok(top.dailyBest && top.dailyRank === 1);
+  const riv = await call("rival", {}, b.key);
+  assert.strictEqual(riv.rival.handle, "alice", "rival is the rider just above you");
+  assert.strictEqual(riv.rival.place, 1);
+  assert.deepStrictEqual(riv.rival.ghost, g1);
+  assert.strictEqual((await call("rival", {}, a.key)).rival, null, "first place has nobody to chase");
+  assert.strictEqual((await call("rival", {})).rival.handle, "alice", "signed-out riders chase last place with a ghost");
+  const worse = await call("run", { world: dc.world, score: 4000, daily: true, seed: dc.seed, date: today, ghost: [1, 2, 3] }, a.key);
+  assert.ok(!worse.dailyBest, "a worse run doesn't replace the best");
+  assert.deepStrictEqual((await call("rival", {}, b.key)).rival.ghost, g1, "the best run's ghost is kept");
+  await call("run", { world: dc.world, score: 3600, daily: true, seed: dc.seed, date: today }, b.key);
+  const week = await call("leaderboard", { board: "week" });
+  assert.deepStrictEqual(week.rows.map((r) => [r.handle, r.score]), [["alice", 5200], ["bob", 3600]], "week adds each day's improvement once");
 
   await reject(call("dare", { to: "carol", world: "skate", seed: 7, score: 100 }, a.key), "NOT_BUDDY");
   const ghost = Array.from({ length: 30 }, (_, i) => i * 3);
