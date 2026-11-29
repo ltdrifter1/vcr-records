@@ -260,11 +260,26 @@ function skusToSync() {
   return entries;
 }
 
+/** Merch page SKUs plus every paid format on every release in data/catalog.json. */
+function skusToVerify() {
+  const releases = require("../data/catalog.json").releases || [];
+  const skus = new Set(MERCH_PAGE_SKUS);
+  for (const rel of releases) {
+    for (const fmt of Object.values(rel.formats || {})) {
+      const product = fmt && PRODUCTS[fmt.sku];
+      if (!fmt || !fmt.sku) continue;
+      if (product && !(Number(product.unitAmount) > 0)) continue;
+      skus.add(fmt.sku);
+    }
+  }
+  return [...skus];
+}
+
 async function verify() {
-  console.log("Verifying Stripe Prices for merch page SKUs\n");
+  console.log("Verifying Stripe Prices for merch page SKUs and paid releases\n");
   let ok = 0;
   let bad = 0;
-  for (const sku of MERCH_PAGE_SKUS) {
+  for (const sku of skusToVerify()) {
     const expected = PRODUCTS[sku];
     if (!expected) {
       console.log(`✗ ${sku} missing from catalog`);
