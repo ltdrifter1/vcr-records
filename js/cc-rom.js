@@ -1,13 +1,10 @@
-/* CC-ROM — System 7 desk accessory, 2026 catalogue.
-   Catch the records. The music is the label, shuffled. */
+/* CC-ROM — System 7 desk accessory, 2026 screen.
+   Dodge the bombs. Catch the happy Macs. One life. */
 (function () {
   "use strict";
 
-  var world = { w: 960, h: 540 };
-  var SHIP_R = 20;
-  var SHIP_SPEED = 420;
   var BEST_KEY = "cc-rom-best";
-  var VOL_KEY = "cc-rom-vol";
+  var SOUND_KEY = "cc-rom-sound";
 
   function shuffle(list) {
     var i, j, tmp;
@@ -28,8 +25,6 @@
       var rel = releases[i];
       if (!rel || !rel.page || String(rel.page).charAt(0) !== "/") continue;
       var tracks = rel.tracks || [];
-      var cover = rel.coverThumb || rel.cover || "";
-      if (cover && cover.charAt(0) !== "/" && cover.indexOf("://") < 0) cover = "/" + cover;
       for (j = 0; j < tracks.length; j++) {
         var t = tracks[j];
         if (!t) continue;
@@ -40,13 +35,6 @@
         if (!stream && !preview) continue;
         out.push({
           key: rel.id + ":" + t.id,
-          releaseId: rel.id,
-          id: t.id,
-          title: t.title || rel.title || "Untitled",
-          artist: String(rel.artist || "Club Copy").replace(/L\.T\. Drifta/g, "LT Drifta"),
-          catalogue: rel.catalogue || "",
-          cover: cover,
-          page: rel.page,
           preview: preview,
           src: preferFile && preview ? preview : stream || preview,
         });
@@ -55,21 +43,8 @@
     return out;
   }
 
-  function sleevesFrom(tracks) {
-    var seen = {};
-    var out = [];
-    var i;
-    for (i = 0; i < tracks.length; i++) {
-      var t = tracks[i];
-      if (!t.cover || seen[t.cover]) continue;
-      seen[t.cover] = 1;
-      out.push(t);
-    }
-    return out;
-  }
-
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { shuffle: shuffle, collectTracks: collectTracks, sleevesFrom: sleevesFrom };
+    module.exports = { shuffle: shuffle, collectTracks: collectTracks };
   }
   if (typeof document === "undefined") return;
 
@@ -78,538 +53,477 @@
   var ctx = canvas.getContext("2d");
   var screen = canvas.parentNode;
   var reduce = false;
-  try {
-    reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch (e) {}
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
   var scoreEl = document.getElementById("cromScore");
-  var waveEl = document.getElementById("cromWave");
   var bestEl = document.getElementById("cromBest");
-  var livesEl = document.getElementById("cromLives");
+  var comboEl = document.getElementById("cromCombo");
+  var soundBtn = document.getElementById("cromSound");
   var alertEl = document.getElementById("cromAlert");
-  var alertKicker = document.getElementById("cromAlertKicker");
+  var alertIcon = document.getElementById("cromAlertIcon");
   var alertTitle = document.getElementById("cromAlertTitle");
   var alertBody = document.getElementById("cromAlertBody");
-  var alertNote = document.getElementById("cromAlertNote");
   var alertScore = document.getElementById("cromAlertScore");
+  var alertKeys = document.getElementById("cromAlertKeys");
   var alertGo = document.getElementById("cromAlertGo");
-  var alertAlt = document.getElementById("cromAlertAlt");
-  var alertIcon = document.getElementById("cromAlertIcon");
-  var artEl = document.getElementById("cromArt");
-  var sleeveEl = artEl && artEl.parentNode;
-  var lcdCat = document.getElementById("cromLcdCat");
-  var lcdTime = document.getElementById("cromLcdTime");
-  var lcdTitle = document.getElementById("cromLcdTitle");
-  var lcdBy = document.getElementById("cromLcdBy");
-  var btnPrev = document.getElementById("cromPrev");
-  var btnMusic = document.getElementById("cromMusic");
-  var btnNext = document.getElementById("cromNext");
-  var btnShuffle = document.getElementById("cromShuffle");
-  var volInput = document.getElementById("cromVol");
 
-  var state = "boot";
-  var wave = 1;
+  var ICON_MAC = '<svg viewBox="0 0 48 48"><rect x="9" y="3" width="30" height="38" rx="4" fill="#e6e2d8" stroke="#000" stroke-width="2"/><rect x="14" y="8" width="20" height="16" fill="#111"/><circle cx="20" cy="14" r="1.6" fill="#7CFF6B"/><circle cx="28" cy="14" r="1.6" fill="#7CFF6B"/><path d="M19 18q5 4 10 0" fill="none" stroke="#7CFF6B" stroke-width="1.6"/><rect x="16" y="31" width="16" height="2" fill="#111"/><rect x="12" y="41" width="24" height="4" fill="#bbb" stroke="#000" stroke-width="1.5"/></svg>';
+  var ICON_BOMB = '<svg viewBox="0 0 48 48"><circle cx="22" cy="28" r="15" fill="#111"/><path d="M14 22a9 9 0 0 1 8-5" fill="none" stroke="#fff" stroke-width="2"/><path d="M31 16q6-9 12-4" fill="none" stroke="#111" stroke-width="2.5"/><path d="M42 6l2 4 4 1-4 2-1 4-2-4-4-1 4-2z" fill="#ffb800" stroke="#000" stroke-width=".8"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="6" fill="#ddd" stroke="#000" stroke-width="2"/><rect x="15" y="13" width="6" height="22" fill="#111"/><rect x="27" y="13" width="6" height="22" fill="#111"/></svg>';
+
+  var world = { w: 960, h: 540 };
+  var view = { s: 1 };
+  var state = "menu";
+  var t = 0;
+  var clock = 0;
   var score = 0;
-  var lives = 3;
   var best = 0;
   var combo = 0;
-  var comboLeft = 0;
+  var level = 1;
+  var shield = false;
   var invuln = 0;
-  var flash = 0;
+  var slow = 0;
   var shake = 0;
-  var clearing = 0;
-  var entities = [];
-  var floats = [];
-  var particles = [];
-  var ship = { x: world.w * 0.5, y: world.h * 0.62, r: SHIP_R, spin: 0 };
+  var flash = 0;
+  var deadAt = 0;
+  var deadShown = false;
+  var newBest = false;
+  var spawnIn = 0.6;
+  var player = { x: 480, tx: 480, y: 480, w: 46, h: 46, tilt: 0 };
+  var items = [];
+  var parts = [];
+  var pops = [];
+  var trail = [];
+  var streaks = [];
   var keys = {};
-  var aim = null;
-  var lastHazard = "bomb";
-  var clock = 0;
-  var view = { s: 1, ox: 0, oy: 0 };
-  var covers = {};
-  var sleeves = [];
-  var playlist = [];
-  var cursor = 0;
-  var nowTrack = null;
-  var triedFile = false;
-  var skips = 0;
-  var musicOn = false;
-  var wantMusic = false;
-  var noteTimer = 0;
+  var drag = null;
+  var soundOn = true;
+  var shown = { score: -1, best: -1, combo: -1 };
 
-  var audio = new Audio();
-  audio.preload = "none";
-  audio.setAttribute("playsinline", "");
-  try { audio.playsInline = true; } catch (err) {}
+  try { best = Math.floor(Number(localStorage.getItem(BEST_KEY)) || 0); } catch (e) {}
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== "0"; } catch (e) {}
 
-  try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch (err) {}
-  var savedVol = 80;
-  try {
-    var stored = localStorage.getItem(VOL_KEY);
-    if (stored != null && stored !== "") savedVol = Math.max(0, Math.min(100, Number(stored)));
-  } catch (err) {}
-  if (volInput) volInput.value = String(savedVol);
-  audio.volume = savedVol / 100;
-  paintHud();
+  var i0;
+  for (i0 = 0; i0 < 36; i0++) streaks.push({ x: Math.random(), y: Math.random(), len: 6 + Math.random() * 18 });
 
-  var dither = document.createElement("canvas");
-  dither.width = 64;
-  dither.height = 64;
-  (function paintDither() {
-    var g = dither.getContext("2d");
-    var cols = ["#ff2bd6", "#3dfff2", "#ffe14a", "#6aa0ff", "#ff5a36"];
-    var y, x;
+  var desk = document.createElement("canvas");
+  desk.width = 4;
+  desk.height = 4;
+  (function () {
+    var g = desk.getContext("2d");
+    g.fillStyle = "#c6c7cb";
+    g.fillRect(0, 0, 4, 4);
+    g.fillStyle = "#a9abb0";
+    g.fillRect(0, 0, 1, 1);
+    g.fillRect(2, 2, 1, 1);
+  })();
+  var deskPattern = ctx.createPattern(desk, "repeat");
+
+  var neon = document.createElement("canvas");
+  neon.width = 64;
+  neon.height = 64;
+  (function () {
+    var g = neon.getContext("2d");
+    var cols = ["#ff2bd6", "#3dfff2", "#ffe14a", "#6a5cff"];
+    var x, y;
     for (y = 0; y < 64; y += 2) {
       for (x = 0; x < 64; x += 2) {
-        var bayer = ((x >> 1) * 3 + (y >> 1) * 5) % 8;
-        if (bayer > 3) continue;
-        g.fillStyle = cols[(x + y) % cols.length];
+        if (((x >> 1) * 3 + (y >> 1) * 5) % 8 > 2) continue;
+        g.fillStyle = cols[((x >> 3) + (y >> 3)) % cols.length];
         g.fillRect(x, y, 2, 2);
       }
     }
   })();
+  var neonPattern = ctx.createPattern(neon, "repeat");
+
+  /* Sound --------------------------------------------------------------- */
+
+  var actx = null;
+  function sfx(freq, dur, type, vol, slideTo) {
+    if (!soundOn) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === "suspended") actx.resume();
+      var o = actx.createOscillator();
+      var g = actx.createGain();
+      var now = actx.currentTime;
+      o.type = type || "square";
+      o.frequency.setValueAtTime(freq, now);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      g.gain.setValueAtTime(vol || 0.04, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g);
+      g.connect(actx.destination);
+      o.start(now);
+      o.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  var bed = [];
+  var bedAt = 0;
+  var bedErrs = 0;
+  var bedFile = false;
+  var bedWanted = false;
+  var bedAudio = null;
 
   function localHost() {
     var host = "";
     try { host = window.location.hostname || ""; } catch (e) {}
-    return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    return host === "localhost" || host === "127.0.0.1";
   }
-
   function hushSitePlayer() {
-    try {
-      if (window.VCRPlayer && typeof window.VCRPlayer.pause === "function") window.VCRPlayer.pause();
-    } catch (e) {}
+    try { if (window.VCRPlayer && window.VCRPlayer.pause) window.VCRPlayer.pause(); } catch (e) {}
   }
-
-  function loadCover(src) {
-    if (!src || covers[src]) return;
-    var img = new Image();
-    covers[src] = { img: img, ok: false };
-    img.onload = function () { covers[src].ok = true; };
-    img.onerror = function () { covers[src].ok = false; };
-    img.src = src;
+  function bedPlay() {
+    if (!bedAudio) return;
+    var p = bedAudio.play();
+    if (p && p.catch) p.catch(function () {});
   }
-
-  function deal(previousKey) {
-    shuffle(playlist);
-    if (playlist.length > 1 && previousKey && playlist[0].key === previousKey) {
-      playlist.push(playlist.shift());
-    }
-    cursor = 0;
+  function bedLoad() {
+    var tr = bed[bedAt];
+    if (!tr || !bedAudio) return;
+    bedFile = false;
+    bedAudio.src = tr.src;
+    bedPlay();
   }
-
-  function clockText(sec) {
-    sec = Math.max(0, Math.floor(Number(sec) || 0));
-    var m = Math.floor(sec / 60);
-    var s = sec % 60;
-    return m + ":" + (s < 10 ? "0" : "") + s;
+  function bedNext() {
+    bedAt += 1;
+    if (bedAt >= bed.length) {
+      var last = bed[bed.length - 1];
+      shuffle(bed);
+      if (bed.length > 1 && bed[0] === last) bed.push(bed.shift());
+      bedAt = 0;
+    }
+    bedLoad();
   }
-
-  function paintLcd() {
-    var t = nowTrack;
-    if (lcdCat) lcdCat.textContent = t && t.catalogue ? t.catalogue : "SHUF";
-    if (lcdTitle) {
-      lcdTitle.textContent = t ? t.title : "Press play";
-      lcdTitle.setAttribute("href", t && t.page ? t.page : "/library");
-    }
-    if (lcdBy && noteTimer <= 0) {
-      lcdBy.textContent = t ? t.artist + "  ·  shuffled" : "Club Copy · the catalogue, shuffled";
-    }
-    if (artEl) {
-      if (t && t.cover) {
-        artEl.src = t.cover;
-        artEl.alt = "";
-        if (sleeveEl) sleeveEl.classList.add("is-live");
-      } else if (sleeveEl) {
-        sleeveEl.classList.remove("is-live");
-      }
-    }
-    if (sleeveEl) sleeveEl.classList.toggle("is-spin", musicOn && !reduce);
-    if (btnMusic) {
-      btnMusic.setAttribute("aria-pressed", musicOn ? "true" : "false");
-      btnMusic.setAttribute("aria-label", musicOn ? "Pause music" : "Play music");
-      var mark = btnMusic.querySelector("span");
-      if (mark) mark.textContent = musicOn ? "II" : "▶";
-    }
-  }
-
-  function paintTime() {
-    if (!lcdTime) return;
-    if (!nowTrack || !musicOn) {
-      lcdTime.textContent = nowTrack ? clockText(audio.currentTime) : "–:––";
-      return;
-    }
-    lcdTime.textContent = clockText(audio.currentTime);
-  }
-
-  function note(text) {
-    if (!lcdBy || !nowTrack) return;
-    lcdBy.textContent = text;
-    noteTimer = 1.4;
-  }
-
-  function loadSrc(src) {
-    audio.src = src;
-    if (wantMusic) {
-      var pending = audio.play();
-      if (pending && pending.catch) pending.catch(function () {});
-    }
-  }
-
-  function arm(track) {
-    if (!track) return;
-    nowTrack = track;
-    triedFile = false;
-    paintLcd();
-    var src = track.src || track.preview;
-    if (!src) {
-      advance();
-      return;
-    }
-    loadSrc(src);
-  }
-
-  function advance() {
-    if (!playlist.length) return;
-    skips += 1;
-    if (skips > playlist.length + 2) {
-      musicOn = false;
-      wantMusic = false;
-      paintLcd();
-      if (lcdBy) lcdBy.textContent = "The catalogue is quiet right now";
-      return;
-    }
-    cursor += 1;
-    if (cursor >= playlist.length) {
-      var prev = nowTrack && nowTrack.key;
-      deal(prev);
-    }
-    arm(playlist[cursor]);
-  }
-
-  function startMusic() {
-    wantMusic = true;
-    musicOn = true;
+  function bedOn() {
+    bedWanted = true;
+    if (!soundOn || !bed.length) return;
     hushSitePlayer();
-    if (!playlist.length) {
-      paintLcd();
-      if (lcdTitle) lcdTitle.textContent = "Loading the catalogue";
-      return;
-    }
-    if (!nowTrack) arm(playlist[0]);
-    else if (audio.paused) {
-      var pending = audio.play();
-      if (pending && pending.catch) pending.catch(function () {});
-    }
-    paintLcd();
+    if (!bedAudio) {
+      bedAudio = new Audio();
+      bedAudio.volume = 0.5;
+      bedAudio.setAttribute("playsinline", "");
+      bedAudio.addEventListener("ended", bedNext);
+      bedAudio.addEventListener("playing", function () { bedErrs = 0; });
+      bedAudio.addEventListener("error", function () {
+        var tr = bed[bedAt];
+        if (tr && !bedFile && tr.preview && String(bedAudio.src).indexOf(tr.preview) < 0) {
+          bedFile = true;
+          bedAudio.src = tr.preview;
+          bedPlay();
+          return;
+        }
+        bedErrs += 1;
+        if (bedErrs < bed.length) bedNext();
+      });
+      bedLoad();
+    } else if (bedAudio.paused) bedPlay();
   }
-
-  function pauseMusic() {
-    wantMusic = false;
-    musicOn = false;
-    audio.pause();
-    paintLcd();
+  function bedOff() {
+    if (bedAudio) bedAudio.pause();
   }
-
-  function toggleMusic() {
-    if (musicOn) pauseMusic();
-    else startMusic();
-  }
-
-  function stepTrack(dir) {
-    if (!playlist.length) {
-      wantMusic = true;
-      return;
-    }
-    skips = 0;
-    wantMusic = true;
-    musicOn = true;
-    hushSitePlayer();
-    cursor += dir;
-    if (cursor < 0) cursor = playlist.length - 1;
-    if (cursor >= playlist.length) cursor = 0;
-    arm(playlist[cursor]);
-  }
-
-  function reshuffle() {
-    var prev = nowTrack && nowTrack.key;
-    deal(prev);
-    skips = 0;
-    note("Shuffled");
-    if (wantMusic || musicOn) {
-      wantMusic = true;
-      musicOn = true;
-      arm(playlist[0]);
-    } else {
-      nowTrack = playlist[0] || null;
-      paintLcd();
-    }
-  }
-
-  audio.addEventListener("playing", function () {
-    skips = 0;
-    musicOn = true;
-    paintLcd();
-  });
-  audio.addEventListener("pause", function () {
-    if (wantMusic) return;
-    musicOn = false;
-    paintLcd();
-  });
-  audio.addEventListener("ended", function () {
-    if (!playlist.length) return;
-    skips = 0;
-    cursor += 1;
-    if (cursor >= playlist.length) deal(nowTrack && nowTrack.key);
-    wantMusic = true;
-    musicOn = true;
-    arm(playlist[cursor]);
-  });
-  audio.addEventListener("error", function () {
-    if (!nowTrack) return;
-    if (!triedFile && nowTrack.preview && (audio.src || "").indexOf(nowTrack.preview) === -1) {
-      triedFile = true;
-      loadSrc(nowTrack.preview);
-      return;
-    }
-    advance();
-  });
 
   fetch("/data/catalog.json")
-    .then(function (res) { if (!res.ok) throw new Error("catalog"); return res.json(); })
+    .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (catalog) {
-      playlist = collectTracks(catalog, localHost());
-      sleeves = sleevesFrom(playlist);
-      var i;
-      for (i = 0; i < sleeves.length; i++) loadCover(sleeves[i].cover);
-      if (!playlist.length) {
-        if (lcdBy) lcdBy.textContent = "No tracks in the catalogue";
-        return;
-      }
-      deal(null);
-      nowTrack = null;
-      if (wantMusic) arm(playlist[0]);
-      else paintLcd();
+      bed = shuffle(collectTracks(catalog, localHost()));
+      if (bedWanted) bedOn();
     })
-    .catch(function () {
-      if (lcdTitle) lcdTitle.textContent = "Catalogue missing";
-      if (lcdBy) lcdBy.textContent = "The music stays quiet";
-    });
+    .catch(function () {});
 
-  if (btnMusic) btnMusic.addEventListener("click", function () { toggleMusic(); });
-  if (btnNext) btnNext.addEventListener("click", function () { stepTrack(1); });
-  if (btnPrev) btnPrev.addEventListener("click", function () { stepTrack(-1); });
-  if (btnShuffle) btnShuffle.addEventListener("click", function () { reshuffle(); });
-  if (volInput) {
-    volInput.addEventListener("input", function () {
-      var v = Math.max(0, Math.min(100, Number(volInput.value) || 0));
-      audio.volume = v / 100;
-      try { localStorage.setItem(VOL_KEY, String(v)); } catch (e) {}
+  function paintSound() {
+    if (soundBtn) soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  }
+  paintSound();
+  if (soundBtn) {
+    soundBtn.addEventListener("click", function () {
+      soundOn = !soundOn;
+      try { localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0"); } catch (e) {}
+      paintSound();
+      if (soundOn) {
+        if (bedWanted) bedOn();
+      } else bedOff();
+      soundBtn.blur();
     });
   }
 
-  function paintHud() {
-    if (scoreEl) scoreEl.textContent = String(score);
-    if (waveEl) waveEl.textContent = "Wave " + wave;
-    if (bestEl) bestEl.textContent = "Best " + best;
-    if (livesEl) {
-      var marks = livesEl.querySelectorAll("i");
-      var n;
-      for (n = 0; n < marks.length; n++) marks[n].classList.toggle("is-on", n < lives);
-      livesEl.setAttribute("aria-label", lives + (lives === 1 ? " life" : " lives"));
+  /* Rules --------------------------------------------------------------- */
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function fallSpeed() { return Math.min(760, 240 + t * 7.5); }
+  function spawnGap() { return Math.max(0.2, 0.72 - t * 0.011); }
+
+  function spawn() {
+    var r = Math.random();
+    var macShare = Math.max(0.32, 0.48 - t * 0.004);
+    var kind = r < 0.035 && !shield ? "apple" : r < macShare ? "mac" : "bomb";
+    var sp = fallSpeed() * (kind === "bomb" ? rand(0.92, 1.28) : rand(0.8, 1.02));
+    var it = {
+      kind: kind,
+      x: rand(28, world.w - 28),
+      y: -30,
+      r: kind === "apple" ? 16 : 18,
+      vy: sp,
+      vx: 0,
+      spin: rand(0, 6),
+      near: false,
+    };
+    if (kind === "bomb" && level >= 3 && Math.random() < 0.28) it.vx = rand(-1, 1) * (40 + level * 12);
+    items.push(it);
+  }
+
+  function pop(x, y, text, color, big) {
+    pops.push({ x: x, y: y, text: text, color: color || "#fff", life: big ? 1.1 : 0.7, max: big ? 1.1 : 0.7, big: !!big });
+    if (pops.length > 10) pops.shift();
+  }
+
+  function burst(x, y, colors, n, power) {
+    if (reduce) n = Math.min(n, 6);
+    var i;
+    for (i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var s = rand(60, power || 260);
+      parts.push({
+        x: x, y: y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - 40,
+        life: rand(0.35, 0.8),
+        max: 0.8,
+        color: colors[i % colors.length],
+        size: Math.random() < 0.5 ? 4 : 3,
+      });
     }
+    if (parts.length > 260) parts.splice(0, parts.length - 260);
   }
 
   function rememberBest() {
-    if (score > best) {
-      best = score;
+    var s = Math.floor(score);
+    newBest = s > best && s > 0;
+    if (s > best) {
+      best = s;
       try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
     }
   }
 
-  function rand(min, max) { return min + Math.random() * (max - min); }
-
-  function awayFromShip() {
-    var x, y, guard;
-    for (guard = 0; guard < 12; guard++) {
-      x = rand(36, world.w - 36);
-      y = rand(36, world.h - 36);
-      if (Math.hypot(x - ship.x, y - ship.y) > 160) return { x: x, y: y };
-    }
-    return { x: x, y: y };
-  }
-
-  function pushEnt(kind, extra) {
-    var at = awayFromShip();
-    var ent = {
-      kind: kind,
-      x: at.x,
-      y: at.y,
-      vx: rand(-1, 1),
-      vy: rand(-1, 1),
-      r: 16,
-      spin: rand(0, Math.PI * 2),
-      w: 92,
-      h: 52,
-      cover: "",
-      title: "",
-    };
-    var sp = Math.hypot(ent.vx, ent.vy) || 1;
-    var speed = kind === "disc" ? rand(28, 62) : kind === "life" ? 36 : rand(50, 90);
-    ent.vx = (ent.vx / sp) * speed;
-    ent.vy = (ent.vy / sp) * speed;
-    if (extra) {
-      var k;
-      for (k in extra) ent[k] = extra[k];
-    }
-    entities.push(ent);
-  }
-
-  function pickSleeve() {
-    if (!sleeves.length) return { cover: "", title: "CC", page: "/library" };
-    return sleeves[Math.floor(Math.random() * sleeves.length)];
-  }
-
-  function startWave() {
-    entities = [];
-    clearing = 0;
-    var discs = Math.min(8, 3 + wave);
-    var bombs = Math.min(6, 1 + Math.floor((wave - 1) * 0.75));
-    var windows = Math.min(4, Math.floor(wave / 2));
-    var sads = wave >= 4 ? Math.min(3, Math.floor((wave - 2) / 3)) : 0;
-    var i;
-    for (i = 0; i < discs; i++) {
-      var sleeve = pickSleeve();
-      pushEnt("disc", { r: 22, cover: sleeve.cover, title: sleeve.title || "Record" });
-    }
-    for (i = 0; i < bombs; i++) pushEnt("bomb", { r: 15 });
-    for (i = 0; i < windows; i++) pushEnt("window", { r: 28, w: 108, h: 58 });
-    for (i = 0; i < sads; i++) pushEnt("sad", { r: 16 });
-    if (lives < 4 && wave % 3 === 0) pushEnt("life", { r: 14 });
-    paintHud();
-  }
-
-  function burst(x, y, color) {
-    if (reduce) return;
-    var i;
-    for (i = 0; i < 10; i++) {
-      var a = Math.random() * Math.PI * 2;
-      var s = rand(40, 160);
-      particles.push({
-        x: x,
-        y: y,
-        vx: Math.cos(a) * s,
-        vy: Math.sin(a) * s,
-        life: rand(0.25, 0.55),
-        max: 0.55,
-        color: color || "#fff",
-        size: Math.random() < 0.5 ? 3 : 2,
-      });
-    }
-  }
-
-  function floater(x, y, text) {
-    floats.push({ x: x, y: y, text: text, life: 0.9 });
-    if (floats.length > 8) floats.shift();
-  }
-
-  function catchDisc(ent) {
-    combo += 1;
-    comboLeft = 2.2;
-    var pts = 100 + wave * 10 + (combo > 1 ? (combo - 1) * 25 : 0);
-    score += pts;
-    rememberBest();
-    floater(ent.x, ent.y - 10, "+" + pts);
-    if (combo > 1) floater(ent.x, ent.y + 12, "×" + combo);
-    burst(ent.x, ent.y, "#ffe14a");
-    blip(720 + combo * 30, 0.05, "square");
-    entities.splice(entities.indexOf(ent), 1);
-    if (!entities.some(function (e) { return e.kind === "disc"; })) {
-      var bonus = 200 * wave;
-      score += bonus;
-      rememberBest();
-      floater(ship.x, ship.y - 28, "Wave +" + bonus);
-      clearing = 1.05;
-      blip(520, 0.07, "square");
-      setTimeout(function () { blip(780, 0.08, "square"); }, 90);
-    }
-    paintHud();
-  }
-
-  function hurt(kind) {
-    if (invuln > 0 || state !== "play" || clearing > 0) return;
-    lastHazard = kind;
-    lives -= 1;
+  function startRun() {
+    t = 0;
+    score = 0;
     combo = 0;
-    invuln = 1.35;
-    flash = 1;
+    level = 1;
+    shield = false;
+    invuln = 0;
+    slow = 0;
+    shake = 0;
+    flash = 0;
+    spawnIn = 0.5;
+    items = [];
+    parts = [];
+    pops = [];
+    trail = [];
+    player.x = player.tx = world.w / 2;
+    state = "play";
+    hideAlert();
+    bedOn();
+    sfx(523, 0.08, "square", 0.04);
+    setTimeout(function () { sfx(784, 0.1, "square", 0.04); }, 70);
+    try { canvas.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function die() {
+    state = "dead";
+    deadAt = clock;
+    deadShown = false;
+    rememberBest();
     shake = 1;
-    blip(90, 0.16, "sawtooth");
-    paintHud();
-    if (lives <= 0) {
-      lives = 0;
-      paintHud();
-      rememberBest();
-      state = "over";
-      showAlert("over");
+    flash = 1;
+    burst(player.x, player.y, ["#fff", "#ffe14a", "#ff2bd6", "#3dfff2", "#111"], 46, 420);
+    sfx(160, 0.5, "sawtooth", 0.08, 40);
+  }
+
+  function catchMac(it) {
+    combo += 1;
+    var m = Math.min(combo, 20);
+    var pts = 10 * m;
+    score += pts;
+    pop(it.x, it.y - 16, "+" + pts, m >= 5 ? "#ffe14a" : "#fff", m >= 10);
+    burst(it.x, it.y, ["#7CFF6B", "#fff", "#3dfff2"], 10, 200);
+    sfx(440 * Math.pow(2, Math.min(combo, 24) / 12), 0.07, "square", 0.04);
+    if (combo === 5 || combo === 10 || combo === 20) {
+      pop(world.w / 2, world.h * 0.32, "COMBO ×" + combo, "#ff2bd6", true);
+      flash = 0.25;
     }
   }
 
-  function grantLife(ent) {
-    if (lives < 5) lives += 1;
+  function grabApple(it) {
+    shield = true;
     score += 50;
-    rememberBest();
-    floater(ent.x, ent.y, "+1");
-    burst(ent.x, ent.y, "#3dfff2");
-    blip(980, 0.07, "square");
-    entities.splice(entities.indexOf(ent), 1);
-    paintHud();
+    pop(it.x, it.y - 16, "SHIELD", "#3dfff2", true);
+    burst(it.x, it.y, ["#61bb46", "#fdb827", "#f5821f", "#e03a3e", "#963d97", "#009ddc"], 18, 260);
+    sfx(660, 0.14, "triangle", 0.06, 1320);
+  }
+
+  function hitBomb(it) {
+    if (invuln > 0) return false;
+    burst(it.x, it.y, ["#fff", "#ffe14a", "#111"], 20, 300);
+    if (shield) {
+      shield = false;
+      invuln = 0.7;
+      shake = 0.6;
+      flash = 0.5;
+      pop(player.x, player.y - 40, "SAVED", "#3dfff2", true);
+      sfx(220, 0.25, "square", 0.06, 90);
+      return true;
+    }
+    die();
+    return true;
+  }
+
+  function update(real) {
+    if (slow > 0) slow -= real;
+    var dt = real * (slow > 0 ? 0.42 : 1);
+    t += dt;
+    var lv = 1 + Math.floor(t / 15);
+    if (lv > level) {
+      level = lv;
+      pop(world.w / 2, world.h * 0.42, "LEVEL " + level, "#fff", true);
+      flash = 0.35;
+      sfx(392, 0.09, "square", 0.05);
+      setTimeout(function () { sfx(523, 0.09, "square", 0.05); }, 80);
+      setTimeout(function () { sfx(784, 0.14, "square", 0.05); }, 160);
+    }
+    score += dt * (8 + level * 2);
+
+    var dir = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
+    if (dir) player.tx += dir * 700 * real;
+    player.tx = Math.max(player.w / 2, Math.min(world.w - player.w / 2, player.tx));
+    var px = player.x;
+    player.x += (player.tx - player.x) * Math.min(1, real * 18);
+    player.tilt = Math.max(-0.35, Math.min(0.35, (player.x - px) * 0.025));
+    trail.push({ x: player.x, y: player.y });
+    if (trail.length > 9) trail.shift();
+    if (invuln > 0) invuln -= real;
+
+    spawnIn -= dt;
+    if (spawnIn <= 0) {
+      spawn();
+      if (level >= 4 && Math.random() < 0.22 + level * 0.02) spawn();
+      spawnIn = spawnGap() * rand(0.7, 1.2);
+    }
+
+    var i;
+    for (i = items.length - 1; i >= 0; i--) {
+      var it = items[i];
+      it.y += it.vy * dt;
+      it.x += it.vx * dt;
+      if (it.x < it.r || it.x > world.w - it.r) {
+        it.vx = -it.vx;
+        it.x = Math.max(it.r, Math.min(world.w - it.r, it.x));
+      }
+      it.spin += dt * 3;
+      var dx = it.x - player.x;
+      var dy = it.y - player.y;
+      var hit = Math.abs(dx) < player.w * 0.5 + it.r * 0.68 && Math.abs(dy) < player.h * 0.5 + it.r * 0.68;
+      if (hit) {
+        if (it.kind === "mac") { catchMac(it); items.splice(i, 1); continue; }
+        if (it.kind === "apple") { grabApple(it); items.splice(i, 1); continue; }
+        if (hitBomb(it)) {
+          items.splice(i, 1);
+          if (state !== "play") return;
+          continue;
+        }
+      }
+      if (it.kind === "bomb" && !it.near && dy > player.h * 0.5 && Math.abs(dx) < player.w * 0.5 + it.r + 16) {
+        it.near = true;
+        var bonus = 5 * level;
+        score += bonus;
+        pop(it.x, player.y - 34, "CLOSE +" + bonus, "#ff2bd6");
+        slow = 0.2;
+        sfx(1200, 0.05, "square", 0.025, 1800);
+      }
+      if (it.y > world.h + 40) {
+        if (it.kind === "mac" && combo > 0) {
+          if (combo >= 3) pop(it.x, world.h - 20, "combo lost", "#bbb");
+          combo = 0;
+        }
+        items.splice(i, 1);
+      }
+    }
+  }
+
+  function tick(real, speed) {
+    var i;
+    for (i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.life -= real;
+      p.vy += 520 * real;
+      p.x += p.vx * real;
+      p.y += p.vy * real;
+      if (p.life <= 0) parts.splice(i, 1);
+    }
+    for (i = pops.length - 1; i >= 0; i--) {
+      pops[i].life -= real;
+      pops[i].y -= (pops[i].big ? 12 : 30) * real;
+      if (pops[i].life <= 0) pops.splice(i, 1);
+    }
+    var drift = reduce ? 0 : speed * real;
+    for (i = 0; i < streaks.length; i++) {
+      streaks[i].y += (drift * (0.5 + (i % 3) * 0.25)) / world.h;
+      if (streaks[i].y > 1.05) {
+        streaks[i].y = -0.05;
+        streaks[i].x = Math.random();
+      }
+    }
+    if (flash > 0) flash = Math.max(0, flash - real * 2.2);
+    if (shake > 0) shake = Math.max(0, shake - real * 2);
+  }
+
+  /* HUD + dialogs ------------------------------------------------------- */
+
+  function paintHud() {
+    var s = Math.floor(score);
+    if (s !== shown.score) { shown.score = s; if (scoreEl) scoreEl.textContent = String(s); }
+    if (best !== shown.best) { shown.best = best; if (bestEl) bestEl.textContent = String(best); }
+    var c = combo > 1 ? Math.min(combo, 20) : 0;
+    if (c !== shown.combo) {
+      shown.combo = c;
+      if (comboEl) {
+        comboEl.textContent = c ? "×" + c : "";
+        comboEl.classList.toggle("is-hot", c >= 5);
+      }
+    }
   }
 
   function showAlert(mode) {
     if (!alertEl) return;
     alertEl.hidden = false;
     if (screen) screen.classList.add("is-menu");
-    if (alertAlt) alertAlt.hidden = mode !== "over";
-    if (mode === "boot") {
-      if (alertKicker) alertKicker.textContent = "Desk accessory";
-      if (alertTitle) alertTitle.textContent = "CC-ROM";
-      if (alertBody) alertBody.textContent = "You are the disc. Catch the records before the desktop gives out. Bombs, sad Macs, and out-of-memory windows cost a life.";
-      if (alertNote) {
-        alertNote.hidden = false;
-        alertNote.textContent = "The catalogue plays underneath, shuffled into a new order every time. Pointer or arrow keys. Space pauses the game. The record keeps going.";
-      }
-      if (alertScore) alertScore.hidden = true;
-      if (alertGo) alertGo.textContent = "Play";
+    if (mode === "menu") {
+      alertIcon.innerHTML = ICON_MAC;
+      alertTitle.textContent = "CC-ROM";
+      alertBody.textContent = "Dodge the bombs. Catch the happy Macs.";
+      alertScore.hidden = best <= 0;
+      alertScore.innerHTML = "Best <b>" + best + "</b>";
+      alertKeys.textContent = "Pointer or ← → to move · Space to start";
+      alertGo.textContent = "Start";
     } else if (mode === "pause") {
-      if (alertKicker) alertKicker.textContent = "Paused";
-      if (alertTitle) alertTitle.textContent = "The disc is waiting.";
-      if (alertBody) alertBody.textContent = "The record is not. Space or Continue puts you back on the desktop.";
-      if (alertNote) alertNote.hidden = true;
-      if (alertScore) {
-        alertScore.hidden = false;
-        alertScore.textContent = "Score " + score + "  ·  Best " + best;
-      }
-      if (alertGo) alertGo.textContent = "Continue";
+      alertIcon.innerHTML = ICON_PAUSE;
+      alertTitle.textContent = "Paused";
+      alertBody.textContent = "Take a breath.";
+      alertScore.hidden = false;
+      alertScore.innerHTML = "Score <b>" + Math.floor(score) + "</b>";
+      alertKeys.textContent = "Space to resume";
+      alertGo.textContent = "Resume";
     } else {
-      var why = "A bomb went off.";
-      if (lastHazard === "sad") why = "The sad Mac caught the disc.";
-      if (lastHazard === "window") why = "There was not enough memory.";
-      if (alertKicker) alertKicker.textContent = "Unexpectedly quit";
-      if (alertTitle) alertTitle.textContent = "CC-ROM has quit.";
-      if (alertBody) alertBody.textContent = why;
-      if (alertNote) alertNote.hidden = true;
-      if (alertScore) {
-        alertScore.hidden = false;
-        alertScore.textContent = "Score " + score + "   ·   Wave " + wave + "   ·   Best " + best;
-      }
-      if (alertGo) alertGo.textContent = "Restart";
-    }
-    if (alertIcon) {
-      alertIcon.innerHTML = mode === "over"
-        ? '<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="14" fill="#111"/><path d="M30 16c6-8 12-6 10 2" fill="none" stroke="#111" stroke-width="2"/><rect x="38" y="12" width="4" height="4" fill="#ffe14a"/></svg>'
-        : '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#111"/><circle cx="24" cy="24" r="5" fill="#ddd"/><path d="M16 14a16 16 0 0 1 18 6" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg>';
+      alertIcon.innerHTML = ICON_BOMB;
+      alertTitle.textContent = "Sorry, a system error occurred.";
+      alertBody.textContent = newBest ? "New best. The desktop will remember." : "Bomb. Error type " + (1 + Math.floor(score) % 28) + ".";
+      alertScore.hidden = false;
+      alertScore.innerHTML = "Score <b>" + Math.floor(score) + "</b> · Best " + best;
+      alertKeys.textContent = "Space to restart";
+      alertGo.textContent = "Restart";
     }
   }
 
@@ -618,120 +532,74 @@
     if (screen) screen.classList.remove("is-menu");
   }
 
-  function bootGame() {
-    wave = 1;
-    score = 0;
-    lives = 3;
-    combo = 0;
-    invuln = 0;
-    flash = 0;
-    ship.x = world.w * 0.5;
-    ship.y = world.h * 0.62;
-    aim = null;
-    startWave();
-    state = "play";
-    hideAlert();
-    paintHud();
-    startMusic();
-    try { canvas.focus({ preventScroll: true }); } catch (e) { try { canvas.focus(); } catch (err) {} }
+  function go() {
+    if (state === "menu") startRun();
+    else if (state === "dead" && clock - deadAt > 0.6) startRun();
+    else if (state === "pause") { state = "play"; hideAlert(); }
+  }
+  function pause() {
+    if (state !== "play") return;
+    state = "pause";
+    keys = {};
+    showAlert("pause");
   }
 
-  function onGo() {
-    if (state === "boot" || state === "over") bootGame();
-    else if (state === "pause") {
-      state = "play";
-      hideAlert();
-    }
-  }
+  if (alertGo) alertGo.addEventListener("click", go);
+  showAlert("menu");
+  paintHud();
 
-  if (alertGo) alertGo.addEventListener("click", onGo);
-  showAlert("boot");
+  /* Input --------------------------------------------------------------- */
 
-  function blip(freq, dur, type) {
-    if (reduce) return;
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!blip.ctx) blip.ctx = new AC();
-      var o = blip.ctx.createOscillator();
-      var g = blip.ctx.createGain();
-      o.type = type || "square";
-      o.frequency.value = freq;
-      g.gain.value = 0.035;
-      o.connect(g);
-      g.connect(blip.ctx.destination);
-      o.start();
-      g.gain.exponentialRampToValueAtTime(0.0001, blip.ctx.currentTime + dur);
-      o.stop(blip.ctx.currentTime + dur);
-    } catch (e) {}
-  }
-
-  function toWorld(clientX, clientY) {
+  function worldX(clientX) {
     var rect = canvas.getBoundingClientRect();
-    var x = ((clientX - rect.left) / rect.width) * canvas.width;
-    var y = ((clientY - rect.top) / rect.height) * canvas.height;
-    return { x: (x - view.ox) / view.s, y: (y - view.oy) / view.s };
+    return ((clientX - rect.left) / rect.width) * world.w;
   }
 
   canvas.tabIndex = 0;
   canvas.addEventListener("pointerdown", function (e) {
+    if (state === "menu" || state === "dead") {
+      go();
+      return;
+    }
     if (state !== "play") return;
-    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-    aim = toWorld(e.clientX, e.clientY);
+    if (e.pointerType !== "mouse") {
+      drag = { x: worldX(e.clientX), tx: player.tx };
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+    }
   });
   canvas.addEventListener("pointermove", function (e) {
     if (state !== "play") return;
-    if (e.pointerType !== "mouse" && e.buttons === 0) return;
-    aim = toWorld(e.clientX, e.clientY);
+    if (e.pointerType === "mouse") player.tx = worldX(e.clientX);
+    else if (drag) player.tx = drag.tx + (worldX(e.clientX) - drag.x) * 1.35;
   });
-  canvas.addEventListener("pointerup", function (e) {
-    if (!e.pointerType || e.pointerType !== "mouse") aim = null;
-  });
-  canvas.addEventListener("pointercancel", function () { aim = null; });
+  canvas.addEventListener("pointerup", function () { drag = null; });
+  canvas.addEventListener("pointercancel", function () { drag = null; });
 
   window.addEventListener("keydown", function (e) {
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
-    if (e.code === "Space") {
-      if (state === "boot" || state === "over") {
-        e.preventDefault();
-        e.stopPropagation();
-        onGo();
-        return;
-      }
-      if (state === "play" || state === "pause") {
-        e.preventDefault();
-        e.stopPropagation();
-        if (state === "play") {
-          state = "pause";
-          showAlert("pause");
-        } else {
-          state = "play";
-          hideAlert();
-        }
-        return;
-      }
-    }
-    if (state !== "play" && state !== "pause") return;
-    if (e.code === "KeyM") {
+    if (e.code === "Space" || e.code === "Enter") {
+      if (e.target && e.target.closest && e.target.closest("#nav, #navDrawer") && e.code === "Enter") return;
       e.preventDefault();
-      toggleMusic();
+      e.stopPropagation();
+      if (e.repeat) return;
+      if (state === "play") pause();
+      else go();
       return;
     }
-    if (e.code === "KeyN") {
-      e.preventDefault();
-      stepTrack(1);
+    if (e.code === "Escape" && state === "play") {
+      pause();
       return;
     }
-    var move = e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "ArrowUp" || e.code === "ArrowDown" || e.code === "KeyA" || e.code === "KeyD" || e.code === "KeyW" || e.code === "KeyS";
-    if (!move) return;
+    var move = e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "KeyA" || e.code === "KeyD";
+    if (!move || state !== "play") return;
     e.preventDefault();
     e.stopPropagation();
     keys[e.code] = true;
-    aim = null;
   }, true);
   window.addEventListener("keyup", function (e) { keys[e.code] = false; });
-  window.addEventListener("blur", function () { keys = {}; });
+  window.addEventListener("blur", function () { keys = {}; pause(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) pause(); });
 
   function resize() {
     var rect = canvas.getBoundingClientRect();
@@ -743,255 +611,25 @@
       canvas.height = h;
     }
     var aspect = w / h;
-    var nextW;
-    var nextH;
     if (aspect >= 1) {
-      nextH = 540;
-      nextW = 540 * aspect;
+      world.h = 540;
+      world.w = 540 * aspect;
     } else {
-      nextW = 700;
-      nextH = 700 / aspect;
+      world.w = 420;
+      world.h = 420 / aspect;
     }
-    var changed = Math.abs(nextW - world.w) > 1 || Math.abs(nextH - world.h) > 1;
-    world.w = nextW;
-    world.h = nextH;
     view.s = w / world.w;
-    view.ox = 0;
-    view.oy = 0;
-    if (state === "boot") {
-      ship.x = world.w * 0.5;
-      ship.y = world.h * 0.62;
-    } else if (changed) {
-      ship.x = Math.max(SHIP_R, Math.min(world.w - SHIP_R, ship.x));
-      ship.y = Math.max(SHIP_R, Math.min(world.h - SHIP_R, ship.y));
-    }
+    player.y = world.h - 52;
+    player.tx = Math.max(player.w / 2, Math.min(world.w - player.w / 2, player.tx));
+    if (state === "menu") player.x = player.tx = world.w / 2;
   }
-  if (window.ResizeObserver) {
-    var ro = new ResizeObserver(resize);
-    ro.observe(screen || canvas);
-  } else {
-    window.addEventListener("resize", resize);
-  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(screen || canvas);
+  else window.addEventListener("resize", resize);
   resize();
 
-  function chase(ent, dt, accel, max) {
-    var dx = ship.x - ent.x;
-    var dy = ship.y - ent.y;
-    var dist = Math.hypot(dx, dy) || 1;
-    ent.vx += (dx / dist) * accel * dt;
-    ent.vy += (dy / dist) * accel * dt;
-    var sp = Math.hypot(ent.vx, ent.vy);
-    if (sp > max) {
-      ent.vx = (ent.vx / sp) * max;
-      ent.vy = (ent.vy / sp) * max;
-    }
-  }
+  /* Drawing ------------------------------------------------------------- */
 
-  function bounce(ent) {
-    var pad = ent.kind === "window" ? ent.w * 0.5 : ent.r;
-    var padY = ent.kind === "window" ? ent.h * 0.5 : ent.r;
-    if (ent.x < pad) { ent.x = pad; ent.vx = Math.abs(ent.vx); }
-    if (ent.x > world.w - pad) { ent.x = world.w - pad; ent.vx = -Math.abs(ent.vx); }
-    if (ent.y < padY + 4) { ent.y = padY + 4; ent.vy = Math.abs(ent.vy); }
-    if (ent.y > world.h - padY) { ent.y = world.h - padY; ent.vy = -Math.abs(ent.vy); }
-  }
-
-  function hitCircle(ent) {
-    var dx = ship.x - ent.x;
-    var dy = ship.y - ent.y;
-    var rr = ship.r + ent.r - 4;
-    return dx * dx + dy * dy < rr * rr;
-  }
-
-  function hitWindow(ent) {
-    var hx = ent.w * 0.5;
-    var hy = ent.h * 0.5;
-    var cx = Math.max(ent.x - hx, Math.min(ship.x, ent.x + hx));
-    var cy = Math.max(ent.y - hy, Math.min(ship.y, ent.y + hy));
-    var dx = ship.x - cx;
-    var dy = ship.y - cy;
-    return dx * dx + dy * dy < (ship.r - 2) * (ship.r - 2);
-  }
-
-  function update(dt) {
-    clock += dt;
-    ship.spin += dt * (reduce ? 0 : 2.4);
-    if (noteTimer > 0) {
-      noteTimer -= dt;
-      if (noteTimer <= 0 && nowTrack && lcdBy) lcdBy.textContent = nowTrack.artist + "  ·  shuffled";
-    }
-    if (comboLeft > 0) {
-      comboLeft -= dt;
-      if (comboLeft <= 0) combo = 0;
-    }
-    if (invuln > 0) invuln -= dt;
-    if (flash > 0) flash = Math.max(0, flash - dt * 1.8);
-    if (shake > 0) shake = Math.max(0, shake - dt * 1.6);
-
-    var kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
-    var ky = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
-    if (kx || ky) {
-      var len = Math.hypot(kx, ky) || 1;
-      ship.x += (kx / len) * SHIP_SPEED * dt;
-      ship.y += (ky / len) * SHIP_SPEED * dt;
-    } else if (aim) {
-      var dx = aim.x - ship.x;
-      var dy = aim.y - ship.y;
-      var dist = Math.hypot(dx, dy);
-      if (dist > 6) {
-        var step = Math.min(dist, SHIP_SPEED * 1.15 * dt);
-        ship.x += (dx / dist) * step;
-        ship.y += (dy / dist) * step;
-      }
-    }
-    ship.x = Math.max(SHIP_R, Math.min(world.w - SHIP_R, ship.x));
-    ship.y = Math.max(SHIP_R, Math.min(world.h - SHIP_R, ship.y));
-
-    if (clearing > 0) {
-      clearing -= dt;
-      if (clearing <= 0) {
-        wave += 1;
-        startWave();
-      }
-      return;
-    }
-
-    var i;
-    for (i = entities.length - 1; i >= 0; i--) {
-      var ent = entities[i];
-      ent.spin += dt * (reduce ? 0 : ent.kind === "disc" ? 1.6 : 0.4);
-      if (ent.kind === "bomb") chase(ent, dt, 80 + wave * 16, 78 + wave * 9);
-      else if (ent.kind === "sad") chase(ent, dt, 120 + wave * 18, 110 + wave * 8);
-      ent.x += ent.vx * dt;
-      ent.y += ent.vy * dt;
-      bounce(ent);
-      if (ent.kind === "disc" && hitCircle(ent)) catchDisc(ent);
-      else if (ent.kind === "life" && hitCircle(ent)) grantLife(ent);
-      else if (ent.kind === "window" && hitWindow(ent)) hurt("window");
-      else if ((ent.kind === "bomb" || ent.kind === "sad") && hitCircle(ent)) hurt(ent.kind);
-    }
-
-    for (i = particles.length - 1; i >= 0; i--) {
-      var p = particles[i];
-      p.life -= dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      if (p.life <= 0) particles.splice(i, 1);
-    }
-    for (i = floats.length - 1; i >= 0; i--) {
-      floats[i].life -= dt;
-      floats[i].y -= 18 * dt;
-      if (floats[i].life <= 0) floats.splice(i, 1);
-    }
-  }
-
-  function hex(c) {
-    return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-  }
-  function mix(a, b, t) {
-    var pa = hex(a);
-    var pb = hex(b);
-    var r = Math.round(pa[0] + (pb[0] - pa[0]) * t);
-    var g = Math.round(pa[1] + (pb[1] - pa[1]) * t);
-    var bl = Math.round(pa[2] + (pb[2] - pa[2]) * t);
-    return "rgb(" + r + "," + g + "," + bl + ")";
-  }
-
-  function clubAmount() {
-    if (state === "boot") return 0.28 + (reduce ? 0 : Math.sin(clock * 0.6) * 0.08);
-    return Math.max(0.2, Math.min(1, 0.22 + (wave - 1) * 0.1));
-  }
-
-  function drawDisc(x, y, r, cover, spin) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(reduce ? 0 : spin);
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.save();
-    ctx.clip();
-    var pic = cover && covers[cover];
-    if (pic && pic.ok) ctx.drawImage(pic.img, -r, -r, r * 2, r * 2);
-    else {
-      ctx.fillStyle = "#d5d5d5";
-      ctx.fillRect(-r, -r, r * 2, r * 2);
-      ctx.fillStyle = "#111";
-      ctx.font = "bold 9px Silom, Geneva, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("CC", 0, 3);
-    }
-    ctx.restore();
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
-    ctx.fillStyle = "#111";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.1, 0, Math.PI * 2);
-    ctx.fillStyle = "#eee";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,255,255,.8)";
-    ctx.lineWidth = 1.25;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(-r * 0.32, -r * 0.34, r * 0.18, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,255,255,.38)";
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawBomb(ent) {
-    ctx.save();
-    ctx.translate(ent.x, ent.y);
-    ctx.fillStyle = "#111";
-    ctx.beginPath();
-    ctx.arc(0, 2, ent.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(-4, -2, 5, Math.PI * 1.1, Math.PI * 1.7);
-    ctx.stroke();
-    ctx.strokeStyle = "#111";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(6, -8);
-    ctx.quadraticCurveTo(14, -16, 16, -8);
-    ctx.stroke();
-    ctx.fillStyle = "#ffe14a";
-    ctx.fillRect(15, -12, 3, 3);
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(-6, -1, 2, 2);
-    ctx.fillRect(2, -1, 2, 2);
-    ctx.restore();
-  }
-
-  function drawMac(ent, smile) {
-    ctx.save();
-    ctx.translate(ent.x, ent.y);
-    roundRect(-16, -18, 32, 36, 4, "#e6e2d8", "#111");
-    ctx.fillStyle = "#111";
-    ctx.fillRect(-11, -12, 22, 16);
-    ctx.strokeStyle = smile ? "#7CFF6B" : "#9ad7ff";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(-4, -6, 1.4, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(4, -6, 1.4, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    if (smile) ctx.arc(0, -2, 4, 0.15 * Math.PI, 0.85 * Math.PI);
-    else ctx.arc(0, 2, 4, 1.15 * Math.PI, 1.85 * Math.PI);
-    ctx.stroke();
-    ctx.fillStyle = "#111";
-    ctx.fillRect(-10, 8, 20, 2);
-    ctx.restore();
-  }
-
-  function roundRect(x, y, w, h, r, fill, stroke) {
+  function rr(x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -999,53 +637,124 @@
     ctx.arcTo(x, y + h, x, y, r);
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke(); }
   }
 
-  function drawWindow(ent) {
-    var x = ent.x - ent.w * 0.5;
-    var y = ent.y - ent.h * 0.5;
-    ctx.fillStyle = "#dedede";
-    ctx.fillRect(x, y, ent.w, ent.h);
-    ctx.strokeStyle = "#000";
-    ctx.lineWidth = 1.4;
-    ctx.strokeRect(x, y, ent.w, ent.h);
-    ctx.fillStyle = "#111";
-    ctx.fillRect(x, y, ent.w, 12);
-    var stripe;
-    ctx.fillStyle = "#f2f2f2";
-    for (stripe = 0; stripe < ent.w; stripe += 3) ctx.fillRect(x + stripe, y + 2, 1, 8);
-    ctx.fillStyle = "#111";
-    ctx.font = "11px Silom, Geneva, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("not enough", x + 6, y + 28);
-    ctx.fillText("memory", x + 6, y + 42);
-  }
-
-  function drawGhosts(fade) {
-    if (fade < 0.05) return;
+  function drawBomb(it) {
     ctx.save();
-    ctx.globalAlpha = fade * 0.55;
-    var spots = [[0.08, 0.14], [0.86, 0.16], [0.14, 0.78], [0.84, 0.74], [0.48, 0.12]];
+    ctx.translate(it.x, it.y);
+    ctx.fillStyle = "#111";
+    ctx.beginPath();
+    ctx.arc(0, 2, it.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.7)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.85)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-3, -1, it.r * 0.55, Math.PI * 1.1, Math.PI * 1.55);
+    ctx.stroke();
+    ctx.strokeStyle = "#111";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(it.r * 0.45, -it.r * 0.6);
+    ctx.quadraticCurveTo(it.r * 0.9, -it.r * 1.25, it.r * 1.1, -it.r * 0.8);
+    ctx.stroke();
+    var f = reduce ? 1 : 0.6 + Math.random() * 0.6;
+    ctx.fillStyle = Math.random() < 0.5 ? "#ffe14a" : "#ff7a1a";
+    ctx.beginPath();
+    ctx.arc(it.r * 1.12, -it.r * 0.82, 3.2 * f, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMac(it) {
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate(reduce ? 0 : Math.sin(it.spin) * 0.18);
+    rr(-15, -18, 30, 36, 4);
+    ctx.fillStyle = "#e9e5da";
+    ctx.fill();
+    ctx.strokeStyle = "#111";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = "#111";
+    ctx.fillRect(-10, -13, 20, 15);
+    ctx.fillStyle = "#7CFF6B";
+    ctx.fillRect(-5, -9, 2, 2);
+    ctx.fillRect(3, -9, 2, 2);
+    ctx.strokeStyle = "#7CFF6B";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-4, -4);
+    ctx.quadraticCurveTo(0, -1, 4, -4);
+    ctx.stroke();
+    ctx.fillStyle = "#111";
+    ctx.fillRect(-8, 8, 16, 2);
+    ctx.restore();
+  }
+
+  var STRIPES = ["#61bb46", "#fdb827", "#f5821f", "#e03a3e", "#963d97", "#009ddc"];
+  function drawApple(it) {
+    var r = it.r;
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.shadowColor = "#3dfff2";
+    ctx.shadowBlur = reduce ? 0 : 16;
+    ctx.beginPath();
+    ctx.arc(-r * 0.36, 0, r * 0.72, 0, Math.PI * 2);
+    ctx.arc(r * 0.36, 0, r * 0.72, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.save();
+    ctx.clip();
+    var h = (r * 1.5) / STRIPES.length;
     var i;
-    for (i = 0; i < spots.length; i++) {
-      var x = spots[i][0] * world.w;
-      var y = spots[i][1] * world.h;
-      ctx.fillStyle = "#f6d453";
-      ctx.strokeStyle = "#111";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(x, y + 8);
-      ctx.lineTo(x + 16, y + 8);
-      ctx.lineTo(x + 22, y + 16);
-      ctx.lineTo(x + 48, y + 16);
-      ctx.lineTo(x + 48, y + 44);
-      ctx.lineTo(x, y + 44);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+    for (i = 0; i < STRIPES.length; i++) {
+      ctx.fillStyle = STRIPES[i];
+      ctx.fillRect(-r * 1.2, -r * 0.75 + i * h, r * 2.4, h + 0.5);
     }
+    ctx.restore();
+    ctx.fillStyle = "#61bb46";
+    ctx.beginPath();
+    ctx.ellipse(r * 0.18, -r * 1.0, r * 0.22, r * 0.4, 0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFloppy(x, y, alpha, glow) {
+    var w = player.w;
+    var h = player.h;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(player.tilt);
+    if (glow && !reduce) {
+      ctx.shadowColor = "hsl(" + Math.floor((clock * 120) % 360) + ",100%,60%)";
+      ctx.shadowBlur = 22;
+    }
+    rr(-w / 2, -h / 2, w, h, 4);
+    ctx.fillStyle = "#1c1f2a";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#c9ccd2";
+    ctx.fillRect(-w * 0.24, -h / 2 + 2, w * 0.48, h * 0.34);
+    ctx.fillStyle = "#1c1f2a";
+    ctx.fillRect(w * 0.04, -h / 2 + 5, w * 0.1, h * 0.22);
+    ctx.fillStyle = "#f3f1ea";
+    ctx.fillRect(-w * 0.36, h * 0.0, w * 0.72, h * 0.42);
+    ctx.fillStyle = "#ff2bd6";
+    ctx.fillRect(-w * 0.36, h * 0.0, w * 0.72, 3);
+    ctx.fillStyle = "#3dfff2";
+    ctx.fillRect(-w * 0.36, h * 0.0 + 3, w * 0.72, 2);
+    ctx.fillStyle = "#111";
+    ctx.font = "10px Silom, Chicago, Geneva, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("CC", 0, h * 0.33);
     ctx.restore();
   }
 
@@ -1053,105 +762,118 @@
     resize();
     var w = canvas.width;
     var h = canvas.height;
-    var club = clubAmount();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = "#05040a";
     ctx.fillRect(0, 0, w, h);
-    var jx = shake > 0 && !reduce ? (Math.random() - 0.5) * shake * 10 * view.s : 0;
-    var jy = shake > 0 && !reduce ? (Math.random() - 0.5) * shake * 10 * view.s : 0;
-    ctx.setTransform(view.s, 0, 0, view.s, view.ox + jx, view.oy + jy);
-    ctx.fillStyle = mix("#b7b9be", "#120814", club);
+    var jx = shake > 0 && !reduce ? (Math.random() - 0.5) * shake * 14 * view.s : 0;
+    var jy = shake > 0 && !reduce ? (Math.random() - 0.5) * shake * 14 * view.s : 0;
+    ctx.setTransform(view.s, 0, 0, view.s, jx, jy);
+
+    var heat = state === "menu" ? 0 : Math.min(1, (level - 1) / 6);
+    ctx.fillStyle = deskPattern || "#c6c7cb";
     ctx.fillRect(0, 0, world.w, world.h);
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.globalAlpha = 0.07 + club * 0.42;
-    var tile = 64;
-    var shift = reduce ? 0 : Math.floor(clock * 22) % tile;
-    var x, y;
-    for (y = -tile; y < world.h; y += tile) {
-      for (x = -tile; x < world.w; x += tile) ctx.drawImage(dither, x + shift, y + shift * 0.5);
+    if (heat > 0) {
+      ctx.fillStyle = "rgba(14,6,22," + (0.2 + heat * 0.62) + ")";
+      ctx.fillRect(0, 0, world.w, world.h);
+      ctx.globalAlpha = 0.05 + heat * 0.2;
+      ctx.save();
+      if (!reduce) ctx.translate(0, (clock * 30) % 64);
+      ctx.fillStyle = neonPattern;
+      ctx.fillRect(0, -64, world.w, world.h + 128);
+      ctx.restore();
+      ctx.globalAlpha = 1;
     }
-    ctx.restore();
-    ctx.globalAlpha = 1;
-    drawGhosts(1 - club);
 
     var i;
-    for (i = 0; i < entities.length; i++) {
-      var ent = entities[i];
-      if (ent.kind === "disc") drawDisc(ent.x, ent.y, ent.r, ent.cover, ent.spin);
-      else if (ent.kind === "bomb") drawBomb(ent);
-      else if (ent.kind === "sad") drawMac(ent, false);
-      else if (ent.kind === "life") drawMac(ent, true);
-      else if (ent.kind === "window") drawWindow(ent);
+    ctx.strokeStyle = heat > 0.15 ? "rgba(61,255,242,.35)" : "rgba(0,0,0,.14)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (i = 0; i < streaks.length; i++) {
+      var sx = streaks[i].x * world.w;
+      var sy = streaks[i].y * world.h;
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx, sy + streaks[i].len * (1 + heat * 2));
+    }
+    ctx.stroke();
+
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.kind === "bomb") drawBomb(it);
+      else if (it.kind === "mac") drawMac(it);
+      else drawApple(it);
     }
 
-    if (!(invuln > 0 && Math.floor(clock * 14) % 2 === 0)) {
-      drawDisc(ship.x, ship.y, ship.r + 2, "", ship.spin);
-      if (!reduce) {
-        var cols = ["#ff2bd6", "#ffe14a", "#3dfff2", "#ffffff"];
-        ctx.lineWidth = 3;
-        for (i = 0; i < 4; i++) {
-          ctx.beginPath();
-          ctx.strokeStyle = cols[i];
-          ctx.arc(ship.x, ship.y, ship.r + 7, ship.spin + i * 1.15, ship.spin + i * 1.15 + 0.7);
-          ctx.stroke();
+    if (state !== "dead") {
+      if (!reduce && state === "play") {
+        for (i = 0; i < trail.length - 1; i++) {
+          var a = ((i + 1) / trail.length) * 0.35;
+          var tw = player.w * (0.5 + (i / trail.length) * 0.5);
+          ctx.fillStyle = i % 2 ? "rgba(255,43,214," + a + ")" : "rgba(61,255,242," + a + ")";
+          ctx.fillRect(trail[i].x - tw / 2, trail[i].y - player.h * 0.35, tw, player.h * 0.7);
         }
+      }
+      var blink = invuln > 0 && Math.floor(clock * 16) % 2 === 0;
+      if (!blink) drawFloppy(player.x, player.y, 1, true);
+      if (shield) {
         ctx.beginPath();
-        ctx.arc(ship.x, ship.y, ship.r + 11, 0, Math.PI * 2);
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 1.5;
+        ctx.arc(player.x, player.y, player.w * 0.78, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(61,255,242," + (0.55 + Math.sin(clock * 8) * 0.25) + ")";
+        ctx.lineWidth = 3;
         ctx.stroke();
       }
     }
 
-    for (i = 0; i < particles.length; i++) {
-      var p = particles[i];
+    for (i = 0; i < parts.length; i++) {
+      var p = parts[i];
       ctx.globalAlpha = Math.max(0, p.life / p.max);
       ctx.fillStyle = p.color;
       ctx.fillRect(p.x, p.y, p.size, p.size);
     }
     ctx.globalAlpha = 1;
-    ctx.font = "14px Silom, Geneva, sans-serif";
+
     ctx.textAlign = "center";
-    for (i = 0; i < floats.length; i++) {
-      ctx.globalAlpha = Math.max(0, floats[i].life);
-      ctx.fillStyle = "#fff";
-      ctx.fillText(floats[i].text, floats[i].x, floats[i].y);
+    for (i = 0; i < pops.length; i++) {
+      var q = pops[i];
+      ctx.globalAlpha = Math.max(0, Math.min(1, q.life / q.max * 1.6));
+      ctx.font = (q.big ? "30px" : "15px") + " Silom, Chicago, Geneva, sans-serif";
+      ctx.lineWidth = q.big ? 5 : 3;
+      ctx.strokeStyle = "#000";
+      ctx.strokeText(q.text, q.x, q.y);
+      ctx.fillStyle = q.color;
+      ctx.fillText(q.text, q.x, q.y);
     }
     ctx.globalAlpha = 1;
 
-    if (clearing > 0) {
-      ctx.fillStyle = "rgba(0,0,0,.35)";
+    if (slow > 0 && !reduce) {
+      ctx.fillStyle = "rgba(255,43,214,.07)";
       ctx.fillRect(0, 0, world.w, world.h);
-      ctx.fillStyle = "#fff";
-      ctx.font = "28px Silom, Geneva, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Wave " + wave + " clear", world.w / 2, world.h / 2);
     }
-
     if (flash > 0) {
-      ctx.fillStyle = "rgba(255,255,255," + (flash * 0.82) + ")";
+      ctx.fillStyle = "rgba(255,255,255," + flash * 0.75 + ")";
       ctx.fillRect(0, 0, world.w, world.h);
     }
-
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    paintTime();
   }
 
   var last = 0;
   function frame(now) {
-    var dt = last ? Math.min(0.034, (now - last) / 1000) : 0.016;
+    var real = last ? Math.min(0.033, (now - last) / 1000) : 0.016;
     last = now;
-    if (state === "play") update(dt);
-    else {
-      clock += dt;
-      if (!reduce) ship.spin += dt * 0.8;
+    clock += real;
+    if (state === "play") {
+      update(real);
+      tick(real, fallSpeed());
+      paintHud();
+    } else {
+      tick(real, state === "menu" ? 120 : 0);
+      if (state === "dead" && !deadShown && clock - deadAt > 0.6) {
+        deadShown = true;
+        paintHud();
+        showAlert("dead");
+      }
     }
     draw();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-
-  setTimeout(hushSitePlayer, 300);
-  setTimeout(hushSitePlayer, 1200);
 })();
