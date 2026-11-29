@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-08-08T22:15:24.935Z",
+  "syncedAt": "2026-11-29T18:54:18.238Z",
   "live": true,
   "currency": "cad",
   "items": [
@@ -95,6 +95,302 @@
       "product": "prod_V2NA6cpTd9kQUa",
       "price": "price_1U2IQbDP2hjfzBly74Cjuozn",
       "paymentLink": "https://buy.stripe.com/28E28r9J66Lub4waOj8N208"
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-neighbourhood-spy-2",
+      "amount": 700,
+      "product": "prod_VieUzms5GcNSt1",
+      "price": "price_1UhDBsDP2hjfzBlyZIe3VMIP",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-missing",
+      "amount": 450,
+      "product": "prod_VieVKavGkxEojJ",
+      "price": "price_1UhDC9DP2hjfzBlyEsTSbPqM",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-modern-sounds",
+      "amount": 600,
+      "product": "prod_VieV3G78yA1GCN",
+      "price": "price_1UhDCCDP2hjfzBlyK3Rbo1vJ",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-you-dont-know-me",
+      "amount": 150,
+      "product": "prod_VieVyLy1vnpXDB",
+      "price": "price_1UhDCEDP2hjfzBlydeYdMprJ",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-doomsday",
+      "amount": 900,
+      "product": "prod_VieVATy7pMjkv5",
+      "price": "price_1UhDCGDP2hjfzBlyH6JxfO5b",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-say-it",
+      "amount": 150,
+      "product": "prod_VieV1mpmBN7j1m",
+      "price": "price_1UhDCIDP2hjfzBlyScZg9Jsq",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-que-sera",
+      "amount": 150,
+      "product": "prod_VieVCXHKju0I1E",
+      "price": "price_1UhDCLDP2hjfzBlyfEyA1UQg",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-lions-gate",
+      "amount": 150,
+      "product": "prod_VieVy1qCVBid4E",
+      "price": "price_1UhDCNDP2hjfzBlyKlEe99yv",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-the-jamz",
+      "amount": 150,
+      "product": "prod_VieVVB0umsA9CM",
+      "price": "price_1UhDCPDP2hjfzBly3ZXBGezR",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-call-ur-name-girl",
+      "amount": 150,
+      "product": "prod_VieVwELkm2dRAZ",
+      "price": "price_1UhDCRDP2hjfzBlypBrRsRVt",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-get-u-now",
+      "amount": 150,
+      "product": "prod_VieV87B3uYjEXz",
+      "price": "price_1UhDCVDP2hjfzBlyYtUdZI9a",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-st-germain-rose-rouge",
+      "amount": 150,
+      "product": "prod_VieVsc1pz2S70o",
+      "price": "price_1UhDCYDP2hjfzBlyyZdbJQkF",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-give-everything",
+      "amount": 150,
+      "product": "prod_VieVMKcxPH9bOw",
+      "price": "price_1UhDCaDP2hjfzBlymNnNAkaZ",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-were-all-mad-here",
+      "amount": 150,
+      "product": "prod_VieVsvnIkXhMnT",
+      "price": "price_1UhDCcDP2hjfzBlyJdUOVjhq",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-02-just-cant-take",
+      "amount": 150,
+      "product": "prod_VieVZnoO0bIdqP",
+      "price": "price_1UhDCfDP2hjfzBlyiAkAJoSV",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-wake-up-mr-mac",
+      "amount": 150,
+      "product": "prod_VieVsZ8QUlf5Pz",
+      "price": "price_1UhDCiDP2hjfzBlyewGYfNpe",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-lt-invades-blue-note",
+      "amount": 300,
+      "product": "prod_VieVrcve2M0Uot",
+      "price": "price_1UhDCjDP2hjfzBlyzeoxr8Sc",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-outta-tha-woods",
+      "amount": 150,
+      "product": "prod_VieV6TiSY6bNZH",
+      "price": "price_1UhDCmDP2hjfzBly4BwYCUb0",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-why-is-my-heart-so-heavy",
+      "amount": 150,
+      "product": "prod_VieVSq9peq5nML",
+      "price": "price_1UhDCoDP2hjfzBlyFrFHPN2p",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-artificial-intelligence",
+      "amount": 150,
+      "product": "prod_VieVBq9OLidQMp",
+      "price": "price_1UhDCsDP2hjfzBlyE0qFSTrS",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-ipod-touch",
+      "amount": 150,
+      "product": "prod_VieVp22NwaaMQj",
+      "price": "price_1UhDCuDP2hjfzBlyVK3TAxqD",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-so-good",
+      "amount": 150,
+      "product": "prod_VieVeQmNTFZZIa",
+      "price": "price_1UhDCxDP2hjfzBlyednPUc4D",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-for-my-sins",
+      "amount": 150,
+      "product": "prod_VieWzHJhvixG6b",
+      "price": "price_1UhDCzDP2hjfzBly5pMMlb12",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-lifetime",
+      "amount": 150,
+      "product": "prod_VieWtiYcBXkEuk",
+      "price": "price_1UhDD1DP2hjfzBly65MqgLAt",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-three-4-zone",
+      "amount": 150,
+      "product": "prod_VieWwhberPO2Du",
+      "price": "price_1UhDD3DP2hjfzBlyNNReR2gH",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-pitch-black",
+      "amount": 400,
+      "product": "prod_VieWTf1tdomZEw",
+      "price": "price_1UhDD6DP2hjfzBlyYsxe6TQv",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-try-to-love-again",
+      "amount": 150,
+      "product": "prod_VieWpD0ac52vTY",
+      "price": "price_1UhDD8DP2hjfzBlyhW3jD3q2",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-run-it-back",
+      "amount": 150,
+      "product": "prod_VieWJ8Tg4VHXhL",
+      "price": "price_1UhDDADP2hjfzBlyiMNn5gE0",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-please-wait",
+      "amount": 150,
+      "product": "prod_VieWi21ChZWNJ0",
+      "price": "price_1UhDDEDP2hjfzBlyyEFb319K",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-tell-me",
+      "amount": 499,
+      "product": "prod_VieWh9oyGEkaJE",
+      "price": "price_1UhDDGDP2hjfzBlyiufVVhSd",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-you-are-love",
+      "amount": 900,
+      "product": "prod_VieWJHP62tZcNe",
+      "price": "price_1UhDDJDP2hjfzBlyIgGPFBLr",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "cs-you-are-love",
+      "amount": 2000,
+      "product": "prod_VieWshxqeS8M32",
+      "price": "price_1UhDDLDP2hjfzBly879hlJvv",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-classic-jazz",
+      "amount": 900,
+      "product": "prod_VieWCGjtVgkmDw",
+      "price": "price_1UhDDNDP2hjfzBlywnZOmiQs",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-ep1",
+      "amount": 300,
+      "product": "prod_VieW0i0BlGeOf6",
+      "price": "price_1UhDDQDP2hjfzBlyFVRrlPkv",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-j-adore",
+      "amount": 300,
+      "product": "prod_VieWWGIQsUY9gt",
+      "price": "price_1UhDDSDP2hjfzBlyamN3nFGC",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-summer-madness",
+      "amount": 900,
+      "product": "prod_VieWLNAELanCiI",
+      "price": "price_1UhDDVDP2hjfzBly9XnpcsqT",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-champion-sound",
+      "amount": 150,
+      "product": "prod_VieWpKWhKNFHE0",
+      "price": "price_1UhDDWDP2hjfzBlyEH5p9Dpv",
+      "paymentLink": null
     }
   ]
 }
