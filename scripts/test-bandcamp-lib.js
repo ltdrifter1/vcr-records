@@ -70,7 +70,7 @@ assert.ok(!catalog.releases.some((r) => r.id === "i-give-everything" || r.catalo
 assert.ok(!products["dg-i-give-everything"]);
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "lt-drifta").map((r) => r.id).sort(),
-  ["02-just-cant-take", "artificial-intelligence", "carry-me-home", "champion-sound", "classic-jazz", "ep1", "for-my-sins", "get-me-down", "high-low", "links", "lt-invades-blue-note", "shaolin-style", "slims-return", "summer-madness", "three-4-zone", "why-is-my-heart-so-heavy"]
+  ["02-just-cant-take", "artificial-intelligence", "carry-me-home", "champion-sound", "classic-jazz", "ep1", "for-my-sins", "get-me-down", "high-low", "links", "lt-invades-blue-note", "send-it", "shaolin-style", "slims-return", "summer-madness", "three-4-zone", "why-is-my-heart-so-heavy"]
 );
 assert.deepStrictEqual(
   ["get-me-down", "three-4-zone"].map((id) => {
@@ -498,6 +498,21 @@ assert.deepStrictEqual(
     [1, "mis-01", "It Could Be Sweet", 326, 3189907514],
     [2, "mis-02", "Teardrop", 329, 1363663787],
     [3, "mis-03", "Missing", 326, 2259453345],
+  ]
+);
+
+const sendIt = catalog.releases.find((r) => r.id === "send-it");
+assert.deepStrictEqual(
+  [sendIt.catalogue, sendIt.title, sendIt.artistId, sendIt.kind, sendIt.genre, sendIt.released, sendIt.page, sendIt.formats.digital.price, sendIt.formats.digital.sku, sendIt.bandcampUrl, sendIt.tracks.length, products[sendIt.formats.digital.sku].unitAmount],
+  ["CC071", "Send It", "lt-drifta", "Album", "Drum & Bass", "2026-11-29", "/send-it", 5, "dg-send-it", "https://ltdrifta.bandcamp.com/album/send-it", 4, 500]
+);
+assert.deepStrictEqual(
+  sendIt.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
+  [
+    [1, "snd-01", "Outer Space", 177, 3541957533],
+    [2, "snd-02", "Send It", 202, 4095271604],
+    [3, "snd-03", "Care To Elaborate?", 355, 425697317],
+    [4, "snd-04", "New Stance", 243, 2090016363],
   ]
 );
 
