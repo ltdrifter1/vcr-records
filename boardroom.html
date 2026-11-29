@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-  <title>CC-ROM — Club Copy</title>
-  <meta name="description" content="CC-ROM. Dodge the bombs, catch the happy Macs. A Club Copy desk accessory."/>
+  <title>Boardroom — Club Copy</title>
+  <meta name="description" content="Boardroom. Skate the street, ride the peak, surf the swell. Level up, beat the daily, dare your buddies. A Club Copy desk accessory."/>
   <meta name="theme-color" content="#808080"/>
   <meta name="color-scheme" content="light"/>
-  <link rel="canonical" href="https://www.clubcopy.ca/cc-rom"/>
+  <link rel="canonical" href="https://www.clubcopy.ca/boardroom"/>
   
   <meta property="og:site_name" content="Club Copy"/>
   <meta property="og:type" content="website"/>
-  <meta property="og:title" content="CC-ROM"/>
-  <meta property="og:description" content="CC-ROM. Dodge the bombs, catch the happy Macs. A Club Copy desk accessory."/>
-  <meta property="og:url" content="https://www.clubcopy.ca/cc-rom"/>
+  <meta property="og:title" content="Boardroom"/>
+  <meta property="og:description" content="Boardroom. Skate the street, ride the peak, surf the swell. Level up, beat the daily, dare your buddies. A Club Copy desk accessory."/>
+  <meta property="og:url" content="https://www.clubcopy.ca/boardroom"/>
   <meta property="og:image" content="https://www.clubcopy.ca/pitch-black-cover.webp"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <link rel="icon" href="/apple-touch-icon.png"/>
@@ -55,11 +55,11 @@
   </script>
   <link rel="stylesheet" href="/css/cc.css?v=cc61"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc61"/>
-  <link rel="stylesheet" href="/css/cc-rom.css?v=2"/>
+  <link rel="stylesheet" href="/css/boardroom.css?v=1"/>
   
   
 </head>
-<body class="cc cc-rom">
+<body class="cc boardroom">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -119,7 +119,7 @@
       <div class="menu menu--special">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Special</button>
         <div class="menu-list" role="menu">
-          <a role="menuitem" href="/cc-rom" aria-current="page">CC-ROM…</a>
+          <a role="menuitem" href="/boardroom" aria-current="page">Boardroom…</a>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up</button>
           <div class="menu-rule" role="separator"></div>
@@ -160,7 +160,7 @@
     <a href="/account">Account</a>
     <a href="/about">About</a>
     <a href="/planet">Planet MP3</a>
-    <a href="/cc-rom" aria-current="page">CC-ROM</a>
+    <a href="/boardroom" aria-current="page">Boardroom</a>
     <a href="/shipping">Shipping &amp; Returns</a>
     <a href="/contact">Contact</a>
   </div>
@@ -181,41 +181,41 @@
       <button type="button" class="win-box win-shade" id="winShade" aria-label="Collapse"></button>
       <button type="button" class="win-box win-zoom" id="winZoom" aria-label="Zoom"></button>
     </div>
-    <div class="win-title" id="winTitle"><span>CC-ROM</span></div>
+    <div class="win-title" id="winTitle"><span>Boardroom</span></div>
   </div>
   <div class="win-body" id="winBody">
     <main id="main">
 
-<div class="crom" id="crom">
-  <div class="crom-hud">
-    <span class="crom-hud-score">Score <b id="cromScore">0</b></span>
-    <span class="crom-combo" id="cromCombo" aria-live="polite"></span>
-    <span class="crom-hud-best">Best <b id="cromBest">0</b></span>
-    <button type="button" class="crom-sound" id="cromSound" aria-pressed="true" aria-label="Sound">
-      <svg class="crom-sound-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.6 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
-      <svg class="crom-sound-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 5.5l4 5M15 5.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
-    </button>
+<div class="brd" id="brd">
+  <div class="brd-hud">
+    <span class="brd-hud-score"><span class="brd-hud-lab">Score</span> <b id="brdScore">0</b></span>
+    <span class="brd-hud-mult" id="brdMult" title="Rank multiplier">×1</span>
+    <span class="brd-hud-flop" title="Floppies"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5h11l2 2v11h-13z" fill="#1c1f2a" stroke="#000"/><path d="M4 1.5h7v4.5H4z" fill="#c9ccd2"/><path d="M8.5 2.5h1.5v2.5H8.5z" fill="#1c1f2a"/><path d="M3.5 8.5h9v5.5h-9z" fill="#f3f1ea"/><path d="M3.5 8.5h9v1.2h-9z" fill="#ff2bd6"/></svg><b id="brdFlop">0</b></span>
+    <span class="brd-hud-dist"><b id="brdDist">0</b> m</span>
+    <span class="brd-lives" id="brdLives" aria-label="Boards left"></span>
+    <span class="brd-hud-goal" id="brdGoal" hidden></span>
+    <span class="brd-hud-end">
+      <button type="button" class="brd-tool" id="brdSound" aria-pressed="true" aria-label="Sound">
+        <svg class="brd-sound-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.6 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        <svg class="brd-sound-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 5.5l4 5M15 5.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+      </button>
+      <button type="button" class="brd-tool" id="brdPause" aria-label="Pause">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>
+      </button>
+    </span>
   </div>
-  <div class="crom-screen">
-    <canvas id="cromCanvas" width="960" height="540">CC-ROM. Dodge the bombs. Catch the happy Macs.</canvas>
-    <div class="crom-scan" aria-hidden="true"></div>
-    <div class="crom-alert" id="cromAlert" role="dialog" aria-modal="true" aria-labelledby="cromAlertTitle">
-      <div class="crom-alert-row">
-        <div class="crom-alert-icon" id="cromAlertIcon" aria-hidden="true"></div>
-        <div class="crom-alert-copy">
-          <h1 id="cromAlertTitle">CC-ROM</h1>
-          <p id="cromAlertBody">Dodge the bombs. Catch the happy Macs.</p>
-          <p class="crom-alert-score" id="cromAlertScore" hidden></p>
-          <p class="crom-alert-keys" id="cromAlertKeys">Pointer or ← → to move</p>
-        </div>
-      </div>
-      <div class="crom-alert-actions">
-        <button type="button" class="crom-btn crom-btn-default" id="cromAlertGo">Start</button>
-      </div>
-    </div>
+  <div class="brd-screen" id="brdScreen">
+    <canvas id="brdCanvas" width="960" height="540">Boardroom. Skate, snow and surf.</canvas>
+    <div class="brd-scan" aria-hidden="true"></div>
+    <div class="brd-toasts" id="brdToasts" aria-live="polite"></div>
+    <p class="brd-hint" id="brdHint" hidden></p>
+    <section class="brd-dlg" id="brdDlg" role="dialog" aria-modal="true" aria-labelledby="brdDlgTitle">
+      <div class="brd-dlg-bar"><h1 class="brd-dlg-title" id="brdDlgTitle">Boardroom</h1></div>
+      <div class="brd-dlg-body" id="brdDlgBody"><p>Loading…</p></div>
+    </section>
   </div>
 </div>
-<noscript><p class="page-lede">CC-ROM needs JavaScript.</p></noscript>
+<noscript><p class="page-lede">Boardroom needs JavaScript.</p></noscript>
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -269,7 +269,8 @@
 <script src="/js/cart.js?v=cc61"></script>
 <script src="/js/member.js?v=cc61"></script>
 <script src="/js/player.js?v=cc61"></script>
-<script src="/js/cc-rom.js?v=cc61"></script>
+<script src="/js/boardroom-core.js?v=cc61"></script>
+<script src="/js/boardroom.js?v=cc61"></script>
 
 </body>
 </html>
