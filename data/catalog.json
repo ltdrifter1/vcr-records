@@ -3,6 +3,158 @@
   "currency": "cad",
   "releases": [
     {
+      "id": "neighbourhood-spy-2",
+      "catalogue": "CC070",
+      "title": "NEIGHBOURHOOD SPY 2",
+      "artist": "Neighbourhood Spy",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "House",
+      "tracksCount": 7,
+      "cover": "neighbourhood-spy-2-cover.webp",
+      "coverThumb": "neighbourhood-spy-2-cover-480.webp",
+      "page": "/neighbourhood-spy-2",
+      "formats": {
+        "digital": {
+          "sku": "dg-neighbourhood-spy-2",
+          "price": 7,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "ns2-01",
+          "title": "Cry",
+          "duration": 229,
+          "bandcampTrackId": 3254721655,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "ns2-02",
+          "title": "Venus",
+          "duration": 310,
+          "bandcampTrackId": 2984499045,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "ns2-03",
+          "title": "Soul Girl",
+          "duration": 240,
+          "bandcampTrackId": 3109130585,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "ns2-04",
+          "title": "Interstellar Love",
+          "duration": 323,
+          "bandcampTrackId": 3597456417,
+          "trackNum": 4,
+          "bpm": null
+        },
+        {
+          "id": "ns2-05",
+          "title": "281-330",
+          "duration": 309,
+          "bandcampTrackId": 347205314,
+          "trackNum": 5,
+          "bpm": null
+        },
+        {
+          "id": "ns2-06",
+          "title": "Tracey In My Room",
+          "duration": 232,
+          "bandcampTrackId": 3550093117,
+          "trackNum": 6,
+          "bpm": null
+        },
+        {
+          "id": "ns2-07",
+          "title": "All I Need To Get By",
+          "duration": 226,
+          "bandcampTrackId": 4087908497,
+          "trackNum": 7,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "neighbourhood-spy",
+      "released": "2026-11-29",
+      "previewTrackId": "ns2-01",
+      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy-2",
+      "notes": [
+        "Seven tracks from Neighbourhood Spy. Digital is $7 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Album · 7 tracks",
+        "released": "November 29, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "NEIGHBOURHOOD SPY 2 — album by Neighbourhood Spy. House on Club Copy. Digital $7 CAD. Released November 29, 2026."
+    },
+    {
+      "id": "missing",
+      "catalogue": "CC069",
+      "title": "Missing",
+      "artist": "Archie",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "UK Garage",
+      "tracksCount": 3,
+      "cover": "missing-cover.webp",
+      "coverThumb": "missing-cover-480.webp",
+      "page": "/missing",
+      "formats": {
+        "digital": {
+          "sku": "dg-missing",
+          "price": 4.5,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "mis-01",
+          "title": "It Could Be Sweet",
+          "duration": 326,
+          "bandcampTrackId": 3189907514,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "mis-02",
+          "title": "Teardrop",
+          "duration": 329,
+          "bandcampTrackId": 1363663787,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "mis-03",
+          "title": "Missing",
+          "duration": 326,
+          "bandcampTrackId": 2259453345,
+          "trackNum": 3,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "archie",
+      "released": "2026-11-29",
+      "previewTrackId": "mis-01",
+      "bandcampUrl": "https://archie4ever.bandcamp.com/album/missing",
+      "notes": [
+        "Three tracks from Archie. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Album · 3 tracks",
+        "released": "November 29, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Missing — album by Archie. UK Garage on Club Copy. Digital $4.50 CAD. Released November 29, 2026."
+    },
+    {
       "id": "modern-sounds",
       "catalogue": "CC068",
       "title": "MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC",
