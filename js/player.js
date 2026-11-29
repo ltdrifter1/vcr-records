@@ -898,28 +898,32 @@
     ipod.id = "vcr-ipod";
     ipod.hidden = true;
     ipod.innerHTML =
+      '<button type="button" class="ipod__close" data-ipod-close aria-label="Close iPod">' +
+      '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg>' +
+      "</button>" +
       '<div class="ipod__unit" role="dialog" aria-modal="true" aria-label="iPod" tabindex="-1">' +
-      '<div class="ipod__screen">' +
+      '<div class="ipod__screen" data-ipod-screen>' +
       '<div class="ipod__status">' +
-      '<span class="ipod__play" aria-hidden="true">▶</span>' +
-      '<span class="ipod__brand">iPod</span>' +
+      '<span class="ipod__state" aria-hidden="true">' +
+      '<svg class="ipod__state-play" viewBox="0 0 10 10"><path d="M1.5 0v10L9.5 5z"/></svg>' +
+      '<svg class="ipod__state-pause" viewBox="0 0 10 10"><path d="M1.5 .5h2.6v9H1.5zm4.4 0h2.6v9H5.9z"/></svg>' +
+      "</span>" +
+      '<h2 class="ipod__title" data-ipod-title>iPod</h2>' +
       '<span class="ipod__battery" aria-hidden="true"><i></i></span>' +
       "</div>" +
-      '<div class="ipod__heading">' +
-      '<h2 class="ipod__heading-title" data-ipod-title>iPod</h2>' +
-      '<span class="ipod__count" data-ipod-count></span>' +
-      "</div>" +
       '<div class="ipod__view" data-ipod-view></div>' +
+      '<div class="ipod__track" aria-hidden="true"><i data-ipod-thumb></i></div>' +
       "</div>" +
       '<div class="ipod__wheel" data-ipod-wheel>' +
       '<div class="ipod__ring" aria-hidden="true"></div>' +
-      '<span class="ipod__mark ipod__mark--menu">MENU</span>' +
-      '<span class="ipod__mark ipod__mark--prev" aria-hidden="true"><svg viewBox="0 0 22 14"><path d="M9.4.4.6 7l8.8 6.6V.4zm12 0L12.6 7l8.8 6.6V.4z"/></svg></span>' +
-      '<span class="ipod__mark ipod__mark--next" aria-hidden="true"><svg viewBox="0 0 22 14"><path d="M.6.4v12.2L9.4 7 .6.4zm12 0v12.2L21.4 7l-8.8-6.6z"/></svg></span>' +
+      '<span class="ipod__mark ipod__mark--menu" aria-hidden="true">MENU</span>' +
+      '<span class="ipod__mark ipod__mark--prev" aria-hidden="true"><svg viewBox="0 0 24 14"><path d="M0 .5h2.4v13H0zM12 .4 3.2 7l8.8 6.6zm11.6 0L14.8 7l8.8 6.6z"/></svg></span>' +
+      '<span class="ipod__mark ipod__mark--next" aria-hidden="true"><svg viewBox="0 0 24 14"><path d="M21.6.5H24v13h-2.4zM.4.4v13.2L9.2 7zm11.6 0v13.2L20.8 7z"/></svg></span>' +
       '<span class="ipod__mark ipod__mark--play" aria-hidden="true"><svg viewBox="0 0 22 14"><path d="M.8.7v12.6L10.2 7 .8.7zm12.1.5h2.5v11.6h-2.5zm4.1 0H20v11.6h-3z"/></svg></span>' +
       '<button type="button" class="ipod__center" data-ipod="select" aria-label="Select"></button>' +
       "</div>" +
-      "</div>";
+      "</div>" +
+      '<p class="ipod__hint" aria-hidden="true">Drag the wheel or scroll · Click the centre to select · Esc goes back</p>';
 
     document.body.appendChild(dock);
     document.body.appendChild(stage);
@@ -2192,10 +2196,60 @@
     if (!catalogCache) {
       return { title: "iPod", root: true, index: 0, items: [{ label: "Loading…", inert: true }] };
     }
-    var items = [{ label: "Music", drill: true, open: "music" }];
+    var items = [
+      { label: "Music", drill: true, open: "music" },
+      { label: "Settings", drill: true, open: "settings" },
+      { label: "Shuffle Songs", open: "shuffle" },
+    ];
     if (current()) items.push({ label: "Now Playing", drill: true, open: "now" });
-    items.push({ label: "Shuffle Songs", open: "shuffle" });
     return { title: "iPod", root: true, index: 0, items: items };
+  }
+
+  function ipodSettingsFrame() {
+    return {
+      title: "Settings",
+      index: 0,
+      items: [{ label: "Clicker", sub: ipodClicker ? "On" : "Off", open: "clicker" }],
+    };
+  }
+
+  var ipodClicker = (function () {
+    try { return localStorage.getItem("cc.ipodClicker") !== "off"; } catch (e) { return true; }
+  })();
+  var ipodClickCtx = null;
+  var ipodClickBuf = null;
+
+  // The Clicker runs on its own context so it never touches the
+  // player's analyser context or the media element routing.
+  function ipodTick() {
+    if (!ipodClicker) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      try {
+        if (!ipodClickCtx) ipodClickCtx = new AC();
+        var ctx = ipodClickCtx;
+        if (ctx.state === "suspended") {
+          var pending = ctx.resume();
+          if (pending && pending.catch) pending.catch(function () {});
+        }
+        if (!ipodClickBuf) {
+          var len = Math.max(1, Math.ceil(ctx.sampleRate * 0.006));
+          ipodClickBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          var data = ipodClickBuf.getChannelData(0);
+          for (var n = 0; n < len; n++) data[n] = (Math.random() * 2 - 1) * Math.pow(1 - n / len, 5);
+        }
+        var src = ctx.createBufferSource();
+        var gain = ctx.createGain();
+        gain.gain.value = 0.32;
+        src.buffer = ipodClickBuf;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+      } catch (e) {}
+    }
+    if (navigator.vibrate) {
+      try { navigator.vibrate(4); } catch (e) {}
+    }
   }
 
   function ipodMusicFrame() {
@@ -2390,6 +2444,14 @@
     else if (item.open === "play") ipodPlay(item.queue, item.track);
     else if (item.open === "shuffle") ipodShuffle();
     else if (item.open === "now") ipodPush({ title: "Now Playing", now: true, items: [] });
+    else if (item.open === "settings") ipodPush(ipodSettingsFrame());
+    else if (item.open === "clicker") {
+      ipodClicker = !ipodClicker;
+      try { localStorage.setItem("cc.ipodClicker", ipodClicker ? "on" : "off"); } catch (e) {}
+      item.sub = ipodClicker ? "On" : "Off";
+      paintIpodList();
+      ipodTick();
+    }
   }
 
   function ipodMenu() {
@@ -2404,7 +2466,10 @@
   function ipodMove(dir) {
     var frame = ipodTop();
     if (!frame || frame.now || !ui || !ui.ipod) {
-      if (frame && frame.now) seekBy(dir > 0 ? 3 : -3);
+      if (frame && frame.now && current()) {
+        seekBy(dir > 0 ? 3 : -3);
+        ipodTick();
+      }
       return;
     }
     if (!frame.items.length) return;
@@ -2414,31 +2479,45 @@
     var rows = ui.ipod.querySelectorAll("[data-ipod-row]");
     var i;
     for (i = 0; i < rows.length; i++) rows[i].classList.toggle("is-on", i === frame.index);
-    var count = ui.ipod.querySelector("[data-ipod-count]");
-    if (count) count.textContent = (frame.index + 1) + " of " + frame.items.length;
     ipodReveal();
+    ipodTick();
   }
 
   function ipodReveal() {
     if (!ui || !ui.ipod) return;
     var view = ui.ipod.querySelector("[data-ipod-view]");
     var on = view && view.querySelector(".is-on");
-    if (!view || !on) return;
-    var top = on.offsetTop;
-    var bottom = top + on.offsetHeight;
-    if (top < view.scrollTop) view.scrollTop = top;
-    else if (bottom > view.scrollTop + view.clientHeight) view.scrollTop = bottom - view.clientHeight;
+    if (view && on) {
+      var top = on.offsetTop;
+      var bottom = top + on.offsetHeight;
+      if (top < view.scrollTop) view.scrollTop = top;
+      else if (bottom > view.scrollTop + view.clientHeight) view.scrollTop = bottom - view.clientHeight;
+    }
+    ipodScrollbar();
+  }
+
+  function ipodScrollbar() {
+    if (!ui || !ui.ipod) return;
+    var screen = ui.ipod.querySelector("[data-ipod-screen]");
+    var view = ui.ipod.querySelector("[data-ipod-view]");
+    var thumb = ui.ipod.querySelector("[data-ipod-thumb]");
+    if (!screen || !view || !thumb) return;
+    var frame = ipodTop();
+    var over = !!frame && !frame.now && view.scrollHeight > view.clientHeight + 1;
+    screen.classList.toggle("has-scroll", over);
+    if (!over) return;
+    var ratio = view.clientHeight / view.scrollHeight;
+    var travel = view.scrollHeight - view.clientHeight;
+    var pos = travel > 0 ? view.scrollTop / travel : 0;
+    thumb.style.height = (ratio * 100) + "%";
+    thumb.style.top = (pos * (1 - ratio) * 100) + "%";
   }
 
   function paintIpodList() {
     var frame = ipodTop();
     var view = ui.ipod.querySelector("[data-ipod-view]");
-    var count = ui.ipod.querySelector("[data-ipod-count]");
     if (!frame || !view) return;
-    if (count) {
-      count.hidden = !frame.items.length;
-      count.textContent = frame.items.length ? (frame.index + 1) + " of " + frame.items.length : "";
-    }
+    view.classList.remove("is-now");
     view.replaceChildren();
     frame.items.forEach(function (item, i) {
       var btn = document.createElement("button");
@@ -2465,34 +2544,43 @@
       }
       view.appendChild(btn);
     });
+    view.scrollTop = frame.scrollTop || 0;
     ipodReveal();
   }
 
   function paintIpodNow() {
     var view = ui.ipod.querySelector("[data-ipod-view]");
-    var count = ui.ipod.querySelector("[data-ipod-count]");
     if (!view) return;
-    if (count) count.hidden = true;
     var track = current();
     var box = view.querySelector(".ipod__now");
     if (!box) {
       view.replaceChildren();
+      view.classList.add("is-now");
       box = document.createElement("div");
       box.className = "ipod__now";
       box.innerHTML =
+        '<p class="ipod__pos" data-ipod-pos></p>' +
         '<img class="ipod__cover" alt="" />' +
+        '<div class="ipod__meta">' +
         '<p class="ipod__now-title" data-ipod-now-title></p>' +
         '<p class="ipod__now-by" data-ipod-now-by></p>' +
         '<p class="ipod__now-album" data-ipod-now-album></p>' +
+        '<button type="button" class="ipod__buy" data-act="buy-digital">Buy</button>' +
+        "</div>" +
+        '<div class="ipod__prog">' +
         '<div class="ipod__bar" aria-hidden="true"><span data-ipod-fill></span></div>' +
         '<p class="ipod__times"><span data-ipod-cur>0:00</span><span data-ipod-rem>-0:00</span></p>' +
-        '<button type="button" class="ipod__buy" data-act="buy-digital">Buy</button>';
+        "</div>";
       view.appendChild(box);
     }
+    ipodScrollbar();
     var img = box.querySelector(".ipod__cover");
     var title = box.querySelector("[data-ipod-now-title]");
     var by = box.querySelector("[data-ipod-now-by]");
     var album = box.querySelector("[data-ipod-now-album]");
+    var pos = box.querySelector("[data-ipod-pos]");
+    if (pos) pos.textContent = track && queue.length ? (index + 1) + " of " + queue.length : "";
+    box.classList.toggle("is-bare", !track || !track.cover);
     if (!track) {
       if (img) img.hidden = true;
       if (title) title.textContent = "Not playing";
@@ -2530,16 +2618,22 @@
         if (item.label === label) frame.index = i;
       });
     }
-    ui.ipod.classList.toggle("is-playing", isPlayingNow() && !signalLost);
+    ipodState();
     var title = ui.ipod.querySelector("[data-ipod-title]");
     if (title) title.textContent = frame.title || "iPod";
     if (frame.now) paintIpodNow();
     else paintIpodList();
   }
 
+  function ipodState() {
+    var playing = isPlayingNow() && !signalLost;
+    ui.ipod.classList.toggle("is-playing", playing);
+    ui.ipod.classList.toggle("is-paused", !playing && !!current());
+  }
+
   function ipodSync() {
     if (!ipodOpen || !ui || !ui.ipod) return;
-    ui.ipod.classList.toggle("is-playing", isPlayingNow() && !signalLost);
+    ipodState();
     var frame = ipodTop();
     if (!frame) return;
     if (frame.now) paintIpodNow();
@@ -2588,16 +2682,19 @@
     if (fill) fill.style.width = dur ? Math.max(0, Math.min(100, (cur / dur) * 100)) + "%" : "0%";
   }
 
+  var ipodReturnFocus = null;
+
   function openIpod() {
     ensureUI();
     if (window.ClubCopy && typeof window.ClubCopy.closeDrawer === "function") window.ClubCopy.closeDrawer();
+    if (!ipodOpen) ipodReturnFocus = document.activeElement;
     ipodOpen = true;
     document.body.classList.add("vcr-ipod-open");
     ui.ipod.hidden = false;
     ipodStack = [ipodRootFrame()];
     paintIpod();
     var unit = ui.ipod.querySelector(".ipod__unit");
-    if (unit && unit.focus) unit.focus();
+    if (unit && unit.focus) unit.focus({ preventScroll: true });
     if (!catalogCache) {
       loadCatalog().then(function () {
         if (!ipodOpen) return;
@@ -2612,11 +2709,17 @@
   }
 
   function closeIpod() {
+    if (!ipodOpen) return;
     ipodOpen = false;
     ipodStack = [];
     ipodWheelDrag = null;
     document.body.classList.remove("vcr-ipod-open");
     if (ui && ui.ipod) ui.ipod.hidden = true;
+    var back = ipodReturnFocus;
+    ipodReturnFocus = null;
+    if (back && back.focus && document.contains(back)) {
+      try { back.focus({ preventScroll: true }); } catch (e) {}
+    }
   }
 
   function ipodAngle(e, el) {
@@ -2624,11 +2727,30 @@
     return Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2));
   }
 
+  function ipodZone(angle) {
+    var deg = (angle * 180) / Math.PI;
+    if (deg >= -135 && deg < -45) return "menu";
+    if (deg >= -45 && deg < 45) return "next";
+    if (deg >= 45 && deg < 135) return "play";
+    return "prev";
+  }
+
+  // One notch of a mouse wheel is one click of the wheel. A trackpad sends
+  // a stream of small deltas, so those are summed before each step.
+  var IPOD_WHEEL_STEP = 36;
+  var IPOD_DRAG_STEP = 0.27;
+
   function bindIpod(root) {
     var wheel = root.querySelector("[data-ipod-wheel]");
     var view = root.querySelector("[data-ipod-view]");
+    var scrollAcc = 0;
+    var scrollAt = 0;
     root.addEventListener("click", function (e) {
       if (e.target === root) closeIpod();
+    });
+    root.querySelector("[data-ipod-close]").addEventListener("click", function (e) {
+      e.preventDefault();
+      closeIpod();
     });
     view.addEventListener("click", function (e) {
       var buy = e.target.closest(".ipod__buy");
@@ -2644,20 +2766,33 @@
       frame.index = Number(row.getAttribute("data-ipod-row")) || 0;
       ipodActivate();
     });
-    view.addEventListener("wheel", function (e) {
+    view.addEventListener("scroll", function () {
       var frame = ipodTop();
-      if (!frame || frame.now) return;
+      if (frame && !frame.now) frame.scrollTop = view.scrollTop;
+      ipodScrollbar();
+    }, { passive: true });
+    root.addEventListener("wheel", function (e) {
       e.preventDefault();
-      ipodMove(e.deltaY > 0 ? 1 : -1);
-    }, { passive: false });
-    wheel.addEventListener("wheel", function (e) {
-      e.preventDefault();
-      var frame = ipodTop();
-      if (frame && frame.now) {
-        seekBy(e.deltaY > 0 ? 3 : -3);
+      var dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 16;
+      else if (e.deltaMode === 2) dy *= 400;
+      if (!dy) return;
+      var nowMs = Date.now();
+      if (nowMs - scrollAt > 220 || (dy > 0) !== (scrollAcc > 0)) scrollAcc = 0;
+      scrollAt = nowMs;
+      if (Math.abs(dy) >= 60 && !scrollAcc) {
+        ipodMove(dy > 0 ? 1 : -1);
         return;
       }
-      ipodMove(e.deltaY > 0 ? 1 : -1);
+      scrollAcc += dy;
+      while (scrollAcc >= IPOD_WHEEL_STEP) {
+        scrollAcc -= IPOD_WHEEL_STEP;
+        ipodMove(1);
+      }
+      while (scrollAcc <= -IPOD_WHEEL_STEP) {
+        scrollAcc += IPOD_WHEEL_STEP;
+        ipodMove(-1);
+      }
     }, { passive: false });
     wheel.querySelector(".ipod__center").addEventListener("click", function (e) {
       e.preventDefault();
@@ -2669,9 +2804,12 @@
     wheel.addEventListener("pointerdown", function (e) {
       if (e.button !== 0) return;
       if (e.target.closest(".ipod__center")) return;
-      ipodWheelDrag = { last: ipodAngle(e, wheel), acc: 0, moved: 0, start: ipodAngle(e, wheel) };
+      e.preventDefault();
+      var ang = ipodAngle(e, wheel);
+      ipodWheelDrag = { last: ang, acc: 0, moved: 0, start: ang };
       if (wheel.setPointerCapture) wheel.setPointerCapture(e.pointerId);
       wheel.classList.add("is-down");
+      wheel.setAttribute("data-press", ipodZone(ang));
     });
     wheel.addEventListener("pointermove", function (e) {
       if (!ipodWheelDrag) return;
@@ -2681,52 +2819,64 @@
       if (delta < -Math.PI) delta += Math.PI * 2;
       ipodWheelDrag.last = ang;
       ipodWheelDrag.moved += Math.abs(delta);
-      var frame = ipodTop();
-      if (frame && frame.now) {
-        seekBy(delta * 12);
-        return;
-      }
+      if (ipodWheelDrag.moved > 0.18) wheel.removeAttribute("data-press");
       ipodWheelDrag.acc += delta;
-      var step = 0.42;
-      while (ipodWheelDrag.acc >= step) {
-        ipodWheelDrag.acc -= step;
+      while (ipodWheelDrag.acc >= IPOD_DRAG_STEP) {
+        ipodWheelDrag.acc -= IPOD_DRAG_STEP;
         ipodMove(1);
       }
-      while (ipodWheelDrag.acc <= -step) {
-        ipodWheelDrag.acc += step;
+      while (ipodWheelDrag.acc <= -IPOD_DRAG_STEP) {
+        ipodWheelDrag.acc += IPOD_DRAG_STEP;
         ipodMove(-1);
       }
     });
-    function endWheel(e) {
+    function releaseWheel() {
+      ipodWheelDrag = null;
+      wheel.classList.remove("is-down");
+      wheel.removeAttribute("data-press");
+    }
+    wheel.addEventListener("pointerup", function () {
       if (!ipodWheelDrag) return;
       var drag = ipodWheelDrag;
-      ipodWheelDrag = null;
-      wheel.classList.remove("is-down");
+      releaseWheel();
       if (drag.moved > 0.18) return;
-      var deg = (drag.start * 180) / Math.PI;
-      if (deg >= -135 && deg < -45) ipodMenu();
-      else if (deg >= -45 && deg < 45) next(true);
-      else if (deg >= 45 && deg < 135) toggle();
+      var zone = ipodZone(drag.start);
+      ipodTick();
+      if (zone === "menu") ipodMenu();
+      else if (zone === "next") next(true);
+      else if (zone === "play") toggle();
       else prev();
-    }
-    wheel.addEventListener("pointerup", endWheel);
-    wheel.addEventListener("pointercancel", function () {
-      ipodWheelDrag = null;
-      wheel.classList.remove("is-down");
     });
+    wheel.addEventListener("pointercancel", releaseWheel);
+    wheel.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   }
 
   function onIpodKey(e) {
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === "ArrowDown") { e.preventDefault(); ipodMove(1); }
     else if (e.code === "ArrowUp") { e.preventDefault(); ipodMove(-1); }
-    else if (e.code === "Enter") { e.preventDefault(); ipodActivate(); }
-    else if (e.code === "Escape") { e.preventDefault(); closeIpod(); }
-    else if (e.code === "Backspace") { e.preventDefault(); ipodMenu(); }
+    else if (e.code === "Enter" || e.code === "NumpadEnter") {
+      if (e.target && e.target.closest && e.target.closest("[data-ipod-close]")) return;
+      e.preventDefault();
+      var frame = ipodTop();
+      if (frame && frame.now) toggle();
+      else ipodActivate();
+    }
+    else if (e.code === "Escape" || e.code === "Backspace") { e.preventDefault(); ipodMenu(); }
     else if (e.code === "Space") { e.preventDefault(); toggle(); }
     else if (e.code === "ArrowRight") { e.preventDefault(); next(true); }
     else if (e.code === "ArrowLeft") { e.preventDefault(); prev(); }
+    else if (e.code === "Tab") {
+      var unit = ui.ipod.querySelector(".ipod__unit");
+      var close = ui.ipod.querySelector("[data-ipod-close]");
+      var center = ui.ipod.querySelector(".ipod__center");
+      e.preventDefault();
+      var target = document.activeElement === close ? center : close;
+      if (e.shiftKey) target = document.activeElement === center ? close : center;
+      (target || unit).focus();
+    }
   }
 
   function ensureIpodEntry() {
