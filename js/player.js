@@ -912,10 +912,11 @@
       '<div class="ipod__view" data-ipod-view></div>' +
       "</div>" +
       '<div class="ipod__wheel" data-ipod-wheel>' +
+      '<div class="ipod__ring" aria-hidden="true"></div>' +
       '<span class="ipod__mark ipod__mark--menu">MENU</span>' +
-      '<span class="ipod__mark ipod__mark--prev">|◄◄</span>' +
-      '<span class="ipod__mark ipod__mark--next">►►|</span>' +
-      '<span class="ipod__mark ipod__mark--play"></span>' +
+      '<span class="ipod__mark ipod__mark--prev" aria-hidden="true"><svg viewBox="0 0 22 14"><path d="M9.4.4.6 7l8.8 6.6V.4zm12 0L12.6 7l8.8 6.6V.4z"/></svg></span>' +
+      '<span class="ipod__mark ipod__mark--next" aria-hidden="true"><svg viewBox="0 0 22 14"><path d="M.6.4v12.2L9.4 7 .6.4zm12 0v12.2L21.4 7l-8.8-6.6z"/></svg></span>' +
+      '<span class="ipod__mark ipod__mark--play" aria-hidden="true"><svg viewBox="0 0 22 14"><path d="M.8.7v12.6L10.2 7 .8.7zm12.1.5h2.5v11.6h-2.5zm4.1 0H20v11.6h-3z"/></svg></span>' +
       '<button type="button" class="ipod__center" data-ipod="select" aria-label="Select"></button>' +
       "</div>" +
       "</div>";
