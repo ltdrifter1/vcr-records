@@ -3,6 +3,74 @@
   "currency": "cad",
   "releases": [
     {
+      "id": "send-it",
+      "catalogue": "CC071",
+      "title": "Send It",
+      "artist": "LT Drifta",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "Drum & Bass",
+      "tracksCount": 4,
+      "cover": "send-it-cover.webp",
+      "coverThumb": "send-it-cover-480.webp",
+      "page": "/send-it",
+      "formats": {
+        "digital": {
+          "sku": "dg-send-it",
+          "price": 5,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "snd-01",
+          "title": "Outer Space",
+          "duration": 177,
+          "bandcampTrackId": 3541957533,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "snd-02",
+          "title": "Send It",
+          "duration": 202,
+          "bandcampTrackId": 4095271604,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "snd-03",
+          "title": "Care To Elaborate?",
+          "duration": 355,
+          "bandcampTrackId": 425697317,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "snd-04",
+          "title": "New Stance",
+          "duration": 243,
+          "bandcampTrackId": 2090016363,
+          "trackNum": 4,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "lt-drifta",
+      "released": "2026-11-29",
+      "previewTrackId": "snd-01",
+      "bandcampUrl": "https://ltdrifta.bandcamp.com/album/send-it",
+      "notes": [
+        "Four tracks from LT Drifta. Digital is $5 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Album · 4 tracks",
+        "released": "November 29, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Send It — album by LT Drifta. Drum & Bass on Club Copy. Digital $5 CAD. Released November 29, 2026."
+    },
+    {
       "id": "neighbourhood-spy-2",
       "catalogue": "CC070",
       "title": "NEIGHBOURHOOD SPY 2",
