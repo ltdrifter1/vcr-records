@@ -79,6 +79,61 @@
     return Math.round(base * f);
   }
 
+  /* Landings, manuals, fever --------------------------------------------- */
+
+  var LAND = { perfect: 0.9, clean: 0.72, sketchy: 0.5, late: 0.15 };
+  var MANUAL_MAX = 3;
+  var LINK_WINDOW = 0.55;
+  var FEVER_NEED = 8;
+  var FEVER_TIME = 6;
+
+  /**
+   * How a landing went. `p` is the progress of a trick still turning (null when
+   * none is), `since` is seconds since the last trick finished in this air.
+   */
+  function landGrade(p, since) {
+    if (p != null) {
+      if (p >= LAND.perfect) return "perfect";
+      if (p >= LAND.clean) return "clean";
+      if (p >= LAND.sketchy) return "sketchy";
+      return "bail";
+    }
+    return since != null && since >= 0 && since <= LAND.late ? "perfect" : "clean";
+  }
+
+  /* Zones ---------------------------------------------------------------- */
+
+  var ZONE_M = 500;
+  var ZONE_NAMES = {
+    skate: ["Warm Up", "Downtown", "Rush Hour", "Night Shift", "Overtime", "Boardroom"],
+    snow: ["First Chair", "Tree Line", "Black Run", "Whiteout", "Avalanche", "Summit"],
+    surf: ["Paddle Out", "Set Waves", "Reef Break", "Big Swell", "Storm Surge", "Pipeline"],
+  };
+
+  function zoneFor(meters) {
+    return Math.max(0, Math.floor((meters || 0) / ZONE_M));
+  }
+  function zoneName(world, z) {
+    var list = ZONE_NAMES[world] || ZONE_NAMES.skate;
+    return z < list.length ? list[z] : list[list.length - 1] + " " + (z - list.length + 2);
+  }
+  /** Cruising speed: eases up over the first kilometre, then each zone adds a notch. */
+  function speedFor(meters) {
+    var m = meters || 0;
+    return 210 + 270 * (1 - Math.exp(-m / 1300)) + Math.min(150, zoneFor(m) * 15);
+  }
+
+  /** Rank multiplies free rides only. Daily Course and dares are scored raw so they stay fair. */
+  function rankCounts(kind) {
+    return kind === "free";
+  }
+
+  function weekKey(date) {
+    var d = new Date(dayKey(date) + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return dayKey(d);
+  }
+
   /* Riders, decks, levels ------------------------------------------------ */
 
   var RIDERS = [
@@ -118,6 +173,18 @@
     DECKS.forEach(function (d) { if (d.level === level && !d.price && d.id !== "stock") out.decks.push(d.id); });
     WORLD_IDS.forEach(function (w) { if (WORLDS[w].unlock === level && level > 1) out.worlds.push(w); });
     return out;
+  }
+
+  /** The next level that hands out a rider, deck or world, for the "almost there" line. */
+  function nextUnlock(level) {
+    for (var lv = level + 1; lv <= Math.min(MAX_LEVEL, level + 20); lv++) {
+      var r = levelRewards(lv);
+      var names = r.worlds.map(function (w) { return WORLDS[w].name; })
+        .concat(r.riders.map(function (id) { return findById(RIDERS, id).name; }))
+        .concat(r.decks.map(function (id) { return findById(DECKS, id).name + " deck"; }));
+      if (names.length) return { level: lv, names: names };
+    }
+    return null;
   }
 
   function findById(list, id) {
@@ -373,6 +440,9 @@
       combo: 0,
       clean: 0,
       crashes: 0,
+      perfects: 0,
+      fevers: 0,
+      zone: 0,
       trickCounts: {},
     };
   }
@@ -640,7 +710,8 @@
     var x = this.end;
     var w = this.world;
     var diff = Math.min(1, x / 14000);
-    var len = 420 - diff * 70 + r() * 160;
+    var late = Math.max(0, Math.min(1, (x - 14000) / 36000));
+    var len = 420 - diff * 70 - late * 40 + r() * 160;
     var roll = r();
     this.count++;
     if (this.count <= 1) roll = 0.05;
@@ -655,10 +726,16 @@
       var ox = x + len * 0.45;
       this.obstacles.push({ kind: ob.kind, x: ox, w: ob.w, h: ob.h, hit: false });
       this.arc(ox - 70, ox + ob.w + 70, 50 + ob.h, 5);
-      if (diff > 0.35 && r() < 0.45) {
+      if (diff > 0.35 && r() < 0.45 + late * 0.35) {
         var ob2 = OBSTACLES[w][Math.floor(r() * OBSTACLES[w].length)];
-        this.obstacles.push({ kind: ob2.kind, x: ox + ob.w + 55 + r() * 40, w: ob2.w, h: ob2.h, hit: false });
+        var ox2 = ox + ob.w + 55 + r() * 40;
+        this.obstacles.push({ kind: ob2.kind, x: ox2, w: ob2.w, h: ob2.h, hit: false });
         len += 60;
+        if (late > 0.2 && r() < late * 0.6) {
+          var ob4 = OBSTACLES[w][Math.floor(r() * OBSTACLES[w].length)];
+          this.obstacles.push({ kind: ob4.kind, x: ox2 + ob2.w + 55 + r() * 30, w: ob4.w, h: ob4.h, hit: false });
+          len += 70;
+        }
       }
     } else if (roll < 0.64) {
       var kinds = RAILS[w];
@@ -681,7 +758,7 @@
       len = Math.max(len, kw + 320);
     } else if (roll < 0.93) {
       var bx = x + len * 0.55;
-      this.birds.push({ x: bx, dy: 46 + r() * 22, vx: -(30 + r() * 30), phase: r() * 6, hit: false });
+      this.birds.push({ x: bx, dy: 46 - late * 12 + r() * 22, vx: -(30 + late * 30 + r() * 30), phase: r() * 6, hit: false });
       for (var j = 0; j < 4; j++) this.addFloppy(bx - 40 + j * 24, 10);
     } else {
       var px = x + len * 0.5;
@@ -709,6 +786,19 @@
     dayKey: dayKey,
     prevDayKey: prevDayKey,
     trickPoints: trickPoints,
+    LAND: LAND,
+    MANUAL_MAX: MANUAL_MAX,
+    LINK_WINDOW: LINK_WINDOW,
+    FEVER_NEED: FEVER_NEED,
+    FEVER_TIME: FEVER_TIME,
+    ZONE_M: ZONE_M,
+    landGrade: landGrade,
+    zoneFor: zoneFor,
+    zoneName: zoneName,
+    speedFor: speedFor,
+    rankCounts: rankCounts,
+    weekKey: weekKey,
+    nextUnlock: nextUnlock,
     xpForLevel: xpForLevel,
     levelForXp: levelForXp,
     levelRewards: levelRewards,
