@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-11-29T18:54:18.238Z",
+  "syncedAt": "2026-11-29T19:24:50.216Z",
   "live": true,
   "currency": "cad",
   "items": [
@@ -390,6 +390,14 @@
       "amount": 150,
       "product": "prod_VieWpKWhKNFHE0",
       "price": "price_1UhDDWDP2hjfzBlyEH5p9Dpv",
+      "paymentLink": null
+    },
+    {
+      "kind": "sku",
+      "sku": "dg-send-it",
+      "amount": 500,
+      "product": "prod_Vif2EERFLqKc3T",
+      "price": "price_1UhDiIDP2hjfzBlyDXwFAUOf",
       "paymentLink": null
     }
   ]
