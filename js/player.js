@@ -23,12 +23,8 @@
   var BUMPER_MS = 1200;
   var chromaCache = {};
   var chromaSrc = "";
-  var audioCtx = null;
-  var analyser = null;
-  var analyserBins = null;
   var energyRaf = 0;
   var meterHeld = false;
-  var energyArmed = false;
   var lastPreviewError = "";
   var toastTimer = 0;
   var scWidget = null;
@@ -246,40 +242,35 @@
   }
 
   function pumpEnergy() {
-    if (!analyser || !analyserBins) return;
-    var energy = levelFromBins();
-    document.documentElement.style.setProperty("--room-energy", energy.toFixed(3));
-    paintMeter(energy);
-    if (audio && !audio.paused && !reduceMotion()) {
-      energyRaf = requestAnimationFrame(pumpEnergy);
-    } else {
-      energyRaf = 0;
+    energyRaf = 0;
+    if (!audio || audio.paused) return;
+    var energy = levelFromPeaks();
+    if (energy < 0) hideMeter();
+    else {
+      document.documentElement.style.setProperty("--room-energy", energy.toFixed(3));
+      paintMeter(energy);
     }
+    if (!reduceMotion()) energyRaf = requestAnimationFrame(pumpEnergy);
   }
 
-  function mediaOriginSafe() {
-    var src = audio && (audio.currentSrc || audio.src);
-    if (!src) return false;
-    try {
-      var u = new URL(src, window.location.href);
-      if (u.origin !== window.location.origin) return false;
-      /* A 302 to bcbits is cross-origin once it settles. Only the pipe stays here. */
-      if (/bcbits\.com|bandcamp\.com/i.test(u.hostname)) return false;
-      if (/bandcamp-stream/i.test(u.pathname) && !/[?&]pipe=1(?:&|$)/.test(u.search)) return false;
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function levelFromBins() {
-    if (!analyser || !analyserBins) return 0;
-    analyser.getByteFrequencyData(analyserBins);
-    var sum = 0;
-    var i;
-    for (i = 2; i < analyserBins.length; i++) sum += analyserBins[i];
-    var avg = sum / Math.max(1, analyserBins.length - 2) / 255;
-    return Math.max(0, Math.min(1, Math.pow(avg, 0.72) * 1.15));
+  /* The meter reads the precomputed peaks at the playhead. Routing the element
+     through Web Audio (MediaElementSource) hands its output to an AudioContext:
+     iOS mutes that context on the silent switch, and a later cross-origin
+     src (the bcbits fallback) plays silence for the rest of the session. */
+  function levelFromPeaks() {
+    var track = current();
+    var peaks = track && peakCache[track.id];
+    if (!peaks || !peaks.length || !audio) return -1;
+    var dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(track.durationSec) || 0;
+    if (!dur) return -1;
+    var t = audio.currentTime || 0;
+    var pos = Math.max(0, Math.min(1, t / dur)) * (peaks.length - 1);
+    var lo = Math.floor(pos);
+    var a = Number(peaks[lo]) || 0;
+    var b = Number(peaks[Math.min(peaks.length - 1, lo + 1)]) || 0;
+    var amp = a + (b - a) * (pos - lo);
+    var flicker = 0.72 + 0.28 * Math.abs(Math.sin(t * 7.3) * Math.cos(t * 3.1));
+    return Math.max(0, Math.min(1, amp * flicker));
   }
 
   function paintMeter(level) {
@@ -306,79 +297,12 @@
     if (meter) meter.hidden = true;
   }
 
-  function ensureAudioContext() {
-    if (audioCtx) return audioCtx;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    try {
-      audioCtx = new AC();
-    } catch (e) {
-      audioCtx = null;
-      return null;
-    }
-    audioCtx.addEventListener("statechange", function () {
-      if (audioCtx && audioCtx.state === "running" && audio && !audio.paused) startEnergy();
-    });
-    return audioCtx;
-  }
-
-  function resumeAudioContext() {
-    if (!audioCtx || audioCtx.state !== "suspended") return;
-    var pending = audioCtx.resume();
-    if (pending && pending.catch) pending.catch(function () {});
-  }
-
-  function attachAnalyser() {
-    // createMediaElementSource disconnects the element from the speakers.
-    // A suspended context then plays silence for the rest of the session, so
-    // the meter may only tap a context that is already running. Cross-origin
-    // bcbits redirects are left on the element output as well.
-    if (analyser || !audio) return false;
-    if (!mediaOriginSafe()) return false;
-    if (!audioCtx || audioCtx.state !== "running") {
-      resumeAudioContext();
-      return false;
-    }
-    try {
-      var src = audioCtx.createMediaElementSource(audio);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 64;
-      analyser.smoothingTimeConstant = 0.84;
-      src.connect(analyser);
-      analyser.connect(audioCtx.destination);
-      analyserBins = new Uint8Array(analyser.frequencyBinCount);
-      return true;
-    } catch (err) {
-      analyser = null;
-      return false;
-    }
-  }
-
   function startEnergy() {
     if (!audio) return;
-    if (audio.readyState < 2) {
-      if (energyArmed) return;
-      energyArmed = true;
-      var arm = function () {
-        energyArmed = false;
-        audio.removeEventListener("canplay", arm);
-        startEnergy();
-      };
-      audio.addEventListener("canplay", arm);
-      return;
-    }
-    if (!mediaOriginSafe()) {
-      hideMeter();
-      return;
-    }
-    if (!attachAnalyser()) {
-      hideMeter();
-      return;
-    }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     if (reduceMotion()) {
-      var held = levelFromBins();
+      var held = levelFromPeaks();
       if (held > 0.02) paintMeter(held);
+      else if (held < 0) hideMeter();
       return;
     }
     if (!energyRaf) energyRaf = requestAnimationFrame(pumpEnergy);
@@ -675,11 +599,6 @@
 
   function unlockAudioFromGesture() {
     ensureAudio();
-    // Open the context on the tap, before play(). Creating it later, from the
-    // play event, leaves Safari and Firefox suspended — and MediaElementSource
-    // then mutes every Bandcamp stream for the rest of the session.
-    ensureAudioContext();
-    resumeAudioContext();
     audioUnlocked = true;
   }
 
@@ -1583,8 +1502,8 @@
     publishPosition(cur, dur);
     if (track && peakCache[track.id]) drawDockPeaks(peakCache[track.id], dur ? cur / dur : 0);
     ipodClock();
-    if (reduceMotion() && analyser && !meterHeld) {
-      var held = levelFromBins();
+    if (reduceMotion() && !meterHeld) {
+      var held = levelFromPeaks();
       if (held > 0.02) {
         meterHeld = true;
         paintMeter(held);
@@ -2220,7 +2139,7 @@
   var ipodClickBuf = null;
 
   // The Clicker runs on its own context so it never touches the
-  // player's analyser context or the media element routing.
+  // media element routing.
   function ipodTick() {
     if (!ipodClicker) return;
     var AC = window.AudioContext || window.webkitAudioContext;
