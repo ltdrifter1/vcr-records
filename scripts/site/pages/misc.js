@@ -18,18 +18,15 @@ function joinPage() {
 function about() {
   const main = `
 <section class="about-box">
-  <div class="about-glyph" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="3" width="28" height="20" fill="#d9d9d9" stroke="#000" stroke-width="1.4"/><rect x="5" y="6" width="22" height="13" fill="#b7ddd4" stroke="#000" stroke-width="1"/><path d="M11 27h10M16 23v4" stroke="#000" stroke-width="1.6" fill="none"/></svg></div>
   <div class="about-words">
     <h1>Club Copy</h1>
-    <p>This disk has music on it.</p>
-    <p>Keep what you like.</p>
-    <p class="about-fine">© Copy House Publishing</p>
+    <p>${L.labelHtml()}</p>
   </div>
 </section>`;
   return L.page({
     title: "About",
-    winTitle: "About This Label",
-    description: "Club Copy. This disk has music on it. Keep what you like.",
+    winTitle: "About",
+    description: L.LABEL,
     path: "/about",
     bodyClass: "about",
     main,

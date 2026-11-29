@@ -1682,6 +1682,9 @@ a.row .row-main { display: block; }
 .qty button { width: 32px; height: 32px; font-size: 16px; }
 .qty span { min-width: 28px; text-align: center; font-family: var(--mono); font-size: 13px; }
 
+.home-line { margin: 0 0 18px; max-width: 40rem; font-size: 17px; line-height: 1.45; color: var(--ink); }
+.home-line a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
+
 /* Home — a running order under the title, then room between sections -- */
 .home .sec--list {
   padding-top: calc(var(--chrome-h) + clamp(28px, 4vw, 52px));

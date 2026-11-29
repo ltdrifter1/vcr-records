@@ -7,7 +7,11 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
 const VERSION = "cc54";
-const CSS_VERSION = "cc54";
+const CSS_VERSION = "cc55";
+const LABEL = "Pacific Northwest house, jungle, and instrumental hip-hop. Files you keep. Edits, remixes and bootlegs are free downloads. Club 30% off music.";
+function labelHtml() {
+  return `Pacific Northwest house, jungle, and instrumental hip-hop. Files you keep. Edits, remixes and bootlegs are free downloads. <a href="/join">Club 30% off music</a>.`;
+}
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -221,7 +225,7 @@ function navHtml(current) {
         <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
         <div class="menu-list" role="menu">
           <a role="menuitem" href="/">Home</a>
-          <a role="menuitem" href="/about">About This Label</a>
+          <a role="menuitem" href="/about">About</a>
           <a role="menuitem" href="/planet">Planet MP3</a>
           <div class="menu-rule" role="separator"></div>
           <a role="menuitem" href="/account">Account</a>
@@ -406,7 +410,7 @@ function page(o) {
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>${esc(title)}</title>
-  <meta name="description" content="${attr(o.description || "Club Copy is an independent record label from the Pacific Northwest. House, jungle and instrumental hip-hop on digital and cassette.")}"/>
+  <meta name="description" content="${attr(o.description || LABEL)}"/>
   <meta name="theme-color" content="#808080"/>
   <meta name="color-scheme" content="light"/>
   <link rel="canonical" href="${canonical}"/>
@@ -414,7 +418,7 @@ function page(o) {
   <meta property="og:site_name" content="Club Copy"/>
   <meta property="og:type" content="${o.ogType || "website"}"/>
   <meta property="og:title" content="${attr(o.title || "Club Copy")}"/>
-  <meta property="og:description" content="${attr(o.description || "Independent record label from the Pacific Northwest.")}"/>
+  <meta property="og:description" content="${attr(o.description || LABEL)}"/>
   <meta property="og:url" content="${canonical}"/>
   <meta property="og:image" content="${ogImage}"/>
   <meta name="twitter:card" content="summary_large_image"/>
@@ -504,7 +508,7 @@ function sectionHead(title, opts) {
 }
 
 module.exports = {
-  ROOT, ORIGIN, VERSION, NAV,
+  ROOT, ORIGIN, VERSION, NAV, LABEL, labelHtml,
   esc, attr, money, clock, slugify, dateLong, dateShort, dateMono, asset,
   releaseSeconds, specLine, formatGlyphs, priceLine, freeDownload, downloadHref, hasCue, onSite,
   readJSON, write, page, navHtml, footerHtml, playKey, crumbs, sectionHead, leadSize, dashTitle, bioParagraphs, bioText, bioBlock, MONTHS, MONTHS_SHORT, parseISO,
