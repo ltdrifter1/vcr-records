@@ -46,6 +46,7 @@
   if (!C || !canvas || !canvas.getContext) return;
   var ctx = canvas.getContext("2d");
   var screenEl = document.getElementById("brdScreen");
+  var rootEl = document.getElementById("brd") || screenEl;
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
@@ -297,6 +298,11 @@
   var bestCalled = false;
   var flopChain = 0;
   var flopAt = -9;
+  var sessionLeft = 0;
+  var letterMask = 0;
+  var overtime = 0;
+  var nearShown = {};
+  var pills = [];
   var coarse = false;
   try { coarse = window.matchMedia("(pointer: coarse)").matches; } catch (e) {}
 
@@ -312,7 +318,7 @@
   /* Personal-best ghosts are stored as [x, height above ground, pose, score] so they
      ride any course in a world, not just the seed they were recorded on. */
   function pbSlot(kind, world) {
-    return kind === "daily" ? "daily" : kind === "free" ? world : "";
+    return kind === "daily" ? "daily" : kind === "free" ? world : kind === "session" ? "session-" + world : "";
   }
   function loadPb(kind, world, seed) {
     var slot = pbSlot(kind, world);
@@ -339,6 +345,7 @@
       lives: 3, shield: false, magnet: 0, doubler: 0, crouch: 0, bailSpin: 0,
       board: null, prevY: 0, prevX: 0, clean: 0, armPhase: 0, face: 0,
       manual: 0, manualDone: false, lastTrickEnd: -9, fever: 0, feverMeter: 0, zone: 0,
+      cleared: [], offRail: false, bal: 0, balV: 0, balT: 0,
     };
   }
 
@@ -347,9 +354,15 @@
     var world = opts.world || "skate";
     var seed = opts.seed != null ? opts.seed >>> 0 : (Math.random() * 4294967296) >>> 0;
     mode = { kind: kind, dare: opts.dare || null, dareTo: opts.dareTo || "" };
-    course = new C.Course(world, seed);
-    run = C.emptyRun(world, { daily: kind === "daily", seed: seed });
+    course = new C.Course(world, seed, { tape: kind === "session" });
+    run = C.emptyRun(world, { daily: kind === "daily", session: kind === "session", seed: seed });
     rider = newRider();
+    sessionLeft = kind === "session" ? C.SESSION_TIME : 0;
+    overtime = 0;
+    letterMask = 0;
+    nearShown = {};
+    pills = [];
+    rootEl.classList.toggle("is-session", kind === "session");
     rider.y = course.ground(rider.x);
     cam.x = rider.x - view.w * view.lead;
     cam.y = rider.y;
@@ -373,18 +386,25 @@
     ghost = opts.dare && opts.dare.ghost && opts.dare.ghost.length ? opts.dare.ghost : null;
     runRank = save && C.rankCounts(kind) ? C.rankOf(save) : 1;
     pb = loadPb(kind, world, seed);
-    bestBefore = !save ? 0 : kind === "daily" ? save.daily.courseBest : kind === "free" ? save.best[world] : 0;
+    bestBefore = !save ? 0 : kind === "daily" ? save.daily.courseBest : kind === "free" ? save.best[world] : kind === "session" ? save.session[world].best : 0;
     if (save) C.liveGoals(save, run, C.dayKey()).forEach(function (g) { if (g.done) goalsSeen[g.id] = true; });
     state = "play";
     hideDialog();
     bedOn();
     chime([523, 784], 0.07);
+    if (save && save.macs > 0 && (kind === "free" || kind === "session")) {
+      save.macs -= 1;
+      rider.shield = true;
+      persist();
+      setTimeout(function () { toast("Happy Mac token", "You start this run with a shield. " + save.macs + " left."); }, 400);
+    }
     paintHud(true);
     if (hud.goal) {
       var target = mode.dare ? mode.dare.score : mode.kind === "daily" ? C.dailyFor(C.dayKey()).course.target : 0;
-      hud.goal.hidden = !target;
-      hud.goal.textContent = target ? (mode.dare ? "Beat @" + mode.dare.from + ": " : "Target ") + fmt(target) : "";
+      hud.goal.hidden = !target && kind !== "session";
+      hud.goal.textContent = kind === "session" ? "Time " + clockText(sessionLeft) : target ? (mode.dare ? "Beat @" + mode.dare.from + ": " : "Target ") + fmt(target) : "";
     }
+    if (kind === "session") banner("2:00 SESSION · " + C.WORLDS[world].name.toUpperCase(), "#ffe14a");
     loadChase(kind, world, seed);
     showHint();
     try { canvas.focus({ preventScroll: true }); } catch (e) {}
@@ -425,11 +445,11 @@
     if (!hint) return;
     var t = C.TRICKS[run.world];
     var keys = coarse
-      ? "Tap to jump · hold the tap for height · swipe in the air for a trick"
-      : "<b>Space</b> jump · hold for height · air <b>←</b> " + esc(t.left.name) + " <b>→</b> " + esc(t.right.name) + " <b>↑</b>/<b>W</b> " + esc(t.up.name) + " <b>↓</b> " + esc(t.down.name) + " · <b>R</b> restart";
+      ? "Tap to jump · hold the tap for height · swipe in the air for a trick · keep holding as you land to manual"
+      : "<b>Space</b> jump · hold for height · air <b>←</b> " + esc(t.left.name) + " <b>→</b> " + esc(t.right.name) + " <b>↑</b>/<b>W</b> " + esc(t.up.name) + " <b>↓</b> " + esc(t.down.name) + " · hold <b>↓</b> to manual · <b>← →</b> balance · Special lit: <b>←→</b> for " + esc(C.specialFor(run.world, "left", "right").name) + " · <b>R</b> restart";
     var timing = coarse
       ? "The bar turns cyan when it's time to land. That's a PERFECT. Too early bails."
-      : "The bar turns cyan as the trick ends. Land there for a PERFECT. Earlier bails. Hold <b>↓</b> to manual.";
+      : "The bar turns cyan as the trick ends. Land there for a PERFECT. Earlier bails.";
     hint.innerHTML = keys;
     hint.hidden = false;
     hint.classList.remove("is-out");
@@ -441,6 +461,11 @@
       hint.innerHTML = timing;
     }, 3800);
     showHint.t2 = setTimeout(function () { if (hint) hint.classList.add("is-out"); }, 8200);
+  }
+
+  function clockText(t) {
+    var s = Math.max(0, Math.ceil(t));
+    return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
   }
 
   function mult() {
@@ -461,7 +486,8 @@
       r.fever = C.FEVER_TIME;
       r.magnet = Math.max(r.magnet, C.FEVER_TIME);
       run.fevers += 1;
-      banner("FEVER!", "#ff2bd6");
+      banner("SPECIAL!", "#ffe14a");
+      pop(r.x, r.y + 70, "←→ " + C.specialFor(run.world, "left", "right").name.toUpperCase(), "#ffe14a");
       flash = 0.12;
       punch = 0.07;
       hitstop(0.08);
@@ -523,9 +549,11 @@
   function jump() {
     if (state !== "play" || !rider || rider.stun > 0) return;
     if (rider.grounded || rider.grind) {
-      var sl = rider.grind ? course.slope(rider.x) : course.slope(rider.x);
+      var sl = course.slope(rider.x);
       rider.vy = Math.max(0, sl * rider.v) + JUMP;
       if (rider.grind) endGrind();
+      else rider.offRail = false;
+      rider.cleared = [];
       endManual(false);
       rider.grounded = false;
       rider.face = 0;
@@ -541,9 +569,25 @@
     if (state !== "play" || !rider || rider.stun > 0) return;
     if (rider.grounded || rider.grind) {
       if (dir === "up") jump();
+      else if ((dir === "left" || dir === "right") && (rider.grind || rider.manual > 0)) nudge(dir === "left" ? -1 : 1);
       return;
     }
-    if (rider.trick) {
+    var tr = rider.trick;
+    if (tr && !tr.special && rider.fever > 0 && tr.dir !== dir && runTime - tr.at < C.SPECIAL_WINDOW) {
+      var sp = C.specialFor(run.world, tr.dir, dir);
+      if (sp) {
+        rider.trick = { dir: dir, def: sp, p: 0, at: runTime, special: true };
+        rider.queued = null;
+        pop(rider.x, rider.y + 60, sp.name.toUpperCase(), "#ffe14a", true);
+        flash = Math.max(flash, 0.25);
+        punch = Math.max(punch, 0.08);
+        hitstop(0.05);
+        buzz([15, 20, 15]);
+        chime([784, 1047, 1319, 1568], 0.03, "triangle");
+        return;
+      }
+    }
+    if (tr) {
       if (!rider.queued) rider.queued = dir;
       return;
     }
@@ -552,8 +596,47 @@
 
   function beginTrick(dir) {
     var def = C.TRICKS[run.world][dir];
-    rider.trick = { dir: dir, def: def, p: 0 };
+    rider.trick = { dir: dir, def: def, p: 0, at: runTime, special: false };
     sfx(600 + Math.random() * 200, 0.05, "triangle", 0.03);
+  }
+
+  /** ← → while grinding or in a manual push the balance needle back toward the middle. */
+  function nudge(side) {
+    var r = rider;
+    if (coarse) return;
+    r.balV += side * 1.6;
+    r.bal += side * 0.06;
+    sfx(side < 0 ? 520 : 620, 0.03, "triangle", 0.02);
+  }
+
+  function resetBalance() {
+    rider.bal = (Math.random() - 0.5) * 0.12;
+    rider.balV = (Math.random() - 0.5) * 0.3;
+    rider.balT = 0;
+  }
+
+  /** The balance needle tips further the longer you hold a grind or manual. Returns true when it falls. */
+  function tickBalance(dt) {
+    var r = rider;
+    if (coarse) return false;
+    r.balT += dt;
+    var tip = 1.1 + r.balT * 0.9;
+    r.balV += (r.bal * tip * 2.2 + (Math.random() - 0.5) * 0.9) * dt;
+    r.balV *= 1 - Math.min(1, dt * 1.2);
+    r.bal += r.balV * dt;
+    return Math.abs(r.bal) >= 1;
+  }
+
+  /** Drop the combo you were building, loudly when it was worth something. */
+  function loseCombo() {
+    var cb = rider.combo;
+    rider.combo = null;
+    if (!cb || !cb.pot) return;
+    var worth = Math.round(cb.pot * cb.n * mult());
+    if (worth < 300) return;
+    pop(rider.x, rider.y + 84, "LOST " + fmt(worth), "#ff5252", true);
+    burst(rider.x, rider.y + 40, ["#ff5252", "#ffe14a", "#fff"], Math.min(40, 12 + cb.n * 3), 260);
+    sfx(392, 0.3, "sawtooth", 0.05, 98, 0.05);
   }
 
   function openCombo() {
@@ -571,6 +654,10 @@
     cb.n += 1;
     cb.names.push(tr.def.name);
     run.tricks += 1;
+    if (tr.special) {
+      run.specials += 1;
+      burst(rider.x, rider.y + 14, ["#ffe14a", "#fff", "#ff2bd6"], 16, 180);
+    }
     if (tr.dir === "left" || tr.dir === "right") run.flips += 1;
     run.trickCounts[tr.def.name] = (run.trickCounts[tr.def.name] || 0) + 1;
     rider.lastTrickEnd = runTime;
@@ -617,6 +704,7 @@
     cb.pot += C.trickPoints(80, before);
     r.manual = 0.0001;
     r.land = 0;
+    resetBalance();
     sfx(420, 0.08, "triangle", 0.03, 620);
   }
   /** Stepping off a manual reopens the link window; running out of balance banks the combo. */
@@ -644,7 +732,8 @@
     }
     if (grade === "sketchy") {
       r.trick = null;
-      r.combo = null;
+      r.cleared = [];
+      loseCombo();
       r.clean = 0;
       r.v *= 0.75;
       r.feverMeter = Math.max(0, r.feverMeter - 2);
@@ -669,9 +758,30 @@
     return true;
   }
 
+  /** Bank the gaps from the air you just finished into the combo. */
+  function scoreGaps(toRail) {
+    var r = rider;
+    var list = C.gapsFor(r.cleared, toRail && r.offRail);
+    r.cleared = [];
+    r.offRail = false;
+    if (!list.length) return;
+    var cb = openCombo();
+    list.forEach(function (gp, i) {
+      cb.pot += gp.pts;
+      cb.n += 1;
+      cb.names.push(gp.name);
+      run.gaps += 1;
+      pop(r.x, r.y + 92 + i * 12, "GAP! " + gp.name.toUpperCase(), "#ffe14a");
+    });
+    chime([988, 1319], 0.04, "square");
+    feed(1);
+  }
+
   function startGrind(rail) {
+    scoreGaps(true);
     rider.grind = rail;
     rider.grounded = false;
+    resetBalance();
     var cb = openCombo();
     var name = GRIND_NAMES[rail.kind] || "Grind";
     var before = cb.counts[name] || 0;
@@ -683,6 +793,8 @@
   }
   function endGrind() {
     rider.grind = null;
+    rider.offRail = true;
+    rider.cleared = [];
   }
 
   function crash(reason) {
@@ -696,9 +808,11 @@
       sfx(220, 0.25, "square", 0.05, 90);
       return;
     }
-    rider.lives -= 1;
+    if (mode.kind !== "session") rider.lives -= 1;
     run.crashes += 1;
-    rider.combo = null;
+    loseCombo();
+    rider.cleared = [];
+    rider.offRail = false;
     rider.trick = null;
     rider.queued = null;
     rider.grind = null;
@@ -732,6 +846,7 @@
     rider.face = 0;
     rider.manualDone = false;
     if (!gradeLanding()) return;
+    scoreGaps(false);
     if (airTime > 0.3) {
       rider.clean += 1;
       run.clean = Math.max(run.clean, rider.clean);
@@ -767,14 +882,108 @@
     } else if (kind === "doubler") {
       rider.doubler = 9;
       pop(x, y + 20, "RAM DOUBLER ×2", "#ffe14a", true);
+    } else if (kind === "disk") {
+      run.disksFound += 1;
+      banner("MYSTERY DISK!", "#ffd23f");
+      flash = Math.max(flash, 0.3);
+      punch = Math.max(punch, 0.08);
+      hitstop(0.06);
+      buzz([20, 30, 20]);
+      burst(x, y, ["#ffe27a", "#ffd23f", "#fff", "#b8860b"], 30, 220);
+      chime([659, 988, 1319, 1976], 0.05, "triangle");
+      return;
     }
     chime([784, 988, 1319], 0.05, "triangle");
     burst(x, y, STRIPES, 16, 160);
   }
 
+  function collectLetter(l, y) {
+    l.got = true;
+    run.letters += 1;
+    letterMask |= 1 << l.i;
+    var word = course.word;
+    pop(l.x, y + 18, l.ch, "#ffe14a", true);
+    burst(l.x, y, ["#ffe14a", "#fff", "#ff2bd6"], 14, 160);
+    sfx(523 * Math.pow(2, run.letters / 6), 0.12, "square", 0.05);
+    chime([784 * Math.pow(2, run.letters / 12), 1175 * Math.pow(2, run.letters / 12)], 0.05, "triangle");
+    buzz(12);
+    if (run.letters === word.length) {
+      var pts = 2500 * mult();
+      run.score += pts;
+      run.disksFound += 1;
+      banner(word + "!", "#ffe14a");
+      pop(rider.x, rider.y + 74, "+" + fmt(pts) + " · MYSTERY DISK", "#ffd23f", true);
+      flash = Math.max(flash, 0.45);
+      punch = Math.max(punch, 0.1);
+      shake = Math.max(shake, 0.35);
+      hitstop(0.09);
+      buzz([20, 40, 20, 40]);
+      chime([523, 659, 784, 1047, 1319, 1568, 2093], 0.05, "triangle");
+      feed(3);
+    }
+  }
+
+  function collectTape(y) {
+    course.tape.got = true;
+    run.tape = 1;
+    var pts = 1000 * mult();
+    run.score += pts;
+    banner("SECRET TAPE!", "#3dfff2");
+    pop(course.tape.x, y + 20, "+" + fmt(pts), "#3dfff2", true);
+    flash = Math.max(flash, 0.5);
+    punch = Math.max(punch, 0.1);
+    hitstop(0.1);
+    buzz([30, 30, 30]);
+    burst(course.tape.x, y, ["#3dfff2", "#ff2bd6", "#fff", "#ffe14a"], 36, 240);
+    chime([392, 523, 659, 784, 1047, 1319], 0.06, "triangle");
+  }
+
+  function tickSession(dt) {
+    var r = rider;
+    var before = Math.ceil(sessionLeft);
+    sessionLeft = Math.max(0, sessionLeft - dt);
+    var now = Math.ceil(sessionLeft);
+    if (now !== before && now <= 10 && now > 0) {
+      sfx(now <= 3 ? 1320 : 880, 0.07, "square", 0.04);
+      if (now <= 3) pop(r.x, r.y + 90, String(now), "#ff5252", true);
+    }
+    if (sessionLeft > 0) return;
+    var busy = r.combo || r.trick || r.grind || r.manual > 0 || !r.grounded || r.stun > 0;
+    if (busy && overtime < 6) {
+      if (!overtime) pop(r.x, r.y + 96, "FINISH THE COMBO!", "#ffe14a", true);
+      overtime += dt;
+      return;
+    }
+    if (r.combo) bankCombo();
+    state = "over";
+    deadAt = clock;
+    banner("TIME!", "#ffe14a");
+    chime([1047, 784, 523], 0.12, "square");
+    buzz([40, 40, 80]);
+  }
+
+  function emitTrail(r) {
+    var tr = save ? C.findById(C.TRAILS, save.trail) : null;
+    if (!tr || !tr.colors.length || reduce) return;
+    if (r.grounded && !r.grind && r.manual <= 0) return;
+    var chance = tr.shape === "glyph" || tr.shape === "mac" || tr.shape === "floppy" ? 0.18 : 0.7;
+    if (Math.random() > chance) return;
+    parts.push({
+      x: r.x - 6 + Math.random() * 4, y: r.y + 2 + Math.random() * 10,
+      vx: -40 - Math.random() * 50, vy: 20 + Math.random() * 30,
+      life: 0.5, max: 0.5, color: tr.colors[Math.floor(Math.random() * tr.colors.length)],
+      shape: tr.shape || "", glyph: tr.glyph ? tr.glyph.charAt(Math.floor(Math.random() * tr.glyph.length)) : "", grav: 0.2,
+    });
+  }
+
   function update(dt) {
     runTime += dt;
     var r = rider;
+    if (mode.kind === "session" && state === "play") {
+      tickSession(dt);
+      if (state !== "play") return;
+    }
+    emitTrail(r);
     r.prevX = r.x;
     r.prevY = r.y;
     if (r.invuln > 0) r.invuln -= dt;
@@ -782,7 +991,7 @@
     if (r.doubler > 0) r.doubler -= dt;
     if (r.fever > 0) {
       r.fever -= dt;
-      if (r.fever <= 0) { r.fever = 0; pop(r.x, r.y + 56, "FEVER OVER", "#ff9ae8"); }
+      if (r.fever <= 0) { r.fever = 0; pop(r.x, r.y + 56, "SPECIAL OVER", "#ff9ae8"); }
       else if (!reduce && Math.random() < 0.8) parts.push({ x: r.x - 6, y: r.y + 6 + Math.random() * 16, vx: -80 - Math.random() * 60, vy: 10, life: 0.35, max: 0.4, color: STRIPES[Math.floor(Math.random() * 6)] });
     }
 
@@ -808,6 +1017,12 @@
         r.vy = course.slope(r.x) * r.v;
         endGrind();
         r.air = 0;
+      } else if (tickBalance(dt)) {
+        r.vy = 60;
+        endGrind();
+        r.offRail = false;
+        r.air = 0;
+        bailBalance();
       } else {
         r.y = course.ground(r.x) + r.grind.h;
         r.vy = course.slope(r.x) * r.v;
@@ -833,7 +1048,11 @@
       if (r.manual > 0) {
         if (!r.combo) r.manual = 0;
         else if (!wantManual) endManual(false);
-        else {
+        else if (tickBalance(dt)) {
+          r.manual = 0;
+          r.manualDone = true;
+          bailBalance();
+        } else {
           r.manual += dt;
           r.combo.pot += 50 * dt;
           if (r.manual >= C.MANUAL_MAX) endManual(true);
@@ -853,6 +1072,13 @@
       r.y += r.vy * dt;
       r.air += dt;
       if (r.stun <= 0) run.air += dt;
+      for (var q = 0; q < course.obstacles.length && r.stun <= 0; q++) {
+        var ob = course.obstacles[q];
+        var obx = ob.x + ob.w / 2;
+        if (obx > r.x) break;
+        if (obx <= r.prevX || ob.hit) continue;
+        if (r.y > course.ground(obx) + ob.h) r.cleared.push(ob.kind);
+      }
       if (r.trick) {
         r.trick.p += dt / r.trick.def.dur;
         if (r.trick.p >= 1) finishTrick();
@@ -950,14 +1176,39 @@
     goalCheck -= dt;
     if (goalCheck <= 0 && save) {
       goalCheck = 0.4;
+      var near = [];
       C.liveGoals(save, run, C.dayKey()).forEach(function (g2) {
         if (g2.done && !goalsSeen[g2.id]) {
           goalsSeen[g2.id] = true;
           toast(g2.kind + " complete", g2.text);
           chime([523, 659, 784, 1047], 0.06, "triangle");
+          if (g2.kind === "Goal") {
+            banner("GOAL!", "#7CFF6B");
+            flash = Math.max(flash, 0.25);
+          }
         }
+        var frac = g2.target ? g2.value / g2.target : 0;
+        if (!g2.done && frac >= 0.6) near.push({ g: g2, frac: frac });
+      });
+      near.sort(function (a, b) { return b.frac - a.frac; });
+      pills = near.slice(0, 2).map(function (n) {
+        if (!nearShown[n.g.id]) {
+          nearShown[n.g.id] = true;
+          sfx(1175, 0.05, "triangle", 0.025);
+        }
+        return { text: pillText(n.g), frac: n.frac };
       });
     }
+  }
+
+  var PILL_LABELS = {
+    floppies: "Floppies", tricks: "Tricks", meters: "Distance", grind: "Grind", score: "Score", combo: "Combo",
+    bonks: "Bonks", air: "Air", clean: "Clean", flips: "Flips", course: "Score", letters: "Letters", gaps: "Gaps", tape: "Tape",
+  };
+  function pillText(g) {
+    var v = g.value;
+    var shown = g.stat === "grind" || g.stat === "air" ? (Math.floor(v * 10) / 10).toFixed(1) : fmt(Math.floor(v));
+    return (PILL_LABELS[g.stat] || g.kind) + " " + shown + "/" + fmt(g.target);
   }
 
   function collide() {
@@ -1010,6 +1261,18 @@
     }
   }
 
+  function bailBalance() {
+    var r = rider;
+    loseCombo();
+    r.clean = 0;
+    r.v *= 0.8;
+    r.feverMeter = Math.max(0, r.feverMeter - 2);
+    shake = Math.max(shake, 0.3);
+    pop(r.x, r.y + 50, "LOST BALANCE", "#ff9a3d", true);
+    sfx(200, 0.18, "sawtooth", 0.045, 110);
+    buzz(25);
+  }
+
   function smash(x, y) {
     var pts = 100 * mult();
     run.score += pts;
@@ -1053,6 +1316,17 @@
         collect(p.x, py, p.kind);
       }
     }
+    for (i = 0; i < course.letters.length; i++) {
+      var l = course.letters[i];
+      if (l.got) continue;
+      var ly = course.ground(l.x) + l.dy;
+      if (Math.abs(l.x - cx) < 16 && Math.abs(ly - cy) < 20) collectLetter(l, ly);
+    }
+    var tp = course.tape;
+    if (tp && !tp.got) {
+      var ty = course.ground(tp.x) + tp.dy;
+      if (Math.abs(tp.x - cx) < 16 && Math.abs(ty - cy) < 20) collectTape(ty);
+    }
   }
 
   function tickFx(dt) {
@@ -1060,7 +1334,7 @@
     for (i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
       p.life -= dt;
-      p.vy -= 500 * dt;
+      p.vy -= 500 * (p.grav != null ? p.grav : 1) * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       if (p.life <= 0) parts.splice(i, 1);
@@ -1077,6 +1351,7 @@
 
   /** Close the run. `quick` skips the results dialog for an instant restart. */
   function finishRun(quick) {
+    if (rider && rider.combo && rider.combo.pot) bankCombo();
     state = "results";
     var key = C.dayKey();
     run.score = Math.floor(run.score);
@@ -1085,6 +1360,7 @@
     lastRun = {
       world: run.world, seed: run.seed, score: run.score, ghost: ghostRec.slice(), kind: mode.kind, dare: mode.dare, dareTo: mode.dareTo,
       raw: Math.floor(run.score / runRank), bestBefore: bestBefore, passed: passed.slice(), next: chaseAt < chase.length ? chase[chaseAt] : null,
+      near: save ? C.liveGoals(save, run, key).filter(function (g) { return !g.done && g.target && g.value / g.target >= 0.6; }) : [],
     };
     storePb(mode.kind, run.world, run.seed, run.score);
     lastReport = save ? C.applyRun(save, run, key) : null;
@@ -1101,7 +1377,8 @@
     }
     lastReport.dare = dareResult;
     persist(true);
-    if (saveKey) {
+    rootEl.classList.remove("is-session");
+    if (saveKey && mode.kind !== "session") {
       var improved = run.daily && run.score > dailyBefore;
       api("run", { world: run.world, score: run.score, daily: run.daily, seed: run.seed, date: key, ghost: improved ? lastRun.ghost : undefined }).then(function (res) {
         if (res.ok && res.data.dailyRank && res.data.dailyBest) toast("Daily Course", "You're #" + res.data.dailyRank + " today.");
@@ -1110,16 +1387,19 @@
     paintHud(true);
     if (lastReport.levelUps.length) chime([392, 523, 659, 784, 1047], 0.09);
     if (quick) {
-      if (lastReport.newBest) toast("New best", fmt(run.score));
+      if (lastReport.newBest || lastReport.sessionBest) toast("New best", fmt(run.score));
       lastReport.levelUps.forEach(function (lu) { toast("Level " + lu.level, "+" + lu.floppies + " floppies"); });
       lastReport.missions.forEach(function (m) { toast("Mission complete", m.text); });
+      lastReport.goals.forEach(function (g) { toast("Goal complete", g.text); });
+      if (lastReport.disks) toast("Mystery Disk ×" + lastReport.disks, "Open it from the Ride tab.");
       return;
     }
     showResults();
   }
 
   function rideAgain() {
-    if (lastRun && lastRun.kind === "daily") startRun("daily", { world: lastRun.world, seed: lastRun.seed });
+    if (lastRun && lastRun.kind === "session") startRun("session", { world: lastRun.world, seed: C.sessionSeed(lastRun.world) });
+    else if (lastRun && lastRun.kind === "daily") startRun("daily", { world: lastRun.world, seed: lastRun.seed });
     else if (lastRun && (lastRun.kind === "dare" || lastRun.kind === "practice")) startRun("practice", { world: lastRun.world, seed: lastRun.seed, dare: lastRun.dare });
     else startRun("free", { world: lastRun ? lastRun.world : board, dareTo: lastRun && lastRun.dareTo });
   }
@@ -1602,12 +1882,97 @@
       g.beginPath(); g.arc(0, -1, 5, Math.PI, 0); g.lineTo(5, 5); g.moveTo(-5, -1); g.lineTo(-5, 5); g.stroke();
       g.strokeStyle = "#e03a3e"; g.lineWidth = 3; g.stroke();
       g.fillStyle = "#ddd"; g.fillRect(-6, 3, 3, 3); g.fillRect(4, 3, 3, 3);
+    } else if (p.kind === "disk") {
+      g.fillStyle = "rgba(255,210,63," + (0.35 + 0.25 * Math.sin(clock * 10)) + ")";
+      g.beginPath(); g.arc(0, 0, 13, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#b8860b"; g.fillRect(-7, -7, 14, 14);
+      g.fillStyle = "#ffd23f"; g.fillRect(-6, -6, 12, 12);
+      g.fillStyle = "#fff6c8"; g.fillRect(-3, -6, 6, 4);
+      g.fillStyle = "#b8860b"; g.fillRect(1, -5, 1, 2);
+      g.fillStyle = "#fffbe6"; g.fillRect(-4, 1, 8, 5);
+      g.fillStyle = "#111"; g.font = "bold 5px Silom, Chicago, Geneva, sans-serif"; g.textAlign = "center"; g.fillText("?", 0, 6);
+      g.strokeRect(-6.5, -6.5, 13, 13);
     } else {
       g.fillStyle = "#1f7a3a"; g.fillRect(-7, -4, 14, 8); g.strokeRect(-6.5, -3.5, 13, 7);
       g.fillStyle = "#ffe14a"; for (var k = -6; k < 7; k += 3) { g.fillRect(k, 4, 1, 2); g.fillRect(k, -6, 1, 2); }
       g.fillStyle = "#fff"; g.font = "bold 6px Silom, Chicago, Geneva, sans-serif"; g.textAlign = "center"; g.fillText("2×", 0, 2);
     }
     g.restore();
+  }
+
+  function drawLetter(l) {
+    var x = Math.round(sx(l.x));
+    if (x < -20 || x > view.w + 20) return;
+    var y = Math.round(sy(course.ground(l.x) + l.dy) + (reduce ? 0 : Math.sin(clock * 3 + l.i) * 2));
+    var spin = reduce ? 1 : Math.cos(clock * 2.4 + l.i);
+    g.save();
+    g.translate(x, y);
+    g.fillStyle = "rgba(255,225,74," + (0.25 + 0.15 * Math.sin(clock * 6)) + ")";
+    g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fill();
+    g.scale(Math.abs(spin) < 0.2 ? 0.2 : Math.abs(spin), 1);
+    g.font = "bold 16px Silom, Chicago, Geneva, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineWidth = 3;
+    g.strokeStyle = "#111";
+    g.strokeText(l.ch, 0, 1);
+    g.fillStyle = "#ffe14a";
+    g.fillText(l.ch, 0, 1);
+    g.restore();
+    g.textBaseline = "alphabetic";
+  }
+
+  function drawTape(t) {
+    var x = Math.round(sx(t.x));
+    if (x < -20 || x > view.w + 20) return;
+    var y = Math.round(sy(course.ground(t.x) + t.dy) + (reduce ? 0 : Math.sin(clock * 2) * 2));
+    g.save();
+    g.translate(x, y);
+    if (!reduce) {
+      for (var k = 0; k < 4; k++) {
+        var a = clock * 2 + k * Math.PI / 2;
+        g.fillStyle = k % 2 ? "#3dfff2" : "#ff2bd6";
+        g.fillRect(Math.round(Math.cos(a) * 14) - 1, Math.round(Math.sin(a) * 9) - 1, 2, 2);
+      }
+    }
+    g.fillStyle = "#111"; g.fillRect(-9, -5, 18, 11);
+    g.fillStyle = "#2a2a2a"; g.fillRect(-8, -4, 16, 9);
+    g.fillStyle = "#f3f1ea"; g.fillRect(-6, -3, 12, 3);
+    g.fillStyle = "#ff2bd6"; g.fillRect(-6, -3, 12, 1);
+    g.fillStyle = "#777"; g.fillRect(-5, 1, 3, 3); g.fillRect(2, 1, 3, 3);
+    g.restore();
+  }
+
+  function drawPart(p) {
+    var x = Math.round(sx(p.x));
+    var y = Math.round(sy(p.y));
+    g.fillStyle = p.color;
+    switch (p.shape) {
+      case "ring":
+        g.strokeStyle = p.color;
+        g.lineWidth = 1;
+        g.beginPath(); g.arc(x, y, 2, 0, Math.PI * 2); g.stroke();
+        break;
+      case "star":
+        g.fillRect(x - 1, y, 3, 1);
+        g.fillRect(x, y - 1, 1, 3);
+        break;
+      case "floppy":
+        g.fillStyle = "#1c2a5a"; g.fillRect(x - 2, y - 2, 4, 4);
+        g.fillStyle = "#f3f1ea"; g.fillRect(x - 1, y, 2, 2);
+        break;
+      case "mac":
+        g.fillStyle = "#e9e5da"; g.fillRect(x - 2, y - 3, 5, 6);
+        g.fillStyle = "#111"; g.fillRect(x - 1, y - 2, 3, 2);
+        break;
+      case "glyph":
+        g.font = "6px Silom, Chicago, Geneva, sans-serif";
+        g.textAlign = "center";
+        g.fillText(p.glyph || "*", x, y);
+        break;
+      default:
+        g.fillRect(x, y, 2, 2);
+    }
   }
 
   function drawBird(b) {
@@ -1862,6 +2227,10 @@
       case "spin": spin = Math.cos(e * Math.PI * 2); pose.crouch = 0.5; break;
       case "backflip": rot = -e * Math.PI * 2; pose.crouch = 0.8; break;
       case "superman": pose.boardDx = Math.sin(p * Math.PI) * 6; pose.boardDy = -Math.sin(p * Math.PI) * 2; rot = -Math.sin(p * Math.PI) * 1.1; pose.arms = 1; break;
+      case "spin3": spin = Math.cos(e * Math.PI * 5); pose.crouch = 0.6; pose.grab = Math.sin(p * Math.PI); break;
+      case "flip2": pose.flip = e * Math.PI * 4; pose.shove = e * Math.PI * 2; pose.boardDy = -Math.sin(p * Math.PI) * 6; pose.crouch = 0.8; break;
+      case "doubleback": rot = -e * Math.PI * 4; pose.crouch = 0.9; pose.grab = Math.sin(p * Math.PI) * 0.8; break;
+      case "christ": pose.boardDy = -Math.sin(p * Math.PI) * 7; pose.arms = Math.sin(p * Math.PI) * 1.4; pose.crouch = 0.1; rot = Math.sin(p * Math.PI) * 0.25; break;
     }
     return { rot: rot, spin: spin };
   }
@@ -1897,9 +2266,10 @@
       g.rotate(-0.2 - (reduce ? 0 : Math.sin(clock * 9) * 0.05) - (r.manual / C.MANUAL_MAX) * 0.08);
       g.translate(7, 0);
     }
+    if ((r.grind || r.manual > 0) && !coarse) g.rotate(Math.max(-1, Math.min(1, r.bal)) * 0.3);
     if (r.fever > 0 && !reduce) {
-      g.shadowColor = STRIPES[Math.floor(clock * 12) % 6];
-      g.shadowBlur = 8;
+      g.shadowColor = r.trick && r.trick.special ? "#ffe14a" : STRIPES[Math.floor(clock * 12) % 6];
+      g.shadowBlur = r.trick && r.trick.special ? 14 : 8;
     }
     var pose = riderPose(r);
     var tt = trickTransform(r, pose);
@@ -2028,11 +2398,20 @@
       drawFloppy(fx, sy(f.ay != null ? f.ay : course.ground(f.x) + f.dy), clock * 3 + f.x * 0.05);
     }
     for (i = 0; i < course.powers.length; i++) if (!course.powers[i].got) drawPower(course.powers[i]);
+    for (i = 0; i < course.letters.length; i++) if (!course.letters[i].got) drawLetter(course.letters[i]);
+    if (course.tape && !course.tape.got) drawTape(course.tape);
     for (i = 0; i < course.birds.length; i++) if (!course.birds[i].hit) drawBird(course.birds[i]);
     drawGhosts();
+    for (i = 0; i < parts.length; i++) {
+      if (!parts[i].shape) continue;
+      g.globalAlpha = Math.max(0, parts[i].life / parts[i].max);
+      drawPart(parts[i]);
+    }
+    g.globalAlpha = 1;
     drawPlayer();
     for (i = 0; i < parts.length; i++) {
       var p = parts[i];
+      if (p.shape) continue;
       g.globalAlpha = Math.max(0, p.life / p.max);
       g.fillStyle = p.color;
       g.fillRect(Math.round(sx(p.x)), Math.round(sy(p.y)), 2, 2);
@@ -2094,19 +2473,27 @@
       var cb = rider.combo;
       var names = cb.names.slice(-4).join(" + ");
       if (cb.names.length > 4) names = "… + " + names;
+      var worth = Math.round(cb.pot * cb.n * mult());
+      var heat = worth >= 20000 ? 4 : worth >= 8000 ? 3 : worth >= 3000 ? 2 : worth >= 1000 ? 1 : 0;
+      var heatCol = heat === 4 ? STRIPES[Math.floor(clock * 12) % 6] : ["#ffffff", "#ffe14a", "#ff9a3d", "#ff2bd6"][heat];
+      var pulse = reduce ? 1 : 1 + Math.sin(clock * (8 + heat * 4)) * 0.04 * heat;
       hiText(names, W / 2, 26 * S, Math.round(9 * S), "#fff");
       hiText(fmt(Math.round(cb.pot)) + " × " + cb.n, W / 2, 40 * S, Math.round(12 * S), rider.manual > 0 ? "#3dfff2" : rider.land > 0 ? "#7CFF6B" : "#ffe14a");
-      if (rider.manual > 0) meter(W / 2, 45 * S, 70 * S, 1 - rider.manual / C.MANUAL_MAX, rider.manual > C.MANUAL_MAX * 0.7 ? "#ff5252" : "#3dfff2", "MANUAL");
-      else if (rider.land > 0) meter(W / 2, 45 * S, 70 * S, rider.land / C.LINK_WINDOW, "#7CFF6B", coarse ? "HOLD OR JUMP" : "↓ MANUAL · JUMP");
+      if (heat) hiText("= " + fmt(worth), W / 2, 56 * S, Math.round((10 + heat * 2) * S * pulse), heatCol);
+      var my = heat ? 61 * S : 45 * S;
+      if (rider.manual > 0) meter(W / 2, my, 70 * S, 1 - rider.manual / C.MANUAL_MAX, rider.manual > C.MANUAL_MAX * 0.7 ? "#ff5252" : "#3dfff2", "MANUAL");
+      else if (rider.land > 0) meter(W / 2, my, 70 * S, rider.land / C.LINK_WINDOW, "#7CFF6B", coarse ? "HOLD OR JUMP" : "↓ MANUAL · JUMP");
     }
     if (state === "play" && rider && rider.trick) {
       var tp = Math.min(1, rider.trick.p);
       var tc = tp >= C.LAND.perfect ? "#3dfff2" : tp >= C.LAND.clean ? "#ffe14a" : "#ff5252";
-      meter(W / 2, 58 * S, 86 * S, tp, tc, tp >= C.LAND.perfect ? "LAND" : "");
+      var ty = rider.combo && rider.combo.n ? (heat ? 74 * S : 58 * S) : 40 * S;
+      meter(W / 2, ty, 86 * S, tp, tc, tp >= C.LAND.perfect ? "LAND" : "");
     }
+    if (state === "play" && rider && !coarse && (rider.grind || rider.manual > 0) && rider.stun <= 0) balanceMeter();
     if (state === "play" && rider) {
       var tags = [];
-      if (rider.fever > 0) tags.push(["FEVER ×2 " + Math.ceil(rider.fever), STRIPES[Math.floor(clock * 8) % 6]]);
+      if (rider.fever > 0) tags.push(["SPECIAL ×2 " + Math.ceil(rider.fever), STRIPES[Math.floor(clock * 8) % 6]]);
       if (rider.doubler > 0) tags.push(["RAM ×2 " + Math.ceil(rider.doubler), "#ffe14a"]);
       if (rider.magnet > 0 && rider.fever <= 0) tags.push(["MAGNET " + Math.ceil(rider.magnet), "#ff7a7a"]);
       if (rider.shield) tags.push(["HAPPY MAC", "#7CFF6B"]);
@@ -2118,9 +2505,27 @@
       ctx.fillStyle = "rgba(0,0,0,0.55)";
       ctx.fillRect(bx, by - 4 * S, bw, 4 * S);
       var fill = rider.fever > 0 ? rider.fever / C.FEVER_TIME : rider.feverMeter / C.FEVER_NEED;
-      ctx.fillStyle = rider.fever > 0 ? STRIPES[Math.floor(clock * 10) % 6] : "#ff2bd6";
+      ctx.fillStyle = rider.fever > 0 ? STRIPES[Math.floor(clock * 10) % 6] : "#ffe14a";
       ctx.fillRect(bx, by - 4 * S, Math.round(bw * fill), 4 * S);
-      hiText("FEVER", bx, by - 6 * S, Math.round(7 * S), "#fff", "left");
+      hiText(rider.fever > 0 ? "SPECIAL · ←→ ↑↓" : "SPECIAL", bx, by - 6 * S, Math.round(7 * S), rider.fever > 0 ? "#ffe14a" : "#fff", "left");
+
+      var word = course.word;
+      var lx = bx;
+      var ly = by - 18 * S;
+      for (var li = 0; li < word.length; li++) {
+        hiText(word.charAt(li), lx + li * 10 * S, ly, Math.round(9 * S), letterMask & (1 << li) ? "#ffe14a" : "rgba(255,255,255,0.3)", "left");
+      }
+      if (run.tape) hiText("▣", lx + word.length * 10 * S + 4 * S, ly, Math.round(9 * S), "#3dfff2", "left");
+
+      for (var pi = 0; pi < pills.length; pi++) {
+        var py = (16 + (tags.length + pi) * 11) * S;
+        hiText(pills[pi].text, 8 * S, py, Math.round(8 * S), pills[pi].frac >= 0.9 && Math.floor(clock * 4) % 2 ? "#ffe14a" : "#c3d6ff", "left");
+      }
+
+      if (mode.kind === "session" && sessionLeft <= 10) {
+        var big = sessionLeft <= 0 ? "OVERTIME" : clockText(sessionLeft);
+        hiText(big, W / 2, canvas.height - 14 * S, Math.round((sessionLeft <= 3 ? 16 : 12) * S), sessionLeft <= 3 ? "#ff5252" : "#ffe14a");
+      }
 
       var right = W - 8 * S;
       var line = canvas.height - 6 * S;
@@ -2137,6 +2542,30 @@
         hiText("vs PB " + (delta >= 0 ? "+" : "−") + fmt(Math.abs(delta)), right, line, Math.round(8 * S), delta >= 0 ? "#7CFF6B" : "#ff7a7a", "right");
       }
     }
+  }
+
+  /** THPS-style balance bar over the rider: keep the needle in the middle with ← →. */
+  function balanceMeter() {
+    var S = view.s;
+    var cx = (sx(rider.x) - zoom.x) * zoom.z * S;
+    var cy = (sy(rider.y) - zoom.y) * zoom.z * S - 46 * S;
+    var w = 44 * S;
+    var h = Math.max(3, Math.round(3 * S));
+    var b = Math.max(-1, Math.min(1, rider.bal));
+    var danger = Math.abs(b) > 0.7;
+    ctx.fillStyle = "rgba(0,0,0,0.65)";
+    ctx.fillRect(Math.round(cx - w / 2) - 1, Math.round(cy) - 1, Math.round(w) + 2, h + 2);
+    ctx.fillStyle = "#7CFF6B";
+    ctx.fillRect(Math.round(cx - w * 0.15), Math.round(cy), Math.round(w * 0.3), h);
+    ctx.fillStyle = "#ffe14a";
+    ctx.fillRect(Math.round(cx - w * 0.35), Math.round(cy), Math.round(w * 0.2), h);
+    ctx.fillRect(Math.round(cx + w * 0.15), Math.round(cy), Math.round(w * 0.2), h);
+    ctx.fillStyle = "#ff5252";
+    ctx.fillRect(Math.round(cx - w / 2), Math.round(cy), Math.round(w * 0.15), h);
+    ctx.fillRect(Math.round(cx + w * 0.35), Math.round(cy), Math.round(w * 0.15), h);
+    var nx = Math.round(cx + b * w / 2);
+    ctx.fillStyle = danger && Math.floor(clock * 10) % 2 ? "#ff5252" : "#fff";
+    ctx.fillRect(nx - Math.max(1, Math.round(S)), Math.round(cy - 3 * S), Math.max(2, Math.round(2 * S)), h + Math.round(6 * S));
   }
 
   function meter(cx, y, w, frac, color, label) {
@@ -2189,7 +2618,19 @@
       flop: fmt((save ? save.floppies : 0) + (state === "play" && run ? run.floppies : 0)),
       dist: run ? fmt(Math.floor(run.meters)) : "0",
       lives: rider ? rider.lives : 3,
+      timer: mode.kind === "session" && state !== "menu" ? clockText(sessionLeft) : "",
     };
+    if (hud.goal) {
+      if (vals.timer && (force || vals.timer !== shown.timer)) {
+        hud.goal.hidden = false;
+        hud.goal.textContent = "Time " + vals.timer;
+        hud.goal.classList.toggle("is-low", sessionLeft <= 10);
+      } else if (!vals.timer && shown.timer) {
+        hud.goal.hidden = true;
+        hud.goal.textContent = "";
+        hud.goal.classList.remove("is-low");
+      }
+    }
     if (force || vals.score !== shown.score) hud.score.textContent = vals.score;
     if (force || vals.mult !== shown.mult) {
       hud.mult.textContent = vals.mult;
@@ -2280,6 +2721,51 @@
       paintPreview(cv, cv.getAttribute("data-rider"), cv.getAttribute("data-deck") || (save && save.deck) || "stock", cv.getAttribute("data-world") || "skate", Number(cv.getAttribute("data-scale")) || 2);
     });
     root.querySelectorAll("canvas[data-deckview]").forEach(function (cv) { paintDeck(cv, cv.getAttribute("data-deckview")); });
+    root.querySelectorAll("canvas[data-trailview]").forEach(function (cv) { paintTrail(cv, cv.getAttribute("data-trailview")); });
+  }
+
+  function paintTrail(cv, id) {
+    var tr = C.findById(C.TRAILS, id);
+    var c = cv.getContext("2d");
+    cv.width = 108;
+    cv.height = 36;
+    c.imageSmoothingEnabled = false;
+    c.fillStyle = "#14122a";
+    c.fillRect(0, 0, 108, 36);
+    if (!tr || !tr.colors.length) {
+      c.fillStyle = "#555";
+      c.font = "11px Silom, Chicago, Geneva, sans-serif";
+      c.textAlign = "center";
+      c.fillText("off", 54, 22);
+      return;
+    }
+    for (var i = 0; i < 26; i++) {
+      var x = 8 + i * 3.6 + Math.sin(i * 1.7) * 2;
+      var y = 18 + Math.sin(i * 0.6) * 7 + Math.cos(i * 2.3) * 3;
+      var col = tr.colors[i % tr.colors.length];
+      c.globalAlpha = 0.35 + (i / 26) * 0.65;
+      c.fillStyle = col;
+      c.strokeStyle = col;
+      if (tr.shape === "glyph") {
+        if (i % 3) continue;
+        c.font = "10px Silom, Chicago, Geneva, sans-serif";
+        c.fillText(tr.glyph.charAt(i % tr.glyph.length), x, y + 4);
+      } else if (tr.shape === "ring") {
+        if (i % 2) continue;
+        c.beginPath(); c.arc(x, y, 2.5, 0, Math.PI * 2); c.stroke();
+      } else if (tr.shape === "star") {
+        c.fillRect(x - 2, y, 5, 1); c.fillRect(x, y - 2, 1, 5);
+      } else if (tr.shape === "floppy" || tr.shape === "mac") {
+        if (i % 3) continue;
+        c.fillStyle = tr.shape === "mac" ? "#e9e5da" : "#1c2a5a";
+        c.fillRect(x - 3, y - 3, 6, 7);
+        c.fillStyle = tr.shape === "mac" ? "#111" : "#f3f1ea";
+        c.fillRect(x - 2, y - 2 + (tr.shape === "mac" ? 0 : 3), 4, 2);
+      } else {
+        c.fillRect(Math.round(x), Math.round(y), 3, 3);
+      }
+    }
+    c.globalAlpha = 1;
   }
 
   /* Dialogs --------------------------------------------------------------- */
@@ -2339,7 +2825,10 @@
     var opened = C.openDay(save, key);
     if (opened.claimed) {
       persist();
-      setTimeout(function () { toast("Day " + opened.count + " streak", "+" + opened.reward + " floppies"); chime([659, 784, 988], 0.06); }, 300);
+      setTimeout(function () {
+        toast("Day " + opened.count + " streak", "+" + opened.reward + " floppies" + (opened.froze ? " · a freeze covered " + opened.froze + " missed day" + (opened.froze > 1 ? "s" : "") : ""));
+        chime([659, 784, 988], 0.06);
+      }, 300);
     }
     var body = tabs() + '<div class="brd-panel">' + panel(tab) + "</div>";
     showDialog("Boardroom", body, "brd-dlg--menu");
@@ -2367,12 +2856,27 @@
         worldIcon(w) + "<b>" + W.name + "</b><span>" + (open ? W.sport + " · best " + fmt(s.best[w]) : "Level " + W.unlock) + "</span></button>";
     }).join("");
     var dc = daily.course;
+    var extras = [];
+    if (s.macs) extras.push("Happy Mac ×" + s.macs);
+    if (s.freezes) extras.push("Streak Freeze ×" + s.freezes);
+    var disks = s.disks
+      ? '<div class="brd-diskbar">' + ICON_DISK + "<div><b>" + s.disks + " Mystery Disk" + (s.disks > 1 ? "s" : "") + "</b><span>Floppies, tokens, rare decks and trails. Epic or better within " + C.diskPityLeft(s) + ".</span></div>" +
+        '<button type="button" class="brd-btn brd-btn-gold" data-act="open-disk" data-from="menu">Open</button></div>'
+      : "";
+    var ss = s.session[board];
+    var sdone = ss.goals.filter(Boolean).length;
+    var sgoals = C.sessionGoals(board).map(function (g) {
+      return '<li class="' + (ss.goals[g.i] ? "is-done" : "") + '"><i class="brd-check" aria-hidden="true"></i><span>' + esc(g.text) + "</span></li>";
+    }).join("");
     return '<div class="brd-me">' +
       '<canvas class="brd-me-pic" data-rider="' + s.rider + '" data-deck="' + s.deck + '" width="80" height="80" aria-hidden="true"></canvas>' +
       '<div class="brd-me-copy"><p class="brd-me-name">' + esc(s.name) + ' <span>@' + esc(s.handle) + "</span></p>" +
-      '<p class="brd-me-stats"><b>Level ' + s.level + "</b> · Rank ×" + C.rankOf(s) + " · " + fmt(s.floppies) + " floppies · " + s.streak.count + "-day streak</p>" + xpBar(s) + "</div></div>" +
+      '<p class="brd-me-stats"><b>Level ' + s.level + "</b> · Rank ×" + C.rankOf(s) + " · " + fmt(s.floppies) + " floppies · " + s.streak.count + "-day streak" + (extras.length ? " · " + extras.join(" · ") : "") + "</p>" + xpBar(s) + "</div></div>" +
+      disks +
       '<div class="brd-worlds">' + worlds + "</div>" +
       '<p class="brd-world-blurb">' + esc(C.WORLDS[board].blurb) + "</p>" +
+      '<div class="brd-session"><div class="brd-session-head"><div><b>2-Minute Session · ' + esc(C.WORLDS[board].name) + "</b><span>Same course every time. No lives, just the clock. " + sdone + "/" + C.SESSION_GOALS.length + " goals · best " + fmt(ss.best) + "</span></div>" +
+      '<button type="button" class="brd-btn" data-act="session">Start session</button></div><ul class="brd-sgoals">' + sgoals + "</ul></div>" +
       '<div class="brd-daily"><div>' + worldIcon(dc.world) + "</div><div><b>Daily Course · " + C.WORLDS[dc.world].name + "</b><span>Same course for every rider. Raw score, no rank multiplier. Target " + fmt(dc.target) + " · your best " + fmt(s.daily.courseBest) + "</span></div>" +
       '<button type="button" class="brd-btn" data-act="daily">Ride daily</button></div>' +
       '<div class="brd-actions"><span class="brd-small brd-keys">Enter to ride</span><button type="button" class="brd-btn brd-btn-default" data-act="ride">Ride ' + C.WORLDS[board].name + "</button></div>";
@@ -2420,13 +2924,25 @@
     var decks = C.DECKS.map(function (d) {
       var owned = s.owned.decks.indexOf(d.id) >= 0;
       var on = s.deck === d.id;
-      var label = on ? "On board" : owned ? "Use" : s.level < d.level ? "Level " + d.level : d.price ? d.price + " floppies" : "Level " + d.level;
-      return '<button type="button" class="brd-item brd-item--deck' + (on ? " is-on" : "") + (owned ? "" : " is-locked") + '" data-kind="deck" data-id="' + d.id + '">' +
+      var label = on ? "On board" : owned ? "Use" : d.disk ? "Mystery Disk · " + cap(d.disk) : s.level < d.level ? "Level " + d.level : d.price ? d.price + " floppies" : "Level " + d.level;
+      return '<button type="button" class="brd-item brd-item--deck' + (on ? " is-on" : "") + (owned ? "" : " is-locked") + (d.disk ? " is-" + d.disk : "") + '" data-kind="deck" data-id="' + d.id + '">' +
         '<canvas data-deckview="' + d.id + '" width="108" height="36" aria-hidden="true"></canvas><b>' + esc(d.name) + "</b><span>" + esc(label) + "</span></button>";
     }).join("");
-    return '<p class="brd-small">You have <b>' + fmt(s.floppies) + "</b> floppies. Level-up rewards unlock on their own.</p>" +
+    var trails = C.TRAILS.map(function (t) {
+      var owned = s.owned.trails.indexOf(t.id) >= 0;
+      var on = s.trail === t.id;
+      var label = on ? "On" : owned ? "Use" : t.disk ? "Mystery Disk · " + cap(t.disk) : "Level " + t.level;
+      return '<button type="button" class="brd-item brd-item--deck' + (on ? " is-on" : "") + (owned ? "" : " is-locked") + (t.disk ? " is-" + t.disk : "") + '" data-kind="trail" data-id="' + t.id + '">' +
+        '<canvas data-trailview="' + t.id + '" width="108" height="36" aria-hidden="true"></canvas><b>' + esc(t.name) + "</b><span>" + esc(label) + "</span></button>";
+    }).join("");
+    return '<p class="brd-small">You have <b>' + fmt(s.floppies) + "</b> floppies" + (s.disks ? " and <b>" + s.disks + "</b> Mystery Disk" + (s.disks > 1 ? "s" : "") + ' <button type="button" class="brd-btn brd-btn-sm brd-btn-gold" data-act="open-disk" data-from="locker">Open</button>' : "") + ". Level-up rewards unlock on their own.</p>" +
       '<h2 class="brd-h">Riders</h2><div class="brd-grid">' + riders + "</div>" +
-      '<h2 class="brd-h">Decks</h2><div class="brd-grid brd-grid--decks">' + decks + "</div>";
+      '<h2 class="brd-h">Decks</h2><div class="brd-grid brd-grid--decks">' + decks + "</div>" +
+      '<h2 class="brd-h">Trails</h2><div class="brd-grid brd-grid--decks">' + trails + "</div>";
+  }
+
+  function cap(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
   function buddiesPanel() {
@@ -2501,31 +3017,51 @@
       '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="quit">End run</button><button type="button" class="brd-btn brd-btn-default" data-act="resume">Resume</button></div>');
   }
 
+  var ICON_HAPPY = '<svg class="brd-alert-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="3" width="30" height="38" rx="4" fill="#e6e2d8" stroke="#000" stroke-width="2"/><rect x="14" y="8" width="20" height="16" fill="#111"/><circle cx="20" cy="14" r="1.6" fill="#7CFF6B"/><circle cx="28" cy="14" r="1.6" fill="#7CFF6B"/><path d="M19 18q5 4 10 0" fill="none" stroke="#7CFF6B" stroke-width="1.6"/><rect x="12" y="41" width="24" height="4" fill="#bbb" stroke="#000" stroke-width="1.5"/></svg>';
+  var ICON_BOMB = '<svg class="brd-alert-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="28" r="15" fill="#111"/><path d="M14 22a9 9 0 0 1 8-5" fill="none" stroke="#fff" stroke-width="2"/><path d="M31 16q6-9 12-4" fill="none" stroke="#111" stroke-width="2.5"/><path d="M42 6l2 4 4 1-4 2-1 4-2-4-4-1 4-2z" fill="#ffb800" stroke="#000" stroke-width=".8"/></svg>';
+  var ICON_DISK = '<svg class="brd-disk-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 3h22l4 4v22H3z" fill="#ffd23f" stroke="#000" stroke-width="1.5"/><path d="M8 3h14v9H8z" fill="#fff6c8" stroke="#000"/><path d="M17 4.5h3v6h-3z" fill="#b8860b"/><path d="M7 17h18v12H7z" fill="#fffbe6" stroke="#000"/><text x="16" y="27" font-size="9" text-anchor="middle" font-family="Silom, Chicago, sans-serif">?</text></svg>';
+
+  var resAnim = null;
+
+  function levelPct(xp) {
+    var lv = C.levelForXp(xp);
+    var lo = C.xpForLevel(lv);
+    var hi = C.xpForLevel(lv + 1);
+    return { level: lv, pct: Math.max(0, Math.min(100, ((xp - lo) / (hi - lo)) * 100)), into: xp - lo, need: hi - lo };
+  }
+
   function showResults() {
     var r = lastReport;
     var s = save;
-    var gap = lastRun.bestBefore > 0 && !r.newBest && lastRun.score < lastRun.bestBefore ? lastRun.bestBefore - lastRun.score : 0;
+    var session = lastRun.kind === "session";
+    var gap = lastRun.bestBefore > 0 && !r.newBest && !r.sessionBest && lastRun.score < lastRun.bestBefore ? lastRun.bestBefore - lastRun.score : 0;
     var close = gap > 0 && gap <= lastRun.bestBefore * 0.2;
-    var wiped = !!(rider && rider.lives <= 0);
-    var won = !!((r.dare && r.dare.won) || r.newBest);
-    var title = r.dare ? (r.dare.won ? "You beat @" + r.dare.from + "!" : "@" + r.dare.from + " still wins.") : won ? "New best!" : close ? "So close." : wiped ? "Wipeout." : lastRun.kind === "daily" ? "Daily Course" : "Run over.";
-    var icon = won || !wiped
-      ? '<svg class="brd-alert-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="3" width="30" height="38" rx="4" fill="#e6e2d8" stroke="#000" stroke-width="2"/><rect x="14" y="8" width="20" height="16" fill="#111"/><circle cx="20" cy="14" r="1.6" fill="#7CFF6B"/><circle cx="28" cy="14" r="1.6" fill="#7CFF6B"/><path d="M19 18q5 4 10 0" fill="none" stroke="#7CFF6B" stroke-width="1.6"/><rect x="12" y="41" width="24" height="4" fill="#bbb" stroke="#000" stroke-width="1.5"/></svg>'
-      : '<svg class="brd-alert-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="28" r="15" fill="#111"/><path d="M14 22a9 9 0 0 1 8-5" fill="none" stroke="#fff" stroke-width="2"/><path d="M31 16q6-9 12-4" fill="none" stroke="#111" stroke-width="2.5"/><path d="M42 6l2 4 4 1-4 2-1 4-2-4-4-1 4-2z" fill="#ffb800" stroke="#000" stroke-width=".8"/></svg>';
+    var wiped = !session && !!(rider && rider.lives <= 0);
+    var best = r.newBest || r.sessionBest || (session && !lastRun.bestBefore && lastRun.score > 0);
+    var title = r.dare ? (r.dare.won ? "You beat @" + r.dare.from + "!" : "@" + r.dare.from + " still wins.") : session ? (r.goals.length ? "Goals complete!" : "Session over") : r.newBest ? "New best!" : close ? "So close." : wiped ? "Wipeout." : lastRun.kind === "daily" ? "Daily Course" : "Run over.";
+    var stamp = r.dare && r.dare.won ? "WINNER" : best ? "NEW BEST" : r.goals.length ? "GOAL!" : "";
+    var happy = session ? !!(best || r.goals.length || (r.dare && r.dare.won)) : !wiped || !!(r.newBest || (r.dare && r.dare.won));
     var lines = [];
+    r.goals.forEach(function (g) { lines.push('<li class="brd-lvl"><b>Goal</b> ' + esc(g.text) + " <em>+Disk</em></li>"); });
+    if (session) lines.push("<li><b>Goals</b> " + r.sessionDone + "/" + C.SESSION_GOALS.length + " done in " + esc(C.WORLDS[lastRun.world].name) + (r.sessionDone === C.SESSION_GOALS.length ? " · all clear!" : "") + "</li>");
     r.levelUps.forEach(function (lu) {
       var bits = ["+" + lu.floppies + " floppies"];
       lu.worlds.forEach(function (w) { bits.push(C.WORLDS[w].name + " (" + C.WORLDS[w].sport + ") unlocked"); });
       lu.riders.forEach(function (id) { bits.push(C.findById(C.RIDERS, id).name + " joins the crew"); });
       lu.decks.forEach(function (id) { bits.push(C.findById(C.DECKS, id).name + " deck"); });
+      (lu.trails || []).forEach(function (id) { bits.push(C.findById(C.TRAILS, id).name + " trail"); });
+      if (lu.disks) bits.push("Mystery Disk");
       lines.push('<li class="brd-lvl"><b>Level ' + lu.level + "!</b> " + esc(bits.join(" · ")) + "</li>");
     });
     r.missions.forEach(function (m) { lines.push("<li><b>Mission</b> " + esc(m.text) + " <em>+" + m.reward + "</em></li>"); });
     r.dailies.forEach(function (d) { lines.push("<li><b>Daily</b> " + esc(d.text) + " <em>+" + d.reward.floppies + "</em></li>"); });
-    if (r.sweep) lines.push("<li><b>Daily Sweep!</b> All three done <em>+" + C.DAILY_SWEEP.floppies + "</em></li>");
-    if (r.rankAfter > r.rankBefore) lines.push('<li class="brd-lvl"><b>Rank up!</b> Every point now counts ×' + r.rankAfter + "</li>");
+    if (r.sweep) lines.push("<li><b>Daily Sweep!</b> All three done <em>+" + C.DAILY_SWEEP.floppies + " +Disk</em></li>");
+    if (r.rankAfter > r.rankBefore) lines.push('<li class="brd-lvl"><b>Rank up!</b> Every point now counts ×' + r.rankAfter + " <em>+Disk</em></li>");
     if (r.dare) lines.push("<li><b>Dare</b> " + (r.dare.won ? "Won. +75 floppies" : "Only " + fmt(r.dare.target - lastRun.score + 1) + " short of @" + esc(r.dare.from) + ". Run it back.") + "</li>");
     if (gap) lines.unshift('<li class="brd-lvl"><b>' + (close ? "So close!" : "Your best") + "</b> " + fmt(gap) + " short of " + fmt(lastRun.bestBefore) + "</li>");
+    (lastRun.near || []).slice(0, 2).forEach(function (g) {
+      lines.push('<li class="brd-near"><b>Almost</b> ' + esc(g.text) + " <em>" + esc(pillText(g).replace(/^\S+ /, "")) + "</em></li>");
+    });
     if (lastRun.kind === "daily") {
       var target = C.dailyFor(C.dayKey()).course.target;
       if (lastRun.score < target) lines.push("<li><b>Target</b> " + fmt(target - lastRun.score) + " to go on today's course</li>");
@@ -2534,14 +3070,239 @@
     if (lastRun.next) lines.push("<li><b>Next up</b> @" + esc(lastRun.next.handle) + " · " + fmt(lastRun.next.score - lastRun.score + 1) + " to pass</li>");
     var nu = C.nextUnlock(s.level);
     if (nu) lines.push("<li><b>Level " + nu.level + "</b> unlocks " + esc(nu.names.join(", ")) + " · " + fmt(C.xpForLevel(nu.level) - s.xp) + " XP to go</li>");
+
+    var diskBox = s.disks
+      ? '<div class="brd-diskbar is-pending">' + ICON_DISK + "<div><b>" + (r.disks ? "+" + r.disks + " Mystery Disk" + (r.disks > 1 ? "s" : "") : "Mystery Disk" + (s.disks > 1 ? "s" : "") + " waiting") + "</b><span>" +
+        esc(r.disks ? r.diskWhy.slice(0, 3).join(" · ") : "You have " + s.disks + " to open.") + "</span></div>" +
+        '<button type="button" class="brd-btn brd-btn-gold" data-act="open-disk" data-from="results">Open' + (s.disks > 1 ? " (" + s.disks + ")" : "") + "</button></div>"
+      : "";
     var canDare = saveKey && lastRun.kind === "free";
     var dareBtn = canDare ? '<button type="button" class="brd-btn" data-act="dare-pick">' + (lastRun.dareTo ? "Send dare to @" + esc(lastRun.dareTo) : "Dare a buddy…") + "</button>" : "";
+    var animate = !reduce && !r.played;
+    var startXp = animate ? r.xpBefore : s.xp;
+    var lp = levelPct(startXp);
+    var stats = fmt(Math.floor(run.meters)) + " m" + (session ? "" : " · zone " + (run.zone + 1)) + " · " + run.floppies + " floppies · " + run.tricks + " tricks" +
+      (run.specials ? " · " + run.specials + " special" + (run.specials > 1 ? "s" : "") : "") + (run.gaps ? " · " + run.gaps + " gaps" : "") +
+      (run.perfects ? " · " + run.perfects + " perfect" : "") + (run.combo > 1 ? " · best combo ×" + run.combo : "") + " · +" + r.xp + " XP";
     showDialog(title,
-      '<div class="brd-alert">' + icon + '<div><p class="brd-big">' + fmt(lastRun.score) + (r.newBest ? ' <span class="brd-new">New best</span>' : "") + "</p>" +
-      '<p class="brd-small">' + fmt(Math.floor(run.meters)) + " m · zone " + (run.zone + 1) + " · " + run.floppies + " floppies · " + run.tricks + " tricks" + (run.perfects ? " · " + run.perfects + " perfect" : "") + (run.combo > 1 ? " · best combo ×" + run.combo : "") + " · +" + r.xp + " XP</p>" +
-      "<p><b>Level " + s.level + "</b></p>" + xpBar(s) + "</div></div>" +
-      (lines.length ? '<ul class="brd-report">' + lines.join("") + "</ul>" : "") +
-      '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="menu">Menu</button>' + dareBtn + '<button type="button" class="brd-btn brd-btn-default" data-act="again">Ride again</button></div>', "brd-dlg--results");
+      '<div class="brd-alert">' + (happy ? ICON_HAPPY : ICON_BOMB) + '<div><p class="brd-big"><span id="brdResScore">' + (animate ? "0" : fmt(lastRun.score)) + "</span>" +
+      (stamp ? ' <span class="brd-new brd-stamp' + (animate ? "" : " is-in") + '" id="brdResStamp">' + stamp + "</span>" : "") + "</p>" +
+      '<p class="brd-small">' + stats + "</p>" +
+      '<p><b id="brdResLvl">Level ' + lp.level + "</b></p>" +
+      '<div class="brd-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Level progress"><span id="brdResXp" style="width:' + lp.pct.toFixed(1) + '%"></span></div>' +
+      '<p class="brd-small" id="brdResXpText">' + fmt(lp.into) + " / " + fmt(lp.need) + " XP to level " + (lp.level + 1) + "</p></div></div>" +
+      (lines.length ? '<ul class="brd-report">' + lines.map(function (l) { return animate ? l.replace("<li", '<li data-pending="1"') : l; }).join("") + "</ul>" : "") +
+      diskBox +
+      '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="menu">Menu</button>' + dareBtn + '<button type="button" class="brd-btn brd-btn-default" data-act="again">' + (session ? "Run it back" : "Ride again") + "</button></div>", "brd-dlg--results");
+    if (!animate) {
+      dlgBody.querySelectorAll(".is-pending").forEach(function (el) { el.classList.remove("is-pending"); });
+      return;
+    }
+    playResults(r, s, !!stamp);
+  }
+
+  /** Count the score up, stamp it, fill the XP bar (levels and all), then deal out the report one line at a time. */
+  function playResults(r, s, stamped) {
+    r.played = true;
+    var scoreEl = $("brdResScore");
+    var stampEl = $("brdResStamp");
+    var xpEl = $("brdResXp");
+    var xpText = $("brdResXpText");
+    var lvlEl = $("brdResLvl");
+    var items = Array.prototype.slice.call(dlgBody.querySelectorAll("[data-pending]"));
+    var diskEl = dlgBody.querySelector(".brd-diskbar.is-pending");
+    var final = lastRun.score;
+    var countT = Math.min(1.3, 0.45 + String(final).length * 0.12);
+    var xpFrom = r.xpBefore;
+    var xpTo = s.xp;
+    var t0 = 0;
+    var lastTick = -1;
+    var shownLevel = C.levelForXp(xpFrom);
+    var stampAt = countT + 0.05;
+    var xpAt = stampAt + (stamped ? 0.45 : 0.1);
+    var xpT = xpTo > xpFrom ? Math.min(1.4, 0.5 + (C.levelForXp(xpTo) - shownLevel) * 0.35) : 0;
+    var listAt = xpAt + xpT + 0.1;
+    var dealt = 0;
+    var anim = { done: false };
+    function setXp(v) {
+      var lp = levelPct(v);
+      xpEl.style.transition = "none";
+      xpEl.style.width = lp.pct.toFixed(1) + "%";
+      xpText.textContent = fmt(lp.into) + " / " + fmt(lp.need) + " XP to level " + (lp.level + 1);
+      if (lp.level !== shownLevel) {
+        shownLevel = lp.level;
+        lvlEl.textContent = "Level " + lp.level + "!";
+        lvlEl.parentNode.classList.remove("is-pop");
+        void lvlEl.parentNode.offsetWidth;
+        lvlEl.parentNode.classList.add("is-pop");
+        chime([523, 659, 784, 1047, 1319], 0.05, "triangle");
+        buzz([20, 30, 20]);
+      }
+    }
+    function finish() {
+      if (anim.done) return;
+      anim.done = true;
+      resAnim = null;
+      scoreEl.textContent = fmt(final);
+      if (stampEl) stampEl.classList.add("is-in");
+      setXp(xpTo);
+      items.forEach(function (el) { el.removeAttribute("data-pending"); });
+      if (diskEl) diskEl.classList.remove("is-pending");
+    }
+    function step(now) {
+      if (anim.done || dlg.hidden || !document.body.contains(scoreEl)) { anim.done = true; resAnim = null; return; }
+      if (!t0) t0 = now;
+      var t = (now - t0) / 1000;
+      var f = Math.min(1, t / countT);
+      var eased = 1 - Math.pow(1 - f, 3);
+      scoreEl.textContent = fmt(Math.round(final * eased));
+      var tick = Math.floor(t / 0.055);
+      if (f < 1 && tick !== lastTick) {
+        lastTick = tick;
+        sfx(500 + eased * 900, 0.025, "square", 0.018);
+      }
+      if (stampEl && t >= stampAt && !stampEl.classList.contains("is-in")) {
+        stampEl.classList.add("is-in");
+        sfx(110, 0.18, "square", 0.07, 55);
+        chime([784, 1047, 1568], 0.05, "triangle");
+        buzz(30);
+        confetti(dlg, 26);
+      }
+      if (xpT && t >= xpAt) setXp(xpFrom + (xpTo - xpFrom) * Math.min(1, (t - xpAt) / xpT));
+      while (dealt < items.length && t >= listAt + dealt * 0.17) {
+        items[dealt].removeAttribute("data-pending");
+        var hot = items[dealt].classList.contains("brd-lvl");
+        sfx(hot ? 1047 : 784, 0.05, "triangle", 0.03);
+        dealt++;
+      }
+      var diskAt = listAt + items.length * 0.17 + 0.1;
+      if (diskEl && t >= diskAt && diskEl.classList.contains("is-pending")) {
+        diskEl.classList.remove("is-pending");
+        chime([659, 988, 1319], 0.05, "triangle");
+      }
+      if (t >= diskAt + 0.05 && dealt >= items.length && (!xpT || t >= xpAt + xpT)) { finish(); return; }
+      requestAnimationFrame(step);
+    }
+    anim.finish = finish;
+    resAnim = anim;
+    requestAnimationFrame(step);
+  }
+
+  function confetti(host, n) {
+    if (reduce) return;
+    var box = document.createElement("div");
+    box.className = "brd-confetti";
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement("i");
+      p.style.left = (5 + Math.random() * 90) + "%";
+      p.style.background = STRIPES[i % STRIPES.length];
+      p.style.animationDelay = (Math.random() * 0.25).toFixed(2) + "s";
+      p.style.setProperty("--dx", Math.round((Math.random() - 0.5) * 120) + "px");
+      p.style.setProperty("--rot", Math.round(Math.random() * 720 - 360) + "deg");
+      box.appendChild(p);
+    }
+    host.appendChild(box);
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1800);
+  }
+
+  /* Mystery Disks ---------------------------------------------------------- */
+
+  var TIER_COLORS = { common: "#9aa3ad", rare: "#3d8bff", epic: "#b23dff", legendary: "#ffb800" };
+  var diskFrom = "menu";
+
+  function prizeArt(p) {
+    if (p.kind === "deck") return '<canvas data-deckview="' + p.id + '" width="108" height="36" aria-hidden="true"></canvas>';
+    if (p.kind === "trail") return '<canvas data-trailview="' + p.id + '" width="108" height="36" aria-hidden="true"></canvas>';
+    if (p.kind === "mac") return ICON_HAPPY;
+    if (p.kind === "freeze") return '<svg class="brd-alert-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#cfe9ff" stroke="#000" stroke-width="2"/><path d="M24 8v32M10 16l28 16M10 32l28-16" stroke="#1f6fd0" stroke-width="3" stroke-linecap="round"/></svg>';
+    return '<svg class="brd-alert-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5h11l2 2v11h-13z" fill="#1c1f2a" stroke="#000"/><path d="M4 1.5h7v4.5H4z" fill="#c9ccd2"/><path d="M8.5 2.5h1.5v2.5H8.5z" fill="#1c1f2a"/><path d="M3.5 8.5h9v5.5h-9z" fill="#f3f1ea"/><path d="M3.5 8.5h9v1.2h-9z" fill="#ff2bd6"/></svg>';
+  }
+
+  function prizeBlurb(p) {
+    if (p.kind === "mac") return "Your next free ride or session starts with a shield.";
+    if (p.kind === "freeze") return "Miss a day and your streak survives. You have " + save.freezes + ".";
+    if (p.kind === "deck") return "Fresh deck, straight into your Locker.";
+    if (p.kind === "trail") return "Streams off your board in the air and on rails.";
+    return "Straight into your floppy stash. You have " + fmt(save.floppies) + ".";
+  }
+
+  /** Open one disk: a System 7 copy dialog that builds tension, then the reveal. */
+  function openDiskDialog(from) {
+    if (from) diskFrom = from;
+    if (resAnim) resAnim.finish();
+    var prize = C.openDisk(save);
+    if (!prize) { toast("No disks", "Level up, finish goals and sweep the dailies to earn more."); return; }
+    persist(true);
+    var tier = C.findById(C.DISK_TIERS, prize.tier);
+    showDialog("Mystery Disk",
+      '<div class="brd-copy">' + ICON_DISK + '<div><p>Copying “Mystery Disk” to Locker…</p>' +
+      '<div class="brd-meter brd-meter--copy"><span id="brdCopy" style="width:0%"></span></div>' +
+      '<p class="brd-small" id="brdCopyText">Reading disk…</p></div></div>' +
+      '<div class="brd-prize is-pending" id="brdPrize" style="--tier:' + TIER_COLORS[prize.tier] + '">' +
+      '<p class="brd-tier">' + esc(tier.name.toUpperCase()) + "</p>" + prizeArt(prize) +
+      '<p class="brd-prize-name">' + esc(prize.name) + "</p><p class=\"brd-small\">" + esc(prizeBlurb(prize)) + "</p></div>" +
+      '<div class="brd-actions brd-actions--split" id="brdPrizeActs" hidden><button type="button" class="brd-btn" data-act="disk-done">Done</button>' +
+      (prize.kind === "deck" || prize.kind === "trail" ? '<button type="button" class="brd-btn" data-act="equip" data-equip="' + prize.kind + '" data-id="' + prize.id + '">Equip</button>' : "") +
+      (save.disks ? '<button type="button" class="brd-btn brd-btn-gold brd-btn-default" data-act="open-disk">Open another (' + save.disks + ")</button>" : "") +
+      "</div>" +
+      '<p class="brd-small brd-pity">' + (prize.tier === "epic" || prize.tier === "legendary" ? "Lucky. " : "") + "Epic or better guaranteed within " + C.diskPityLeft(save) + " disk" + (C.diskPityLeft(save) > 1 ? "s" : "") + ".</p>", "brd-dlg--disk");
+    var bar = $("brdCopy");
+    var label = $("brdCopyText");
+    var box = $("brdPrize");
+    var acts = $("brdPrizeActs");
+    var rare = prize.tier !== "common";
+    var dur = reduce ? 0 : rare ? 1.6 : 1.1;
+    var t0 = 0;
+    var hinted = false;
+    var lastSeek = 0;
+    function reveal() {
+      bar.style.width = "100%";
+      label.textContent = "Done.";
+      box.classList.remove("is-pending");
+      box.classList.add("is-" + prize.tier);
+      acts.hidden = false;
+      var def = acts.querySelector(".brd-btn-default") || acts.querySelector("[data-act=disk-done]");
+      try { def.focus({ preventScroll: true }); } catch (e) {}
+      if (prize.tier === "legendary") {
+        chime([523, 659, 784, 1047, 1319, 1568, 2093, 2637], 0.06, "triangle");
+        confetti(dlg, 60);
+        buzz([30, 40, 30, 40, 60]);
+      } else if (prize.tier === "epic") {
+        chime([523, 784, 1047, 1319, 1568], 0.06, "triangle");
+        confetti(dlg, 40);
+        buzz([20, 30, 40]);
+      } else if (prize.tier === "rare") {
+        chime([659, 988, 1319], 0.06, "triangle");
+        confetti(dlg, 16);
+      } else {
+        chime([784, 1047], 0.06, "triangle");
+      }
+    }
+    if (!dur) { reveal(); return; }
+    function step(now) {
+      if (dlg.hidden || !document.body.contains(bar)) return;
+      if (!t0) t0 = now;
+      var t = (now - t0) / 1000;
+      var f = Math.min(1, t / dur);
+      var shown = f < 0.7 ? f / 0.7 * 0.8 : 0.8 + (f - 0.7) / 0.3 * 0.2;
+      bar.style.width = (shown * 100).toFixed(1) + "%";
+      if (t - lastSeek > 0.09 + Math.random() * 0.12) {
+        lastSeek = t;
+        sfx(90 + Math.random() * 60, 0.03, "square", 0.03);
+      }
+      if (!hinted && f > 0.72) {
+        hinted = true;
+        label.textContent = rare ? "Wait… something's on here." : "Almost there…";
+        if (rare) {
+          bar.parentNode.style.setProperty("--tier", TIER_COLORS[prize.tier]);
+          bar.parentNode.classList.add("is-tier");
+          sfx(prize.tier === "legendary" ? 1568 : prize.tier === "epic" ? 1319 : 1047, 0.2, "triangle", 0.05);
+        }
+      }
+      if (f >= 1) { reveal(); return; }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
 
   function showDarePicker() {
@@ -2644,6 +3405,20 @@
   }
 
   function riderOrDeck(kind, id) {
+    if (kind === "trail") {
+      var tr = C.findById(C.TRAILS, id);
+      if (!tr) return;
+      if (save.owned.trails.indexOf(id) >= 0) {
+        save.trail = id;
+        sfx(660, 0.06, "square", 0.04);
+        persist();
+        showMenu("locker");
+      } else {
+        sfx(140, 0.15, "square", 0.04);
+        toast(tr.name, tr.disk ? "Only found in Mystery Disks." : "Level-up reward at level " + tr.level + ".");
+      }
+      return;
+    }
     var owned = kind === "rider" ? save.owned.riders : save.owned.decks;
     if (owned.indexOf(id) >= 0) {
       if (kind === "rider") save.rider = id;
@@ -2664,12 +3439,16 @@
       showMenu("locker");
     } else {
       sfx(140, 0.15, "square", 0.04);
-      toast(item.name, err === "level" ? "Reach level " + item.level + " first." : err === "floppies" ? "You need " + item.price + " floppies." : "Level-up reward at level " + item.level + ".");
+      toast(item.name, err === "disk" ? "Only found in Mystery Disks." : err === "level" ? "Reach level " + item.level + " first." : err === "floppies" ? "You need " + item.price + " floppies." : "Level-up reward at level " + item.level + ".");
     }
   }
 
   dlg.addEventListener("click", function (e) {
     var t = e.target.closest("[data-tab],[data-world],[data-act],[data-kind],[data-board]");
+    if (resAnim && (!t || t.getAttribute("data-act") !== "open-disk")) {
+      resAnim.finish();
+      if (!t) return;
+    }
     if (!t || !dlg.contains(t)) return;
     if (t.hasAttribute("data-tab")) { showMenu(t.getAttribute("data-tab")); return; }
     if (t.hasAttribute("data-board")) { loadBoard(t.getAttribute("data-board")); return; }
@@ -2685,6 +3464,20 @@
     var act = t.getAttribute("data-act");
     switch (act) {
       case "ride": startRun("free", { world: board }); break;
+      case "session": startRun("session", { world: board, seed: C.sessionSeed(board) }); break;
+      case "open-disk": openDiskDialog(t.getAttribute("data-from")); break;
+      case "disk-done":
+        if (diskFrom === "results" && lastReport) showResults();
+        else showMenu(diskFrom === "locker" ? "locker" : "ride");
+        break;
+      case "equip":
+        if (t.getAttribute("data-equip") === "deck") save.deck = t.getAttribute("data-id");
+        else save.trail = t.getAttribute("data-id");
+        persist();
+        t.disabled = true;
+        t.textContent = "Equipped";
+        sfx(660, 0.06, "square", 0.04);
+        break;
       case "daily":
         var dc = C.dailyFor(C.dayKey()).course;
         startRun("daily", { world: dc.world, seed: dc.seed });
@@ -2887,6 +3680,11 @@
       e.preventDefault();
       state = "play";
       hideDialog();
+      return;
+    }
+    if (state === "results" && resAnim && !resAnim.done && (e.code === "Space" || e.code === "Enter" || e.code === "Escape")) {
+      e.preventDefault();
+      resAnim.finish();
       return;
     }
     if ((state === "results" || state === "menu") && !dlg.hidden && (e.code === "Space" || e.code === "Enter")) {

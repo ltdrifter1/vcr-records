@@ -193,6 +193,92 @@ const catalog = require("../data/catalog.json");
   assert.strictEqual(junk.floppies, 0);
   assert.deepStrictEqual(junk.owned.riders, ["dex", "juno", "mac"]);
 
+  /* Specials, gaps, sessions, disks -------------------------------------- */
+  assert.strictEqual(C.specialFor("skate", "left", "right").name, "The 900");
+  assert.strictEqual(C.specialFor("skate", "left", "left"), null, "a special needs two different directions");
+  assert.strictEqual(C.specialFor("surf", "down", "up").pts, 700);
+  assert.deepStrictEqual(C.gapsFor(["cone"], false).map((g) => g.name), ["Cone Gap"]);
+  assert.deepStrictEqual(C.gapsFor(["cone", "hydrant"], true).map((g) => g.name), ["Rail Transfer", "Double Gap"]);
+  assert.strictEqual(C.gapsFor([], false).length, 0);
+  assert.ok(!C.rankCounts("session"), "sessions are scored raw");
+
+  assert.strictEqual(C.sessionSeed("skate"), C.sessionSeed("skate"));
+  assert.notStrictEqual(C.sessionSeed("skate"), C.sessionSeed("snow"));
+  const ses = new C.Course("skate", C.sessionSeed("skate"), { tape: true });
+  const ses2 = new C.Course("skate", C.sessionSeed("skate"), { tape: true });
+  ses.ensure(40000);
+  ses2.ensure(40000);
+  assert.deepStrictEqual(ses.letters.map((l) => l.ch), ["S", "K", "A", "T", "E"], "the word is spelled in order");
+  assert.deepStrictEqual(ses.letters.map((l) => Math.round(l.x)), ses2.letters.map((l) => Math.round(l.x)), "letters are seeded");
+  assert.ok(ses.letters[0].x > 1500 && ses.letters[4].x < 14000, "all five letters are reachable inside two minutes");
+  assert.ok(ses.tape && ses.tape.x > 14000 && ses.tape.x < 26000, "the secret tape hides past the letters");
+  const plain = new C.Course("skate", 99);
+  plain.ensure(40000);
+  assert.strictEqual(plain.tape, null, "only sessions hide a tape");
+  assert.ok(plain.letters.length === 5, "every course spells its word");
+  let disksOnCourse = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const c = new C.Course("snow", seed);
+    c.ensure(30000);
+    disksOnCourse += c.powers.filter((p) => p.kind === "disk").length;
+  }
+  assert.ok(disksOnCourse > 5 && disksOnCourse < 80, "golden disks are rare, got " + disksOnCourse);
+
+  assert.ok(C.levelRewards(4).trails.includes("sparkle"), "level 4 hands out the first trail");
+  assert.strictEqual(C.levelRewards(5).disks, 1, "every fifth level hands out a disk");
+  assert.strictEqual(C.levelRewards(18).decks.includes("bondi") && C.levelRewards(1).disks === 0, true);
+  assert.ok(C.nextUnlock(20), "there is always something ahead well past the old level-15 wall");
+  assert.ok(C.nextUnlock(20).names.length > 0);
+
+  s = C.newSave({ handle: "rider1" });
+  assert.strictEqual(s.disks, 1, "a new rider starts with a disk to open");
+  assert.deepStrictEqual(s.owned.trails, ["none"]);
+  assert.strictEqual(s.session.skate.best, 0);
+  const firstPrize = C.openDisk(s);
+  assert.ok(firstPrize && firstPrize.name, "a disk always pays");
+  assert.strictEqual(s.disks, 0);
+  assert.strictEqual(s.disksOpened, 1);
+  assert.strictEqual(C.openDisk(s), null, "you can't open a disk you don't have");
+  const again1 = C.newSave({ handle: "rider1" });
+  again1.created = s.created;
+  assert.deepStrictEqual(C.openDisk(again1), firstPrize, "the same disk opens the same way, so reloading can't re-roll it");
+
+  s = C.newSave({ handle: "pity" });
+  s.disks = 1;
+  s.diskPity = C.DISK_PITY - 1;
+  const pityPrize = C.openDisk(s);
+  assert.ok(pityPrize.tier === "epic" || pityPrize.tier === "legendary", "the tenth dry disk is epic or better, got " + pityPrize.tier);
+  assert.strictEqual(s.diskPity, 0);
+
+  s = C.newSave({ handle: "goals" });
+  const sesRun = C.emptyRun("skate", { session: true, seed: C.sessionSeed("skate") });
+  Object.assign(sesRun, { score: 40000, letters: 5, gaps: 6, combo: 6, tape: 1 });
+  const sesReport = C.applyRun(s, sesRun, day);
+  assert.strictEqual(sesReport.goals.length, C.SESSION_GOALS.length, "one run can clear a whole goal list");
+  assert.ok(sesReport.disks >= C.SESSION_GOALS.length, "every goal pays a disk");
+  assert.strictEqual(s.session.skate.goals.filter(Boolean).length, C.SESSION_GOALS.length);
+  assert.strictEqual(s.best.skate, 0, "a session score doesn't touch the free-ride best");
+  const replay = C.applyRun(s, Object.assign(C.emptyRun("skate", { session: true }), { score: 1000, letters: 5 }), day);
+  assert.strictEqual(replay.goals.length, 0, "a cleared goal doesn't pay twice");
+
+  s.freezes = 1;
+  s.streak = { last: "2026-11-28", count: 4 };
+  const held = C.openDay(s, "2026-11-30");
+  assert.strictEqual(held.froze, 1, "a freeze covers the missed day");
+  assert.strictEqual(s.streak.count, 5);
+  assert.strictEqual(s.freezes, 0);
+  s.streak = { last: "2026-11-28", count: 4 };
+  C.openDay(s, "2026-12-02");
+  assert.strictEqual(s.streak.count, 1, "one freeze can't cover three missed days");
+
+  assert.strictEqual(C.buy(s, "deck", "holo"), "disk", "disk-only gear can't be bought");
+  s.owned.decks.push("holo");
+  assert.strictEqual(C.buy(s, "deck", "holo"), "owned");
+
+  const oldSave = C.normalizeSave({ handle: "old_rider", xp: 500 });
+  assert.strictEqual(oldSave.disks, 1, "riders from before disks get one waiting");
+  assert.ok(oldSave.session.surf.goals.length === C.SESSION_GOALS.length);
+
   /* API ------------------------------------------------------------------ */
   const store = memoryStore();
   const call = createApi(store);
