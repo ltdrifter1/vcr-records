@@ -3251,6 +3251,15 @@ html.mac body.news-story #win .news-body p:first-of-type::first-letter {
   font-weight: 400;
   line-height: 0.8;
 }
+html.mac body.news-story #win .news-body blockquote p:first-of-type::first-letter {
+  float: none;
+  padding: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+}
 html.mac body.news-story #win .news-body h2 {
   font-family: var(--ui);
   font-weight: 400;
