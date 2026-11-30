@@ -270,6 +270,7 @@
   var runTime = 0;
   var rider = null;
   var cam = { x: 0, y: 0 };
+  var coach = null;
   var parts = [];
   var pops = [];
   var flash = 0;
@@ -364,8 +365,7 @@
     pills = [];
     rootEl.classList.toggle("is-session", kind === "session");
     rider.y = course.ground(rider.x);
-    cam.x = rider.x - view.w * view.lead;
-    cam.y = rider.y;
+    snapCam();
     parts = [];
     pops = [];
     flash = 0;
@@ -406,7 +406,7 @@
     }
     if (kind === "session") banner("2:00 SESSION · " + C.WORLDS[world].name.toUpperCase(), "#ffe14a");
     loadChase(kind, world, seed);
-    showHint();
+    beginCoach();
     try { canvas.focus({ preventScroll: true }); } catch (e) {}
   }
 
@@ -441,26 +441,73 @@
     }
   }
 
-  function showHint() {
-    if (!hint) return;
-    var t = C.TRICKS[run.world];
-    var keys = coarse
-      ? "Tap to jump · hold the tap for height · swipe in the air for a trick · keep holding as you land to manual"
-      : "<b>Space</b> jump · hold for height · air <b>←</b> " + esc(t.left.name) + " <b>→</b> " + esc(t.right.name) + " <b>↑</b>/<b>W</b> " + esc(t.up.name) + " <b>↓</b> " + esc(t.down.name) + " · hold <b>↓</b> to manual · <b>← →</b> balance · Special lit: <b>←→</b> for " + esc(C.specialFor(run.world, "left", "right").name) + " · <b>R</b> restart";
-    var timing = coarse
-      ? "The bar turns cyan when it's time to land. That's a PERFECT. Too early bails."
-      : "The bar turns cyan as the trick ends. Land there for a PERFECT. Earlier bails.";
-    hint.innerHTML = keys;
-    hint.hidden = false;
-    hint.classList.remove("is-out");
+  /** First rides get three beats. Everyone else gets one line, then it gets out of the way. */
+  function coachTaught() {
+    try { return localStorage.getItem("boardroom.coach") === "1"; } catch (e) { return false; }
+  }
+  function beginCoach() {
     clearTimeout(showHint.t);
     clearTimeout(showHint.t2);
-    showHint.t = setTimeout(function () {
-      if (state !== "play" || !hint) return;
-      hint.classList.remove("is-out");
-      hint.innerHTML = timing;
-    }, 3800);
-    showHint.t2 = setTimeout(function () { if (hint) hint.classList.add("is-out"); }, 8200);
+    var fresh = !coachTaught() && (!save || !save.totals || save.totals.runs < 3);
+    if (!fresh) { coach = null; showHint(); return; }
+    coach = { step: 0, t: 0, did: false };
+    paintCoach();
+  }
+  function paintCoach() {
+    if (!hint || !coach) return;
+    var lines = coarse
+      ? [
+        "The board rolls on its own. <b>Tap</b> to jump. Hold for height.",
+        "In the air, <b>swipe</b> left or right for a trick.",
+        "The bar turns cyan when it's time to land. That's a perfect.",
+      ]
+      : [
+        "The board rolls on its own. <b>Space</b> to jump. Hold for height.",
+        "In the air, press <b>Left</b> or <b>Right</b> for a trick.",
+        "The bar turns cyan when it's time to land. That's a perfect.",
+      ];
+    hint.classList.add("is-coach");
+    hint.classList.remove("is-out");
+    hint.hidden = false;
+    hint.innerHTML = '<span class="brd-coach-n">' + (coach.step + 1) + "/3</span> " + lines[coach.step];
+  }
+  function noteCoach(what) {
+    if (!coach) return;
+    if ((what === "jump" && coach.step === 0) || (what === "trick" && coach.step === 1)) coach.did = true;
+  }
+  function advanceCoach() {
+    if (!coach) return;
+    coach.step += 1;
+    coach.t = 0;
+    coach.did = false;
+    if (coach.step > 2) endCoach();
+    else paintCoach();
+  }
+  function endCoach() {
+    coach = null;
+    try { localStorage.setItem("boardroom.coach", "1"); } catch (e) {}
+    if (!hint) return;
+    hint.classList.remove("is-coach");
+    hint.classList.add("is-out");
+  }
+  function tickCoach(dt) {
+    if (!coach || state !== "play") return;
+    coach.t += dt;
+    if (coach.step < 2 && coach.t > 0.85 && coach.did) advanceCoach();
+    else if (coach.step === 0 && coach.t > 4.2) advanceCoach();
+    else if (coach.step === 1 && coach.t > 4.6) advanceCoach();
+    else if (coach.step === 2 && coach.t > 3.4) endCoach();
+  }
+  function showHint() {
+    if (!hint) return;
+    hint.classList.remove("is-coach", "is-out");
+    hint.hidden = false;
+    hint.innerHTML = coarse
+      ? "Tap to jump. Swipe in the air for a trick. The bar turns cyan when it's time to land."
+      : "<b>Space</b> jumps. <b>Left</b> and <b>Right</b> trick in the air. The bar turns cyan when it's time to land.";
+    clearTimeout(showHint.t);
+    clearTimeout(showHint.t2);
+    showHint.t = setTimeout(function () { if (hint && !coach) hint.classList.add("is-out"); }, 5200);
   }
 
   function clockText(t) {
@@ -562,6 +609,7 @@
       rider.lastTrickEnd = -9;
       rider.manualDone = false;
       sfx(330, 0.07, "square", 0.035, 520);
+      noteCoach("jump");
     }
   }
 
@@ -597,6 +645,7 @@
   function beginTrick(dir) {
     var def = C.TRICKS[run.world][dir];
     rider.trick = { dir: dir, def: def, p: 0, at: runTime, special: false };
+    noteCoach("trick");
     sfx(600 + Math.random() * 200, 0.05, "triangle", 0.03);
   }
 
@@ -976,6 +1025,36 @@
     });
   }
 
+  /** Put the chase cam on the rider's back. Used when a run starts so the first frame doesn't ease in. */
+  function snapCam() {
+    var lead = camLead();
+    cam.x = rider.x - view.w * lead;
+    cam.y = course.ground(rider.x);
+  }
+
+  /**
+   * Chase camera. It sits behind the rider and looks down the line.
+   * Speed opens more of the street ahead. Air eases up a beat late, so a jump
+   * feels like the camera is hanging on your back instead of locked to the board.
+   */
+  function camLead() {
+    var speed = rider ? Math.max(0, rider.v) : 210;
+    return Math.max(0.16, view.lead - Math.min(0.1, Math.max(0, speed - 200) / 3600));
+  }
+  function followCam(dt) {
+    var r = rider;
+    var tx = r.x - view.w * camLead();
+    var dx = tx - cam.x;
+    var kx = 1 - Math.exp(-dt * (Math.abs(dx) > 90 ? 8 : 6));
+    cam.x += dx * kx;
+    var ground = course.ground(r.x);
+    var air = Math.max(0, r.y - ground);
+    var ty = ground + Math.min(air * 0.42, view.h * 0.22);
+    var dy = ty - cam.y;
+    var ky = 1 - Math.exp(-dt * (Math.abs(dy) > 40 ? 6.5 : 2.6));
+    cam.y += dy * ky;
+  }
+
   function update(dt) {
     runTime += dt;
     var r = rider;
@@ -1139,11 +1218,8 @@
       bedAudio.volume = Math.max(0, Math.min(1, bedAudio.volume + (vol - bedAudio.volume) * Math.min(1, dt * 6)));
     }
 
-    var desired = course.ground(r.x);
-    var lift = r.y - desired - view.h * 0.42;
-    if (lift > 0) desired += lift;
-    cam.y += (desired - cam.y) * Math.min(1, dt * 7);
-    cam.x = r.x - view.w * view.lead;
+    followCam(dt);
+    tickCoach(dt);
 
     if (course.birds.length) {
       for (var b = 0; b < course.birds.length; b++) course.birds[b].x += course.birds[b].vx * dt;
@@ -2879,7 +2955,7 @@
       '<button type="button" class="brd-btn" data-act="session">Start session</button></div><ul class="brd-sgoals">' + sgoals + "</ul></div>" +
       '<div class="brd-daily"><div>' + worldIcon(dc.world) + "</div><div><b>Daily Course · " + C.WORLDS[dc.world].name + "</b><span>Same course for every rider. Raw score, no rank multiplier. Target " + fmt(dc.target) + " · your best " + fmt(s.daily.courseBest) + "</span></div>" +
       '<button type="button" class="brd-btn" data-act="daily">Ride daily</button></div>' +
-      '<div class="brd-actions"><span class="brd-small brd-keys">Enter to ride</span><button type="button" class="brd-btn brd-btn-default" data-act="ride">Ride ' + C.WORLDS[board].name + "</button></div>";
+      '<div class="brd-actions"><span class="brd-small brd-keys">Space jump · Left Right trick · Enter to ride</span><button type="button" class="brd-btn brd-btn-default" data-act="ride">Ride ' + C.WORLDS[board].name + "</button></div>";
   }
 
   function goalsPanel() {
@@ -2989,7 +3065,7 @@
     }).join("");
     showDialog("Welcome to Boardroom",
       '<form class="brd-welcome" data-form="welcome">' +
-      '<p>Skate the street, ride the peak, surf the swell. Jump the cones, stay under the birds, and land the trick as the bar turns cyan.</p>' +
+      '<p class="brd-how">The board rolls on its own. <b>Space</b> or tap to jump. <b>Left</b> and <b>Right</b>, or a swipe, for a trick. The bar turns cyan when it\'s time to land.</p>' +
       '<fieldset class="brd-picks"><legend>Pick your rider</legend>' + riders + "</fieldset>" +
       '<label for="brdHandle">Handle</label><input id="brdHandle" name="handle" required minlength="3" maxlength="15" pattern="[A-Za-z0-9_]{3,15}" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="3–15 letters, numbers or _" data-autofocus/>' +
       '<label for="brdNewName">Display name <span class="brd-small">(optional)</span></label><input id="brdNewName" name="name" maxlength="20" placeholder="What your buddies see"/>' +
@@ -3565,6 +3641,11 @@
           if (kind === "welcome" && online !== false) { setErr(res.error); save = null; return; }
         }
         storeLocal();
+        if (kind === "welcome") {
+          toast(res.ok ? "You're in" : "Playing offline", "@" + save.handle);
+          startRun("free", { world: "skate" });
+          return;
+        }
         if (res.ok) toast("Profile created", "Welcome, @" + save.handle + ". Your save key is in Profile.");
         else toast("Playing offline", "Your rider is saved on this computer.");
         tab = "ride";

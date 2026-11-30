@@ -154,6 +154,18 @@ html.mac body.boardroom #main {
 }
 .brd-hint b { font-family: Silom, Chicago, sans-serif; font-weight: 400; color: #ffe14a; }
 .brd-hint.is-out { opacity: 0; }
+.brd-hint.is-coach {
+  bottom: 16px;
+  padding: 8px 12px;
+  background: #ffffe0;
+  color: #111;
+  border: 1px solid #000;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 #000;
+  font-size: 14px;
+}
+.brd-hint.is-coach b { color: #111; }
+.brd-coach-n { margin-right: 6px; font-family: Silom, Chicago, sans-serif; color: #009ddc; }
 .brd-screen.is-menu .brd-hint { display: none; }
 
 .brd-toasts {
@@ -522,6 +534,15 @@ html.mac body.boardroom #main {
 
 /* Welcome */
 .brd-welcome { display: flex; flex-direction: column; min-height: 100%; }
+.brd-how {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 6px;
+  font: 13px/1.45 "Noto Sans", Geneva, sans-serif;
+}
+.brd-how b { font-family: Silom, Chicago, sans-serif; font-weight: 400; }
 .brd-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 4px; padding: 0; border: 0; }
 .brd-picks legend { padding: 0; margin-bottom: 4px; font: 400 12.5px/1.2 Silom, Chicago, sans-serif; }
 .brd-pick {
