@@ -39,6 +39,9 @@
     },
     "api/soundcloud-feed.js": {
       "maxDuration": 10
+    },
+    "api/boardroom.js": {
+      "maxDuration": 10
     }
   },
   "headers": [
@@ -160,6 +163,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/cc-rom",
+      "destination": "/boardroom",
+      "permanent": true
+    },
     {
       "source": "/artists/molly-haze",
       "destination": "/artists",
@@ -376,17 +384,47 @@
       "permanent": true
     },
     {
-      "source": "/say-it",
+      "source": "/b-o-t-a",
       "destination": "/artists/archie",
       "permanent": true
     },
     {
-      "source": "/say-it/",
+      "source": "/b-o-t-a/",
       "destination": "/artists/archie",
       "permanent": true
     },
     {
-      "source": "/say-it.html",
+      "source": "/b-o-t-a.html",
+      "destination": "/artists/archie",
+      "permanent": true
+    },
+    {
+      "source": "/outta-this-mess",
+      "destination": "/artists/forsberg",
+      "permanent": true
+    },
+    {
+      "source": "/outta-this-mess/",
+      "destination": "/artists/forsberg",
+      "permanent": true
+    },
+    {
+      "source": "/outta-this-mess.html",
+      "destination": "/artists/forsberg",
+      "permanent": true
+    },
+    {
+      "source": "/get-u-now-album",
+      "destination": "/artists/archie",
+      "permanent": true
+    },
+    {
+      "source": "/get-u-now-album/",
+      "destination": "/artists/archie",
+      "permanent": true
+    },
+    {
+      "source": "/get-u-now-album.html",
       "destination": "/artists/archie",
       "permanent": true
     },

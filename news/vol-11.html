@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="mac">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>Night Shift Vol. 11 — November 2026 — Club Copy</title>
-  <meta name="description" content="Night Shift Vol. 11, November 2026: 6 stories. Cover: The List Stayed Short."/>
-  <meta name="theme-color" content="#cfc6b8"/>
+  <meta name="description" content="November keeps the count small, and Hard Wax is only the first one. A record that works moves 150 copies. The next one might move three. Larry Heard&#39;s early singles left as an album he had not authorized, with an extra m in the title. Drexciya printed a question about the ships and said it would not be answered. Todd Edwards had fifteen to thirty seconds on a sampler, lost his nerve, and the 12-inch went out anyway. Hush held 210, and the rent did not care if the room was empty. The chart is in the back. One job per sign."/>
+  <meta name="theme-color" content="#808080"/>
   <meta name="color-scheme" content="light"/>
   <link rel="canonical" href="https://www.clubcopy.ca/news/vol-11"/>
   
   <meta property="og:site_name" content="Club Copy"/>
   <meta property="og:type" content="website"/>
   <meta property="og:title" content="Night Shift Vol. 11 — November 2026"/>
-  <meta property="og:description" content="Night Shift Vol. 11, November 2026: 6 stories. Cover: The List Stayed Short."/>
+  <meta property="og:description" content="November keeps the count small, and Hard Wax is only the first one. A record that works moves 150 copies. The next one might move three. Larry Heard&#39;s early singles left as an album he had not authorized, with an extra m in the title. Drexciya printed a question about the ships and said it would not be answered. Todd Edwards had fifteen to thirty seconds on a sampler, lost his nerve, and the 12-inch went out anyway. Hush held 210, and the rent did not care if the room was empty. The chart is in the back. One job per sign."/>
   <meta property="og:url" content="https://www.clubcopy.ca/news/vol-11"/>
   <meta property="og:image" content="https://www.clubcopy.ca/news-the-list-stayed-short.webp"/>
   <meta name="twitter:card" content="summary_large_image"/>
@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,100,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Silom&display=swap" rel="stylesheet"/>
   <script>
     (function () {
       try {
@@ -28,19 +28,110 @@
         if (t !== "day" && t !== "night") t = "night";
         document.documentElement.setAttribute("data-theme", t);
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute("content", t === "day" ? "#f3efe6" : "#cfc6b8");
+        if (m) m.setAttribute("content", t === "day" ? "#c6c6c6" : "#808080");
         var s = document.querySelector('meta[name="color-scheme"]');
         if (s) s.setAttribute("content", "light");
+        if (localStorage.getItem("cc.macView") === "list") document.documentElement.classList.add("mac-list");
+        var w = JSON.parse(sessionStorage.getItem("cc.macWin2") || "null");
+        if (w && typeof w === "object") {
+          if (w.shut) document.documentElement.classList.add("mac-shut");
+          if (w.zoomed) document.documentElement.classList.add("mac-zoomed");
+          if (w.shaded) document.documentElement.classList.add("mac-shaded");
+          if (!w.zoomed && !w.shut && isFinite(w.left) && isFinite(w.top) && isFinite(w.width) && isFinite(w.height)) {
+            var L = Math.max(-40, Math.min(1600, w.left));
+            var T = Math.max(24, Math.min(1200, w.top));
+            var W = Math.max(280, Math.min(1600, w.width));
+            var H = Math.max(160, Math.min(1400, w.height));
+            var root = document.documentElement;
+            root.style.setProperty("--win-l", L + "px");
+            root.style.setProperty("--win-t", T + "px");
+            root.style.setProperty("--win-w", W + "px");
+            root.style.setProperty("--win-h", H + "px");
+            root.classList.add("mac-placed");
+          }
+        }
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc27"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc62"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc62"/>
   
   
 </head>
 <body class="cc news-listing">
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="sky" id="sky" role="region" aria-label="Cumberland weather and Long Beach surf">
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo" aria-label="Club Copy home"><img src="/club-copy-nav-ink.webp" alt="Club Copy" width="901" height="418"/></a>
+    <nav class="nav-links" aria-label="Menu bar">
+      <div class="menu menu--app">
+        <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
+        <div class="menu-list" role="menu">
+          <a role="menuitem" href="/">Home</a>
+          <a role="menuitem" href="/about">About This Label</a>
+          <a role="menuitem" href="/planet">Planet MP3</a>
+          <div class="menu-rule" role="separator"></div>
+          <a role="menuitem" href="/account">Account</a>
+          <a role="menuitem" href="/join">Record Club</a>
+          <a role="menuitem" href="/shipping">Shipping &amp; Returns</a>
+          <div class="menu-rule" role="separator"></div>
+          <a role="menuitem" href="/contact">Contact</a>
+        </div>
+      </div>
+      <div class="menu menu--file">
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">File</button>
+        <div class="menu-list" role="menu">
+          <a role="menuitem" href="/library">Library</a>
+          <a role="menuitem" href="/artists">Artists</a>
+          <a role="menuitem" href="/tapes">Mixtapes</a>
+          <a role="menuitem" href="/videos">Videos</a>
+          <a role="menuitem" href="/news" aria-current="page">Zine</a>
+          <a role="menuitem" href="/merch">Shop</a>
+          <a role="menuitem" href="/join">Join</a>
+          <a role="menuitem" href="/contact">Contact</a>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="close">Close</button>
+        </div>
+      </div>
+      <div class="menu menu--edit">
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Edit</button>
+        <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-mac="undo" disabled>Undo</button>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="cut" disabled>Cut</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="copy">Copy</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="paste" disabled>Paste</button>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="select-all">Select All</button>
+        </div>
+      </div>
+      <div class="menu menu--view">
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">View</button>
+        <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="icon">by Icon</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="list">by List</button>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
+          <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="night">Night</button>
+        </div>
+      </div>
+      <div class="menu menu--special">
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Special</button>
+        <div class="menu-list" role="menu">
+          <a role="menuitem" href="/boardroom">Boardroom…</a>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up</button>
+          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="shutdown">Shut Down</button>
+        </div>
+      </div>
+    </nav>
+    <div class="nav-end">
+      <a href="/account" class="nav-account" id="navAccount">Account</a>
+      <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
+      <button class="nav-ham" id="navHam" aria-label="Club Copy menu" aria-expanded="false"><span></span><span></span></button>
+      <div class="sky" id="sky" role="region" aria-label="Cumberland weather and Long Beach surf">
   <p class="sky-live">
     <a class="sky-home" href="/">clubcopy.ca</a>
     <span>Cumberland</span>
@@ -53,37 +144,46 @@
     <span class="sky-theme-lab" aria-hidden="true"><span class="sky-lab-day">Day</span><span class="sky-lab-night">Night</span></span>
   </button>
 </div>
-<header class="nav" id="nav">
-  <div class="nav-inner">
-    <a href="/" class="nav-logo" aria-label="Club Copy home"><img src="/club-copy-nav-ink.webp" alt="Club Copy" width="901" height="418"/></a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="/library">Library</a>
-      <a href="/artists">Artists</a>
-      <a href="/tapes">Mixtapes</a>
-      <a href="/news" aria-current="page">Night Shift</a>
-      <a href="/merch">Shop</a>
-      <a href="/join">Join</a>
-      <a href="/contact">Contact</a>
-    </nav>
-    <div class="nav-end">
-      <a href="/account" class="nav-account" id="navAccount" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.15"/><path d="M5.4 19.1c1-3.1 3.5-4.8 6.6-4.8s5.6 1.7 6.6 4.8"/></svg></a>
-      <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
-      <button class="nav-ham" id="navHam" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
 </header>
 <div class="nav-drawer" id="navDrawer" aria-hidden="true">
-  <a href="/library">Library</a>
-  <a href="/artists">Artists</a>
-  <a href="/tapes">Mixtapes</a>
-  <a href="/news">Night Shift</a>
-  <a href="/merch">Shop</a>
-  <a href="/join">Join</a>
-  <a href="/contact">Contact</a>
-  <a href="/account">Account</a>
-  <a href="/cart">Cart</a>
+  <p class="drawer-now" id="drawerNow" hidden></p>
+  <div class="drawer-icons" aria-label="Shop">
+    <a class="drawer-icon" href="/library"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="drawer-name">Library</span></a><a class="drawer-icon" href="/artists"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="drawer-name">Artists</span></a><a class="drawer-icon" href="/tapes"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="drawer-name">Mixtapes</span></a><a class="drawer-icon" href="/news" aria-current="page"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="drawer-name">Zine</span></a><a class="drawer-icon" href="/merch"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Shop</span></a><a class="drawer-icon" href="/contact"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Contact</span></a>
+  </div>
+  <div class="drawer-list" role="navigation" aria-label="More">
+    <a href="/">Home</a>
+    <a href="/join">Record Club</a>
+    <a href="/videos">Videos</a>
+    <a href="/account">Account</a>
+    <a href="/about">About</a>
+    <a href="/planet">Planet MP3</a>
+    <a href="/boardroom">Boardroom</a>
+    <a href="/shipping">Shipping &amp; Returns</a>
+    <a href="/contact">Contact</a>
+  </div>
+  <div class="drawer-controls">
+    <p class="drawer-controls-label">Appearance</p>
+    <div class="drawer-theme" role="group" aria-label="Colour mode">
+      <button type="button" class="drawer-theme-btn" data-mac="theme" data-theme="day">Day</button>
+      <button type="button" class="drawer-theme-btn is-checked" data-mac="theme" data-theme="night">Night</button>
+    </div>
+    <p class="drawer-wx mono" data-drawer-wx>Cumberland</p>
+  </div>
 </div>
-<main id="main" class="news-index">
+<nav class="desk-icons" id="deskIcons" aria-label="Desktop"><button type="button" class="desk-icon desk-icon--app" id="deskApp"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.4"/><rect x="6" y="6" width="20" height="13" fill="#b7ddd4"/><path d="M11 27h10M16 23v4" stroke="#000" stroke-width="1.5" fill="none"/></svg></span><span class="desk-name">Club Copy</span></button><a class="desk-icon" href="/library"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="desk-name">Library</span></a><a class="desk-icon" href="/artists"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="desk-name">Artists</span></a><a class="desk-icon" href="/tapes"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="desk-name">Mixtapes</span></a><a class="desk-icon" href="/news" aria-current="page"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="desk-name">Zine</span></a><a class="desk-icon" href="/merch"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Shop</span></a><a class="desk-icon" href="/contact"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Contact</span></a></nav>
+<div class="win" id="win">
+  <div class="win-bar" id="winBar">
+    <div class="win-boxes">
+      <button type="button" class="win-box win-close" id="winClose" aria-label="Close"></button>
+      <button type="button" class="win-box win-shade" id="winShade" aria-label="Collapse"></button>
+      <button type="button" class="win-box win-zoom" id="winZoom" aria-label="Zoom"></button>
+    </div>
+    <div class="win-title" id="winTitle"><span>Night Shift Vol. 11 — November 2026</span></div>
+  </div>
+  <div class="win-body" id="winBody">
+    <main id="main" class="news-index">
 
 <header class="page-head zine-masthead zine-masthead--compact">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="crumbs-sep" aria-hidden="true">/</span><a href="/news">Night Shift</a><span class="crumbs-sep" aria-hidden="true">/</span><a href="/news/issues">Volumes</a><span class="crumbs-sep" aria-hidden="true">/</span><span aria-current="page">Vol. 11</span></nav>
@@ -103,10 +203,14 @@
     <p class="issue-cover-meta mono row-meta"><span>Vol. 11</span><span>November 2026</span><span>6 stories</span><span>Cover: Assenmacher, CC BY-SA 3.0</span></p>
     <p class="issue-cover-format mono">Feature</p>
     <h2 class="issue-cover-headline row-title"><a href="/news/the-list-stayed-short">The List Stayed Short</a></h2>
-    <p class="issue-cover-dek row-dek">Mark Ernestus opened Hard Wax in Kreuzberg in 1989, because Berlin had no shop that took acid and house seriously. A killer record moved 150 copies. The next one would not sell three. The descriptions stayed short enough to survive the building.</p>
+    <p class="issue-cover-dek row-dek">A killer record at Hard Wax moves 150 copies. The next one might move three. The notes stayed short enough for the postage. The building on the canal did not get to stay.</p>
   </div>
   <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/the-list-stayed-short"><img src="/news-the-list-stayed-short.webp" alt="Paul-Lincke-Ufer in Kreuzberg on an overcast day: a wet cobbled quay, parked cars, bare trees, a bridge over the Landwehr Canal, and a red-brick block along the water." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
+<aside class="issue-note">
+  <p class="sec-kicker">From the desk</p>
+  <p class="page-lede">November keeps the count small, and Hard Wax is only the first one. A record that works moves 150 copies. The next one might move three. Larry Heard's early singles left as an album he had not authorized, with an extra m in the title. Drexciya printed a question about the ships and said it would not be answered. Todd Edwards had fifteen to thirty seconds on a sampler, lost his nerve, and the 12-inch went out anyway. Hush held 210, and the rent did not care if the room was empty. The chart is in the back. One job per sign.</p>
+</aside>
 <section class="issue-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
   <section>
@@ -114,7 +218,7 @@
     <ol class="issue-toc">
       <li>
   <a href="/news/saved-my-life">Saved My Life</a>
-  <span>i! Records issued Todd Edwards' Saved My Life in the US in 1995, catalogue IR-117, one side. He told Emma Warren in 2013 that an Ensoniq EPS held about 15 to 30 seconds, and that England sped the records up and called the result speed garage.</span>
+  <span>Todd Edwards had 15 to 30 seconds on an Ensoniq EPS, and a manager who sent Saved My Life out after he lost his nerve. England sped the records up and gave the result a name. He had been trying to make house.</span>
   <time datetime="2026-11-21">21 Nov 2026</time>
 </li>
     </ol>
@@ -124,7 +228,7 @@
     <ol class="issue-toc">
       <li>
   <a href="/news/the-basement-holds-210">The Basement Holds 210</a>
-  <span>On 5 June 2012 David Tillson told Sunset Labs that Hush, at 1325 Government Street, held 210 people and booked with rent day in mind. The room closed in 2014. Across the strait, the Gore Avenue shop lasted about a year, and Mood Hut said the city limits had been the point.</span>
+  <span>Hush held 210 people and booked with rent day in mind. Across the strait, the shop on Gore lasted about a year. Mood Hut said the city limits had been the whole point, and the records left anyway.</span>
   <time datetime="2026-11-21">21 Nov 2026</time>
 </li>
     </ol>
@@ -134,12 +238,12 @@
     <ol class="issue-toc">
       <li>
   <a href="/news/ammnesia">Ammnesia</a>
-  <span>Jack Trax released Mr. Fingers' Ammnesia in the UK on 3 April 1989, catalogue FING 2, a letter short and licensed from Trax. Larry Heard had not authorized it. On 27 June 2022 his label Alleviated issued Amnesia, the spelling corrected.</span>
+  <span>Jack Trax put Larry Heard's early singles out in 1989 as Ammnesia, an extra m on the sleeve, and he had not said yes. In 2022 his own label spelled it Amnesia. The take on the tape never changed.</span>
   <time datetime="2026-11-21">21 Nov 2026</time>
 </li>
       <li>
   <a href="/news/the-unknown-writer">The Unknown Writer</a>
-  <span>Submerge issued Drexciya's The Quest in 1997, on double vinyl and on CD. The sleeve, signed The Unknown Writer, asked whether babies thrown from slave ships could have been born not needing air, and said the questions would not be answered.</span>
+  <span>The sleeve of Drexciya's The Quest asked if babies thrown from the ships could have been born not needing air, then said you would never get the answer. The four maps beside the question had years on them anyway.</span>
   <time datetime="2026-11-21">21 Nov 2026</time>
 </li>
     </ol>
@@ -156,8 +260,8 @@
   </section>
 </section>
 <p class="issue-jump mono"><a href="/news/vol-10">← Vol. 10</a><a href="/news/issues">All volumes</a></p>
-</main>
-<footer class="footer">
+    </main>
+    <footer class="footer">
   <div class="footer-row footer-row--mark">
     <a class="footer-wordmark" href="/">Club Copy</a>
     <p class="footer-fact mono"><span>Independent record label</span><span>British Columbia, Canada</span><span>© 2024 — 2026</span></p>
@@ -192,7 +296,8 @@
       <a href="/library">Library</a>
       <a href="/artists">Artists</a>
       <a href="/tapes">Mixtapes</a>
-      <a href="/news">Night Shift</a>
+      <a href="/videos">Videos</a>
+      <a href="/news">Zine</a>
       <a href="/merch">Shop</a>
       <a href="/join">Record Club</a>
       <a href="/about">About</a>
@@ -201,12 +306,15 @@
     </nav>
   </div>
 </footer>
-<script src="/js/site.js?v=cc16"></script>
-<script src="/js/cart.js?v=cc16"></script>
-<script src="/js/member.js?v=cc16"></script>
-<script src="/js/player.js?v=cc16"></script>
-<script src="/js/cc.js?v=cc16"></script>
-<script src="/js/zine.js?v=cc16"></script>
+  </div>
+  <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
+</div>
+<script src="/js/site.js?v=cc63"></script>
+<script src="/js/cart.js?v=cc63"></script>
+<script src="/js/member.js?v=cc63"></script>
+<script src="/js/player.js?v=cc63"></script>
+<script src="/js/cc.js?v=cc63"></script>
+<script src="/js/zine.js?v=cc63"></script>
 
 </body>
 </html>

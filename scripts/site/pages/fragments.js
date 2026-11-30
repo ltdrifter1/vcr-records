@@ -10,16 +10,20 @@ function digitalButton(rel, digital, className) {
   return `<button type="button" class="${className}" data-add-release="${attr(rel.id)}" data-sku="${attr(digital.sku)}" data-name="${attr(rel.title + " — Digital")}" data-price="${attr(digital.price)}" data-image="${attr(asset(rel.cover))}">Digital · $${money(digital.price)}</button>`;
 }
 
-/** A release as a full-width row: text left, cover right. */
+/** A release as a full-width row: text left, cover right. Genre leads the spec line. */
 function releaseRow(rel, opts) {
   opts = opts || {};
   const digital = rel.formats && rel.formats.digital;
   const n = rel.tracksCount || (rel.tracks || []).length;
+  const total = L.releaseSeconds(rel);
   const extra = opts.extra ? ' data-extra="" hidden' : "";
+  const genre = rel.genre ? `<span class="row-genre">${esc(rel.genre)}</span>` : "";
+  const count = n > 1 ? `<span class="row-extra">${n} tracks</span>` : "";
+  const dur = total ? `<span class="row-extra">${esc(clock(total))}</span>` : "";
   return `<article class="row row--release" data-release="${attr(rel.id)}" data-artist-id="${attr(rel.artistId || "")}" data-genre="${attr(L.slugify(rel.genre))}"${extra}>
   <div class="row-main">
-    <p class="mono row-meta"><span>${esc(rel.catalogue || "")}</span><span>${esc(rel.kind || "")}</span>${n ? `<span>${n} ${n === 1 ? "track" : "tracks"}</span>` : ""}<span>${esc(clock(L.releaseSeconds(rel)))}</span><span>${esc(dateShort(rel.released))}</span></p>
-    <h3 class="row-artist">${opts.hideArtist ? "" : esc(rel.artist)}</h3>
+    <p class="mono row-meta">${genre}<span>${esc(rel.kind || "")}</span>${count}${dur}<span>${esc(dateShort(rel.released))}</span></p>
+    ${opts.hideArtist ? "" : `<h3 class="row-artist">${esc(rel.artist)}</h3>`}
     <p class="row-title"><a href="${attr(rel.page)}">${esc(L.dashTitle(rel.title))}</a></p>
     <div class="row-actions">
       ${playKey(rel)}
@@ -31,11 +35,12 @@ function releaseRow(rel, opts) {
 </article>`;
 }
 
-/** Homepage sleeve: the cover is the record, the title is the name. */
+/** Homepage sleeve: the cover is the record. Genre is a tile under the name. */
 function releaseCard(rel, opts) {
   opts = opts || {};
   const digital = rel.formats && rel.formats.digital;
   const extra = opts.extra ? ' data-extra="" hidden' : "";
+  const genre = rel.genre ? `<p class="sleeve-genre" title="${attr(rel.genre)}">${esc(rel.genre)}</p>` : "";
   const buy = !digital || !digital.sku
     ? ""
     : freeDownload(rel)
@@ -47,9 +52,12 @@ function releaseCard(rel, opts) {
     ${playKey(rel, { className: "sleeve-key" })}
   </div>
   <div class="sleeve-copy">
-    <p class="mono sleeve-meta"><span>${esc(rel.catalogue || "")}</span><span>${esc(dateShort(rel.released))}</span>${buy}</p>
     <h3 class="sleeve-title"><a href="${attr(rel.page)}">${esc(L.dashTitle(rel.title))}</a></h3>
     ${opts.hideArtist ? "" : `<p class="sleeve-by row-artist">${esc(rel.artist)}</p>`}
+    ${genre}
+    <div class="sleeve-foot">
+      ${buy}
+    </div>
   </div>
 </article>`;
 }
@@ -69,7 +77,8 @@ function catRow(rel) {
       ? `<a class="btn btn-small cat-add cat-add--link" href="${attr(downloadHref(rel))}">Free download</a>`
       : `<button type="button" class="cat-add cat-add--price" data-add-release="${attr(rel.id)}" data-sku="${attr(digital.sku)}" data-name="${attr(rel.title + " — Digital")}" data-price="${attr(digital.price)}" data-image="${attr(asset(rel.cover))}" aria-label="Add ${attr(rel.title)} for $${money(digital.price)}">$${money(digital.price)}</button>`)
     : "";
-  return `<article class="cat-row" data-release="${attr(rel.id)}" data-artist-id="${attr(rel.artistId || "")}" data-genre="${attr(L.slugify(rel.genre))}"><div class="cat-cover"><a href="${attr(href)}" tabindex="-1" aria-hidden="true"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title + " — " + rel.artist)}" width="480" height="480" loading="lazy"/></a>${play}</div><div class="cat-main"><p class="cat-id">${esc(rel.catalogue || "")}</p><a class="cat-title" href="${attr(href)}">${esc(rel.title)}</a><span class="cat-artist">${esc(rel.artist)}</span><div class="cat-tags"><span class="cat-cue">${esc([rel.kind, formatGlyphs(rel), clock(L.releaseSeconds(rel))].filter(Boolean).join(" · "))}</span></div></div><div class="cat-side">${price}${add}</div></article>`;
+  const genre = rel.genre ? `<span class="cat-id cat-genre">${esc(rel.genre)}</span>` : "";
+  return `<article class="cat-row" data-release="${attr(rel.id)}" data-artist-id="${attr(rel.artistId || "")}" data-genre="${attr(L.slugify(rel.genre))}"><div class="cat-cover"><a href="${attr(href)}" tabindex="-1" aria-hidden="true"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title + " — " + rel.artist)}" width="480" height="480" loading="lazy"/></a>${play}</div><div class="cat-main"><a class="cat-title" href="${attr(href)}">${esc(L.dashTitle(rel.title))}</a><p class="cat-line"><span class="cat-artist">${esc(rel.artist)}</span>${genre}</p><div class="cat-tags"><span class="cat-cue">${esc([rel.kind, formatGlyphs(rel), clock(L.releaseSeconds(rel))].filter(Boolean).join(" · "))}</span></div></div><div class="cat-side">${price}${add}</div></article>`;
 }
 
 module.exports = { releaseRow, releaseCard, catRow };

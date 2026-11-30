@@ -1,88 +1,11 @@
 "use strict";
 const L = require("../lib");
-const { esc, attr, asset, onSite } = L;
+const { onSite } = L;
 const { releaseCard } = require("./fragments");
 const { laneBar, tapeFilterBar } = require("../lanes");
-const { joinSection } = require("./join");
-const { artistRow } = require("./artists");
-const { signChart } = require("../signs");
-const { nameplate } = require("./zine");
-
-function starsHome(zine, issues) {
-  const stars = (zine && zine.stars) || [];
-  if (!stars.length) return "";
-  const vol = (issues.volumes || []).find((v) => Number(v.number) === Number(issues.current));
-  const month = vol && vol.dateLabel ? vol.dateLabel : "";
-  return `<article class="home-stars" aria-labelledby="home-stars-title">
-  <div class="home-stars-head">
-    <div>
-      <p class="mono home-stars-kicker"><span>Monthly horoscope</span>${month ? `<span>${esc(month)}</span>` : ""}</p>
-      <h3 class="home-stars-title" id="home-stars-title"><a href="/news/stars-for-the-floor">Stars for the Floor</a></h3>
-    </div>
-    <a class="sec-link" href="/news/stars-for-the-floor">The chart</a>
-  </div>
-  ${signChart(stars, (s) => "/news/stars-for-the-floor#" + s.id)}
-</article>`;
-}
-
-function zineRows(articles, issues) {
-  const current = issues.current;
-  // Pictured pieces lead, newest first. Stars for the Floor is the horoscope chart above, not a photo row.
-  const list = articles
-    .filter((a) => !a.archived && Number(a.volume) === Number(current) && a.id !== "stars-for-the-floor")
-    .sort((a, b) => (a.image ? 0 : 1) - (b.image ? 0 : 1) || (b.date || "").localeCompare(a.date || ""))
-    .slice(0, 4);
-  return list
-    .map(
-      (a) => `<a class="row row--story" href="${attr(a.slug)}">
-  <div class="row-main">
-    <p class="mono row-meta"><span>${esc(a.format || a.typeLabel || "")}</span><span>${esc(L.dateShort(a.date))}</span>${a.readMinutes ? `<span>${esc(a.readMinutes)} min</span>` : ""}</p>
-    <h3 class="row-title">${esc(a.headline)}</h3>
-    <p class="row-dek">${esc(a.dek || "")}</p>
-    <p class="mono row-read">Read →</p>
-  </div>
-  ${a.image ? `<div class="row-art row-art--wide"><img src="${asset(a.image)}" alt="${attr(a.imageAlt || "")}" width="1600" height="1066" loading="lazy"/></div>` : ""}
-</a>`
-    )
-    .join("\n");
-}
-
-function artistList(artists, releases) {
-  return `<div class="rows">${artists.map((a, i) => artistRow(a, i, releases, { compact: true })).join("\n")}</div>`;
-}
-
-function videoSection(feed) {
-  const videos = (feed && feed.videos) || [];
-  if (!videos.length) return "";
-  const channel = (feed && feed.channelUrl) || "https://www.youtube.com/@ltdrifta";
-  const rows = videos
-    .slice(0, 4)
-    .map(
-      (v) => `<article class="row row--video" data-video="${attr(v.id)}">
-  <div class="row-main">
-    <p class="mono row-meta"><span>Video</span><span>${esc(L.dateShort(v.published))}</span><span>YouTube</span></p>
-    <h3 class="row-artist">LT Drifta</h3>
-    <p class="row-title"><a href="${attr(v.url)}" rel="noopener noreferrer" data-video-embed="${attr(v.id)}">${esc(L.dashTitle(v.title))}</a></p>
-    ${v.description ? `<p class="row-dek">${esc(v.description)}</p>` : ""}
-    <div class="row-actions">
-      <button type="button" class="key video-key" data-video-embed="${attr(v.id)}" aria-label="Play ${attr(v.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-      <a class="mono row-fmt" href="${attr(v.url)}" rel="noopener noreferrer">Watch on YouTube ↗</a>
-    </div>
-  </div>
-  <a class="row-art row-art--wide video-art" href="${attr(v.url)}" rel="noopener noreferrer" data-video-embed="${attr(v.id)}" aria-label="Play ${attr(v.title)}"><img src="${attr(v.thumbnail)}" alt="" width="480" height="360" loading="lazy"/></a>
-</article>`
-    )
-    .join("\n");
-  return `<section class="sec" aria-labelledby="videos-title" id="videos">
-  ${L.sectionHead("Video feed", { titleId: "videos-title", kicker: "YouTube · @ltdrifta", link: [channel, "Channel ↗"] })}
-  <div class="rows">
-    ${rows}
-  </div>
-</section>`;
-}
 
 module.exports = function home(data) {
-  const { catalog, news, issues, zine } = data;
+  const { catalog } = data;
   const releases = catalog.releases.filter(onSite).slice().sort((a, b) => String(b.released || "").localeCompare(String(a.released || "")));
   // Three rows of four on the desktop grid. The rest stay in the markup for filters.
   const teaser = releases.slice(0, 12);
@@ -91,17 +14,22 @@ module.exports = function home(data) {
   const main = `
 <section class="sec sec--list" aria-labelledby="releases-title" id="listen">
   <header class="home-sec-head">
-    <h1 class="home-sec-title" id="releases-title">Releases</h1>
-    <a class="sec-link" href="/library">Library</a>
+    <h1 class="home-sec-title" id="releases-title">New Arrivals</h1>
+    <div class="home-sec-tools">
+      <button type="button" class="btn btn-small home-find" id="listenFind" aria-expanded="false" aria-controls="listenFilters">Find…</button>
+      <a class="sec-link" href="/library">Library</a>
+    </div>
   </header>
+  <div class="home-filters" id="listenFilters" hidden>
   ${laneBar({
     releases,
     artists: catalog.artists,
     label: "Release filters",
     countId: "listenCount",
-    countText: `${teaser.length} releases`,
+    countText: `${teaser.length} on the wall`,
     extra: `<button type="button" class="btn btn-small" id="listenClear" hidden>Clear</button>`,
   })}
+  </div>
   <div class="release-grid" id="listenRows">
     ${releases.map((r, i) => releaseCard(r, { extra: !teaserIds.has(r.id), eager: i === 0 })).join("\n")}
   </div>
@@ -122,29 +50,11 @@ module.exports = function home(data) {
     <div class="tapes-grid" data-tapes-grid data-tapes-slot="night" data-tapes-limit="4" aria-busy="true"><span class="mix-skel" aria-hidden="true"></span><span class="mix-skel" aria-hidden="true"></span><span class="mix-skel" aria-hidden="true"></span><span class="mix-skel" aria-hidden="true"></span></div>
   </section>
 </section>
-
-<section class="sec sec--zine" aria-labelledby="zine-title" id="news">
-  <header class="sec-head sec-head--zine">
-    ${nameplate(issues, zine, { link: true, h: "h2", titleClass: "zine-home-title", id: "zine-title" })}
-  </header>
-  ${starsHome(data.zine, issues)}
-  <div class="rows">
-    ${zineRows(news.articles, issues)}
-  </div>
-</section>
-
-${videoSection(data.videos)}
-
-<section class="sec" aria-labelledby="artists-title">
-  ${L.sectionHead("Artists", { titleId: "artists-title", link: ["/artists", "Roster"] })}
-  ${artistList(catalog.artists, releases)}
-</section>
-
-${joinSection()}
 `;
 
   return L.page({
     title: "",
+    winTitle: "New Arrivals",
     description: "Club Copy is an independent record label from the Pacific Northwest. House, jungle and instrumental hip-hop on digital and cassette, streamed on site.",
     path: "/",
     canonical: L.ORIGIN + "/",
@@ -152,7 +62,7 @@ ${joinSection()}
     main,
     image: featured && featured.cover,
     preload: featured && (featured.coverThumb || featured.cover),
-    scripts: ["cc.js", "tapes.js", "join.js", "lanes.js"],
+    scripts: ["cc.js", "tapes.js", "lanes.js"],
     jsonld: [
       {
         "@context": "https://schema.org",

@@ -177,12 +177,6 @@
     return path;
   }
 
-  function catNo(value) {
-    var v = String(value || "").trim();
-    if (!v || /^mix$/i.test(v)) return "";
-    return v;
-  }
-
   function cleanEmbed(src) {
     return String(src || "")
       .replace(/([?&])auto_play=true/gi, "$1auto_play=false")
@@ -236,25 +230,26 @@
     return byCat || byPage || byUrl || null;
   }
 
-  function nowAttrs(title, artist, catalogue) {
+  function nowAttrs(title, artist, mark) {
     return (
       ' data-now-title="' + esc(title || "") +
       '" data-now-artist="' + esc(artist || "") +
-      '" data-now-cat="' + esc(catNo(catalogue)) + '"'
+      '" data-now-cat="' + esc(mark || "") + '"'
     );
   }
 
-  function playerStage(listen, title, artist, catalogue) {
+  function playerStage(listen, title, artist, mark) {
     var height = Number(listen.embedHeight) || (listen.kind === "mix" ? 166 : 120);
     var kind = listen.kind === "mix" ? "soundcloud" : "bandcamp";
     var label = "Play " + (title || "") + " by " + (artist || "");
+    var shown = mark || "";
     return (
       '<div class="listen-card-stage" data-embed-kind="' + esc(kind) + '" style="height:' + height + 'px">' +
       '<button type="button" class="listen-card-hit" data-listen-play data-embed="' + esc(listen.embed) + '"' +
-      nowAttrs(title, artist, catalogue) +
+      nowAttrs(title, artist, shown) +
       ' aria-label="' + esc(label) + '">' +
       '<span class="listen-card-meta">' +
-      (catNo(catalogue) ? '<span class="listen-card-cat">' + esc(catNo(catalogue)) + "</span>" : "") +
+      (shown ? '<span class="listen-card-cat">' + esc(shown) + "</span>" : "") +
       "<strong>" + esc(title || "") + "</strong>" +
       "<em>" + esc(artist || "") + "</em></span>" +
       '<span class="listen-card-cue">play</span>' +
@@ -272,7 +267,7 @@
     return (
       '<div class="listen-card">' +
       '<p class="zine-desk-kicker">listen</p>' +
-      playerStage(listen, listen.title, listen.artist, listen.catalogue) +
+      playerStage(listen, listen.title, listen.artist, "") +
       "</div>"
     );
   }
@@ -299,7 +294,7 @@
     var cover = release.coverThumb || release.cover || "";
     var title = release.title || listen.title || "";
     var artist = release.artist || listen.artist || "";
-    var catalogue = release.catalogue || listen.catalogue || "";
+    var genre = release.genre || "";
     var alt = title && artist ? title + ", " + artist : (title || artist);
     return (
       '<article class="release-card">' +
@@ -307,14 +302,14 @@
       '<div class="release-card-top">' +
       (cover ? '<img class="release-card-sleeve" src="' + esc(asset(cover)) + '" alt="' + esc(alt) + '" width="480" height="480"/>' : "") +
       '<div class="release-card-id">' +
-      (catalogue ? '<p class="release-card-cat">' + esc(catalogue) + "</p>" : "") +
+      (genre ? '<p class="release-card-cat">' + esc(genre) + "</p>" : "") +
       "<h3>" + esc(title) + "</h3>" +
       (artist ? "<p>" + esc(artist) + "</p>" : "") +
       (when ? '<p class="release-card-meta">' + esc(when) + "</p>" : "") +
       (bits.length ? '<p class="release-card-meta">' + esc(bits.join(" · ")) + "</p>" : "") +
       "</div></div>" +
       (trackHtml ? '<ol class="release-card-tracks">' + trackHtml + "</ol>" : "") +
-      playerStage(listen, title, artist, catalogue) +
+      playerStage(listen, title, artist, genre) +
       "</article>"
     );
   }

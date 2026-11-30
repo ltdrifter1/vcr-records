@@ -12,44 +12,29 @@ function head(title, lede, crumbsList) {
 }
 
 function joinPage() {
-  return L.page({ title: "Record Club", description: "Join the Club Copy Record Club: Free alerts, Club at $5 a year for 30% off music, Premium from $10 a year for 50% off plus Club Credit.", path: "/join", main: head("Record Club", "Three levels. Nothing ships unless you pick it.", [["/", "Home"], [null, "Record Club"]]) + joinSection({ h1: false }), scripts: ["join.js"] });
+  return L.page({ title: "Record Club", description: "Join the Club Copy Record Club: Free alerts, Club at $5 a year for 30% off music, Premium from $10 a year for 50% off plus Club Credit.", path: "/join", bodyClass: "join", styles: ["/css/join.css?v=j1"], main: head("Record Club", "Three levels. Nothing ships unless you pick it.", [["/", "Home"], [null, "Record Club"]]) + joinSection({ h1: false }), scripts: ["join.js"] });
 }
 
-function about(data) {
-  const { catalog } = data;
-  const releases = catalog.releases.filter(onSite).sort((a, b) => String(b.released || "").localeCompare(String(a.released || ""))).slice(0, 6);
+function about() {
   const main = `
-${head("About", "Small library. Long shelf life. No filler. House, jungle and instrumental hip-hop from the Pacific Northwest.")}
-<section class="sec prose">
-  <h2 class="sec-title">The label</h2>
-  <p>House, UK garage, jungle, instrumental hip-hop. Records that hit the room finished, and still open years later.</p>
-  <p>Small editions. The record club is the invite: a member number, first listens, 30% or 50% off music, and Club Credit toward pressings you choose. Nothing ships unless you pick it.</p>
-  <p>Founded by Charlie Archer. Published under Copy House Publishing. Based in British Columbia, Canada.</p>
-  <div class="lead-actions"><a class="btn btn-solid" href="/join">Join the club</a><a class="btn" href="/library">Library</a></div>
-</section>
-<section class="sec">
-  <dl class="specs specs--wide">
-    <div><dt class="mono">Based</dt><dd>Pacific Northwest · British Columbia</dd></div>
-    <div><dt class="mono">Record club</dt><dd><a href="/join">Free · Club $5/yr · Premium from $10/yr</a></dd></div>
-    <div><dt class="mono">Roster</dt><dd>${catalog.artists.map((a) => `<a href="/artists/${attr(a.id)}">${esc(a.name)}</a>`).join(" · ")}</dd></div>
-    <div><dt class="mono">Listen</dt><dd><a href="/planet">Planet MP3</a></dd></div>
-    <div><dt class="mono">Contact</dt><dd><a href="mailto:charlie@clubcopy.ca">charlie@clubcopy.ca</a></dd></div>
-    <div><dt class="mono">Orders</dt><dd><a href="/shipping">Shipping &amp; returns</a></dd></div>
-  </dl>
-</section>
-<section class="sec">
-  ${L.sectionHead("Recent releases", { link: ["/library", "Library"] })}
-  <div class="sleeve-strip">${releases.map((r) => `<a href="${attr(r.page)}"><img src="${asset(r.coverThumb || r.cover)}" alt="${attr(r.title)}" width="480" height="480" loading="lazy"/></a>`).join("")}</div>
-</section>
-<section class="sec prose" aria-labelledby="about-faq-title">
-  <h2 class="sec-title" id="about-faq-title">Club Copy, explained</h2>
-  <details><summary>What is Club Copy?</summary><p>An independent Pacific Northwest record label based in British Columbia. House, jungle, instrumental hip-hop on digital and cassette, small editions, plus a record club for collecting those releases.</p></details>
-  <details><summary>Is Club Copy a record club?</summary><p>Yes, and a label. The imprint releases the music; the club is how you collect it. <a href="/join">Free</a> for alerts and first listens, <strong>Club</strong> ($5/yr) for 30% off all music, and <strong>Premium</strong> (from $10/yr) for 50% off all music plus Club Credit toward cassettes and limited pressings. Nothing ships unless you choose it.</p></details>
-  <details><summary>Where is the label based?</summary><p>Pacific Northwest · British Columbia, Canada.</p></details>
-  <details><summary>Who is on the roster?</summary><p>${catalog.artists.map((a) => `<a href="/artists/${attr(a.id)}">${esc(a.name)}</a>`).join(", ")}.</p></details>
-  <details><summary>Where do I buy releases?</summary><p>In the <a href="/library">library</a>: digital and cassette. Club members get 30% off all music; Premium gets 50% off. Merch and physical editions ship to Canada and the US.</p></details>
+<section class="about-box">
+  <div class="about-glyph" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="3" width="28" height="20" fill="#d9d9d9" stroke="#000" stroke-width="1.4"/><rect x="5" y="6" width="22" height="13" fill="#b7ddd4" stroke="#000" stroke-width="1"/><path d="M11 27h10M16 23v4" stroke="#000" stroke-width="1.6" fill="none"/></svg></div>
+  <div class="about-words">
+    <h1>Club Copy</h1>
+    <p>This disk has music on it.</p>
+    <p>Keep what you like.</p>
+    <p class="about-fine">© Copy House Publishing</p>
+  </div>
 </section>`;
-  return L.page({ title: "About", description: "Club Copy is an independent record label and record club from British Columbia. House, jungle and instrumental hip-hop.", path: "/about", main, scripts: ["cc.js"] });
+  return L.page({
+    title: "About",
+    winTitle: "About This Label",
+    description: "Club Copy. This disk has music on it. Keep what you like.",
+    path: "/about",
+    bodyClass: "about",
+    main,
+    scripts: ["cc.js"],
+  });
 }
 
 function contact() {
@@ -245,7 +230,7 @@ function thankYou(data) {
     <p class="ty-card-meta mono">MEMBER <b id="tyNumber">0000</b><br/><span id="tyLayer">DIGITAL</span> · PACIFIC NORTHWEST</p>
   </div>
   <p class="page-lede" id="fulfillNote">Physical orders leave British Columbia in 2–4 business days with tracking. Cassettes include a download code in the parcel.</p>
-  <a class="ty-plate row row--release" id="tyPlate" href="${attr(rel.page)}"><span class="row-main"><span class="mono row-meta"><span>${esc(rel.catalogue)}</span><span>${esc(rel.kind)}</span></span><span class="row-artist">${esc(rel.artist)}</span><span class="row-title">${esc(rel.title)}</span></span><span class="row-art"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title)}" width="480" height="480"/></span></a>
+  <a class="ty-plate row row--release" id="tyPlate" href="${attr(rel.page)}"><span class="row-main"><span class="mono row-meta"><span class="row-genre">${esc(rel.genre || "")}</span><span>${esc(rel.kind)}</span></span><span class="row-artist">${esc(rel.artist)}</span><span class="row-title">${esc(rel.title)}</span></span><span class="row-art"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title)}" width="480" height="480"/></span></a>
   <div class="lead-actions"><a class="btn btn-solid" id="tyPrimary" href="${attr(rel.page)}">Play ${esc(rel.title)}</a><a class="btn" href="/shipping">Shipping &amp; returns</a><a class="btn btn-text" href="/library">Library</a></div>
 </section>`;
   return L.page({ title: "Thank you", description: "Order confirmed.", path: "/thank-you", main, noindex: true, scripts: ["thank-you.js"] });
@@ -272,7 +257,7 @@ function notFound(data) {
   <p class="mono sec-kicker">404</p>
   <h1 class="page-title">This file isn't in the catalogue.</h1>
   <p class="page-lede">The link is old, or the page moved.</p>
-  <a class="miss-plate row row--release" href="${attr(rel.page)}"><span class="row-main"><span class="mono row-meta"><span>${esc(rel.catalogue)}</span><span>${esc(rel.kind)}</span><span>Digital $${money(rel.formats.digital.price)}</span></span><span class="row-artist">${esc(rel.artist)}</span><span class="row-title">${esc(rel.title)}</span></span><span class="row-art"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title)}" width="480" height="480"/></span></a>
+  <a class="miss-plate row row--release" href="${attr(rel.page)}"><span class="row-main"><span class="mono row-meta"><span class="row-genre">${esc(rel.genre || "")}</span><span>${esc(rel.kind)}</span><span>Digital $${money(rel.formats.digital.price)}</span></span><span class="row-artist">${esc(rel.artist)}</span><span class="row-title">${esc(rel.title)}</span></span><span class="row-art"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title)}" width="480" height="480"/></span></a>
   <div class="lead-actions"><a class="btn btn-solid" href="/">Home</a><a class="btn" href="/library">Library</a><a class="btn" href="/merch">Shop</a></div>
 </section>`;
   return L.page({ title: "Not found", description: "This page is not in the catalogue.", path: "/404", main, noindex: true });
