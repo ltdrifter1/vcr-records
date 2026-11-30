@@ -46,9 +46,9 @@
   /* Worlds and tricks ---------------------------------------------------- */
 
   var WORLDS = {
-    skate: { id: "skate", name: "Street", sport: "Skate", unlock: 1, blurb: "Kickers, handrails and traffic cones." },
-    snow: { id: "snow", name: "Peak", sport: "Snow", unlock: 3, blurb: "Downhill. Boxes, rocks and the odd snowman." },
-    surf: { id: "surf", name: "Swell", sport: "Surf", unlock: 6, blurb: "Ride the swell. Logs, buoys and gulls." },
+    skate: { id: "skate", name: "Street", sport: "Skate", unlock: 1, blurb: "Cones in the lane. Kickers when you want air." },
+    snow: { id: "snow", name: "Peak", sport: "Snow", unlock: 3, blurb: "The hill pulls. Steeper fall, more speed." },
+    surf: { id: "surf", name: "Swell", sport: "Surf", unlock: 6, blurb: "The face throws you. Time the lip." },
   };
   var WORLD_IDS = ["skate", "snow", "surf"];
 
@@ -81,10 +81,12 @@
 
   /* Landings, manuals, fever --------------------------------------------- */
 
-  var LAND = { perfect: 0.9, clean: 0.72, sketchy: 0.5, late: 0.15 };
+  /* `late` is only the beat after a trick finishes. Wider than this and a
+     panicked trick on a flat jump lands "perfect" by accident. */
+  var LAND = { perfect: 0.9, clean: 0.72, sketchy: 0.5, late: 0.07 };
   var MANUAL_MAX = 3;
   var LINK_WINDOW = 0.55;
-  var FEVER_NEED = 8;
+  var FEVER_NEED = 12;
   var FEVER_TIME = 6;
 
   /**
@@ -121,6 +123,24 @@
   function speedFor(meters) {
     var m = meters || 0;
     return 210 + 270 * (1 - Math.exp(-m / 1300)) + Math.min(150, zoneFor(m) * 15);
+  }
+
+  /**
+   * What a world does to that cruise. Slope is rise per pixel (negative = downhill).
+   * Peak picks up speed on the fall and gives a little back on the climb. The boost
+   * eases off late, because the base cruise is already fast. Swell stays slower so
+   * the face, not the clock, is the event.
+   */
+  function cruiseMul(world, slope, meters) {
+    var sl = slope || 0;
+    if (world === "surf") return 0.9;
+    if (world === "snow") {
+      var late = Math.min(1, Math.max(0, meters || 0) / 9000);
+      var boost = Math.min(0.3, Math.max(0, -sl) * 1.05) * (1 - late * 0.4);
+      var drag = Math.min(0.12, Math.max(0, sl) * 0.45);
+      return 1 + boost - drag;
+    }
+    return 1;
   }
 
   /** Rank multiplies free rides only. Daily Course and dares are scored raw so they stay fair. */
@@ -643,8 +663,8 @@
   }
 
   Course.prototype.base = function (x) {
-    if (this.world === "snow") return -0.2 * x + 18 * Math.sin(x / 300 + this.p1) + 7 * Math.sin(x / 113 + this.p2);
-    if (this.world === "surf") return 13 * Math.sin(x / 150 + this.p1) + 6 * Math.sin(x / 61 + this.p2);
+    if (this.world === "snow") return -0.26 * x + 36 * Math.sin(x / 210 + this.p1) + 16 * Math.sin(x / 84 + this.p2);
+    if (this.world === "surf") return 26 * Math.sin(x / 108 + this.p1) + 11 * Math.sin(x / 46 + this.p2);
     return 0;
   };
 
@@ -714,9 +734,14 @@
     var len = 420 - diff * 70 - late * 40 + r() * 160;
     var roll = r();
     this.count++;
+    /* Intro: floppies, a rail, one cone, then a low bird and a second cone.
+       After that the first kilometre trades some empty lines for birds. */
     if (this.count <= 1) roll = 0.05;
     else if (this.count === 2) roll = 0.7;
     else if (this.count === 3) roll = 0.1;
+    else if (this.count === 4) roll = 0.88;
+    else if (this.count === 5) roll = 0.22;
+    else if (this.count > 5 && x < 6500 && roll < 0.1) roll = 0.88;
 
     if (roll < 0.16) {
       var n = 5 + Math.floor(r() * 4);
@@ -726,11 +751,13 @@
       var ox = x + len * 0.45;
       this.obstacles.push({ kind: ob.kind, x: ox, w: ob.w, h: ob.h, hit: false });
       this.arc(ox - 70, ox + ob.w + 70, 50 + ob.h, 5);
-      if (diff > 0.35 && r() < 0.45 + late * 0.35) {
+      var pairChance = diff < 0.5 ? 0.72 : 0.45 + late * 0.35;
+      if (diff > 0.18 && r() < pairChance) {
         var ob2 = OBSTACLES[w][Math.floor(r() * OBSTACLES[w].length)];
-        var ox2 = ox + ob.w + 55 + r() * 40;
+        var gap = (diff < 0.5 ? 150 : 55) + r() * 40;
+        var ox2 = ox + ob.w + gap;
         this.obstacles.push({ kind: ob2.kind, x: ox2, w: ob2.w, h: ob2.h, hit: false });
-        len += 60;
+        len += diff < 0.5 ? 30 : 60;
         if (late > 0.2 && r() < late * 0.6) {
           var ob4 = OBSTACLES[w][Math.floor(r() * OBSTACLES[w].length)];
           this.obstacles.push({ kind: ob4.kind, x: ox2 + ob2.w + 55 + r() * 30, w: ob4.w, h: ob4.h, hit: false });
@@ -746,8 +773,8 @@
       for (var fx = rx + 20; fx < rx + rw - 10; fx += 26) this.addFloppy(fx, rh + 12);
       len = Math.max(len, rw + 200);
     } else if (roll < 0.84) {
-      var kw = 70 + Math.floor(r() * 30);
-      var kh = 30 + Math.floor(r() * 16);
+      var kw = w === "surf" ? 96 + Math.floor(r() * 36) : 70 + Math.floor(r() * 30);
+      var kh = w === "surf" ? 54 + Math.floor(r() * 22) : w === "snow" ? 40 + Math.floor(r() * 18) : 30 + Math.floor(r() * 16);
       var kx = x + 70;
       this.ramps.push({ kind: w === "surf" ? "lip" : "kicker", x: kx, w: kw, h: kh });
       if (diff > 0.25 && r() < 0.5) {
@@ -758,7 +785,11 @@
       len = Math.max(len, kw + 320);
     } else if (roll < 0.93) {
       var bx = x + len * 0.55;
-      this.birds.push({ x: bx, dy: 46 - late * 12 + r() * 22, vx: -(30 + late * 30 + r() * 30), phase: r() * 6, hit: false });
+      var teach = this.count === 4;
+      /* Low birds sit just over a grounded rider: jumping hits them, cruising doesn't.
+         High birds are a held jump. The first bird is always the low lesson. */
+      var dy = teach ? 38 : (x < 8000 && r() < 0.62 ? 36 + r() * 8 : 74 + r() * 20 - late * 8);
+      this.birds.push({ x: bx, dy: dy, vx: -(teach ? 28 : 30 + late * 30 + r() * 30), phase: r() * 6, hit: false });
       for (var j = 0; j < 4; j++) this.addFloppy(bx - 40 + j * 24, 10);
     } else {
       var px = x + len * 0.5;
@@ -796,6 +827,7 @@
     zoneFor: zoneFor,
     zoneName: zoneName,
     speedFor: speedFor,
+    cruiseMul: cruiseMul,
     rankCounts: rankCounts,
     weekKey: weekKey,
     nextUnlock: nextUnlock,
