@@ -150,6 +150,14 @@ function starsPin(zine) {
 </aside>`;
 }
 
+function issueNote(vol) {
+  if (!vol || !vol.note) return "";
+  return `<aside class="issue-note">
+  <p class="sec-kicker">From the desk</p>
+  <p class="page-lede">${esc(vol.note)}</p>
+</aside>`;
+}
+
 function lettersBlock() {
   return `<aside class="zine-letters sec" id="desk" aria-labelledby="desk-title">
   <div class="join-grid">
@@ -247,6 +255,7 @@ function zineIndex(data) {
 ${zineHead(issues, zine, "Night Shift")}
 <div class="news-index-front">
   ${frontCover(vol, cover)}
+  ${issueNote(vol)}
   ${frontContents(inVolume(articles, cur), { excludeSlug: cover && cover.slug, title: "In this volume" })}
   ${starsPin(zine)}
   <section class="back-catalogue" id="back-catalogue" aria-labelledby="back-title">
@@ -280,11 +289,12 @@ function volumePage(vol, data) {
   const main = `
 ${zineHead(issues, zine, volLabel(vol.number), { compact: true, folio: vol, crumbs: [["/", "Home"], ["/news", "Night Shift"], ["/news/issues", "Volumes"], [null, volLabel(vol.number)]] })}
 ${coverBlock(v, cover, zine)}
+${issueNote(v)}
 ${contents(list, { excludeSlug: cover && cover.slug })}
 <p class="issue-jump mono">${prev ? `<a href="/news/vol-${String(prev.number).padStart(2, "0")}">← ${esc(volLabel(prev.number))}</a>` : ""}<a href="/news/issues">All volumes</a>${next ? `<a href="/news/vol-${String(next.number).padStart(2, "0")}">${esc(volLabel(next.number))} →</a>` : ""}</p>`;
   return L.page({
     title: `Night Shift ${volLabel(vol.number)} — ${vol.dateLabel}`,
-    description: `Night Shift ${volLabel(vol.number)}, ${vol.dateLabel}: ${list.length} stories. Cover: ${cover ? cover.headline : ""}.`,
+    description: vol.note || `Night Shift ${volLabel(vol.number)}, ${vol.dateLabel}: ${list.length} stories. Cover: ${cover ? cover.headline : ""}.`,
     path: "/news/vol-" + String(vol.number).padStart(2, "0"),
     nav: "/news",
     bodyClass: "news-listing",
