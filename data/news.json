@@ -97,6 +97,96 @@
       "volume": 12
     },
     {
+      "id": "the-hot-side",
+      "slug": "/news/the-hot-side",
+      "date": "2026-12-21",
+      "format": "Essay",
+      "dateLabel": "Dec 21, 2026",
+      "type": "essay",
+      "author": "CJ Archer",
+      "headline": "The Hot Side",
+      "dek": "A hot dance 12-inch is short because the groove has to be. One cutting room, asked for it loud at 45, stops at 9:15. Another stops at six minutes. A file of the same track never has to choose.",
+      "kicker": "THE CUT",
+      "image": "news-the-hot-side.webp",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Purpose Maker, PM-002, 1997, the time 9:08 in large type, and the words side A at the foot.",
+      "credit": "Plate: Night Shift",
+      "location": "Detroit",
+      "home": true,
+      "typeLabel": "the cut · the side",
+      "imageCredit": {
+        "author": "Night Shift",
+        "licence": "Original plate for this issue",
+        "source": "Night Shift"
+      },
+      "listen": {
+        "kind": "release",
+        "title": "Que Sera",
+        "artist": "Forsberg",
+        "catalogue": "CC062",
+        "page": "/que-sera",
+        "url": "https://forsberg.bandcamp.com/track/que-sera",
+        "embed": "https://bandcamp.com/EmbeddedPlayer/track=771604924/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
+        "embedHeight": 120
+      },
+      "artists": [
+        "Jeff Mills"
+      ],
+      "places": [
+        "Detroit"
+      ],
+      "words": 1159,
+      "readMinutes": 5,
+      "volume": 12
+    },
+    {
+      "id": "eleven-straight",
+      "slug": "/news/eleven-straight",
+      "date": "2026-12-21",
+      "format": "Scene Report",
+      "dateLabel": "Dec 21, 2026",
+      "type": "gossip",
+      "author": "CJ Archer",
+      "headline": "Eleven Straight",
+      "dek": "Sean Horton called September 2004 the inaugural Decibel festival and paid for the early years on about a dozen of his own cards. The email that paused it counted eleven editions. The Septembers from that festival through 2015 come to twelve.",
+      "kicker": "SEATTLE",
+      "image": "news-eleven-straight.webp",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Decibel, Seattle, 2004, the number 2,500 in large type, and the words the door at the foot.",
+      "credit": "Plate: Night Shift",
+      "location": "Seattle",
+      "home": true,
+      "typeLabel": "seattle · the rooms",
+      "imageCredit": {
+        "author": "Night Shift",
+        "licence": "Original plate for this issue",
+        "source": "Night Shift"
+      },
+      "listen": {
+        "kind": "mix",
+        "title": "NIGHTSHIFT (VOL.2)",
+        "artist": "LT Drifta",
+        "catalogue": "mix",
+        "page": "/tapes",
+        "url": "https://soundcloud.com/ltdrifta/nightshift-vol-2",
+        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2409707106&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
+        "embedHeight": 166
+      },
+      "artists": [
+        "Sean Horton",
+        "Lusine",
+        "John Tejada"
+      ],
+      "places": [
+        "Seattle",
+        "Detroit",
+        "Olympia",
+        "Portland",
+        "Montreal"
+      ],
+      "words": 1931,
+      "readMinutes": 8,
+      "volume": 12
+    },
+    {
       "id": "the-list-stayed-short",
       "slug": "/news/the-list-stayed-short",
       "date": "2026-11-21",
