@@ -72,6 +72,53 @@
       down: { name: "Superman", pts: 180, dur: 0.55, kind: "superman" },
     },
   };
+  /** Special tricks: two different directions in quick succession while the Special meter is lit. */
+  var SPECIALS = {
+    skate: {
+      "left>right": { name: "The 900", pts: 900, dur: 0.85, kind: "spin3" },
+      "right>left": { name: "Hardflip Late Flip", pts: 700, dur: 0.7, kind: "flip2" },
+      "up>down": { name: "Christ Air", pts: 750, dur: 0.75, kind: "christ" },
+      "down>up": { name: "Kickflip McTwist", pts: 850, dur: 0.85, kind: "doubleback" },
+    },
+    snow: {
+      "left>right": { name: "Misty 1080", pts: 950, dur: 0.9, kind: "spin3" },
+      "right>left": { name: "Double Cork", pts: 900, dur: 0.85, kind: "doubleback" },
+      "up>down": { name: "Japan Air", pts: 700, dur: 0.7, kind: "christ" },
+      "down>up": { name: "Rodeo 720", pts: 800, dur: 0.8, kind: "flip2" },
+    },
+    surf: {
+      "left>right": { name: "Full Rotation", pts: 850, dur: 0.85, kind: "spin3" },
+      "right>left": { name: "Double Rodeo", pts: 950, dur: 0.9, kind: "doubleback" },
+      "up>down": { name: "Superman Air", pts: 750, dur: 0.75, kind: "christ" },
+      "down>up": { name: "Kerrupt Flip", pts: 700, dur: 0.7, kind: "flip2" },
+    },
+  };
+  var SPECIAL_WINDOW = 0.3;
+
+  function specialFor(world, first, second) {
+    var list = SPECIALS[world] || SPECIALS.skate;
+    return first && second && first !== second ? list[first + ">" + second] || null : null;
+  }
+
+  /* Gaps ----------------------------------------------------------------- */
+
+  var GAP_LABELS = {
+    cone: "Cone", hydrant: "Hydrant", trash: "Trash Can", barrier: "Barrier",
+    rock: "Rock", stump: "Stump", snowman: "Snowman", flag: "Gate",
+    buoy: "Buoy", fin: "Shark", jelly: "Jelly",
+  };
+
+  /** What one airborne stretch was worth: obstacles cleared and whether it went rail to rail. */
+  function gapsFor(cleared, railToRail) {
+    var out = [];
+    if (railToRail) out.push({ name: "Rail Transfer", pts: 250 });
+    var n = cleared ? cleared.length : 0;
+    if (n === 1) out.push({ name: (GAP_LABELS[cleared[0]] || "Big") + " Gap", pts: 100 });
+    else if (n === 2) out.push({ name: "Double Gap", pts: 300 });
+    else if (n >= 3) out.push({ name: "Huge Transfer", pts: 600 });
+    return out;
+  }
+
   var REPEAT_FACTOR = [1, 0.5, 0.25, 0.1];
 
   function trickPoints(base, timesBefore) {
@@ -123,9 +170,47 @@
     return 210 + 270 * (1 - Math.exp(-m / 1300)) + Math.min(150, zoneFor(m) * 15);
   }
 
-  /** Rank multiplies free rides only. Daily Course and dares are scored raw so they stay fair. */
+  /** Rank multiplies free rides only. Daily Course, sessions and dares are scored raw so they stay fair. */
   function rankCounts(kind) {
     return kind === "free";
+  }
+
+  /* Letters and sessions -------------------------------------------------- */
+
+  var WORDS = { skate: "SKATE", snow: "SHRED", surf: "SWELL" };
+  var LETTER_START = 1600;
+  var LETTER_GAP = 2600;
+  var LETTER_DY = 60;
+  var TAPE_DY = 125;
+
+  var SESSION_TIME = 120;
+  var SESSION_GOALS = [
+    { id: "high", stat: "score", target: 8000, text: "High Score: {n}" },
+    { id: "pro", stat: "score", target: 20000, text: "Pro Score: {n}" },
+    { id: "sick", stat: "score", target: 40000, text: "Sick Score: {n}" },
+    { id: "letters", stat: "letters", target: 5, text: "Collect {word}" },
+    { id: "gaps", stat: "gaps", target: 6, text: "Hit {n} gaps" },
+    { id: "combo", stat: "combo", target: 6, text: "Land a ×{n} combo" },
+    { id: "tape", stat: "tape", target: 1, text: "Find the secret tape" },
+  ];
+  var SESSION_GOAL_REWARD = 100;
+
+  function sessionSeed(world) {
+    return hashString("boardroom-session:" + world);
+  }
+  function spelled(world) {
+    return (WORDS[world] || WORDS.skate).split("").join("-");
+  }
+  function sessionGoals(world) {
+    return SESSION_GOALS.map(function (g, i) {
+      return {
+        i: i,
+        id: g.id,
+        stat: g.stat,
+        target: g.target,
+        text: g.text.replace("{n}", formatNumber(g.target)).replace("{word}", spelled(world)),
+      };
+    });
   }
 
   function weekKey(date) {
@@ -154,6 +239,28 @@
     { id: "cow", name: "Cow Spots", level: 8, price: 600, colors: ["#ffffff", "#111111"] },
     { id: "rainbow", name: "Six Colours", level: 12, price: 0, colors: ["#61bb46", "#009ddc"] },
     { id: "chrome", name: "Chrome", level: 15, price: 1200, colors: ["#e8eef4", "#7a8796"] },
+    { id: "bondi", name: "Bondi Blue", level: 18, price: 0, colors: ["#0aa5b8", "#e8f4f6"] },
+    { id: "graphite", name: "Graphite", level: 22, price: 0, colors: ["#5b6066", "#2a2d31"] },
+    { id: "tangerine", name: "Tangerine", level: 26, price: 0, colors: ["#ff8a1f", "#ffe0b8"] },
+    { id: "snowwhite", name: "Snow", level: 30, price: 0, colors: ["#ffffff", "#d8dde3"] },
+    { id: "holo", name: "Holographic", level: 1, price: 0, disk: "epic", colors: ["#ff2bd6", "#3dfff2"] },
+    { id: "gold", name: "Gold Master", level: 1, price: 0, disk: "legendary", colors: ["#ffe27a", "#b8860b"] },
+  ];
+
+  /** Trails stream off the board in the air and on rails. */
+  var TRAILS = [
+    { id: "none", name: "No trail", level: 1, colors: [] },
+    { id: "sparkle", name: "Sparkle", level: 4, colors: ["#ffffff", "#ffe14a"] },
+    { id: "rainbow", name: "Six Colours", level: 9, colors: ["#61bb46", "#fdb827", "#f5821f", "#e03a3e", "#963d97", "#009ddc"] },
+    { id: "floppy", name: "Floppies", level: 13, colors: ["#1c2a5a", "#ff2bd6"], shape: "floppy" },
+    { id: "bubbles", name: "Bubbles", level: 17, colors: ["#9fe8ff", "#ffffff"], shape: "ring" },
+    { id: "flame", name: "Flame", level: 20, colors: ["#ffe14a", "#ff7a1a", "#e03a3e"] },
+    { id: "matrix", name: "Green Screen", level: 24, colors: ["#7CFF6B", "#1f7a3a"], shape: "glyph", glyph: "01" },
+    { id: "stars", name: "Starfield", level: 28, colors: ["#ffffff", "#c3d6ff"], shape: "star" },
+    { id: "cmd", name: "Command Key", level: 32, colors: ["#ffffff", "#ffe14a"], shape: "glyph", glyph: "⌘" },
+    { id: "holo", name: "Holo Trail", level: 1, disk: "epic", colors: ["#ff2bd6", "#3dfff2", "#ffe14a", "#ffffff"] },
+    { id: "happy", name: "Happy Macs", level: 1, disk: "epic", colors: ["#e9e5da", "#7CFF6B"], shape: "mac" },
+    { id: "goldtrail", name: "Gold Dust", level: 1, disk: "legendary", colors: ["#ffe27a", "#ffd23f", "#b8860b", "#ffffff"], shape: "star" },
   ];
 
   var MAX_LEVEL = 99;
@@ -166,25 +273,110 @@
     return n;
   }
 
-  /** What a level grants on arrival: free riders/decks, worlds, and floppies. */
+  var DISK_EVERY = 5;
+
+  /** What a level grants on arrival: free riders/decks/trails, worlds, floppies, and a Mystery Disk every fifth level. */
   function levelRewards(level) {
-    var out = { floppies: 25 + level * 5, riders: [], decks: [], worlds: [] };
+    var out = { floppies: 25 + level * 5, riders: [], decks: [], trails: [], worlds: [], disks: level % DISK_EVERY === 0 ? 1 : 0 };
+    if (level <= 1) return out;
     RIDERS.forEach(function (r) { if (r.level === level && !r.price && !r.starter) out.riders.push(r.id); });
-    DECKS.forEach(function (d) { if (d.level === level && !d.price && d.id !== "stock") out.decks.push(d.id); });
-    WORLD_IDS.forEach(function (w) { if (WORLDS[w].unlock === level && level > 1) out.worlds.push(w); });
+    DECKS.forEach(function (d) { if (d.level === level && !d.price && !d.disk && d.id !== "stock") out.decks.push(d.id); });
+    TRAILS.forEach(function (t) { if (t.level === level && !t.disk && t.id !== "none") out.trails.push(t.id); });
+    WORLD_IDS.forEach(function (w) { if (WORLDS[w].unlock === level) out.worlds.push(w); });
     return out;
   }
 
-  /** The next level that hands out a rider, deck or world, for the "almost there" line. */
+  /** The next level that hands out something, for the "almost there" line. Never runs dry: every fifth level has a disk. */
   function nextUnlock(level) {
     for (var lv = level + 1; lv <= Math.min(MAX_LEVEL, level + 20); lv++) {
       var r = levelRewards(lv);
       var names = r.worlds.map(function (w) { return WORLDS[w].name; })
         .concat(r.riders.map(function (id) { return findById(RIDERS, id).name; }))
-        .concat(r.decks.map(function (id) { return findById(DECKS, id).name + " deck"; }));
+        .concat(r.decks.map(function (id) { return findById(DECKS, id).name + " deck"; }))
+        .concat(r.trails.map(function (id) { return findById(TRAILS, id).name + " trail"; }));
+      if (r.disks) names.push("a Mystery Disk");
       if (names.length) return { level: lv, names: names };
     }
     return null;
+  }
+
+  /* Mystery Disks --------------------------------------------------------- */
+
+  var DISK_TIERS = [
+    { id: "common", name: "Common", odds: 0.6 },
+    { id: "rare", name: "Rare", odds: 0.27 },
+    { id: "epic", name: "Epic", odds: 0.1 },
+    { id: "legendary", name: "Legendary", odds: 0.03 },
+  ];
+  var DISK_PITY = 10;
+  var MAX_DISKS = 99;
+
+  function diskPool(save, tier) {
+    var out = [];
+    DECKS.forEach(function (d) { if (d.disk === tier && save.owned.decks.indexOf(d.id) < 0) out.push({ kind: "deck", id: d.id, name: d.name + " deck" }); });
+    TRAILS.forEach(function (t) { if (t.disk === tier && save.owned.trails.indexOf(t.id) < 0) out.push({ kind: "trail", id: t.id, name: t.name }); });
+    return out;
+  }
+
+  /** Disks left before the pity timer guarantees an Epic or better. */
+  function diskPityLeft(save) {
+    return Math.max(1, DISK_PITY - (save.diskPity || 0));
+  }
+
+  /**
+   * Open one Mystery Disk. Seeded by the save and how many disks it has opened,
+   * so reloading the page can't re-roll it. Returns the prize or null.
+   */
+  function openDisk(save) {
+    if (!save || save.disks <= 0) return null;
+    var r = rng(hashString("boardroom-disk:" + save.handle + ":" + save.created + ":" + save.disksOpened));
+    var roll = r();
+    var tier = "common";
+    var acc = 0;
+    for (var i = 0; i < DISK_TIERS.length; i++) {
+      acc += DISK_TIERS[i].odds;
+      if (roll < acc) { tier = DISK_TIERS[i].id; break; }
+    }
+    if ((tier === "common" || tier === "rare") && save.diskPity + 1 >= DISK_PITY) tier = r() < 0.2 ? "legendary" : "epic";
+    var prize = { tier: tier, kind: "floppies", id: "", amount: 0, name: "" };
+    if (tier === "common") {
+      prize.amount = 40 + Math.round(r() * 16) * 5;
+    } else if (tier === "rare") {
+      var pick = r();
+      if (pick < 0.35) prize = { tier: tier, kind: "mac", id: "", amount: 1, name: "Happy Mac token" };
+      else if (pick < 0.65) prize = { tier: tier, kind: "freeze", id: "", amount: 1, name: "Streak Freeze" };
+      else prize.amount = 200 + Math.round(r() * 20) * 5;
+    } else {
+      var pool = diskPool(save, tier);
+      if (pool.length) {
+        var item = pool[Math.floor(r() * pool.length)];
+        prize = { tier: tier, kind: item.kind, id: item.id, amount: 1, name: item.name };
+      } else {
+        prize.amount = tier === "legendary" ? 1500 : 600;
+      }
+    }
+    if (prize.kind === "floppies") {
+      prize.name = formatNumber(prize.amount) + " floppies";
+      save.floppies += prize.amount;
+    } else if (prize.kind === "mac") save.macs += 1;
+    else if (prize.kind === "freeze") save.freezes += 1;
+    else if (prize.kind === "deck") save.owned.decks.push(prize.id);
+    else if (prize.kind === "trail") save.owned.trails.push(prize.id);
+    save.disks -= 1;
+    save.disksOpened += 1;
+    save.diskPity = tier === "epic" || tier === "legendary" ? 0 : save.diskPity + 1;
+    save.updatedAt = Date.now();
+    return prize;
+  }
+
+  function addDisks(save, n, report, why) {
+    var add = Math.max(0, Math.min(n, MAX_DISKS - save.disks));
+    if (!add) return;
+    save.disks += add;
+    if (report) {
+      report.disks += add;
+      report.diskWhy.push(why);
+    }
   }
 
   function findById(list, id) {
@@ -275,7 +467,7 @@
 
   /* Saves ---------------------------------------------------------------- */
 
-  var TOTAL_KEYS = ["runs", "floppies", "tricks", "flips", "meters", "grind", "air", "bonks", "crashes", "dares", "daresWon"];
+  var TOTAL_KEYS = ["runs", "floppies", "tricks", "flips", "meters", "grind", "air", "bonks", "crashes", "dares", "daresWon", "gaps", "specials", "sessions"];
   var HANDLE_RE = /^[a-z0-9_]{3,15}$/;
 
   function normalizeHandle(h) {
@@ -306,17 +498,29 @@
       missionsDone: 0,
       missionNext: MISSION_SLOTS,
       missions: [],
-      owned: { riders: ["dex", "juno"], decks: ["stock"] },
+      trail: "none",
+      owned: { riders: ["dex", "juno"], decks: ["stock"], trails: ["none"] },
       best: { skate: 0, snow: 0, surf: 0 },
       totals: {},
       daily: { date: "", done: [false, false, false], courseBest: 0, sweep: false },
       streak: { last: "", count: 0 },
+      disks: 1,
+      disksOpened: 0,
+      diskPity: 0,
+      macs: 0,
+      freezes: 0,
+      session: {},
       created: Date.now(),
       updatedAt: Date.now(),
     };
     for (var i = 0; i < MISSION_SLOTS; i++) s.missions.push({ i: i, progress: 0 });
     TOTAL_KEYS.forEach(function (k) { s.totals[k] = 0; });
+    WORLD_IDS.forEach(function (w) { s.session[w] = emptySession(); });
     return s;
+  }
+
+  function emptySession() {
+    return { best: 0, goals: SESSION_GOALS.map(function () { return false; }) };
   }
 
   function normalizeSave(raw) {
@@ -336,9 +540,23 @@
     var owned = raw.owned || {};
     s.owned.riders = uniq(["dex", "juno"].concat(filterIds(owned.riders, RIDERS)));
     s.owned.decks = uniq(["stock"].concat(filterIds(owned.decks, DECKS)));
+    s.owned.trails = uniq(["none"].concat(filterIds(owned.trails, TRAILS)));
     s.rider = s.owned.riders.indexOf(raw.rider) >= 0 ? raw.rider : "dex";
     s.lastWorld = WORLDS[raw.lastWorld] ? raw.lastWorld : "skate";
     s.deck = s.owned.decks.indexOf(raw.deck) >= 0 ? raw.deck : "stock";
+    s.trail = s.owned.trails.indexOf(raw.trail) >= 0 ? raw.trail : "none";
+    s.disks = raw.disks == null ? 1 : num(raw.disks, MAX_DISKS);
+    s.disksOpened = num(raw.disksOpened, 1e6);
+    s.diskPity = num(raw.diskPity, DISK_PITY);
+    s.macs = num(raw.macs, 99);
+    s.freezes = num(raw.freezes, 9);
+    WORLD_IDS.forEach(function (w) {
+      var rs = (raw.session && raw.session[w]) || {};
+      s.session[w] = {
+        best: num(rs.best, 1e8),
+        goals: SESSION_GOALS.map(function (g, i) { return !!(rs.goals && rs.goals[i]); }),
+      };
+    });
     WORLD_IDS.forEach(function (w) { s.best[w] = num(raw.best && raw.best[w], 1e8); });
     TOTAL_KEYS.forEach(function (k) { s.totals[k] = num(raw.totals && raw.totals[k], 1e9); });
     var d = raw.daily || {};
@@ -383,6 +601,16 @@
     TOTAL_KEYS.forEach(function (k) { out.totals[k] = Math.max(a.totals[k], b.totals[k]); });
     out.owned.riders = uniq(newer.owned.riders.concat(older.owned.riders));
     out.owned.decks = uniq(newer.owned.decks.concat(older.owned.decks));
+    out.owned.trails = uniq(newer.owned.trails.concat(older.owned.trails));
+    if (older.disksOpened > newer.disksOpened) {
+      out.disks = older.disks;
+      out.disksOpened = older.disksOpened;
+      out.diskPity = older.diskPity;
+    }
+    WORLD_IDS.forEach(function (w) {
+      out.session[w].best = Math.max(a.session[w].best, b.session[w].best);
+      out.session[w].goals = a.session[w].goals.map(function (g, i) { return g || b.session[w].goals[i]; });
+    });
     if (older.missionsDone > newer.missionsDone) {
       out.missionsDone = older.missionsDone;
       out.missionNext = older.missionNext;
@@ -405,14 +633,24 @@
     return WORLD_IDS.filter(function (w) { return save.level >= WORLDS[w].unlock; });
   }
 
-  /** Daily rollover + streak. Returns { claimed, reward } when today's login bonus pays out. */
+  function daysBetween(a, b) {
+    return Math.round((new Date(b + "T12:00:00Z").getTime() - new Date(a + "T12:00:00Z").getTime()) / 86400000);
+  }
+
+  /** Daily rollover + streak. Returns { claimed, reward, froze } when today's login bonus pays out. */
   function openDay(save, key) {
-    var out = { claimed: false, reward: 0, count: save.streak.count };
+    var out = { claimed: false, reward: 0, count: save.streak.count, froze: 0 };
     if (save.daily.date !== key) {
       save.daily = { date: key, done: [false, false, false], courseBest: 0, sweep: false };
     }
     if (save.streak.last !== key) {
-      save.streak.count = save.streak.last === prevDayKey(key) ? save.streak.count + 1 : 1;
+      var missed = save.streak.last ? daysBetween(save.streak.last, key) - 1 : -1;
+      if (missed > 0 && save.streak.count > 0 && save.freezes >= missed) {
+        save.freezes -= missed;
+        out.froze = missed;
+        missed = 0;
+      }
+      save.streak.count = missed === 0 ? save.streak.count + 1 : 1;
       save.streak.last = key;
       out.reward = STREAK_REWARDS[(save.streak.count - 1) % STREAK_REWARDS.length];
       save.floppies += out.reward;
@@ -428,7 +666,13 @@
     return {
       world: world,
       daily: !!opts.daily,
+      session: !!opts.session,
       seed: opts.seed >>> 0,
+      gaps: 0,
+      letters: 0,
+      tape: 0,
+      specials: 0,
+      disksFound: 0,
       score: 0,
       meters: 0,
       floppies: 0,
@@ -458,17 +702,28 @@
     return num(run[item.stat]);
   }
 
-  /** Live checks during a run, for the "complete!" toasts. */
+  /** Live checks during a run, for the "complete!" toasts and the near-miss pills. */
   function liveGoals(save, run, key) {
     var out = [];
     save.missions.forEach(function (slot) {
       var m = missionAt(slot.i);
-      out.push({ id: "m" + slot.i, kind: "Mission", text: m.text, done: missionValue(save, slot, run) >= m.target });
+      var v = missionValue(save, slot, run);
+      out.push({ id: "m" + slot.i, kind: "Mission", stat: m.stat, text: m.text, value: v, target: m.target, done: v >= m.target });
     });
     if (save.daily.date === key) {
       dailyFor(key).list.forEach(function (d) {
         if (save.daily.done[d.id]) return;
-        out.push({ id: "d" + d.id, kind: "Daily", text: d.text, done: dailyValue(d, run) >= d.target });
+        if (d.stat === "course" && !run.daily) return;
+        var v = dailyValue(d, run);
+        out.push({ id: "d" + d.id, kind: "Daily", stat: d.stat, text: d.text, value: v, target: d.target, done: v >= d.target });
+      });
+    }
+    if (run.session && save.session[run.world]) {
+      var done = save.session[run.world].goals;
+      sessionGoals(run.world).forEach(function (g) {
+        if (done[g.i]) return;
+        var v = num(run[g.stat]);
+        out.push({ id: "s" + g.i, kind: "Goal", stat: g.stat, text: g.text, value: v, target: g.target, done: v >= g.target });
       });
     }
     return out;
@@ -480,7 +735,9 @@
       save.floppies += r.floppies;
       r.riders.forEach(function (id) { if (save.owned.riders.indexOf(id) < 0) save.owned.riders.push(id); });
       r.decks.forEach(function (id) { if (save.owned.decks.indexOf(id) < 0) save.owned.decks.push(id); });
-      report.levelUps.push({ level: lv, floppies: r.floppies, riders: r.riders, decks: r.decks, worlds: r.worlds });
+      r.trails.forEach(function (id) { if (save.owned.trails.indexOf(id) < 0) save.owned.trails.push(id); });
+      if (r.disks) addDisks(save, r.disks, report, "Level " + lv);
+      report.levelUps.push({ level: lv, floppies: r.floppies, riders: r.riders, decks: r.decks, trails: r.trails, worlds: r.worlds, disks: r.disks });
     }
   }
 
@@ -498,6 +755,7 @@
     var report = {
       score: run.score,
       xp: 0,
+      xpBefore: save.xp,
       floppies: run.floppies,
       levelBefore: save.level,
       levelUps: [],
@@ -507,12 +765,35 @@
       rankBefore: rankOf(save),
       rankAfter: 0,
       newBest: false,
+      disks: 0,
+      diskWhy: [],
+      goals: [],
+      sessionBest: false,
+      sessionDone: 0,
     };
     var w = run.world;
-    if (WORLDS[w] && run.score > save.best[w]) {
+    if (run.session && save.session[w]) {
+      var ss = save.session[w];
+      if (run.score > ss.best) {
+        report.sessionBest = ss.best > 0;
+        ss.best = run.score;
+      }
+      sessionGoals(w).forEach(function (g) {
+        if (ss.goals[g.i] || num(run[g.stat]) < g.target) return;
+        ss.goals[g.i] = true;
+        report.goals.push(g);
+        save.floppies += SESSION_GOAL_REWARD;
+        report.floppies += SESSION_GOAL_REWARD;
+        addDisks(save, 1, report, g.text);
+      });
+      report.sessionDone = ss.goals.filter(Boolean).length;
+      if (report.goals.length && report.sessionDone === SESSION_GOALS.length) addDisks(save, 2, report, WORLDS[w].name + " complete");
+      save.totals.sessions += 1;
+    } else if (WORLDS[w] && run.score > save.best[w]) {
       report.newBest = save.best[w] > 0;
       save.best[w] = run.score;
     }
+    if (run.disksFound) addDisks(save, Math.min(3, num(run.disksFound)), report, "Found on the course");
     save.floppies += run.floppies;
     save.totals.runs += 1;
     save.totals.floppies += run.floppies;
@@ -523,6 +804,8 @@
     save.totals.air += Math.floor(run.air);
     save.totals.bonks += run.bonks;
     save.totals.crashes += run.crashes;
+    save.totals.gaps += num(run.gaps);
+    save.totals.specials += num(run.specials);
 
     addXp(save, Math.max(5, Math.floor(run.score / 20)), report);
 
@@ -542,6 +825,7 @@
       }
     }
     report.rankAfter = rankOf(save);
+    if (report.rankAfter > report.rankBefore) addDisks(save, report.rankAfter - report.rankBefore, report, "Rank ×" + report.rankAfter);
 
     if (key) {
       if (save.daily.date !== key) save.daily = { date: key, done: [false, false, false], courseBest: 0, sweep: false };
@@ -563,6 +847,7 @@
         save.floppies += DAILY_SWEEP.floppies;
         report.floppies += DAILY_SWEEP.floppies;
         addXp(save, DAILY_SWEEP.xp, report);
+        addDisks(save, 1, report, "Daily Sweep");
       }
     }
     save.updatedAt = Date.now();
@@ -576,6 +861,7 @@
     var owned = kind === "rider" ? save.owned.riders : save.owned.decks;
     if (!item) return "unknown";
     if (owned.indexOf(id) >= 0) return "owned";
+    if (item.disk) return "disk";
     if (save.level < item.level) return "level";
     if (!item.price) return "reward";
     if (save.floppies < item.price) return "floppies";
@@ -587,7 +873,7 @@
 
   function awardDare(save, won) {
     save.totals.dares += 1;
-    var report = { xp: 0, levelUps: [], floppies: 0 };
+    var report = { xp: 0, levelUps: [], floppies: 0, disks: 0, diskWhy: [] };
     if (won) {
       save.totals.daresWon += 1;
       save.floppies += 75;
@@ -624,8 +910,10 @@
   };
   var RAILS = { skate: ["rail", "ledge"], snow: ["box", "rail"], surf: ["log", "log"] };
   var POWERS = ["shield", "magnet", "doubler"];
+  var DISK_POWER_ODDS = 0.12;
 
-  function Course(world, seed) {
+  /** `opts.tape` hides a secret tape somewhere between 1,500 and 2,400 m (sessions). */
+  function Course(world, seed, opts) {
     this.world = WORLDS[world] ? world : "skate";
     this.seed = seed >>> 0;
     this.r = rng(this.seed || 1);
@@ -638,6 +926,11 @@
     this.floppies = [];
     this.birds = [];
     this.powers = [];
+    this.letters = [];
+    this.word = WORDS[this.world];
+    this.letterNext = 0;
+    this.tape = null;
+    this.tapeAt = opts && opts.tape ? 15000 + rng(this.seed ^ 0x7a9e)() * 9000 : -1;
     this.end = 520;
     this.count = 0;
   }
@@ -692,6 +985,7 @@
     keep(this.floppies, function (o) { return o.x; });
     this.birds = this.birds.filter(function (b) { return b.x > cut; });
     keep(this.powers, function (o) { return o.x; });
+    keep(this.letters, function (o) { return o.x; });
   };
 
   Course.prototype.addFloppy = function (x, dy) {
@@ -762,8 +1056,17 @@
       for (var j = 0; j < 4; j++) this.addFloppy(bx - 40 + j * 24, 10);
     } else {
       var px = x + len * 0.5;
-      this.powers.push({ kind: POWERS[Math.floor(r() * POWERS.length)], x: px, dy: 46, got: false });
+      var kind = r() < DISK_POWER_ODDS ? "disk" : POWERS[Math.floor(r() * POWERS.length)];
+      this.powers.push({ kind: kind, x: px, dy: 46, got: false });
       this.arc(px - 80, px - 20, 30, 3);
+    }
+    var mid = x + len * 0.5;
+    var birdy = roll >= 0.84 && roll < 0.93;
+    if (!birdy && this.letterNext < this.word.length && mid > LETTER_START + this.letterNext * LETTER_GAP) {
+      this.letters.push({ ch: this.word.charAt(this.letterNext), i: this.letterNext, x: mid, dy: LETTER_DY, got: false });
+      this.letterNext++;
+    } else if (!birdy && this.tapeAt > 0 && !this.tape && mid > this.tapeAt) {
+      this.tape = { x: mid, dy: TAPE_DY, got: false };
     }
     this.end = x + len;
   };
@@ -773,6 +1076,20 @@
     WORLDS: WORLDS,
     WORLD_IDS: WORLD_IDS,
     TRICKS: TRICKS,
+    SPECIALS: SPECIALS,
+    SPECIAL_WINDOW: SPECIAL_WINDOW,
+    specialFor: specialFor,
+    gapsFor: gapsFor,
+    WORDS: WORDS,
+    SESSION_TIME: SESSION_TIME,
+    SESSION_GOALS: SESSION_GOALS,
+    sessionSeed: sessionSeed,
+    sessionGoals: sessionGoals,
+    TRAILS: TRAILS,
+    DISK_TIERS: DISK_TIERS,
+    DISK_PITY: DISK_PITY,
+    openDisk: openDisk,
+    diskPityLeft: diskPityLeft,
     RIDERS: RIDERS,
     DECKS: DECKS,
     MISSION_SLOTS: MISSION_SLOTS,

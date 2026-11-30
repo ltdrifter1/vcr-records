@@ -42,7 +42,7 @@ function boardroom() {
     path: "/boardroom",
     bodyClass: "boardroom",
     main,
-    styles: ["/css/boardroom.css?v=1"],
+    styles: ["/css/boardroom.css?v=2"],
     scripts: ["boardroom-core.js", "boardroom.js"],
   });
 }
