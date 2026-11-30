@@ -386,8 +386,9 @@ function footerHtml() {
 
 const BASE_SCRIPTS = ["site.js", "cart.js", "member.js", "player.js"];
 
-function scriptTags(list) {
-  return list.map((s) => `<script src="/js/${s}?v=${VERSION}"></script>`).join("\n");
+function scriptTags(list, version) {
+  const v = version || VERSION;
+  return list.map((s) => `<script src="/js/${s}?v=${v}"></script>`).join("\n");
 }
 
 /**
@@ -401,7 +402,7 @@ function page(o) {
   const jsonld = (o.jsonld || [])
     .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`)
     .join("\n  ");
-  const scripts = scriptTags(BASE_SCRIPTS.concat(o.scripts || []));
+  const scripts = scriptTags(BASE_SCRIPTS) + (o.scripts && o.scripts.length ? "\n" + scriptTags(o.scripts, o.scriptVersion) : "");
   const winTitle = o.winTitle || o.title || "Club Copy";
   return `<!DOCTYPE html>
 <html lang="en" class="mac">

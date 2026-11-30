@@ -343,7 +343,7 @@
       x: 60, y: 0, vy: 0, v: 210, grounded: true, grind: null, air: 0,
       trick: null, queued: null, combo: null, land: 0, stun: 0, invuln: 0,
       lives: 3, shield: false, magnet: 0, doubler: 0, crouch: 0, bailSpin: 0,
-      board: null, prevY: 0, prevX: 0, clean: 0, armPhase: 0,
+      board: null, prevY: 0, prevX: 0, clean: 0, armPhase: 0, face: 0,
       manual: 0, manualDone: false, lastTrickEnd: -9, fever: 0, feverMeter: 0, zone: 0,
       cleared: [], offRail: false, bal: 0, balV: 0, balT: 0,
     };
@@ -444,13 +444,23 @@
   function showHint() {
     if (!hint) return;
     var t = C.TRICKS[run.world];
-    hint.innerHTML = coarse
-      ? "Tap to jump · swipe in the air for tricks · keep holding as you land to manual · land as the trick finishes for a PERFECT"
-      : "<b>Space</b> jump · air: <b>←</b> " + esc(t.left.name) + " <b>→</b> " + esc(t.right.name) + " <b>↑</b> " + esc(t.up.name) + " <b>↓</b> " + esc(t.down.name) + " · hold <b>↓</b> on landing to manual · <b>← →</b> balance rails and manuals · Special lit: <b>←→</b> fast for " + esc(C.specialFor(run.world, "left", "right").name) + " · <b>R</b> restart";
+    var keys = coarse
+      ? "Tap to jump · hold the tap for height · swipe in the air for a trick · keep holding as you land to manual"
+      : "<b>Space</b> jump · hold for height · air <b>←</b> " + esc(t.left.name) + " <b>→</b> " + esc(t.right.name) + " <b>↑</b>/<b>W</b> " + esc(t.up.name) + " <b>↓</b> " + esc(t.down.name) + " · hold <b>↓</b> to manual · <b>← →</b> balance · Special lit: <b>←→</b> for " + esc(C.specialFor(run.world, "left", "right").name) + " · <b>R</b> restart";
+    var timing = coarse
+      ? "The bar turns cyan when it's time to land. That's a PERFECT. Too early bails."
+      : "The bar turns cyan as the trick ends. Land there for a PERFECT. Earlier bails.";
+    hint.innerHTML = keys;
     hint.hidden = false;
     hint.classList.remove("is-out");
     clearTimeout(showHint.t);
-    showHint.t = setTimeout(function () { hint.classList.add("is-out"); }, 5600);
+    clearTimeout(showHint.t2);
+    showHint.t = setTimeout(function () {
+      if (state !== "play" || !hint) return;
+      hint.classList.remove("is-out");
+      hint.innerHTML = timing;
+    }, 3800);
+    showHint.t2 = setTimeout(function () { if (hint) hint.classList.add("is-out"); }, 8200);
   }
 
   function clockText(t) {
@@ -478,8 +488,8 @@
       run.fevers += 1;
       banner("SPECIAL!", "#ffe14a");
       pop(r.x, r.y + 70, "←→ " + C.specialFor(run.world, "left", "right").name.toUpperCase(), "#ffe14a");
-      flash = 0.35;
-      punch = 0.12;
+      flash = 0.12;
+      punch = 0.07;
       hitstop(0.08);
       buzz([20, 30, 40]);
       chime([523, 659, 784, 1047, 1319, 1568], 0.04, "triangle");
@@ -513,6 +523,29 @@
     if (parts.length > 300) parts.splice(0, parts.length - 300);
   }
 
+  /** Swell: remember the steepest face you climbed, and let that lip throw you. */
+  function crestPop() {
+    var r = rider;
+    if (!run || run.world !== "surf") return;
+    if (downHeld || (coarse && swipe)) return;
+    var sl = course.slope(r.x);
+    if (sl > 0.14) {
+      r.face = Math.max(r.face || 0, Math.min(sl, 1.2));
+      return;
+    }
+    if (r.face > 0.3 && sl < 0.06) {
+      var face = r.face;
+      r.face = 0;
+      r.vy = 380 + face * 220;
+      r.grounded = false;
+      r.air = 0;
+      if (r.manual > 0) { r.manual = 0; r.manualDone = true; }
+      sfx(240, 0.09, "sine", 0.035, 520);
+      return;
+    }
+    if ((r.face || 0) <= 0.3 && sl < 0.1) r.face = 0;
+  }
+
   function jump() {
     if (state !== "play" || !rider || rider.stun > 0) return;
     if (rider.grounded || rider.grind) {
@@ -523,6 +556,7 @@
       rider.cleared = [];
       endManual(false);
       rider.grounded = false;
+      rider.face = 0;
       rider.air = 0;
       rider.land = 0;
       rider.lastTrickEnd = -9;
@@ -719,7 +753,7 @@
       hitstop(0.045);
       punch = Math.max(punch, 0.05);
       buzz(15);
-      feed(1);
+      feed(2);
     }
     return true;
   }
@@ -809,6 +843,7 @@
   function land() {
     var airTime = rider.air;
     rider.grounded = true;
+    rider.face = 0;
     rider.manualDone = false;
     if (!gradeLanding()) return;
     scoreGaps(false);
@@ -819,7 +854,8 @@
       sfx(120, 0.06, "square", 0.03);
       if (airTime > 0.6) sfx(70, 0.2, "sine", 0.12, 40);
       buzz(8);
-      feed(1);
+      /* Flat hops don't fill fever. A lip, a held jump or a kicker does. */
+      if (airTime > 0.85) feed(1);
     }
     if (rider.combo) {
       rider.land = C.LINK_WINDOW;
@@ -955,11 +991,12 @@
     if (r.doubler > 0) r.doubler -= dt;
     if (r.fever > 0) {
       r.fever -= dt;
-      if (r.fever <= 0) { r.fever = 0; pop(r.x, r.y + 56, "FEVER OVER", "#ff9ae8"); }
+      if (r.fever <= 0) { r.fever = 0; pop(r.x, r.y + 56, "SPECIAL OVER", "#ff9ae8"); }
       else if (!reduce && Math.random() < 0.8) parts.push({ x: r.x - 6, y: r.y + 6 + Math.random() * 16, vx: -80 - Math.random() * 60, vy: 10, life: 0.35, max: 0.4, color: STRIPES[Math.floor(Math.random() * 6)] });
     }
 
-    var target = C.speedFor(run.meters) * (r.fever > 0 ? 1.15 : 1);
+    var slNow = course.slope(r.x);
+    var target = C.speedFor(run.meters) * C.cruiseMul(run.world, slNow, run.meters) * (r.fever > 0 ? 1.15 : 1);
     if (r.stun > 0) {
       r.stun -= dt;
       r.bailSpin += dt * 9;
@@ -999,6 +1036,7 @@
       var g = course.ground(r.x);
       if (g < ball - 0.6 && r.stun <= 0) {
         r.grounded = false;
+        r.face = 0;
         r.y = ball;
         r.vy -= G * dt;
         r.air = 0;
@@ -1026,6 +1064,7 @@
         r.land -= dt;
         if (r.land <= 0) bankCombo();
       }
+      if (r.grounded && r.stun <= 0) crestPop();
     } else {
       r.x = nx;
       var grav = jumpHeld && r.vy > 0 && r.stun <= 0 ? G * 0.52 : G;
@@ -2325,8 +2364,8 @@
       g.fillRect(Math.round(x), y, Math.round(len), fever ? 2 : 1);
     }
     if (fever) {
-      var band = Math.max(2, Math.round(view.h * 0.012));
-      for (var s = 0; s < 6; s++) {
+      var band = Math.max(1, Math.round(view.h * 0.007));
+      for (var s = 0; s < 3; s++) {
         g.fillStyle = STRIPES[(s + Math.floor(clock * 12)) % 6];
         g.globalAlpha = rider.fever < 1.5 && Math.floor(clock * 8) % 2 ? 0.3 : 0.8;
         g.fillRect(0, s * band, view.w, band);
@@ -2444,6 +2483,12 @@
       var my = heat ? 61 * S : 45 * S;
       if (rider.manual > 0) meter(W / 2, my, 70 * S, 1 - rider.manual / C.MANUAL_MAX, rider.manual > C.MANUAL_MAX * 0.7 ? "#ff5252" : "#3dfff2", "MANUAL");
       else if (rider.land > 0) meter(W / 2, my, 70 * S, rider.land / C.LINK_WINDOW, "#7CFF6B", coarse ? "HOLD OR JUMP" : "↓ MANUAL · JUMP");
+    }
+    if (state === "play" && rider && rider.trick) {
+      var tp = Math.min(1, rider.trick.p);
+      var tc = tp >= C.LAND.perfect ? "#3dfff2" : tp >= C.LAND.clean ? "#ffe14a" : "#ff5252";
+      var ty = rider.combo && rider.combo.n ? (heat ? 74 * S : 58 * S) : 40 * S;
+      meter(W / 2, ty, 86 * S, tp, tc, tp >= C.LAND.perfect ? "LAND" : "");
     }
     if (state === "play" && rider && !coarse && (rider.grind || rider.manual > 0) && rider.stun <= 0) balanceMeter();
     if (state === "play" && rider) {
@@ -2569,7 +2614,7 @@
   function paintHud(force) {
     var vals = {
       score: run ? fmt(Math.floor(run.score)) : "0",
-      mult: "×" + (state === "menu" && save ? C.rankOf(save) : mult()),
+      mult: "×" + ((state === "menu" || state === "results") && save ? C.rankOf(save) : mult()),
       flop: fmt((save ? save.floppies : 0) + (state === "play" && run ? run.floppies : 0)),
       dist: run ? fmt(Math.floor(run.meters)) : "0",
       lives: rider ? rider.lives : 3,
@@ -2832,7 +2877,7 @@
       '<p class="brd-world-blurb">' + esc(C.WORLDS[board].blurb) + "</p>" +
       '<div class="brd-session"><div class="brd-session-head"><div><b>2-Minute Session · ' + esc(C.WORLDS[board].name) + "</b><span>Same course every time. No lives, just the clock. " + sdone + "/" + C.SESSION_GOALS.length + " goals · best " + fmt(ss.best) + "</span></div>" +
       '<button type="button" class="brd-btn" data-act="session">Start session</button></div><ul class="brd-sgoals">' + sgoals + "</ul></div>" +
-      '<div class="brd-daily"><div>' + worldIcon(dc.world) + "</div><div><b>Daily Course · " + C.WORLDS[dc.world].name + "</b><span>Same course for every rider, raw score, race the ghost above you. Target " + fmt(dc.target) + " · your best " + fmt(s.daily.courseBest) + "</span></div>" +
+      '<div class="brd-daily"><div>' + worldIcon(dc.world) + "</div><div><b>Daily Course · " + C.WORLDS[dc.world].name + "</b><span>Same course for every rider. Raw score, no rank multiplier. Target " + fmt(dc.target) + " · your best " + fmt(s.daily.courseBest) + "</span></div>" +
       '<button type="button" class="brd-btn" data-act="daily">Ride daily</button></div>' +
       '<div class="brd-actions"><span class="brd-small brd-keys">Enter to ride</span><button type="button" class="brd-btn brd-btn-default" data-act="ride">Ride ' + C.WORLDS[board].name + "</button></div>";
   }
@@ -2944,7 +2989,7 @@
     }).join("");
     showDialog("Welcome to Boardroom",
       '<form class="brd-welcome" data-form="welcome">' +
-      '<p>Skate the street, ride the peak, surf the swell. Land tricks, finish challenges, level up, and dare your buddies to beat you.</p>' +
+      '<p>Skate the street, ride the peak, surf the swell. Jump the cones, stay under the birds, and land the trick as the bar turns cyan.</p>' +
       '<fieldset class="brd-picks"><legend>Pick your rider</legend>' + riders + "</fieldset>" +
       '<label for="brdHandle">Handle</label><input id="brdHandle" name="handle" required minlength="3" maxlength="15" pattern="[A-Za-z0-9_]{3,15}" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="3–15 letters, numbers or _" data-autofocus/>' +
       '<label for="brdNewName">Display name <span class="brd-small">(optional)</span></label><input id="brdNewName" name="name" maxlength="20" placeholder="What your buddies see"/>' +
@@ -2991,9 +3036,11 @@
     var session = lastRun.kind === "session";
     var gap = lastRun.bestBefore > 0 && !r.newBest && !r.sessionBest && lastRun.score < lastRun.bestBefore ? lastRun.bestBefore - lastRun.score : 0;
     var close = gap > 0 && gap <= lastRun.bestBefore * 0.2;
+    var wiped = !session && !!(rider && rider.lives <= 0);
     var best = r.newBest || r.sessionBest || (session && !lastRun.bestBefore && lastRun.score > 0);
-    var title = r.dare ? (r.dare.won ? "You beat @" + r.dare.from + "!" : "@" + r.dare.from + " still wins.") : session ? (r.goals.length ? "Goals complete!" : "Session over") : r.newBest ? "New best!" : close ? "So close." : lastRun.kind === "daily" ? "Daily Course" : "Wipeout.";
+    var title = r.dare ? (r.dare.won ? "You beat @" + r.dare.from + "!" : "@" + r.dare.from + " still wins.") : session ? (r.goals.length ? "Goals complete!" : "Session over") : r.newBest ? "New best!" : close ? "So close." : wiped ? "Wipeout." : lastRun.kind === "daily" ? "Daily Course" : "Run over.";
     var stamp = r.dare && r.dare.won ? "WINNER" : best ? "NEW BEST" : r.goals.length ? "GOAL!" : "";
+    var happy = session ? !!(best || r.goals.length || (r.dare && r.dare.won)) : !wiped || !!(r.newBest || (r.dare && r.dare.won));
     var lines = [];
     r.goals.forEach(function (g) { lines.push('<li class="brd-lvl"><b>Goal</b> ' + esc(g.text) + " <em>+Disk</em></li>"); });
     if (session) lines.push("<li><b>Goals</b> " + r.sessionDone + "/" + C.SESSION_GOALS.length + " done in " + esc(C.WORLDS[lastRun.world].name) + (r.sessionDone === C.SESSION_GOALS.length ? " · all clear!" : "") + "</li>");
@@ -3038,7 +3085,7 @@
       (run.specials ? " · " + run.specials + " special" + (run.specials > 1 ? "s" : "") : "") + (run.gaps ? " · " + run.gaps + " gaps" : "") +
       (run.perfects ? " · " + run.perfects + " perfect" : "") + (run.combo > 1 ? " · best combo ×" + run.combo : "") + " · +" + r.xp + " XP";
     showDialog(title,
-      '<div class="brd-alert">' + (r.dare && r.dare.won || best || r.goals.length ? ICON_HAPPY : ICON_BOMB) + '<div><p class="brd-big"><span id="brdResScore">' + (animate ? "0" : fmt(lastRun.score)) + "</span>" +
+      '<div class="brd-alert">' + (happy ? ICON_HAPPY : ICON_BOMB) + '<div><p class="brd-big"><span id="brdResScore">' + (animate ? "0" : fmt(lastRun.score)) + "</span>" +
       (stamp ? ' <span class="brd-new brd-stamp' + (animate ? "" : " is-in") + '" id="brdResStamp">' + stamp + "</span>" : "") + "</p>" +
       '<p class="brd-small">' + stats + "</p>" +
       '<p><b id="brdResLvl">Level ' + lp.level + "</b></p>" +
@@ -3609,6 +3656,12 @@
       return;
     }
     if (state === "play") {
+      var inAir = rider && !rider.grounded && !rider.grind && rider.stun <= 0;
+      if (e.code === "KeyW" && inAir) {
+        e.preventDefault();
+        if (!e.repeat) trick("up");
+        return;
+      }
       if (e.code === "Space" || e.code === "KeyW" || e.code === "KeyZ") {
         e.preventDefault();
         if (!e.repeat) { jumpHeld = true; jump(); }

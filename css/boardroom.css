@@ -67,17 +67,22 @@ html.mac body.boardroom #main {
 .brd-hud-mult.is-hot { background: #111; color: #ffe14a; }
 .brd-hud-flop { display: inline-flex; align-items: center; gap: 4px; }
 .brd-hud-flop svg { width: 15px; height: 15px; }
-.brd-lives { display: inline-flex; gap: 3px; }
+.brd-lives { display: inline-flex; gap: 4px; align-items: center; }
 .brd-lives i {
   display: block;
-  width: 16px;
-  height: 6px;
+  width: 20px;
+  height: 8px;
   border: 1px solid #000;
-  border-radius: 3px;
-  background: #bbb;
-  opacity: .35;
+  border-radius: 2px 5px 2px 5px;
+  background: #c4c4c4;
+  box-shadow: inset 0 -2px 0 #8a8a8a;
+  opacity: .4;
 }
-.brd-lives i.is-on { background: linear-gradient(90deg, #ff2bd6, #3dfff2); opacity: 1; }
+.brd-lives i.is-on {
+  background: linear-gradient(90deg, #ff2bd6, #ffe14a 46%, #3dfff2);
+  box-shadow: inset 0 -2px 0 #111;
+  opacity: 1;
+}
 .brd-hud-goal { color: var(--hot); font-variant-numeric: tabular-nums; }
 .brd-hud-goal.is-low { color: #e03a3e; }
 .brd.is-session .brd-lives { display: none; }
@@ -630,7 +635,7 @@ html.mac body.boardroom #main {
 @media (max-width: 560px) {
   .brd-hud { gap: 9px; padding-left: 8px; font-size: 12px; }
   .brd-hud-lab, .brd-hud-dist, .brd-hud-goal { display: none; }
-  .brd-dlg--menu, .brd-dlg--results { width: calc(100% - 8px); height: calc(100% - 8px); max-height: calc(100% - 8px); }
+  .brd-dlg--menu, .brd-dlg--results { width: calc(100% - 12px); height: auto; max-height: calc(100% - 12px); }
   .brd-tabs { gap: 1px; }
   .brd-tab { flex: 1 1 auto; min-width: 0; padding: 4px 4px 3px; font-size: 11.5px; }
   .brd-tab .brd-badge { position: absolute; top: -6px; right: -3px; }

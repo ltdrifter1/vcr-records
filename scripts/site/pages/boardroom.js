@@ -38,12 +38,13 @@ function boardroom() {
   return L.page({
     title: "Boardroom",
     winTitle: "Boardroom",
-    description: "Boardroom. Skate the street, ride the peak, surf the swell. Level up, beat the daily, dare your buddies. A Club Copy desk accessory.",
+    description: "Boardroom. Skate the street, ride the peak, surf the swell. Time the landing. A Club Copy desk accessory.",
     path: "/boardroom",
     bodyClass: "boardroom",
     main,
-    styles: ["/css/boardroom.css?v=2"],
+    styles: ["/css/boardroom.css?v=3"],
     scripts: ["boardroom-core.js", "boardroom.js"],
+    scriptVersion: "brd3",
   });
 }
 
