@@ -45,7 +45,7 @@ function boardroom() {
     main,
     styles: ["/css/boardroom.css?v=8"],
     scripts: ["boardroom-core.js", "boardroom-3d.js", "boardroom.js"],
-    scriptVersion: "brd8",
+    scriptVersion: "brd9",
   });
 }
 
