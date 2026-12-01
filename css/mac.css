@@ -761,7 +761,7 @@ html.mac #win .zine-plate-num {
   line-height: .9;
 }
 html.mac #win .artist-line-name { font-size: 16px; }
-html.mac #win .footer-wordmark { font-size: 18px; line-height: 1.1; }
+html.mac #win .footer-wordmark { font-size: 0; line-height: 0; }
 html.mac #win .sec-kicker,
 html.mac #win .mono,
 html.mac #win .mono *,
@@ -1436,30 +1436,26 @@ html.mac #win .footer-row--mark {
 html.mac #win .footer-wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 11px;
+  gap: 0;
+  padding: 5px 10px;
   background: linear-gradient(#f4f4f4, #d8d8d8);
   border: 1px solid #000;
   box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 2px 2px 0 rgba(0, 0, 0, .16);
-  font-size: 18px;
-  line-height: 1.1;
+  font-size: 0;
+  line-height: 0;
   color: #000;
-  transition: background .12s ease, color .12s ease;
+  transition: background .12s ease, box-shadow .12s ease;
 }
-html.mac #win .footer-wordmark::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border: 1px solid #000;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #d9e6f6, #2f5f9e 70%);
-  box-shadow: 0 0 6px rgba(47, 95, 158, .55);
+html.mac #win .footer-wordmark img {
+  display: block;
+  height: 22px;
+  width: auto;
 }
 html.mac #win .footer-wordmark:hover {
   text-decoration: none;
   background: #000;
-  color: #fff;
 }
+html.mac #win .footer-wordmark:hover img { filter: invert(1); }
 html.mac #win .footer-row--mark .footer-fact {
   display: flex;
   flex-wrap: wrap;
