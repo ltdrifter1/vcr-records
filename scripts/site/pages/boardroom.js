@@ -24,7 +24,8 @@ function boardroom() {
     </span>
   </div>
   <div class="brd-screen" id="brdScreen">
-    <canvas id="brdCanvas" width="960" height="540">Boardroom. Skate, snow and surf.</canvas>
+    <canvas id="brdWorld" width="960" height="540" aria-hidden="true"></canvas>
+    <canvas id="brdCanvas" width="960" height="540">Boardroom. Skate, snow and surf. Third-person 3D.</canvas>
     <div class="brd-scan" aria-hidden="true"></div>
     <div class="brd-toasts" id="brdToasts" aria-live="polite"></div>
     <p class="brd-hint" id="brdHint" hidden></p>
@@ -38,13 +39,13 @@ function boardroom() {
   return L.page({
     title: "Boardroom",
     winTitle: "Boardroom",
-    description: "Boardroom. Skate the street, ride the peak, surf the swell. Time the landing. A Club Copy desk accessory.",
+    description: "Boardroom. Skate the street, ride the peak, surf the swell in third person. Time the landing. A Club Copy desk accessory.",
     path: "/boardroom",
     bodyClass: "boardroom",
     main,
-    styles: ["/css/boardroom.css?v=4"],
-    scripts: ["boardroom-core.js", "boardroom.js"],
-    scriptVersion: "brd4",
+    styles: ["/css/boardroom.css?v=6"],
+    scripts: ["boardroom-core.js", "boardroom-3d.js", "boardroom.js"],
+    scriptVersion: "brd6",
   });
 }
 
