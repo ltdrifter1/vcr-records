@@ -47,6 +47,14 @@
   var ctx = canvas.getContext("2d");
   var screenEl = document.getElementById("brdScreen");
   var rootEl = document.getElementById("brd") || screenEl;
+  var worldCanvas = document.getElementById("brdWorld");
+  var world3d = null;
+  if (window.Boardroom3D && worldCanvas) {
+    try { world3d = window.Boardroom3D.create(worldCanvas); } catch (e) { world3d = null; }
+  }
+  function use3d() {
+    return !!(world3d && world3d.active && world3d.active());
+  }
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
@@ -341,7 +349,7 @@
 
   function newRider() {
     return {
-      x: 60, y: 0, vy: 0, v: 210, grounded: true, grind: null, air: 0,
+      x: 60, y: 0, vy: 0, v: 210, lat: 0, latV: 0, grounded: true, grind: null, air: 0,
       trick: null, queued: null, combo: null, land: 0, stun: 0, invuln: 0,
       lives: 3, shield: false, magnet: 0, doubler: 0, crouch: 0, bailSpin: 0,
       board: null, prevY: 0, prevX: 0, clean: 0, armPhase: 0, face: 0,
@@ -366,6 +374,8 @@
     rootEl.classList.toggle("is-session", kind === "session");
     rider.y = course.ground(rider.x);
     snapCam();
+    if (world3d && world3d.setWorld) world3d.setWorld(world);
+    if (screenEl) screenEl.classList.add("is-3d");
     parts = [];
     pops = [];
     flash = 0;
@@ -457,13 +467,13 @@
     if (!hint || !coach) return;
     var lines = coarse
       ? [
-        "The board rolls on its own. <b>Tap</b> to jump. Hold for height.",
-        "In the air, <b>swipe</b> left or right for a trick.",
+        "You're behind the board. <b>Tap</b> to jump. Hold for height.",
+        "In the air, <b>swipe</b> for a trick. On the ground, swipe to lean.",
         "The bar turns cyan when it's time to land. That's a perfect.",
       ]
       : [
-        "The board rolls on its own. <b>Space</b> to jump. Hold for height.",
-        "In the air, press <b>Left</b> or <b>Right</b> for a trick.",
+        "You're behind the board. <b>Space</b> jumps. Hold for height.",
+        "Air: <b>←→</b> trick. Ground: <b>←→</b> lean across the lane.",
         "The bar turns cyan when it's time to land. That's a perfect.",
       ];
     hint.classList.add("is-coach");
@@ -503,8 +513,8 @@
     hint.classList.remove("is-coach", "is-out");
     hint.hidden = false;
     hint.innerHTML = coarse
-      ? "Tap to jump. Swipe in the air for a trick. The bar turns cyan when it's time to land."
-      : "<b>Space</b> jumps. <b>Left</b> and <b>Right</b> trick in the air. The bar turns cyan when it's time to land.";
+      ? "Third person. Tap to jump. Swipe to lean or trick. Land on cyan."
+      : "Third person. <b>Space</b> jumps. <b>←→</b> lean on the ground, trick in the air. Land on cyan.";
     clearTimeout(showHint.t);
     clearTimeout(showHint.t2);
     showHint.t = setTimeout(function () { if (hint && !coach) hint.classList.add("is-out"); }, 5200);
@@ -616,11 +626,18 @@
     }
   }
 
+  function steer(dir) {
+    if (!rider || rider.stun > 0) return;
+    if (dir === "left") rider.latV = Math.max(rider.latV - 7, -9);
+    if (dir === "right") rider.latV = Math.min(rider.latV + 7, 9);
+  }
+
   function trick(dir) {
     if (state !== "play" || !rider || rider.stun > 0) return;
     if (rider.grounded || rider.grind) {
       if (dir === "up") jump();
       else if ((dir === "left" || dir === "right") && (rider.grind || rider.manual > 0)) nudge(dir === "left" ? -1 : 1);
+      else if ((dir === "left" || dir === "right") && rider.grounded) steer(dir);
       return;
     }
     var tr = rider.trick;
@@ -1091,6 +1108,16 @@
     emitTrail(r);
     r.prevX = r.x;
     r.prevY = r.y;
+    /* Third-person lane sway: A/D or ←→ lean across the road. */
+    if (r.stun <= 0) {
+      var holdL = keys.ArrowLeft || keys.KeyA;
+      var holdR = keys.ArrowRight || keys.KeyD;
+      if (holdL && !holdR && (r.grounded || r.grind || !r.trick)) r.latV = Math.max(r.latV - 22 * dt, -9);
+      if (holdR && !holdL && (r.grounded || r.grind || !r.trick)) r.latV = Math.min(r.latV + 22 * dt, 9);
+      r.latV *= 1 - Math.min(1, dt * 3.2);
+      r.lat += r.latV * dt;
+      r.lat = Math.max(-2.6, Math.min(2.6, r.lat));
+    }
     if (r.invuln > 0) r.invuln -= dt;
     if (r.magnet > 0) r.magnet -= dt;
     if (r.doubler > 0) r.doubler -= dt;
@@ -2571,8 +2598,10 @@
     for (i = 0; i < pops.length; i++) {
       var q = pops[i];
       ctx.globalAlpha = Math.max(0, Math.min(1, (q.life / q.max) * 1.8));
-      if (q.world) hiText(q.text, (sx(q.x) - zoom.x) * zoom.z * S, (sy(q.y) - zoom.y) * zoom.z * S, Math.round((q.big ? 15 : 10) * S), q.color);
-      else hiText(q.text, W / 2, canvas.height * 0.4, Math.round(Math.min(22, 300 / Math.max(8, q.text.length)) * S), q.color);
+      if (q.world) {
+        var sp = screenOf(q.x, q.y);
+        hiText(q.text, (sp.x - zoom.x) * zoom.z * S, (sp.y - zoom.y) * zoom.z * S, Math.round((q.big ? 15 : 10) * S), q.color);
+      } else hiText(q.text, W / 2, canvas.height * 0.4, Math.round(Math.min(22, 300 / Math.max(8, q.text.length)) * S), q.color);
     }
     ctx.globalAlpha = 1;
     if (state === "play" && rider && rider.combo && rider.combo.n) {
@@ -2650,11 +2679,20 @@
     }
   }
 
+  function screenOf(wx, wy) {
+    if (use3d()) {
+      var dx = (wx - rider.x) * 0.12;
+      return { x: view.w * 0.5 + dx, y: view.h * 0.58 - (wy - rider.y) * 0.08 };
+    }
+    return { x: sx(wx), y: sy(wy) };
+  }
+
   /** THPS-style balance bar over the rider: keep the needle in the middle with ← →. */
   function balanceMeter() {
     var S = view.s;
-    var cx = (sx(rider.x) - zoom.x) * zoom.z * S;
-    var cy = (sy(rider.y) - zoom.y) * zoom.z * S - 46 * S;
+    var sp = screenOf(rider.x, rider.y);
+    var cx = (sp.x - zoom.x) * zoom.z * S;
+    var cy = (sp.y - zoom.y) * zoom.z * S - 46 * S;
     var w = 44 * S;
     var h = Math.max(3, Math.round(3 * S));
     var b = Math.max(-1, Math.min(1, rider.bal));
@@ -2684,8 +2722,42 @@
     if (label) hiText(label, cx, y + h + 8 * S, Math.round(6 * S), "#fff");
   }
 
+  function riderLook() {
+    var id = save ? save.rider : "dex";
+    return LOOKS[id] || LOOKS.dex;
+  }
+
   function draw(dt) {
     resize();
+    var live3d = use3d() && course && rider && state !== "menu";
+    if (screenEl) screenEl.classList.toggle("is-3d", !!live3d);
+
+    if (live3d) {
+      followCam(0); /* keep 2D cam/overlay math coherent for meters */
+      world3d.sync({
+        course: course,
+        rider: rider,
+        world: run.world,
+        look: riderLook(),
+        shake: reduce ? 0 : shake,
+        punch: reduce ? 0 : punch,
+      });
+      world3d.render();
+      /* Clear the 2D buffer; overlays paint on the transparent top canvas. */
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, view.w, view.h);
+      if (flash > 0) {
+        g.fillStyle = "rgba(255,255,255," + flash * 0.55 + ")";
+        g.fillRect(0, 0, view.w, view.h);
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
+      zoom = { z: 1, x: 0, y: 0 };
+      drawOverlay();
+      return;
+    }
+
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (state === "menu" || !course || !rider) drawMenuScene(dt);
     else {
@@ -2964,33 +3036,35 @@
       var W = C.WORLDS[w];
       var open = unlocked.indexOf(w) >= 0;
       return '<button type="button" class="brd-world' + (board === w ? " is-on" : "") + (open ? "" : " is-locked") + '" data-world="' + w + '"' + (open ? "" : ' aria-disabled="true"') + ">" +
-        worldIcon(w) + "<b>" + W.name + "</b><span>" + (open ? W.sport + " · best " + fmt(s.best[w]) : "Level " + W.unlock) + "</span></button>";
+        worldIcon(w) + "<b>" + W.name + "</b><span>" + (open ? "best " + fmt(s.best[w]) : "Lv " + W.unlock) + "</span></button>";
     }).join("");
     var dc = daily.course;
-    var extras = [];
-    if (s.macs) extras.push("Happy Mac ×" + s.macs);
-    if (s.freezes) extras.push("Streak Freeze ×" + s.freezes);
     var disks = s.disks
-      ? '<div class="brd-diskbar">' + ICON_DISK + "<div><b>" + s.disks + " Mystery Disk" + (s.disks > 1 ? "s" : "") + "</b><span>Floppies, tokens, rare decks and trails. Epic or better within " + C.diskPityLeft(s) + ".</span></div>" +
+      ? '<div class="brd-diskbar">' + ICON_DISK + "<div><b>" + s.disks + " Mystery Disk" + (s.disks > 1 ? "s" : "") + "</b><span>Open for floppies and rares · pity " + C.diskPityLeft(s) + "</span></div>" +
         '<button type="button" class="brd-btn brd-btn-gold" data-act="open-disk" data-from="menu">Open</button></div>'
       : "";
     var ss = s.session[board];
     var sdone = ss.goals.filter(Boolean).length;
-    var sgoals = C.sessionGoals(board).map(function (g) {
-      return '<li class="' + (ss.goals[g.i] ? "is-done" : "") + '"><i class="brd-check" aria-hidden="true"></i><span>' + esc(g.text) + "</span></li>";
-    }).join("");
+    var dailyDone = s.daily.done.filter(Boolean).length;
+    var hook = dailyDone < 3
+      ? '<p class="brd-hook">Daily challenges <b>' + dailyDone + "/3</b> · streak day <b>" + s.streak.count + "</b></p>"
+      : '<p class="brd-hook is-hot">Daily sweep ready · streak day <b>' + s.streak.count + "</b></p>";
     return '<div class="brd-me">' +
       '<canvas class="brd-me-pic" data-rider="' + s.rider + '" data-deck="' + s.deck + '" width="80" height="80" aria-hidden="true"></canvas>' +
       '<div class="brd-me-copy"><p class="brd-me-name">' + esc(s.name) + ' <span>@' + esc(s.handle) + "</span></p>" +
-      '<p class="brd-me-stats"><b>Level ' + s.level + "</b> · Rank ×" + C.rankOf(s) + " · " + fmt(s.floppies) + " floppies · " + s.streak.count + "-day streak" + (extras.length ? " · " + extras.join(" · ") : "") + "</p>" + xpBar(s) + "</div></div>" +
-      disks +
+      '<p class="brd-me-stats"><b>Lv ' + s.level + "</b> · ×" + C.rankOf(s) + " · " + fmt(s.floppies) + " floppies</p>" + xpBar(s) + "</div></div>" +
+      hook +
+      '<div class="brd-playhero">' +
+      '<button type="button" class="brd-btn brd-btn-default brd-btn-hero" data-act="ride">Ride ' + C.WORLDS[board].name + "</button>" +
+      '<p class="brd-small brd-keys">Third person · Space jump · ←→ lean / trick · Enter rides</p>' +
+      "</div>" +
       '<div class="brd-worlds">' + worlds + "</div>" +
       '<p class="brd-world-blurb">' + esc(C.WORLDS[board].blurb) + "</p>" +
-      '<div class="brd-session"><div class="brd-session-head"><div><b>2-Minute Session · ' + esc(C.WORLDS[board].name) + "</b><span>Same course every time. No lives, just the clock. " + sdone + "/" + C.SESSION_GOALS.length + " goals · best " + fmt(ss.best) + "</span></div>" +
-      '<button type="button" class="brd-btn" data-act="session">Start session</button></div><ul class="brd-sgoals">' + sgoals + "</ul></div>" +
-      '<div class="brd-daily"><div>' + worldIcon(dc.world) + "</div><div><b>Daily Course · " + C.WORLDS[dc.world].name + "</b><span>Same course for every rider. Raw score, no rank multiplier. Target " + fmt(dc.target) + " · your best " + fmt(s.daily.courseBest) + "</span></div>" +
-      '<button type="button" class="brd-btn" data-act="daily">Ride daily</button></div>' +
-      '<div class="brd-actions"><span class="brd-small brd-keys">Space jump · Left Right trick · Enter to ride</span><button type="button" class="brd-btn brd-btn-default" data-act="ride">Ride ' + C.WORLDS[board].name + "</button></div>";
+      disks +
+      '<div class="brd-modes">' +
+      '<button type="button" class="brd-mode" data-act="daily"><b>Daily Course</b><span>' + C.WORLDS[dc.world].name + " · target " + fmt(dc.target) + "</span><em>Ride</em></button>" +
+      '<button type="button" class="brd-mode" data-act="session"><b>2-min Session</b><span>' + sdone + "/" + C.SESSION_GOALS.length + " goals · best " + fmt(ss.best) + "</span><em>Start</em></button>" +
+      "</div>";
   }
 
   function goalsPanel() {
@@ -3014,12 +3088,14 @@
       return '<li class="' + cls + '"><b>Day ' + (i + 1) + "</b><span>" + amt + "</span></li>";
     }).join("");
     var left = 24 - new Date().getUTCHours();
-    return '<h2 class="brd-h">Daily challenges <span class="brd-small">new set in ' + left + "h</span></h2>" +
+    var dailyDone = s.daily.done.filter(Boolean).length;
+    return '<p class="brd-hook' + (dailyDone >= 3 ? " is-hot" : "") + '">Today <b>' + dailyDone + "/3</b> dailies · Rank <b>×" + C.rankOf(s) + "</b> · " + toRank + " missions to next rank</p>" +
+      '<div class="brd-actions" style="padding-top:0;margin-bottom:8px"><button type="button" class="brd-btn brd-btn-default" data-act="ride">Ride for progress</button></div>' +
+      '<h2 class="brd-h">Daily challenges <span class="brd-small">new set in ' + left + "h</span></h2>" +
       '<ul class="brd-goals">' + dl + "</ul>" +
-      '<p class="brd-small">Finish all three for a Daily Sweep: +' + C.DAILY_SWEEP.floppies + " floppies" + (s.daily.sweep ? " ✓" : "") + ".</p>" +
-      '<h2 class="brd-h">Missions <span class="brd-small">Rank ×' + C.rankOf(s) + " · " + toRank + " more to rank up</span></h2>" +
+      '<p class="brd-small">Sweep bonus: +' + C.DAILY_SWEEP.floppies + " floppies" + (s.daily.sweep ? " ✓" : "") + ".</p>" +
+      '<h2 class="brd-h">Missions</h2>' +
       '<ul class="brd-goals brd-goals--missions">' + missions + "</ul>" +
-      '<p class="brd-small">Your rank multiplies every point you score on free rides. The Daily Course and dares are scored raw.</p>' +
       '<h2 class="brd-h">Login streak</h2><ol class="brd-streak">' + streak + "</ol>";
   }
 
@@ -3100,12 +3176,12 @@
     }).join("");
     showDialog("Welcome to Boardroom",
       '<form class="brd-welcome" data-form="welcome">' +
-      '<p class="brd-how">The board rolls on its own. <b>Space</b> or tap to jump. <b>Left</b> and <b>Right</b>, or a swipe, for a trick. The bar turns cyan when it\'s time to land.</p>' +
+      '<p class="brd-how">Third-person ride. The board rolls on its own. <b>Space</b> jumps. <b>←→</b> lean on the ground, trick in the air. Land when the bar turns cyan.</p>' +
       '<fieldset class="brd-picks"><legend>Pick your rider</legend>' + riders + "</fieldset>" +
       '<label for="brdHandle">Handle</label><input id="brdHandle" name="handle" required minlength="3" maxlength="15" pattern="[A-Za-z0-9_]{3,15}" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="3–15 letters, numbers or _" data-autofocus/>' +
       '<label for="brdNewName">Display name <span class="brd-small">(optional)</span></label><input id="brdNewName" name="name" maxlength="20" placeholder="What your buddies see"/>' +
       '<p class="brd-err" id="brdErr" role="alert">' + esc(err || "") + "</p>" +
-      '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="restore">I have a save key</button><button type="submit" class="brd-btn brd-btn-default">Create profile</button></div>' +
+      '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="restore">I have a save key</button><button type="submit" class="brd-btn brd-btn-default">Drop in</button></div>' +
       "</form>", "brd-dlg--menu");
   }
 
