@@ -43,9 +43,9 @@ function boardroom() {
     path: "/boardroom",
     bodyClass: "boardroom",
     main,
-    styles: ["/css/boardroom.css?v=6"],
+    styles: ["/css/boardroom.css?v=7"],
     scripts: ["boardroom-core.js", "boardroom-3d.js", "boardroom.js"],
-    scriptVersion: "brd6",
+    scriptVersion: "brd7",
   });
 }
 
