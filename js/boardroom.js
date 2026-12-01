@@ -934,11 +934,12 @@
   }
 
   function collect(x, y, kind) {
-    if (kind === "floppy") {
-      run.floppies += 1;
+    if (kind === "sticker") {
+      run.stickers += 1;
       run.score += 10 * mult();
       flopChain = runTime - flopAt < 0.45 ? flopChain + 1 : 0;
       flopAt = runTime;
+      if (flopChain >= 2 && flopChain % 3 === 2) pop(x, y + 22, "STICKER CHAIN ×" + (flopChain + 1), "#ff2bd6", true);
       burst(x, y, ["#3dfff2", "#fff"], 4, 80);
       sfx(1047 * Math.pow(2, Math.min(flopChain, 12) / 12), 0.05, "square", 0.025);
       return;
@@ -1334,7 +1335,7 @@
   }
 
   var PILL_LABELS = {
-    floppies: "Floppies", tricks: "Tricks", meters: "Distance", grind: "Grind", score: "Score", combo: "Combo",
+    stickers: "Stickers", tricks: "Tricks", meters: "Distance", grind: "Grind", score: "Score", combo: "Combo",
     bonks: "Bonks", air: "Air", clean: "Clean", flips: "Flips", course: "Score", letters: "Letters", gaps: "Gaps", tape: "Tape",
   };
   function pillText(g) {
@@ -1421,8 +1422,8 @@
     var cx = r.x;
     var cy = r.y + 13;
     var i;
-    for (i = 0; i < course.floppies.length; i++) {
-      var f = course.floppies[i];
+    for (i = 0; i < course.stickers.length; i++) {
+      var f = course.stickers[i];
       if (f.got) continue;
       if (f.x > cx + 140) break;
       var fy = f.ay != null ? f.ay : course.ground(f.x) + f.dy;
@@ -1436,7 +1437,7 @@
       }
       if (dx * dx + dy * dy < 15 * 15) {
         f.got = true;
-        collect(f.x, fy, "floppy");
+        collect(f.x, fy, "sticker");
       }
     }
     for (i = 0; i < course.powers.length; i++) {
@@ -1500,7 +1501,7 @@
     if (mode.kind === "dare" && mode.dare && save) {
       var won = run.score > mode.dare.score;
       var dr = C.awardDare(save, won);
-      lastReport.floppies += dr.floppies;
+      lastReport.stickers += dr.stickers;
       lastReport.xp += dr.xp;
       lastReport.levelUps = lastReport.levelUps.concat(dr.levelUps);
       dareResult = { won: won, target: mode.dare.score, from: mode.dare.from };
@@ -1520,7 +1521,7 @@
     if (lastReport.levelUps.length) chime([392, 523, 659, 784, 1047], 0.09);
     if (quick) {
       if (lastReport.newBest || lastReport.sessionBest) toast("New best", fmt(run.score));
-      lastReport.levelUps.forEach(function (lu) { toast("Level " + lu.level, "+" + lu.floppies + " floppies"); });
+      lastReport.levelUps.forEach(function (lu) { toast("Level " + lu.level, "+" + lu.stickers + " stickers"); });
       lastReport.missions.forEach(function (m) { toast("Mission complete", m.text); });
       lastReport.goals.forEach(function (g) { toast("Goal complete", g.text); });
       if (lastReport.disks) toast("Mystery Disk ×" + lastReport.disks, "Open it from the Ride tab.");
@@ -1978,22 +1979,21 @@
     g.restore();
   }
 
-  function drawFloppy(x, y, t) {
+  var STICKER_INKS = ["#ff2bd6", "#3dfff2", "#ffe14a", "#7CFF6B"];
+  function drawSticker(x, y, t, ink) {
     var sc = reduce ? 1 : Math.abs(Math.cos(t));
-    var w = Math.max(1, Math.round(8 * sc));
+    var w = Math.max(2, Math.round(10 * sc));
     var X = Math.round(x - w / 2);
-    var Y = Math.round(y - 4);
+    var Y = Math.round(y - 5);
     g.fillStyle = "#111";
-    g.fillRect(X - 1, Y - 1, w + 2, 10);
-    g.fillStyle = "#1c2a5a";
-    g.fillRect(X, Y, w, 8);
-    if (w > 3) {
-      g.fillStyle = "#c9ccd2";
-      g.fillRect(X + Math.round(w * 0.25), Y, Math.round(w * 0.5), 3);
-      g.fillStyle = "#f3f1ea";
-      g.fillRect(X + 1, Y + 4, w - 2, 4);
-      g.fillStyle = "#ff2bd6";
-      g.fillRect(X + 1, Y + 4, w - 2, 1);
+    g.fillRect(X - 1, Y - 1, w + 2, 12);
+    g.fillStyle = "#fff";
+    g.fillRect(X, Y, w, 10);
+    g.fillStyle = ink || STICKER_INKS[0];
+    g.fillRect(X + 1, Y + 1, w - 2, 8);
+    if (w > 4) {
+      g.fillStyle = "#fff";
+      g.fillRect(X + Math.round(w / 2) - 1, Y + 3, 2, 2);
     }
   }
 
@@ -2522,13 +2522,13 @@
       if (o.x + o.w - cam.x < -10) continue;
       drawObstacle(o);
     }
-    for (i = 0; i < course.floppies.length; i++) {
-      var f = course.floppies[i];
+    for (i = 0; i < course.stickers.length; i++) {
+      var f = course.stickers[i];
       if (f.got) continue;
       var fx = sx(f.x);
       if (fx > view.w + 10) break;
       if (fx < -10) continue;
-      drawFloppy(fx, sy(f.ay != null ? f.ay : course.ground(f.x) + f.dy), clock * 3 + f.x * 0.05);
+      drawSticker(fx, sy(f.ay != null ? f.ay : course.ground(f.x) + f.dy), clock * 3 + f.x * 0.05, STICKER_INKS[Math.floor(Math.abs(f.x)) % STICKER_INKS.length]);
     }
     for (i = 0; i < course.powers.length; i++) if (!course.powers[i].got) drawPower(course.powers[i]);
     for (i = 0; i < course.letters.length; i++) if (!course.letters[i].got) drawLetter(course.letters[i]);
@@ -2799,7 +2799,7 @@
     var vals = {
       score: run ? fmt(Math.floor(run.score)) : "0",
       mult: "×" + ((state === "menu" || state === "results") && save ? C.rankOf(save) : mult()),
-      flop: fmt((save ? save.floppies : 0) + (state === "play" && run ? run.floppies : 0)),
+      flop: fmt((save ? save.stickers : 0) + (state === "play" && run ? run.stickers : 0)),
       dist: run ? fmt(Math.floor(run.meters)) : "0",
       lives: rider ? rider.lives : 3,
       timer: mode.kind === "session" && state !== "menu" ? clockText(sessionLeft) : "",
@@ -3013,7 +3013,7 @@
   function featureChips() {
     return '<ul class="brd-feats" aria-label="What you unlock">' +
       "<li><b>Combos</b> chain tricks for multipliers</li>" +
-      "<li><b>Floppies</b> buy decks and riders</li>" +
+      "<li><b>Stickers</b> buy decks and riders</li>" +
       "<li><b>Quests</b> daily rewards + streak loot</li>" +
       "<li><b>Worlds</b> Street → Peak → Swell</li>" +
       "</ul>";
@@ -3029,7 +3029,7 @@
     if (opened.claimed) {
       persist();
       setTimeout(function () {
-        toast("Day " + opened.count + " streak", "+" + opened.reward + " floppies" + (opened.froze ? " · a freeze covered " + opened.froze + " missed day" + (opened.froze > 1 ? "s" : "") : ""));
+        toast("Day " + opened.count + " streak", "+" + opened.reward + " stickers" + (opened.froze ? " · a freeze covered " + opened.froze + " missed day" + (opened.froze > 1 ? "s" : "") : ""));
         chime([659, 784, 988], 0.06);
       }, 300);
     }
@@ -3060,7 +3060,7 @@
     }).join("");
     var dc = daily.course;
     var disks = s.disks
-      ? '<div class="brd-diskbar is-pulse">' + ICON_DISK + "<div><b>Open your Mystery Disk!</b><span>+floppies · rare decks · pity " + C.diskPityLeft(s) + "</span></div>" +
+      ? '<div class="brd-diskbar is-pulse">' + ICON_DISK + "<div><b>Open your Mystery Disk!</b><span>+stickers · rare decks · pity " + C.diskPityLeft(s) + "</span></div>" +
         '<button type="button" class="brd-btn brd-btn-gold" data-act="open-disk" data-from="menu">Open ×' + s.disks + "</button></div>"
       : "";
     var ss = s.session[board];
@@ -3069,14 +3069,14 @@
     var nextDaily = daily.list.find(function (d, i) { return !s.daily.done[i]; });
     var nu = C.nextUnlock(s.level);
     var tease = nextDaily
-      ? "Next quest: " + nextDaily.text + " · +" + nextDaily.reward.floppies + " floppies"
+      ? "Next quest: " + nextDaily.text + " · +" + nextDaily.reward.stickers + " stickers"
       : nu
         ? "Next unlock Lv " + nu.level + ": " + nu.names[0] + " · " + fmt(C.xpForLevel(nu.level) - s.xp) + " XP"
         : "Keep the streak · Day " + s.streak.count;
     var firstMission = s.missions.length ? C.missionAt(s.missions[0].i) : null;
     var missionLine = firstMission ? firstMission.text : "Clear your missions";
     var hook = '<p class="brd-hook' + (dailyDone >= 3 || s.disks ? " is-hot" : "") + '"><b>' + s.streak.count + "-day streak</b> · " +
-      dailyDone + "/3 quests · " + fmt(s.floppies) + " floppies · Rank ×" + C.rankOf(s) + "</p>";
+      dailyDone + "/3 quests · " + fmt(s.stickers) + " stickers · Rank ×" + C.rankOf(s) + "</p>";
     return '<div class="brd-home">' +
       '<div class="brd-me brd-me--tight">' +
       '<canvas class="brd-me-pic" data-rider="' + s.rider + '" data-deck="' + s.deck + '" width="80" height="80" aria-hidden="true"></canvas>' +
@@ -3103,7 +3103,7 @@
     var daily = C.dailyFor(key);
     var dl = daily.list.map(function (d) {
       var done = s.daily.done[d.id];
-      return '<li class="' + (done ? "is-done" : "") + '"><i class="brd-check" aria-hidden="true"></i><span>' + esc(d.text) + '</span><em>+' + d.reward.floppies + " · " + d.reward.xp + " XP</em></li>";
+      return '<li class="' + (done ? "is-done" : "") + '"><i class="brd-check" aria-hidden="true"></i><span>' + esc(d.text) + '</span><em>+' + d.reward.stickers + " · " + d.reward.xp + " XP</em></li>";
     }).join("");
     var missions = s.missions.map(function (slot) {
       var m = C.missionAt(slot.i);
@@ -3123,7 +3123,7 @@
       '<div class="brd-playhero"><button type="button" class="brd-btn brd-btn-default brd-btn-hero is-pulse" data-act="ride">RIDE FOR LOOT</button></div>' +
       '<h2 class="brd-h">Daily quests <span class="brd-small">reset in ' + left + "h</span></h2>" +
       '<ul class="brd-goals">' + dl + "</ul>" +
-      '<p class="brd-small">Clear all three → sweep +' + C.DAILY_SWEEP.floppies + " floppies" + (s.daily.sweep ? " ✓" : "") + ".</p>" +
+      '<p class="brd-small">Clear all three → sweep +' + C.DAILY_SWEEP.stickers + " stickers" + (s.daily.sweep ? " ✓" : "") + ".</p>" +
       '<h2 class="brd-h">Missions <span class="brd-small">' + toRank + " to next rank</span></h2>" +
       '<ul class="brd-goals brd-goals--missions">' + missions + "</ul>" +
       '<h2 class="brd-h">Login streak loot</h2><ol class="brd-streak">' + streak + "</ol>";
@@ -3134,14 +3134,14 @@
     var riders = C.RIDERS.map(function (r) {
       var owned = s.owned.riders.indexOf(r.id) >= 0;
       var on = s.rider === r.id;
-      var label = on ? "Riding" : owned ? "Ride" : s.level < r.level ? "Level " + r.level : r.price ? r.price + " floppies" : "Level " + r.level;
+      var label = on ? "Riding" : owned ? "Ride" : s.level < r.level ? "Level " + r.level : r.price ? r.price + " stickers" : "Level " + r.level;
       return '<button type="button" class="brd-item' + (on ? " is-on" : "") + (owned ? "" : " is-locked") + '" data-kind="rider" data-id="' + r.id + '">' +
         '<canvas data-rider="' + r.id + '" data-deck="' + s.deck + '" width="80" height="80" aria-hidden="true"></canvas><b>' + esc(r.name) + "</b><span>" + esc(label) + "</span></button>";
     }).join("");
     var decks = C.DECKS.map(function (d) {
       var owned = s.owned.decks.indexOf(d.id) >= 0;
       var on = s.deck === d.id;
-      var label = on ? "On board" : owned ? "Use" : d.disk ? "Mystery Disk · " + cap(d.disk) : s.level < d.level ? "Level " + d.level : d.price ? d.price + " floppies" : "Level " + d.level;
+      var label = on ? "On board" : owned ? "Use" : d.disk ? "Mystery Disk · " + cap(d.disk) : s.level < d.level ? "Level " + d.level : d.price ? d.price + " stickers" : "Level " + d.level;
       return '<button type="button" class="brd-item brd-item--deck' + (on ? " is-on" : "") + (owned ? "" : " is-locked") + (d.disk ? " is-" + d.disk : "") + '" data-kind="deck" data-id="' + d.id + '">' +
         '<canvas data-deckview="' + d.id + '" width="108" height="36" aria-hidden="true"></canvas><b>' + esc(d.name) + "</b><span>" + esc(label) + "</span></button>";
     }).join("");
@@ -3152,7 +3152,7 @@
       return '<button type="button" class="brd-item brd-item--deck' + (on ? " is-on" : "") + (owned ? "" : " is-locked") + (t.disk ? " is-" + t.disk : "") + '" data-kind="trail" data-id="' + t.id + '">' +
         '<canvas data-trailview="' + t.id + '" width="108" height="36" aria-hidden="true"></canvas><b>' + esc(t.name) + "</b><span>" + esc(label) + "</span></button>";
     }).join("");
-    return '<p class="brd-small">You have <b>' + fmt(s.floppies) + "</b> floppies" + (s.disks ? " and <b>" + s.disks + "</b> Mystery Disk" + (s.disks > 1 ? "s" : "") + ' <button type="button" class="brd-btn brd-btn-sm brd-btn-gold" data-act="open-disk" data-from="locker">Open</button>' : "") + ". Level-up rewards unlock on their own.</p>" +
+    return '<p class="brd-small">You have <b>' + fmt(s.stickers) + "</b> stickers" + (s.disks ? " and <b>" + s.disks + "</b> Mystery Disk" + (s.disks > 1 ? "s" : "") + ' <button type="button" class="brd-btn brd-btn-sm brd-btn-gold" data-act="open-disk" data-from="locker">Open</button>' : "") + ". Level-up rewards unlock on their own.</p>" +
       '<h2 class="brd-h">Riders</h2><div class="brd-grid">' + riders + "</div>" +
       '<h2 class="brd-h">Decks</h2><div class="brd-grid brd-grid--decks">' + decks + "</div>" +
       '<h2 class="brd-h">Trails</h2><div class="brd-grid brd-grid--decks">' + trails + "</div>";
@@ -3185,7 +3185,7 @@
     var s = save;
     var t = s.totals;
     var rows = [
-      ["Runs", t.runs], ["Distance", fmt(t.meters) + " m"], ["Tricks landed", t.tricks], ["Floppies collected", t.floppies],
+      ["Runs", t.runs], ["Distance", fmt(t.meters) + " m"], ["Tricks landed", t.tricks], ["Stickers collected", t.stickers],
       ["Grind time", fmt(t.grind) + " s"], ["Air time", fmt(t.air) + " s"], ["Dares won", t.daresWon + " / " + t.dares], ["Wipeouts", t.crashes],
     ].map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + (typeof r[1] === "number" ? fmt(r[1]) : r[1]) + "</td></tr>"; }).join("");
     var keyBox = saveKey
@@ -3264,7 +3264,7 @@
     r.goals.forEach(function (g) { lines.push('<li class="brd-lvl"><b>Goal</b> ' + esc(g.text) + " <em>+Disk</em></li>"); });
     if (session) lines.push("<li><b>Goals</b> " + r.sessionDone + "/" + C.SESSION_GOALS.length + " done in " + esc(C.WORLDS[lastRun.world].name) + (r.sessionDone === C.SESSION_GOALS.length ? " · all clear!" : "") + "</li>");
     r.levelUps.forEach(function (lu) {
-      var bits = ["+" + lu.floppies + " floppies"];
+      var bits = ["+" + lu.stickers + " stickers"];
       lu.worlds.forEach(function (w) { bits.push(C.WORLDS[w].name + " (" + C.WORLDS[w].sport + ") unlocked"); });
       lu.riders.forEach(function (id) { bits.push(C.findById(C.RIDERS, id).name + " joins the crew"); });
       lu.decks.forEach(function (id) { bits.push(C.findById(C.DECKS, id).name + " deck"); });
@@ -3273,10 +3273,10 @@
       lines.push('<li class="brd-lvl"><b>Level ' + lu.level + "!</b> " + esc(bits.join(" · ")) + "</li>");
     });
     r.missions.forEach(function (m) { lines.push("<li><b>Mission</b> " + esc(m.text) + " <em>+" + m.reward + "</em></li>"); });
-    r.dailies.forEach(function (d) { lines.push("<li><b>Daily</b> " + esc(d.text) + " <em>+" + d.reward.floppies + "</em></li>"); });
-    if (r.sweep) lines.push("<li><b>Daily Sweep!</b> All three done <em>+" + C.DAILY_SWEEP.floppies + " +Disk</em></li>");
+    r.dailies.forEach(function (d) { lines.push("<li><b>Daily</b> " + esc(d.text) + " <em>+" + d.reward.stickers + "</em></li>"); });
+    if (r.sweep) lines.push("<li><b>Daily Sweep!</b> All three done <em>+" + C.DAILY_SWEEP.stickers + " +Disk</em></li>");
     if (r.rankAfter > r.rankBefore) lines.push('<li class="brd-lvl"><b>Rank up!</b> Every point now counts ×' + r.rankAfter + " <em>+Disk</em></li>");
-    if (r.dare) lines.push("<li><b>Dare</b> " + (r.dare.won ? "Won. +75 floppies" : "Only " + fmt(r.dare.target - lastRun.score + 1) + " short of @" + esc(r.dare.from) + ". Run it back.") + "</li>");
+    if (r.dare) lines.push("<li><b>Dare</b> " + (r.dare.won ? "Won. +75 stickers" : "Only " + fmt(r.dare.target - lastRun.score + 1) + " short of @" + esc(r.dare.from) + ". Run it back.") + "</li>");
     if (gap) lines.unshift('<li class="brd-lvl"><b>' + (close ? "So close!" : "Your best") + "</b> " + fmt(gap) + " short of " + fmt(lastRun.bestBefore) + "</li>");
     (lastRun.near || []).slice(0, 2).forEach(function (g) {
       lines.push('<li class="brd-near"><b>Almost</b> ' + esc(g.text) + " <em>" + esc(pillText(g).replace(/^\S+ /, "")) + "</em></li>");
@@ -3300,7 +3300,7 @@
     var animate = !reduce && !r.played;
     var startXp = animate ? r.xpBefore : s.xp;
     var lp = levelPct(startXp);
-    var stats = fmt(Math.floor(run.meters)) + " m" + (session ? "" : " · zone " + (run.zone + 1)) + " · " + run.floppies + " floppies · " + run.tricks + " tricks" +
+    var stats = fmt(Math.floor(run.meters)) + " m" + (session ? "" : " · zone " + (run.zone + 1)) + " · " + run.stickers + " stickers · " + run.tricks + " tricks" +
       (run.specials ? " · " + run.specials + " special" + (run.specials > 1 ? "s" : "") : "") + (run.gaps ? " · " + run.gaps + " gaps" : "") +
       (run.perfects ? " · " + run.perfects + " perfect" : "") + (run.combo > 1 ? " · best combo ×" + run.combo : "") + " · +" + r.xp + " XP";
     showDialog(title,
@@ -3443,7 +3443,7 @@
     if (p.kind === "freeze") return "Miss a day and your streak survives. You have " + save.freezes + ".";
     if (p.kind === "deck") return "Fresh deck, straight into your Locker.";
     if (p.kind === "trail") return "Streams off your board in the air and on rails.";
-    return "Straight into your floppy stash. You have " + fmt(save.floppies) + ".";
+    return "Straight into your sticker stash. You have " + fmt(save.stickers) + ".";
   }
 
   /** Open one disk: a System 7 copy dialog that builds tension, then the reveal. */
@@ -3659,7 +3659,7 @@
       showMenu("locker");
     } else {
       sfx(140, 0.15, "square", 0.04);
-      toast(item.name, err === "disk" ? "Only found in Mystery Disks." : err === "level" ? "Reach level " + item.level + " first." : err === "floppies" ? "You need " + item.price + " floppies." : "Level-up reward at level " + item.level + ".");
+      toast(item.name, err === "disk" ? "Only found in Mystery Disks." : err === "level" ? "Reach level " + item.level + " first." : err === "stickers" ? "You need " + item.price + " stickers." : "Level-up reward at level " + item.level + ".");
     }
   }
 

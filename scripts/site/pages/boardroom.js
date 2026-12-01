@@ -1,7 +1,7 @@
 "use strict";
 const L = require("../lib");
 
-const FLOPPY = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5h11l2 2v11h-13z" fill="#1c1f2a" stroke="#000"/><path d="M4 1.5h7v4.5H4z" fill="#c9ccd2"/><path d="M8.5 2.5h1.5v2.5H8.5z" fill="#1c1f2a"/><path d="M3.5 8.5h9v5.5h-9z" fill="#f3f1ea"/><path d="M3.5 8.5h9v1.2h-9z" fill="#ff2bd6"/></svg>`;
+const STICKER = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2l1.9 4.3 4.6.4-3.5 3 1.1 4.6L8 11l-4.1 2.5 1.1-4.6-3.5-3 4.6-.4z" fill="#ff2bd6" stroke="#000" stroke-linejoin="round"/></svg>`;
 
 function boardroom() {
   const main = `
@@ -9,7 +9,7 @@ function boardroom() {
   <div class="brd-hud">
     <span class="brd-hud-score"><span class="brd-hud-lab">Score</span> <b id="brdScore">0</b></span>
     <span class="brd-hud-mult" id="brdMult" title="Rank multiplier">×1</span>
-    <span class="brd-hud-flop" title="Floppies">${FLOPPY}<b id="brdFlop">0</b></span>
+    <span class="brd-hud-flop" title="Stickers">${STICKER}<b id="brdFlop">0</b></span>
     <span class="brd-hud-dist"><b id="brdDist">0</b> m</span>
     <span class="brd-lives" id="brdLives" aria-label="Boards left"></span>
     <span class="brd-hud-goal" id="brdGoal" hidden></span>

@@ -120,6 +120,10 @@
         jelly: new THREE.MeshLambertMaterial({ color: 0xff9ae8 }),
       };
       self.pickMat = new THREE.MeshLambertMaterial({ color: 0x3dfff2, emissive: 0x114444 });
+      self.stickerRim = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x222222 });
+      self.stickerMats = [0xff2bd6, 0x3dfff2, 0xffe14a, 0x7cff6b].map(function (c) {
+        return new THREE.MeshLambertMaterial({ color: c, emissive: c & 0x555555 });
+      });
       self.birdMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
 
       self.ok = true;
@@ -324,13 +328,15 @@
       var ramp = addBox(0, gy, z, ROAD_W * 0.72, Math.max(0.2, o.h * S), Math.max(1, o.w * S), this.rampMat);
       ramp.rotation.x = -Math.atan2(o.h * S, o.w * S);
     }
-    for (i = 0; i < course.floppies.length; i++) {
-      o = course.floppies[i];
+    for (i = 0; i < course.stickers.length; i++) {
+      o = course.stickers[i];
       if (o.got) continue;
       z = o.x * S;
       if (z < riderZ - 4 || z > riderZ + LOOK) continue;
       gy = (o.ay != null ? o.ay : course.ground(o.x) + o.dy) * S;
-      addBox(Math.sin(o.x * 0.11) * 1.4, gy, z, 0.35, 0.35, 0.12, this.pickMat);
+      var sx = Math.sin(o.x * 0.11) * 1.4;
+      addBox(sx, gy, z, 0.5, 0.5, 0.05, this.stickerRim);
+      addBox(sx, gy, z, 0.38, 0.38, 0.09, this.stickerMats[Math.floor(Math.abs(o.x)) % this.stickerMats.length]);
     }
     for (i = 0; i < course.powers.length; i++) {
       o = course.powers[i];

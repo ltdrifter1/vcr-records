@@ -272,7 +272,7 @@
     { id: "none", name: "No trail", level: 1, colors: [] },
     { id: "sparkle", name: "Sparkle", level: 4, colors: ["#ffffff", "#ffe14a"] },
     { id: "rainbow", name: "Six Colours", level: 9, colors: ["#61bb46", "#fdb827", "#f5821f", "#e03a3e", "#963d97", "#009ddc"] },
-    { id: "floppy", name: "Floppies", level: 13, colors: ["#1c2a5a", "#ff2bd6"], shape: "floppy" },
+    { id: "floppy", name: "Stickers", level: 13, colors: ["#1c2a5a", "#ff2bd6"], shape: "floppy" },
     { id: "bubbles", name: "Bubbles", level: 17, colors: ["#9fe8ff", "#ffffff"], shape: "ring" },
     { id: "flame", name: "Flame", level: 20, colors: ["#ffe14a", "#ff7a1a", "#e03a3e"] },
     { id: "matrix", name: "Green Screen", level: 24, colors: ["#7CFF6B", "#1f7a3a"], shape: "glyph", glyph: "01" },
@@ -295,9 +295,9 @@
 
   var DISK_EVERY = 5;
 
-  /** What a level grants on arrival: free riders/decks/trails, worlds, floppies, and a Mystery Disk every fifth level. */
+  /** What a level grants on arrival: free riders/decks/trails, worlds, stickers, and a Mystery Disk every fifth level. */
   function levelRewards(level) {
-    var out = { floppies: 25 + level * 5, riders: [], decks: [], trails: [], worlds: [], disks: level % DISK_EVERY === 0 ? 1 : 0 };
+    var out = { stickers: 25 + level * 5, riders: [], decks: [], trails: [], worlds: [], disks: level % DISK_EVERY === 0 ? 1 : 0 };
     if (level <= 1) return out;
     RIDERS.forEach(function (r) { if (r.level === level && !r.price && !r.starter) out.riders.push(r.id); });
     DECKS.forEach(function (d) { if (d.level === level && !d.price && !d.disk && d.id !== "stock") out.decks.push(d.id); });
@@ -358,7 +358,7 @@
       if (roll < acc) { tier = DISK_TIERS[i].id; break; }
     }
     if ((tier === "common" || tier === "rare") && save.diskPity + 1 >= DISK_PITY) tier = r() < 0.2 ? "legendary" : "epic";
-    var prize = { tier: tier, kind: "floppies", id: "", amount: 0, name: "" };
+    var prize = { tier: tier, kind: "stickers", id: "", amount: 0, name: "" };
     if (tier === "common") {
       prize.amount = 40 + Math.round(r() * 16) * 5;
     } else if (tier === "rare") {
@@ -375,9 +375,9 @@
         prize.amount = tier === "legendary" ? 1500 : 600;
       }
     }
-    if (prize.kind === "floppies") {
-      prize.name = formatNumber(prize.amount) + " floppies";
-      save.floppies += prize.amount;
+    if (prize.kind === "stickers") {
+      prize.name = formatNumber(prize.amount) + " stickers";
+      save.stickers += prize.amount;
     } else if (prize.kind === "mac") save.macs += 1;
     else if (prize.kind === "freeze") save.freezes += 1;
     else if (prize.kind === "deck") save.owned.decks.push(prize.id);
@@ -407,14 +407,14 @@
   /* Missions ------------------------------------------------------------- */
 
   var MISSION_TEMPLATES = [
-    { stat: "floppies", scope: "run", base: 15, step: 10, text: "Grab {n} floppies in one run" },
+    { stat: "stickers", scope: "run", base: 15, step: 10, text: "Grab {n} stickers in one run" },
     { stat: "tricks", scope: "run", base: 3, step: 3, text: "Land {n} tricks in one run" },
     { stat: "meters", scope: "run", base: 300, step: 250, text: "Ride {n} m in one run" },
     { stat: "grind", scope: "run", base: 2, step: 2, text: "Grind for {n} seconds in one run" },
     { stat: "score", scope: "run", base: 1500, step: 2500, text: "Score {n} in one run" },
     { stat: "combo", scope: "run", base: 3, step: 1, text: "Land a ×{n} combo" },
     { stat: "runs", scope: "total", base: 3, step: 2, text: "Finish {n} runs" },
-    { stat: "floppies", scope: "total", base: 100, step: 150, text: "Collect {n} floppies in total" },
+    { stat: "stickers", scope: "total", base: 100, step: 150, text: "Collect {n} stickers in total" },
     { stat: "flips", scope: "total", base: 5, step: 10, text: "Land {n} flips or spins in total" },
     { stat: "bonks", scope: "run", base: 1, step: 1, text: "Bonk {n} obstacles in one run" },
     { stat: "air", scope: "run", base: 4, step: 4, text: "Spend {n} seconds in the air in one run" },
@@ -449,7 +449,7 @@
   /* Daily ---------------------------------------------------------------- */
 
   var DAILY_TEMPLATES = [
-    { stat: "floppies", values: [25, 40, 55], text: "Grab {n} floppies in one run" },
+    { stat: "stickers", values: [25, 40, 55], text: "Grab {n} stickers in one run" },
     { stat: "tricks", values: [6, 10, 15], text: "Land {n} tricks in one run" },
     { stat: "meters", values: [600, 900, 1300], text: "Ride {n} m in one run" },
     { stat: "grind", values: [3, 5, 8], text: "Grind for {n} seconds in one run" },
@@ -458,11 +458,11 @@
     { stat: "bonks", values: [2, 3, 5], text: "Bonk {n} obstacles in one run" },
   ];
   var DAILY_REWARDS = [
-    { floppies: 60, xp: 40 },
-    { floppies: 90, xp: 60 },
-    { floppies: 140, xp: 100 },
+    { stickers: 60, xp: 40 },
+    { stickers: 90, xp: 60 },
+    { stickers: 140, xp: 100 },
   ];
-  var DAILY_SWEEP = { floppies: 100, xp: 50 };
+  var DAILY_SWEEP = { stickers: 100, xp: 50 };
   var STREAK_REWARDS = [20, 30, 40, 50, 75, 100, 200];
 
   function dailyFor(key) {
@@ -487,7 +487,7 @@
 
   /* Saves ---------------------------------------------------------------- */
 
-  var TOTAL_KEYS = ["runs", "floppies", "tricks", "flips", "meters", "grind", "air", "bonks", "crashes", "dares", "daresWon", "gaps", "specials", "sessions"];
+  var TOTAL_KEYS = ["runs", "stickers", "tricks", "flips", "meters", "grind", "air", "bonks", "crashes", "dares", "daresWon", "gaps", "specials", "sessions"];
   var HANDLE_RE = /^[a-z0-9_]{3,15}$/;
 
   function normalizeHandle(h) {
@@ -514,7 +514,7 @@
       lastWorld: "skate",
       xp: 0,
       level: 1,
-      floppies: 50,
+      stickers: 50,
       missionsDone: 0,
       missionNext: MISSION_SLOTS,
       missions: [],
@@ -548,7 +548,7 @@
     var s = newSave({ handle: raw.handle, name: raw.name, rider: "dex" });
     s.xp = num(raw.xp, 1e9);
     s.level = levelForXp(s.xp);
-    s.floppies = num(raw.floppies, 1e8);
+    s.stickers = num(raw.stickers != null ? raw.stickers : raw.floppies, 1e8);
     s.missionsDone = num(raw.missionsDone, 1e6);
     s.missionNext = Math.max(MISSION_SLOTS, num(raw.missionNext, 1e6));
     if (Array.isArray(raw.missions) && raw.missions.length) {
@@ -579,6 +579,7 @@
     });
     WORLD_IDS.forEach(function (w) { s.best[w] = num(raw.best && raw.best[w], 1e8); });
     TOTAL_KEYS.forEach(function (k) { s.totals[k] = num(raw.totals && raw.totals[k], 1e9); });
+    if (raw.totals && raw.totals.stickers == null && raw.totals.floppies != null) s.totals.stickers = num(raw.totals.floppies, 1e9);
     var d = raw.daily || {};
     s.daily = {
       date: /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : "",
@@ -673,7 +674,7 @@
       save.streak.count = missed === 0 ? save.streak.count + 1 : 1;
       save.streak.last = key;
       out.reward = STREAK_REWARDS[(save.streak.count - 1) % STREAK_REWARDS.length];
-      save.floppies += out.reward;
+      save.stickers += out.reward;
       out.claimed = true;
       out.count = save.streak.count;
       save.updatedAt = Date.now();
@@ -695,7 +696,7 @@
       disksFound: 0,
       score: 0,
       meters: 0,
-      floppies: 0,
+      stickers: 0,
       tricks: 0,
       flips: 0,
       grind: 0,
@@ -752,12 +753,12 @@
   function grantLevelUps(save, from, report) {
     for (var lv = from + 1; lv <= save.level; lv++) {
       var r = levelRewards(lv);
-      save.floppies += r.floppies;
+      save.stickers += r.stickers;
       r.riders.forEach(function (id) { if (save.owned.riders.indexOf(id) < 0) save.owned.riders.push(id); });
       r.decks.forEach(function (id) { if (save.owned.decks.indexOf(id) < 0) save.owned.decks.push(id); });
       r.trails.forEach(function (id) { if (save.owned.trails.indexOf(id) < 0) save.owned.trails.push(id); });
       if (r.disks) addDisks(save, r.disks, report, "Level " + lv);
-      report.levelUps.push({ level: lv, floppies: r.floppies, riders: r.riders, decks: r.decks, trails: r.trails, worlds: r.worlds, disks: r.disks });
+      report.levelUps.push({ level: lv, stickers: r.stickers, riders: r.riders, decks: r.decks, trails: r.trails, worlds: r.worlds, disks: r.disks });
     }
   }
 
@@ -776,7 +777,7 @@
       score: run.score,
       xp: 0,
       xpBefore: save.xp,
-      floppies: run.floppies,
+      stickers: run.stickers,
       levelBefore: save.level,
       levelUps: [],
       missions: [],
@@ -802,8 +803,8 @@
         if (ss.goals[g.i] || num(run[g.stat]) < g.target) return;
         ss.goals[g.i] = true;
         report.goals.push(g);
-        save.floppies += SESSION_GOAL_REWARD;
-        report.floppies += SESSION_GOAL_REWARD;
+        save.stickers += SESSION_GOAL_REWARD;
+        report.stickers += SESSION_GOAL_REWARD;
         addDisks(save, 1, report, g.text);
       });
       report.sessionDone = ss.goals.filter(Boolean).length;
@@ -814,9 +815,9 @@
       save.best[w] = run.score;
     }
     if (run.disksFound) addDisks(save, Math.min(3, num(run.disksFound)), report, "Found on the course");
-    save.floppies += run.floppies;
+    save.stickers += run.stickers;
     save.totals.runs += 1;
-    save.totals.floppies += run.floppies;
+    save.totals.stickers += run.stickers;
     save.totals.tricks += run.tricks;
     save.totals.flips += run.flips;
     save.totals.meters += Math.floor(run.meters);
@@ -836,8 +837,8 @@
       var val = missionValue(save, slot, run);
       if (val >= m.target) {
         report.missions.push(m);
-        save.floppies += m.reward;
-        report.floppies += m.reward;
+        save.stickers += m.reward;
+        report.stickers += m.reward;
         save.missionsDone += 1;
         slots[s] = { i: save.missionNext++, progress: 0 };
       } else if (m.scope === "total") {
@@ -855,8 +856,8 @@
         if (save.daily.done[d.id]) return;
         if (dailyValue(d, run) >= d.target) {
           save.daily.done[d.id] = true;
-          save.floppies += d.reward.floppies;
-          report.floppies += d.reward.floppies;
+          save.stickers += d.reward.stickers;
+          report.stickers += d.reward.stickers;
           report.dailies.push(d);
           addXp(save, d.reward.xp, report);
         }
@@ -864,8 +865,8 @@
       if (!save.daily.sweep && save.daily.done.every(Boolean)) {
         save.daily.sweep = true;
         report.sweep = true;
-        save.floppies += DAILY_SWEEP.floppies;
-        report.floppies += DAILY_SWEEP.floppies;
+        save.stickers += DAILY_SWEEP.stickers;
+        report.stickers += DAILY_SWEEP.stickers;
         addXp(save, DAILY_SWEEP.xp, report);
         addDisks(save, 1, report, "Daily Sweep");
       }
@@ -884,8 +885,8 @@
     if (item.disk) return "disk";
     if (save.level < item.level) return "level";
     if (!item.price) return "reward";
-    if (save.floppies < item.price) return "floppies";
-    save.floppies -= item.price;
+    if (save.stickers < item.price) return "stickers";
+    save.stickers -= item.price;
     owned.push(id);
     save.updatedAt = Date.now();
     return null;
@@ -893,11 +894,11 @@
 
   function awardDare(save, won) {
     save.totals.dares += 1;
-    var report = { xp: 0, levelUps: [], floppies: 0, disks: 0, diskWhy: [] };
+    var report = { xp: 0, levelUps: [], stickers: 0, disks: 0, diskWhy: [] };
     if (won) {
       save.totals.daresWon += 1;
-      save.floppies += 75;
-      report.floppies = 75;
+      save.stickers += 75;
+      report.stickers = 75;
       addXp(save, 60, report);
     } else {
       addXp(save, 15, report);
@@ -943,7 +944,7 @@
     this.ramps = [];
     this.rails = [];
     this.obstacles = [];
-    this.floppies = [];
+    this.stickers = [];
     this.birds = [];
     this.powers = [];
     this.letters = [];
@@ -1002,20 +1003,20 @@
     keep(this.ramps, function (o) { return o.x + o.w; });
     keep(this.rails, function (o) { return o.x + o.w; });
     keep(this.obstacles, function (o) { return o.x + o.w; });
-    keep(this.floppies, function (o) { return o.x; });
+    keep(this.stickers, function (o) { return o.x; });
     this.birds = this.birds.filter(function (b) { return b.x > cut; });
     keep(this.powers, function (o) { return o.x; });
     keep(this.letters, function (o) { return o.x; });
   };
 
-  Course.prototype.addFloppy = function (x, dy) {
-    this.floppies.push({ x: x, dy: dy, got: false });
+  Course.prototype.addSticker = function (x, dy) {
+    this.stickers.push({ x: x, dy: dy, got: false });
   };
 
   Course.prototype.arc = function (x0, x1, peak, n) {
     for (var i = 0; i < n; i++) {
       var t = n === 1 ? 0.5 : i / (n - 1);
-      this.addFloppy(x0 + (x1 - x0) * t, 12 + peak * 4 * t * (1 - t));
+      this.addSticker(x0 + (x1 - x0) * t, 12 + peak * 4 * t * (1 - t));
     }
   };
 
@@ -1028,7 +1029,7 @@
     var len = 420 - diff * 70 - late * 40 + r() * 160;
     var roll = r();
     this.count++;
-    /* Intro: floppies, a rail, one cone, then a low bird and a second cone.
+    /* Intro: stickers, a rail, one cone, then a low bird and a second cone.
        After that the first kilometre trades some empty lines for birds. */
     if (this.count <= 1) roll = 0.05;
     else if (this.count === 2) roll = 0.7;
@@ -1039,7 +1040,7 @@
 
     if (roll < 0.16) {
       var n = 5 + Math.floor(r() * 4);
-      for (var i = 0; i < n; i++) this.addFloppy(x + 60 + i * 22, 10);
+      for (var i = 0; i < n; i++) this.addSticker(x + 60 + i * 22, 10);
     } else if (roll < 0.44) {
       var ob = OBSTACLES[w][Math.floor(r() * OBSTACLES[w].length)];
       var ox = x + len * 0.45;
@@ -1064,7 +1065,7 @@
       var rx = x + 90;
       var rh = w === "surf" ? 12 : 18 + Math.floor(r() * 8);
       this.rails.push({ kind: kinds[Math.floor(r() * kinds.length)], x: rx, w: rw, h: rh });
-      for (var fx = rx + 20; fx < rx + rw - 10; fx += 26) this.addFloppy(fx, rh + 12);
+      for (var fx = rx + 20; fx < rx + rw - 10; fx += 26) this.addSticker(fx, rh + 12);
       len = Math.max(len, rw + 200);
     } else if (roll < 0.84) {
       var kw = w === "surf" ? 96 + Math.floor(r() * 36) : 70 + Math.floor(r() * 30);
@@ -1084,7 +1085,7 @@
          High birds are a held jump. The first bird is always the low lesson. */
       var dy = teach ? 38 : (x < 8000 && r() < 0.62 ? 36 + r() * 8 : 74 + r() * 20 - late * 8);
       this.birds.push({ x: bx, dy: dy, vx: -(teach ? 28 : 30 + late * 30 + r() * 30), phase: r() * 6, hit: false });
-      for (var j = 0; j < 4; j++) this.addFloppy(bx - 40 + j * 24, 10);
+      for (var j = 0; j < 4; j++) this.addSticker(bx - 40 + j * 24, 10);
     } else {
       var px = x + len * 0.5;
       var kind = r() < DISK_POWER_ODDS ? "disk" : POWERS[Math.floor(r() * POWERS.length)];
