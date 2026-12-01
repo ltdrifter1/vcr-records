@@ -269,7 +269,7 @@
   var clock = 0;
   var runTime = 0;
   var rider = null;
-  var cam = { x: 0, y: 0 };
+  var cam = { x: 0, y: 0, look: 0 };
   var coach = null;
   var parts = [];
   var pops = [];
@@ -597,7 +597,10 @@
     if (state !== "play" || !rider || rider.stun > 0) return;
     if (rider.grounded || rider.grind) {
       var sl = course.slope(rider.x);
-      rider.vy = Math.max(0, sl * rider.v) + JUMP;
+      /* Carry the face into the launch so kickers and lips throw under a lagging chase cam. */
+      var launch = Math.max(0, sl * rider.v * 1.05) + JUMP;
+      if (sl > 0.35) launch += Math.min(90, (sl - 0.35) * rider.v * 0.35);
+      rider.vy = launch;
       if (rider.grind) endGrind();
       else rider.offRail = false;
       rider.cleared = [];
@@ -1030,29 +1033,52 @@
     var lead = camLead();
     cam.x = rider.x - view.w * lead;
     cam.y = course.ground(rider.x);
+    cam.look = 0;
   }
 
   /**
-   * Chase camera. It sits behind the rider and looks down the line.
-   * Speed opens more of the street ahead. Air eases up a beat late, so a jump
-   * feels like the camera is hanging on your back instead of locked to the board.
+   * Third-person chase framing. The camera hangs behind the rider and looks
+   * down the line: speed opens the street, slope and vertical speed tilt the
+   * look a beat ahead, and air eases up late so a jump feels like the camera
+   * is on your back instead of locked to the board.
    */
   function camLead() {
     var speed = rider ? Math.max(0, rider.v) : 210;
-    return Math.max(0.16, view.lead - Math.min(0.1, Math.max(0, speed - 200) / 3600));
+    return Math.max(0.14, view.lead - Math.min(0.12, Math.max(0, speed - 180) / 2800));
   }
   function followCam(dt) {
     var r = rider;
-    var tx = r.x - view.w * camLead();
-    var dx = tx - cam.x;
-    var kx = 1 - Math.exp(-dt * (Math.abs(dx) > 90 ? 8 : 6));
-    cam.x += dx * kx;
+    var lead = camLead();
+    var tx = r.x - view.w * lead;
+    var screenX = r.x - cam.x;
+    /* Soft box: keep the rider in the left third so the street stays readable. */
+    var minX = view.w * 0.12;
+    var maxX = view.w * 0.3;
+    if (screenX < minX) cam.x = r.x - minX;
+    else if (screenX > maxX) cam.x = r.x - maxX;
+    else {
+      var dx = tx - cam.x;
+      var kx = 1 - Math.exp(-dt * (Math.abs(dx) > 80 ? 10 : 6.5));
+      cam.x += dx * kx;
+    }
+
     var ground = course.ground(r.x);
     var air = Math.max(0, r.y - ground);
-    var ty = ground + Math.min(air * 0.42, view.h * 0.22);
+    /* Look a short way down the line so hills and kickers read before you hit them. */
+    var lookAhead = Math.min(200, 70 + r.v * 0.28);
+    var ahead = course.ground(r.x + lookAhead) - ground;
+    var wantLook = Math.max(-view.h * 0.1, Math.min(view.h * 0.14, ahead * 0.55));
+    if (!r.grounded && !r.grind) {
+      wantLook += Math.max(-view.h * 0.1, Math.min(view.h * 0.16, r.vy * 0.045));
+    }
+    cam.look += (wantLook - cam.look) * (1 - Math.exp(-dt * 3.4));
+
+    /* Big air: catch up so the rider never leaves the frame. Land: hang a beat. */
+    var airFollow = air > view.h * 0.32 ? 0.62 : 0.38;
+    var ty = ground + Math.min(air * airFollow, view.h * 0.3) + cam.look;
     var dy = ty - cam.y;
-    var ky = 1 - Math.exp(-dt * (Math.abs(dy) > 40 ? 6.5 : 2.6));
-    cam.y += dy * ky;
+    var yRate = Math.abs(dy) > 55 ? 7.2 : (r.grounded && r.land > 0 ? 1.7 : 2.7);
+    cam.y += dy * (1 - Math.exp(-dt * yRate));
   }
 
   function update(dt) {
@@ -1110,17 +1136,18 @@
         if (Math.random() < 0.5) parts.push({ x: r.x - 4, y: r.y, vx: -60 - Math.random() * 60, vy: 40 + Math.random() * 60, life: 0.25, max: 0.3, color: Math.random() < 0.5 ? "#ffe14a" : "#fff" });
       }
     } else if (r.grounded) {
+      /* Ballistic step: crests drop out from under the board so the chase cam can hang. */
       var ball = r.y + r.vy * dt - 0.5 * G * dt * dt;
       r.x = nx;
-      var g = course.ground(r.x);
-      if (g < ball - 0.6 && r.stun <= 0) {
+      var gnd = course.ground(r.x);
+      if (gnd < ball - 0.6 && r.stun <= 0) {
         r.grounded = false;
         r.face = 0;
         r.y = ball;
         r.vy -= G * dt;
         r.air = 0;
       } else {
-        r.y = g;
+        r.y = gnd;
         r.vy = course.slope(r.x) * r.v;
       }
       var wantManual = downHeld || (coarse && !!swipe);
@@ -1146,7 +1173,8 @@
       if (r.grounded && r.stun <= 0) crestPop();
     } else {
       r.x = nx;
-      var grav = jumpHeld && r.vy > 0 && r.stun <= 0 ? G * 0.52 : G;
+      /* Hold stretches the apex; release snaps down so landings read under a lagging cam. */
+      var grav = jumpHeld && r.vy > 0 && r.stun <= 0 ? G * 0.5 : (r.vy < 0 ? G * 1.08 : G);
       r.vy -= grav * dt;
       r.y += r.vy * dt;
       r.air += dt;
@@ -1491,7 +1519,7 @@
 
   var buf = document.createElement("canvas");
   var g = buf.getContext("2d");
-  var view = { w: 480, h: 270, s: 2, base: 189, lead: 0.28 };
+  var view = { w: 480, h: 270, s: 2, base: 200, lead: 0.22 };
   var skyCache = {};
   var zoom = { z: 1, x: 0, y: 0 };
 
@@ -1516,8 +1544,9 @@
       skyCache = {};
     }
     view.s = w / lw;
-    view.base = Math.round(lh * 0.7);
-    view.lead = aspect < 1 ? 0.2 : 0.28;
+    /* Chase framing: rider sits low-left with more street and sky ahead. */
+    view.base = Math.round(lh * 0.74);
+    view.lead = aspect < 1 ? 0.18 : 0.22;
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(screenEl);
   else window.addEventListener("resize", resize);
@@ -2511,6 +2540,7 @@
     course.ensure(menuX + view.w + 400);
     cam.x = menuX;
     cam.y = course.ground(menuX + view.w * view.lead);
+    cam.look = 0;
     drawBackground(world, cam.x, 0);
     drawGround(world);
     drawRamps(world);
@@ -2676,7 +2706,12 @@
     if (z > 1.001) {
       var cw = view.w / z;
       var ch = view.h / z;
-      zoom = { z: z, x: rider ? Math.max(0, Math.min(view.w - cw, sx(rider.x) - cw * view.lead)) : (view.w - cw) / 2, y: (view.h - ch) * 0.6 };
+      var punchLead = rider ? camLead() : view.lead;
+      zoom = {
+        z: z,
+        x: rider ? Math.max(0, Math.min(view.w - cw, sx(rider.x) - cw * punchLead)) : (view.w - cw) / 2,
+        y: (view.h - ch) * 0.68,
+      };
       ctx.drawImage(buf, zoom.x, zoom.y, cw, ch, 0, 0, canvas.width, canvas.height);
     } else {
       ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
