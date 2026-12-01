@@ -158,11 +158,20 @@ main { display: block; }
 .sky-live > * { white-space: nowrap; color: var(--ink-2); }
 .sky-live > * + *::before { content: "·"; margin: 0 .7em; color: var(--ink-3); }
 .sky-live a:hover { color: var(--ink); text-decoration: none; }
-.sky-surf { display: inline-flex; align-items: stretch; }
+.sky-surf { display: inline-flex; align-items: center; gap: .65em; }
 .sky-surf > * + *::before { content: none; margin: 0; }
-.sky-surf-place { display: inline-flex; align-items: center; padding: 0 .65em; font-weight: 700; }
-.sky-surf-cast { display: inline-flex; align-items: stretch; }
-.sky-surf-cast:empty { display: none; }
+.sky-surf-badge { display: inline-flex; align-items: center; gap: .5em; padding: 3px 7px; background: var(--ink); color: var(--bg); font-weight: 700; letter-spacing: .1em; line-height: 1; }
+.sky-surf-badge svg { display: block; width: 20px; height: 10px; overflow: hidden; }
+.sky-surf-wave { animation: sky-wave 1.4s linear infinite; }
+@keyframes sky-wave { to { transform: translateX(-10px); } }
+@media (prefers-reduced-motion: reduce) { .sky-surf-wave { animation: none; } }
+.sky-surf-pick { font: inherit; font-weight: 700; letter-spacing: inherit; text-transform: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); padding: 2px 4px; max-width: 13em; cursor: pointer; }
+.sky-surf-pick:hover { border-color: var(--ink); }
+.sky-surf-cast { display: inline-flex; align-items: center; }
+.sky-surf-cast > * + *::before { content: "·"; margin: 0 .7em; color: var(--ink-3); }
+.sky-surf-now { font-weight: 700; color: var(--ink); }
+.sky-surf-day.is-high { font-weight: 700; color: var(--signal); }
+.sky-surf-msg { color: var(--ink-3); }
 .sky-surf-cell { display: inline-flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0 .7em; line-height: 1.05; }
 .sky-surf-k { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 .sky-surf-v { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }

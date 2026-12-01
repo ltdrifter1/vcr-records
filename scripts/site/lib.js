@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc65";
-const CSS_VERSION = "cc65";
+const VERSION = "cc67";
+const CSS_VERSION = "cc67";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -192,7 +192,7 @@ function onPath(current, href) {
   return current === href || current.startsWith(href + "/");
 }
 
-const SKY = `<div class="sky" id="sky" role="region" aria-label="Cumberland weather and Long Beach surf">
+const SKY = `<div class="sky" id="sky" role="region" aria-label="Cumberland weather and surf report">
   <p class="sky-live">
     <a class="sky-home" href="/">clubcopy.ca</a>
     <span>Cumberland</span>
