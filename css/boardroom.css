@@ -397,9 +397,56 @@ html.mac body.boardroom #main {
 }
 .brd-meter--thin { height: 6px; margin: 3px 0 0; }
 
-/* Ride tab */
+/* Ride / Play home */
+.brd-home { display: flex; flex-direction: column; gap: 8px; }
+.brd-me--tight { margin-bottom: 0; }
+.brd-me--tight .brd-me-pic { width: 56px; height: 56px; }
+.brd-howto {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.brd-howto li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 6px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 6px;
+  box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #8a8a8a;
+}
+.brd-howto b {
+  font: 400 15px/1.1 Silom, Chicago, sans-serif;
+  color: #009ddc;
+}
+.brd-howto span {
+  font: 11px/1.2 "Noto Sans", Geneva, sans-serif;
+  color: #333;
+}
+.brd-feats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  margin: 2px 0 4px;
+  padding: 0;
+  list-style: none;
+  font: 11.5px/1.3 "Noto Sans", Geneva, sans-serif;
+  color: #333;
+}
+.brd-feats b { font-family: Silom, Chicago, sans-serif; font-weight: 400; color: #111; }
+.brd-tease {
+  margin: 0 !important;
+  text-align: center;
+  font: 400 12.5px/1.3 Silom, Chicago, sans-serif !important;
+  color: #222;
+}
 .brd-hook {
-  margin: 0 0 10px !important;
+  margin: 0 !important;
   padding: 6px 10px;
   background: #ffffe0;
   border: 1px solid #000;
@@ -407,21 +454,38 @@ html.mac body.boardroom #main {
   box-shadow: 1px 1px 0 #000;
   font: 400 13px/1.3 Silom, Chicago, sans-serif !important;
 }
-.brd-hook.is-hot { background: #dfffea; }
+.brd-hook.is-hot { background: #dfffea; animation: brd-glow 1.4s ease-in-out infinite; }
 .brd-playhero {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  margin: 0 0 12px;
+  margin: 0;
 }
 .brd-btn-hero {
-  min-height: 42px;
+  min-height: 48px;
   width: 100%;
-  font-size: 18px !important;
-  background: linear-gradient(#fff, #e8e8e8);
+  font-size: 20px !important;
+  letter-spacing: 0.04em;
+  background: linear-gradient(#fff56a, #ffd23f);
+  box-shadow: inset 1px 1px 0 #fff6a8, inset -1px -1px 0 #c9a018, 0 2px 0 #000;
 }
-.brd-btn-hero:active { background: #d0d0d0; }
+.brd-btn-hero:active { background: #f0c84a; }
+.brd-btn-hero.is-pulse { animation: brd-pulse 1.15s ease-in-out infinite; }
+.brd-diskbar.is-pulse { animation: brd-glow 1.4s ease-in-out infinite; }
+@keyframes brd-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+@keyframes brd-glow {
+  0%, 100% { box-shadow: 1px 1px 0 #000; }
+  50% { box-shadow: 1px 1px 0 #000, 0 0 0 2px #ffe14a; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brd-btn-hero.is-pulse,
+  .brd-hook.is-hot,
+  .brd-diskbar.is-pulse { animation: none; }
+}
 .brd-modes {
   display: grid;
   grid-template-columns: 1fr 1fr;

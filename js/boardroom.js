@@ -2991,12 +2991,31 @@
   }
 
   function tabs() {
-    var list = [["ride", "Ride"], ["goals", "Challenges"], ["locker", "Locker"], ["buddies", "Buddies"], ["profile", "Profile"]];
+    var list = [["ride", "Play"], ["goals", "Quests"], ["locker", "Gear"], ["buddies", "Social"], ["profile", "You"]];
     var dailyLeft = save ? save.daily.done.filter(function (d) { return !d; }).length : 0;
     return '<div class="brd-tabs" role="tablist">' + list.map(function (t) {
       var badge = t[0] === "goals" && dailyLeft ? '<em class="brd-badge">' + dailyLeft + "</em>" : t[0] === "buddies" && inboxCache && inboxCache.pending ? '<em class="brd-badge">' + inboxCache.pending + "</em>" : "";
       return '<button type="button" role="tab" class="brd-tab' + (tab === t[0] ? " is-on" : "") + '" aria-selected="' + (tab === t[0]) + '" data-tab="' + t[0] + '">' + t[1] + badge + "</button>";
     }).join("") + "</div>";
+  }
+
+  function howToPlay() {
+    var jump = coarse ? "Tap" : "Space";
+    var lean = coarse ? "Swipe" : "← →";
+    return '<ol class="brd-howto" aria-label="How to play">' +
+      '<li><b>' + jump + "</b><span>Jump</span></li>" +
+      "<li><b>" + lean + "</b><span>Lean / trick</span></li>" +
+      "<li><b>Cyan</b><span>Land perfect</span></li>" +
+      "</ol>";
+  }
+
+  function featureChips() {
+    return '<ul class="brd-feats" aria-label="What you unlock">' +
+      "<li><b>Combos</b> chain tricks for multipliers</li>" +
+      "<li><b>Floppies</b> buy decks and riders</li>" +
+      "<li><b>Quests</b> daily rewards + streak loot</li>" +
+      "<li><b>Worlds</b> Street → Peak → Swell</li>" +
+      "</ul>";
   }
 
   function showMenu(which) {
@@ -3040,31 +3059,38 @@
     }).join("");
     var dc = daily.course;
     var disks = s.disks
-      ? '<div class="brd-diskbar">' + ICON_DISK + "<div><b>" + s.disks + " Mystery Disk" + (s.disks > 1 ? "s" : "") + "</b><span>Open for floppies and rares · pity " + C.diskPityLeft(s) + "</span></div>" +
-        '<button type="button" class="brd-btn brd-btn-gold" data-act="open-disk" data-from="menu">Open</button></div>'
+      ? '<div class="brd-diskbar is-pulse">' + ICON_DISK + "<div><b>Open your Mystery Disk!</b><span>+floppies · rare decks · pity " + C.diskPityLeft(s) + "</span></div>" +
+        '<button type="button" class="brd-btn brd-btn-gold" data-act="open-disk" data-from="menu">Open ×' + s.disks + "</button></div>"
       : "";
     var ss = s.session[board];
     var sdone = ss.goals.filter(Boolean).length;
     var dailyDone = s.daily.done.filter(Boolean).length;
-    var hook = dailyDone < 3
-      ? '<p class="brd-hook">Daily challenges <b>' + dailyDone + "/3</b> · streak day <b>" + s.streak.count + "</b></p>"
-      : '<p class="brd-hook is-hot">Daily sweep ready · streak day <b>' + s.streak.count + "</b></p>";
-    return '<div class="brd-me">' +
+    var nextDaily = daily.list.find(function (d, i) { return !s.daily.done[i]; });
+    var nu = C.nextUnlock(s.level);
+    var tease = nextDaily
+      ? "Next quest: " + nextDaily.text + " · +" + nextDaily.reward.floppies + " floppies"
+      : nu
+        ? "Next unlock Lv " + nu.level + ": " + nu.names[0] + " · " + fmt(C.xpForLevel(nu.level) - s.xp) + " XP"
+        : "Keep the streak · Day " + s.streak.count;
+    var hook = '<p class="brd-hook' + (dailyDone >= 3 || s.disks ? " is-hot" : "") + '"><b>' + s.streak.count + "-day streak</b> · " +
+      dailyDone + "/3 quests · " + fmt(s.floppies) + " floppies · Rank ×" + C.rankOf(s) + "</p>";
+    return '<div class="brd-home">' +
+      '<div class="brd-me brd-me--tight">' +
       '<canvas class="brd-me-pic" data-rider="' + s.rider + '" data-deck="' + s.deck + '" width="80" height="80" aria-hidden="true"></canvas>' +
-      '<div class="brd-me-copy"><p class="brd-me-name">' + esc(s.name) + ' <span>@' + esc(s.handle) + "</span></p>" +
-      '<p class="brd-me-stats"><b>Lv ' + s.level + "</b> · ×" + C.rankOf(s) + " · " + fmt(s.floppies) + " floppies</p>" + xpBar(s) + "</div></div>" +
+      '<div class="brd-me-copy"><p class="brd-me-name">' + esc(s.name) + ' <span>Lv ' + s.level + "</span></p>" + xpBar(s) + "</div></div>" +
+      howToPlay() +
       hook +
       '<div class="brd-playhero">' +
-      '<button type="button" class="brd-btn brd-btn-default brd-btn-hero" data-act="ride">Ride ' + C.WORLDS[board].name + "</button>" +
-      '<p class="brd-small brd-keys">Third person · Space jump · ←→ lean / trick · Enter rides</p>' +
+      '<button type="button" class="brd-btn brd-btn-default brd-btn-hero is-pulse" data-act="ride" data-autofocus>RIDE ' + C.WORLDS[board].name.toUpperCase() + "</button>" +
+      '<p class="brd-tease">' + esc(tease) + "</p>" +
       "</div>" +
-      '<div class="brd-worlds">' + worlds + "</div>" +
-      '<p class="brd-world-blurb">' + esc(C.WORLDS[board].blurb) + "</p>" +
       disks +
+      '<div class="brd-worlds">' + worlds + "</div>" +
+      featureChips() +
       '<div class="brd-modes">' +
-      '<button type="button" class="brd-mode" data-act="daily"><b>Daily Course</b><span>' + C.WORLDS[dc.world].name + " · target " + fmt(dc.target) + "</span><em>Ride</em></button>" +
-      '<button type="button" class="brd-mode" data-act="session"><b>2-min Session</b><span>' + sdone + "/" + C.SESSION_GOALS.length + " goals · best " + fmt(ss.best) + "</span><em>Start</em></button>" +
-      "</div>";
+      '<button type="button" class="brd-mode" data-act="daily"><b>Daily Course</b><span>Beat ' + fmt(dc.target) + " on " + C.WORLDS[dc.world].name + "</span><em>GO</em></button>" +
+      '<button type="button" class="brd-mode" data-act="session"><b>2-min Session</b><span>' + sdone + "/" + C.SESSION_GOALS.length + " goals cleared</span><em>GO</em></button>" +
+      "</div></div>";
   }
 
   function goalsPanel() {
@@ -3089,14 +3115,14 @@
     }).join("");
     var left = 24 - new Date().getUTCHours();
     var dailyDone = s.daily.done.filter(Boolean).length;
-    return '<p class="brd-hook' + (dailyDone >= 3 ? " is-hot" : "") + '">Today <b>' + dailyDone + "/3</b> dailies · Rank <b>×" + C.rankOf(s) + "</b> · " + toRank + " missions to next rank</p>" +
-      '<div class="brd-actions" style="padding-top:0;margin-bottom:8px"><button type="button" class="brd-btn brd-btn-default" data-act="ride">Ride for progress</button></div>' +
-      '<h2 class="brd-h">Daily challenges <span class="brd-small">new set in ' + left + "h</span></h2>" +
+    return '<p class="brd-hook' + (dailyDone >= 3 ? " is-hot" : "") + '"><b>' + dailyDone + "/3</b> today · streak day <b>" + s.streak.count + "</b> · Rank ×" + C.rankOf(s) + "</p>" +
+      '<div class="brd-playhero"><button type="button" class="brd-btn brd-btn-default brd-btn-hero is-pulse" data-act="ride">RIDE FOR LOOT</button></div>' +
+      '<h2 class="brd-h">Daily quests <span class="brd-small">reset in ' + left + "h</span></h2>" +
       '<ul class="brd-goals">' + dl + "</ul>" +
-      '<p class="brd-small">Sweep bonus: +' + C.DAILY_SWEEP.floppies + " floppies" + (s.daily.sweep ? " ✓" : "") + ".</p>" +
-      '<h2 class="brd-h">Missions</h2>' +
+      '<p class="brd-small">Clear all three → sweep +' + C.DAILY_SWEEP.floppies + " floppies" + (s.daily.sweep ? " ✓" : "") + ".</p>" +
+      '<h2 class="brd-h">Missions <span class="brd-small">' + toRank + " to next rank</span></h2>" +
       '<ul class="brd-goals brd-goals--missions">' + missions + "</ul>" +
-      '<h2 class="brd-h">Login streak</h2><ol class="brd-streak">' + streak + "</ol>";
+      '<h2 class="brd-h">Login streak loot</h2><ol class="brd-streak">' + streak + "</ol>";
   }
 
   function lockerPanel() {
@@ -3174,14 +3200,16 @@
     var riders = C.RIDERS.filter(function (r) { return r.starter; }).map(function (r, i) {
       return '<label class="brd-pick"><input type="radio" name="rider" value="' + r.id + '"' + (i === 0 ? " checked" : "") + '/><canvas data-rider="' + r.id + '" width="80" height="80" aria-hidden="true"></canvas><b>' + r.name + "</b><span>" + esc(r.blurb) + "</span></label>";
     }).join("");
-    showDialog("Welcome to Boardroom",
+    showDialog("Drop in",
       '<form class="brd-welcome" data-form="welcome">' +
-      '<p class="brd-how">Third-person ride. The board rolls on its own. <b>Space</b> jumps. <b>←→</b> lean on the ground, trick in the air. Land when the bar turns cyan.</p>' +
-      '<fieldset class="brd-picks"><legend>Pick your rider</legend>' + riders + "</fieldset>" +
-      '<label for="brdHandle">Handle</label><input id="brdHandle" name="handle" required minlength="3" maxlength="15" pattern="[A-Za-z0-9_]{3,15}" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="3–15 letters, numbers or _" data-autofocus/>' +
-      '<label for="brdNewName">Display name <span class="brd-small">(optional)</span></label><input id="brdNewName" name="name" maxlength="20" placeholder="What your buddies see"/>' +
+      '<p class="brd-how"><b>The board rolls on its own.</b> Learn three moves, then chase a high score.</p>' +
+      howToPlay() +
+      featureChips() +
+      '<fieldset class="brd-picks"><legend>Pick a rider</legend>' + riders + "</fieldset>" +
+      '<label for="brdHandle">Handle</label><input id="brdHandle" name="handle" required minlength="3" maxlength="15" pattern="[A-Za-z0-9_]{3,15}" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="your_handle" data-autofocus/>' +
+      '<label for="brdNewName">Display name <span class="brd-small">(optional)</span></label><input id="brdNewName" name="name" maxlength="20" placeholder="What buddies see"/>' +
       '<p class="brd-err" id="brdErr" role="alert">' + esc(err || "") + "</p>" +
-      '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="restore">I have a save key</button><button type="submit" class="brd-btn brd-btn-default">Drop in</button></div>' +
+      '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="restore">Save key</button><button type="submit" class="brd-btn brd-btn-default brd-btn-hero is-pulse">PLAY</button></div>' +
       "</form>", "brd-dlg--menu");
   }
 
@@ -3280,7 +3308,8 @@
       '<p class="brd-small" id="brdResXpText">' + fmt(lp.into) + " / " + fmt(lp.need) + " XP to level " + (lp.level + 1) + "</p></div></div>" +
       (lines.length ? '<ul class="brd-report">' + lines.map(function (l) { return animate ? l.replace("<li", '<li data-pending="1"') : l; }).join("") + "</ul>" : "") +
       diskBox +
-      '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="menu">Menu</button>' + dareBtn + '<button type="button" class="brd-btn brd-btn-default" data-act="again">' + (session ? "Run it back" : "Ride again") + "</button></div>", "brd-dlg--results");
+      '<div class="brd-playhero" style="margin-top:10px"><button type="button" class="brd-btn brd-btn-default brd-btn-hero is-pulse" data-act="again" data-autofocus>' + (close ? "ONE MORE — SO CLOSE" : session ? "RUN IT BACK" : best ? "BEAT THAT AGAIN" : "ONE MORE RUN") + '</button></div>' +
+      '<div class="brd-actions brd-actions--split"><button type="button" class="brd-btn" data-act="menu">Menu</button>' + dareBtn + '</div>', "brd-dlg--results");
     if (!animate) {
       dlgBody.querySelectorAll(".is-pending").forEach(function (el) { el.classList.remove("is-pending"); });
       return;
