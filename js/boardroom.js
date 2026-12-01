@@ -362,7 +362,7 @@
     opts = opts || {};
     var world = opts.world || "skate";
     var seed = opts.seed != null ? opts.seed >>> 0 : (Math.random() * 4294967296) >>> 0;
-    mode = { kind: kind, dare: opts.dare || null, dareTo: opts.dareTo || "" };
+    mode = { kind: kind, dare: opts.dare || null, dareTo: opts.dareTo || "", missions: !!opts.missions };
     course = new C.Course(world, seed, { tape: kind === "session" });
     run = C.emptyRun(world, { daily: kind === "daily", session: kind === "session", seed: seed });
     rider = newRider();
@@ -411,8 +411,9 @@
     paintHud(true);
     if (hud.goal) {
       var target = mode.dare ? mode.dare.score : mode.kind === "daily" ? C.dailyFor(C.dayKey()).course.target : 0;
-      hud.goal.hidden = !target && kind !== "session";
-      hud.goal.textContent = kind === "session" ? "Time " + clockText(sessionLeft) : target ? (mode.dare ? "Beat @" + mode.dare.from + ": " : "Target ") + fmt(target) : "";
+      var openMission = save && mode.missions ? C.liveGoals(save, run, C.dayKey()).filter(function (g) { return g.kind === "Mission" && !g.done; })[0] : null;
+      hud.goal.hidden = !target && kind !== "session" && !openMission;
+      hud.goal.textContent = kind === "session" ? "Time " + clockText(sessionLeft) : openMission ? "Mission · " + openMission.text : target ? (mode.dare ? "Beat @" + mode.dare.from + ": " : "Target ") + fmt(target) : "";
     }
     if (kind === "session") banner("2:00 SESSION · " + C.WORLDS[world].name.toUpperCase(), "#ffe14a");
     loadChase(kind, world, seed);
@@ -3072,6 +3073,8 @@
       : nu
         ? "Next unlock Lv " + nu.level + ": " + nu.names[0] + " · " + fmt(C.xpForLevel(nu.level) - s.xp) + " XP"
         : "Keep the streak · Day " + s.streak.count;
+    var firstMission = s.missions.length ? C.missionAt(s.missions[0].i) : null;
+    var missionLine = firstMission ? firstMission.text : "Clear your missions";
     var hook = '<p class="brd-hook' + (dailyDone >= 3 || s.disks ? " is-hot" : "") + '"><b>' + s.streak.count + "-day streak</b> · " +
       dailyDone + "/3 quests · " + fmt(s.floppies) + " floppies · Rank ×" + C.rankOf(s) + "</p>";
     return '<div class="brd-home">' +
@@ -3080,10 +3083,11 @@
       '<div class="brd-me-copy"><p class="brd-me-name">' + esc(s.name) + ' <span>Lv ' + s.level + "</span></p>" + xpBar(s) + "</div></div>" +
       howToPlay() +
       hook +
-      '<div class="brd-playhero">' +
-      '<button type="button" class="brd-btn brd-btn-default brd-btn-hero is-pulse" data-act="ride" data-autofocus>RIDE ' + C.WORLDS[board].name.toUpperCase() + "</button>" +
-      '<p class="brd-tease">' + esc(tease) + "</p>" +
+      '<div class="brd-playchoice">' +
+      '<button type="button" class="brd-btn brd-btn-default brd-btn-hero is-pulse" data-act="ride" data-autofocus><b>FREE RIDE</b><small>Just skate ' + esc(C.WORLDS[board].name) + "</small></button>" +
+      '<button type="button" class="brd-btn brd-btn-default brd-btn-hero" data-act="missions"><b>MISSIONS</b><small>' + esc(missionLine) + "</small></button>" +
       "</div>" +
+      '<p class="brd-tease">' + esc(tease) + "</p>" +
       disks +
       '<div class="brd-worlds">' + worlds + "</div>" +
       featureChips() +
@@ -3680,6 +3684,7 @@
     var act = t.getAttribute("data-act");
     switch (act) {
       case "ride": startRun("free", { world: board }); break;
+      case "missions": startRun("free", { world: board, missions: true }); break;
       case "session": startRun("session", { world: board, seed: C.sessionSeed(board) }); break;
       case "open-disk": openDiskDialog(t.getAttribute("data-from")); break;
       case "disk-done":
