@@ -389,7 +389,9 @@ html.mac #sky .sky-theme-lab {
 }
 html.mac #sky .sky-wx-words { display: inline; }
 html.mac #sky .sky-surf:not([hidden]) {
-  display: inline;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   flex: 0 1 auto;
   min-width: 0;
   margin: 0;
@@ -408,20 +410,66 @@ html.mac #sky .sky-surf:not([hidden]) {
   letter-spacing: .01em;
   text-transform: none;
 }
-html.mac #sky .sky-surf > * + *::before {
+html.mac #sky .sky-surf > *::before { content: none; margin: 0; }
+html.mac #sky .sky-surf { display: inline-flex; align-items: center; gap: 8px; }
+html.mac #sky .sky-surf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 6px;
+  background: #000;
+  color: #fff;
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+html.mac .sky-surf-badge svg { display: block; width: 20px; height: 10px; overflow: hidden; }
+html.mac .sky-surf-wave { animation: sky-wave 1.4s linear infinite; }
+@keyframes sky-wave { to { transform: translateX(-10px); } }
+@media (prefers-reduced-motion: reduce) { html.mac .sky-surf-wave { animation: none; } }
+html.mac .sky-surf-pick,
+html.mac .drawer-surf-pick {
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  height: 20px;
+  max-width: 11em;
+  padding: 0 2px;
+  color: #000;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 0;
+  box-shadow: 1px 1px 0 #808080;
+  text-transform: none;
+  cursor: pointer;
+}
+html.mac .sky-surf-pick:hover,
+html.mac .drawer-surf-pick:hover { background: #000; color: #fff; }
+html.mac .sky-surf-pick:focus-visible,
+html.mac .drawer-surf-pick:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+html.mac #sky .sky-surf-cast { display: inline-flex; align-items: center; }
+html.mac #sky .sky-surf-cast > * + *::before {
   content: "·";
-  margin: 0 .7em;
+  margin: 0 .6em;
   color: #222;
   font-weight: 400;
 }
-html.mac #sky .sky-surf-place,
 html.mac #sky .sky-surf-now,
-html.mac #sky .sky-surf-day {
+html.mac #sky .sky-surf-day,
+html.mac #sky .sky-surf-period,
+html.mac #sky .sky-surf-wind,
+html.mac #sky .sky-surf-msg {
   font: inherit;
   letter-spacing: inherit;
   color: inherit;
 }
-html.mac #sky .sky-surf-day.is-high { font-weight: 700; }
+html.mac #sky .sky-surf-now { font-weight: 700; }
+html.mac #sky .sky-surf-msg { color: #555; }
+html.mac #sky .sky-surf-day.is-high { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 html.mac .sky-home { display: none; }
 html.mac .sky-home + *::before { content: none !important; margin: 0 !important; }
 html.mac .sky-knob { display: none; }
@@ -3554,12 +3602,37 @@ html.mac .drawer-surf {
   box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #808080;
 }
 html.mac .drawer-surf[hidden] { display: none !important; }
-html.mac .drawer-surf-place {
+html.mac .drawer-surf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin: 0 0 8px;
-  font-family: var(--ui);
-  font-size: 14px;
-  line-height: 1;
-  color: #000;
+}
+html.mac .drawer-surf-place { margin: 0; line-height: 1; }
+html.mac .drawer-surf-place .sky-surf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 6px;
+  background: #000;
+  color: #fff;
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+html.mac .drawer-surf-pick { flex: 0 1 auto; min-width: 0; height: 24px; font-size: 14px; }
+html.mac .drawer-surf-body { display: block; }
+html.mac .drawer-surf .sky-surf-msg { display: block; padding: 8px 0; font-family: var(--body); font-size: 13px; color: #555; }
+html.mac .drawer-surf-foot {
+  display: block;
+  margin: 8px 0 0;
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 500;
+  color: #333;
 }
 html.mac .drawer-surf-row {
   display: flex;

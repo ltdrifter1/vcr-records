@@ -219,19 +219,44 @@
     document.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); });
   }
 
-  /* Conditions bar: Cumberland time and weather, Long Beach surf, day or night.
-     Cumberland weather stays on Open-Meteo. Long Beach is the Pacific Rim
-     beach west of Tofino — swell from the marine API, wind from the forecast
-     API, tide from the Tofino gauge via OpenWaters. The bar shows now, then
-     the next few daytime outlooks. Day or night stays in this browser. */
+  /* Conditions bar: Cumberland time and weather, a surf report for the west
+     coast breaks, day or night. Cumberland weather stays on Open-Meteo. Each
+     break gets swell from the marine API, wind from the forecast API and tide
+     from the nearest gauge via OpenWaters. The bar shows now, then the next
+     few daytime outlooks. Day or night and the chosen break stay in this browser. */
   var SKY_TZ = "America/Vancouver";
   var SKY_WX = "https://api.open-meteo.com/v1/forecast?latitude=49.6186&longitude=-125.0285&current=temperature_2m,weather_code&timezone=America%2FVancouver&forecast_days=1";
-  var SURF_MARINE = "https://marine-api.open-meteo.com/v1/marine?latitude=49.059&longitude=-125.768&current=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction&hourly=swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,wave_period,wave_direction&timezone=America%2FVancouver&forecast_days=4&length_unit=imperial";
-  var SURF_WIND = "https://api.open-meteo.com/v1/forecast?latitude=49.059&longitude=-125.768&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn&timezone=America%2FVancouver&forecast_days=4";
-  /* Tofino gauge, the table Long Beach uses. Not the CHS host — that certificate does not load in Chrome. */
+  /* West-coast breaks with a swell forecast, south to north. `face` is the compass
+     bearing the beach looks out toward, so wind from there is onshore. */
+  var SURF_SPOTS = [
+    { id: "jordan-river", name: "Jordan River", lat: 48.425, lon: -124.05, face: 190 },
+    { id: "sombrio", name: "Sombrio", lat: 48.495, lon: -124.30, face: 205 },
+    { id: "port-renfrew", name: "Port Renfrew", lat: 48.53, lon: -124.43, face: 225 },
+    { id: "ucluelet", name: "Ucluelet", lat: 48.93, lon: -125.58, face: 235 },
+    { id: "florencia", name: "Florencia Bay", lat: 49.03, lon: -125.69, face: 245 },
+    { id: "long-beach", name: "Long Beach", lat: 49.059, lon: -125.768, face: 260 },
+    { id: "cox-bay", name: "Cox Bay", lat: 49.10, lon: -125.89, face: 250 },
+    { id: "san-josef", name: "San Josef", lat: 50.65, lon: -128.36, face: 300 },
+    { id: "winter-harbour", name: "Winter Harbour", lat: 50.50, lon: -128.05, face: 290 }
+  ];
+  var SURF_DEFAULT = "long-beach";
+  var SURF_SPOT_KEY = "cc.surf.spot";
+  var surfSpot = SURF_SPOTS[5];
+
+  function surfMarineURL(s) {
+    return "https://marine-api.open-meteo.com/v1/marine?latitude=" + s.lat + "&longitude=" + s.lon +
+      "&current=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction" +
+      "&hourly=swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,wave_period,wave_direction" +
+      "&timezone=America%2FVancouver&forecast_days=4&length_unit=imperial";
+  }
+  function surfWindURL(s) {
+    return "https://api.open-meteo.com/v1/forecast?latitude=" + s.lat + "&longitude=" + s.lon +
+      "&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+      "&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+      "&wind_speed_unit=kn&timezone=America%2FVancouver&forecast_days=4";
+  }
+  /* Nearest tide gauge to the break, via OpenWaters. Not the CHS host — that certificate does not load in Chrome. */
   var TIDE_BASE = "https://api.openwaters.io/tides/";
-  var TIDE_LAT = "49.154";
-  var TIDE_LON = "-125.913";
   var COMPASS_WORD = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
   var WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -287,7 +312,7 @@
     bar.id = "sky";
     bar.className = "sky";
     bar.setAttribute("role", "region");
-    bar.setAttribute("aria-label", "Cumberland weather and Long Beach surf");
+    bar.setAttribute("aria-label", "Cumberland weather and surf report");
     bar.innerHTML = skyMarkup();
     header.parentNode.insertBefore(bar, header);
     return bar;
@@ -453,12 +478,13 @@
     return Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1);
   }
 
-  /* Long Beach faces the Pacific, roughly west. Wind from the island is offshore. */
+  /* Wind blowing from the way the beach faces pushes onto it. From the island side, it grooms the face. */
   function windSide(deg) {
-    var d = ((Number(deg) % 360) + 360) % 360;
+    var d = Number(deg);
     if (!isFinite(d)) return "";
-    if (d >= 30 && d <= 150) return "offshore";
-    if (d >= 210 && d <= 330) return "onshore";
+    var off = Math.abs((((d - surfSpot.face) % 360) + 540) % 360 - 180);
+    if (off <= 60) return "onshore";
+    if (off >= 120) return "offshore";
     return "cross-shore";
   }
 
@@ -517,7 +543,7 @@
     };
   }
 
-  /* Daytime window at Long Beach, 7am–5pm PT. Today stays in the row until late afternoon. */
+  /* Daytime window at the break, 7am–5pm PT. Today stays in the row until late afternoon. */
   function dayOutlook(marineHourly, windHourly, now) {
     if (!marineHourly || !marineHourly.time) return [];
     var parts = {};
@@ -590,7 +616,7 @@
       var wind = (mid && mid.wind) || (peak && peak.wind) || {};
       var label = ymd === today ? "Today" : weekdayOf(ymd);
       var from = compassWord(peak.dir);
-      var sentence = label + " at Long Beach, " + feetWords(min, max);
+      var sentence = label + " at " + surfSpot.name + ", " + feetWords(min, max);
       if (from) sentence += " from the " + from;
       if (isFinite(Number(peak.period)) && Number(peak.period) > 0) {
         sentence += ", about " + Math.round(Number(peak.period)) + " seconds between waves";
@@ -630,7 +656,7 @@
   }
 
   function tideQuery(start, end) {
-    return "latitude=" + TIDE_LAT + "&longitude=" + TIDE_LON +
+    return "latitude=" + surfSpot.lat + "&longitude=" + surfSpot.lon +
       "&start=" + encodeURIComponent(start.toISOString()) +
       "&end=" + encodeURIComponent(end.toISOString());
   }
@@ -668,34 +694,109 @@
     return { m: level, trend: trend, kind: kind, when: when, station: name };
   }
 
+  var surfBar = null;
+  var surfDrawer = null;
+  var surfPickers = [];
+  var surfRun = 0;
+
+  function spotById(id) {
+    var i;
+    for (i = 0; i < SURF_SPOTS.length; i++) if (SURF_SPOTS[i].id === id) return SURF_SPOTS[i];
+    return null;
+  }
+
+  function surfPicker(cls) {
+    var sel = document.createElement("select");
+    sel.className = cls;
+    sel.setAttribute("aria-label", "Surf break");
+    SURF_SPOTS.forEach(function (spot) {
+      var opt = document.createElement("option");
+      opt.value = spot.id;
+      opt.textContent = spot.name;
+      sel.appendChild(opt);
+    });
+    sel.value = surfSpot.id;
+    sel.addEventListener("change", function () { chooseSpot(sel.value); });
+    surfPickers.push(sel);
+    return sel;
+  }
+
+  function chooseSpot(id) {
+    var spot = spotById(id);
+    if (!spot) return;
+    surfSpot = spot;
+    try { localStorage.setItem(SURF_SPOT_KEY, spot.id); } catch (e) {}
+    surfPickers.forEach(function (sel) { sel.value = spot.id; });
+    loadSurf();
+  }
+
+  function surfBadge() {
+    var b = document.createElement("span");
+    b.className = "sky-surf-badge";
+    b.innerHTML =
+      '<svg viewBox="0 0 20 10" aria-hidden="true" focusable="false"><path class="sky-surf-wave" d="M0 6c2.5 0 2.5-4 5-4s2.5 4 5 4 2.5-4 5-4 2.5 4 5 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
+      '<span>Surf</span>';
+    return b;
+  }
+
+  function surfBody(cls) {
+    var el = document.createElement("span");
+    el.className = cls;
+    el.setAttribute("data-surf-body", "");
+    return el;
+  }
+
   function surfHost(sky) {
+    if (surfBar) return surfBar;
     var el = sky.querySelector("[data-sky-surf]");
-    if (el) return el;
-    var moon = sky.querySelector("[data-sky-moon]");
-    el = document.createElement("span");
-    el.className = "sky-surf";
-    el.setAttribute("data-sky-surf", "");
-    el.hidden = true;
-    if (moon && moon.parentNode) moon.replaceWith(el);
-    else {
-      var live = sky.querySelector(".sky-live");
-      if (live) live.appendChild(el);
+    if (!el) {
+      el = document.createElement("span");
+      el.setAttribute("data-sky-surf", "");
+      var moon = sky.querySelector("[data-sky-moon]");
+      if (moon && moon.parentNode) moon.replaceWith(el);
+      else {
+        var live = sky.querySelector(".sky-live");
+        if (live) live.appendChild(el);
+      }
     }
+    el.className = "sky-surf";
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(surfBadge());
+    el.appendChild(surfPicker("sky-surf-pick"));
+    el.appendChild(surfBody("sky-surf-cast"));
+    el.hidden = false;
+    surfBar = el;
     return el;
   }
 
   function drawerSurfHost() {
+    if (surfDrawer) return surfDrawer;
     var drawer = document.getElementById("navDrawer");
     if (!drawer) return null;
     var el = drawer.querySelector("[data-drawer-surf]");
-    if (el) return el;
-    el = document.createElement("div");
+    if (!el) {
+      el = document.createElement("div");
+      el.setAttribute("data-drawer-surf", "");
+      var icons = drawer.querySelector(".drawer-icons");
+      if (icons) drawer.insertBefore(el, icons);
+      else drawer.insertBefore(el, drawer.firstChild);
+    }
     el.className = "drawer-surf";
-    el.setAttribute("data-drawer-surf", "");
-    el.hidden = true;
-    var icons = drawer.querySelector(".drawer-icons");
-    if (icons) drawer.insertBefore(el, icons);
-    else drawer.insertBefore(el, drawer.firstChild);
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var head = document.createElement("div");
+    head.className = "drawer-surf-head";
+    var title = document.createElement("p");
+    title.className = "drawer-surf-place";
+    title.appendChild(surfBadge());
+    head.appendChild(title);
+    head.appendChild(surfPicker("drawer-surf-pick"));
+    el.appendChild(head);
+    var body = document.createElement("div");
+    body.className = "drawer-surf-body";
+    body.setAttribute("data-surf-body", "");
+    el.appendChild(body);
+    el.hidden = false;
+    surfDrawer = el;
     return el;
   }
 
@@ -703,7 +804,6 @@
     var el = document.createElement("span");
     var now = item.label === "Now";
     el.className = "sky-surf-cell" + (now ? " sky-surf-cell--now" : "") + (item.high ? " is-high" : "");
-    if (now) el.setAttribute("data-sky-surf-now", "");
     var k = document.createElement("span");
     k.className = "sky-surf-k";
     k.textContent = item.label;
@@ -712,66 +812,65 @@
     v.textContent = item.value;
     el.appendChild(k);
     el.appendChild(v);
-    /* On the bar, wind sits beside the size. In the menu, a calm day is just the size. */
-    if (item.note && (drawer ? (now || item.note !== "Calm wind") : now)) {
+    /* In the menu a calm day is just the size. Now also carries the wave period. */
+    var bits = [];
+    if (now && item.period) bits.push(item.period);
+    if (item.note && (now || item.note !== "Calm wind")) bits.push(item.note);
+    if (bits.length) {
       var n = document.createElement("span");
       n.className = "sky-surf-note";
-      n.textContent = item.note;
+      n.textContent = bits.join(" · ");
       el.appendChild(n);
     }
     if (item.title) el.title = item.title;
     return el;
   }
 
-  function fillSurf(host, pack, drawer) {
+  function surfBit(cls, text, title) {
+    var bit = document.createElement("span");
+    bit.className = cls;
+    bit.textContent = text;
+    if (title) bit.title = title;
+    return bit;
+  }
+
+  function fillSurf(host, pack, state, drawer) {
     if (!host) return;
-    while (host.firstChild) host.removeChild(host.firstChild);
+    var body = host.querySelector("[data-surf-body]");
+    if (!body) return;
+    while (body.firstChild) body.removeChild(body.firstChild);
+    host.removeAttribute("title");
     if (!pack || !pack.now || !pack.now.value) {
-      host.hidden = true;
       host.removeAttribute("aria-label");
-      host.removeAttribute("title");
+      body.appendChild(surfBit("sky-surf-msg", state === "loading" ? "Checking the swell…" : "Forecast unavailable right now"));
       return;
     }
     if (drawer) {
-      var place = document.createElement("p");
-      place.className = "drawer-surf-place";
-      place.textContent = "Long Beach";
-      host.appendChild(place);
       var row = document.createElement("div");
       row.className = "drawer-surf-row";
       row.appendChild(surfCell(pack.now, true));
       (pack.days || []).forEach(function (day) { row.appendChild(surfCell(day, true)); });
-      host.appendChild(row);
+      body.appendChild(row);
+      if (pack.tide) body.appendChild(surfBit("drawer-surf-foot", pack.tide));
     } else {
-      /* One status line, same voice as the weather. Size, wind, then the days. */
-      var name = document.createElement("span");
-      name.className = "sky-surf-place";
-      name.textContent = "Long Beach";
-      host.appendChild(name);
-      var nowBit = document.createElement("span");
-      nowBit.className = "sky-surf-now";
+      /* One status line: size and direction, wave period, wind, then the days. */
+      var nowBit = surfBit("sky-surf-now", pack.now.value, pack.now.title);
       nowBit.setAttribute("data-sky-surf-now", "");
-      var wind = pack.now.note === "Calm wind" ? "calm" : (pack.now.note || "").toLowerCase();
-      nowBit.textContent = pack.now.value + (wind ? ", " + wind : "");
-      if (pack.now.title) nowBit.title = pack.now.title;
-      host.appendChild(nowBit);
+      body.appendChild(nowBit);
+      if (pack.now.period) body.appendChild(surfBit("sky-surf-period", pack.now.period));
+      if (pack.now.note) body.appendChild(surfBit("sky-surf-wind", pack.now.note.toLowerCase()));
       (pack.days || []).forEach(function (day) {
-        var bit = document.createElement("span");
-        bit.className = "sky-surf-day" + (day.high ? " is-high" : "");
-        bit.textContent = day.label + " " + day.value;
-        if (day.title) bit.title = day.title;
-        host.appendChild(bit);
+        body.appendChild(surfBit("sky-surf-day" + (day.high ? " is-high" : ""), day.label + " " + day.value, day.title));
       });
     }
-    host.hidden = false;
-    host.setAttribute("role", "group");
     if (pack.summary) host.setAttribute("aria-label", pack.summary);
+    host.setAttribute("role", "group");
     host.title = pack.summary || pack.now.value;
   }
 
-  function paintSurf(host, pack) {
-    fillSurf(host, pack, false);
-    fillSurf(drawerSurfHost(), pack, true);
+  function paintSurf(pack, state) {
+    fillSurf(surfBar, pack, state, false);
+    fillSurf(drawerSurfHost(), pack, state, true);
     labelSky();
   }
 
@@ -779,28 +878,33 @@
     return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
 
-  function loadSurf(host) {
-    if (!host || !window.fetch) return;
+  function loadSurf() {
+    if (!window.fetch) return;
+    var spot = surfSpot;
+    var run = ++surfRun;
+    var key = "cc.surf.v4." + spot.id;
     var cached = null;
-    try { cached = JSON.parse(sessionStorage.getItem("cc.surf.v3") || "null"); } catch (e) {}
+    try { cached = JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) {}
     if (cached && cached.at && Date.now() - cached.at < (cached.ttl || 20 * 60 * 1000) && cached.now && cached.now.value && cached.summary) {
-      paintSurf(host, cached);
+      paintSurf(cached);
       return;
     }
+    paintSurf(null, "loading");
     var now = new Date();
     var soon = new Date(now.getTime() + 20 * 60 * 1000);
     var later = new Date(now.getTime() + 30 * 60 * 60 * 1000);
     Promise.all([
-      grabJSON(SURF_MARINE),
-      grabJSON(SURF_WIND),
+      grabJSON(surfMarineURL(spot)),
+      grabJSON(surfWindURL(spot)),
       grabJSON(TIDE_BASE + "timeline?" + tideQuery(now, soon)),
       grabJSON(TIDE_BASE + "extremes?" + tideQuery(now, later))
     ]).then(function (all) {
+      if (run !== surfRun) return;
       var marine = all[0];
       var wind = all[1];
       var cur = marine && marine.current;
       var sea = cur && primarySea(cur.swell_wave_height, cur.swell_wave_period, cur.wave_height, cur.wave_period, cur.wave_direction, cur.swell_wave_direction);
-      if (!sea) { paintSurf(host, null); return; }
+      if (!sea) { paintSurf(null, "error"); return; }
       var fromNow = compassWord(sea.dir);
       var height = feetNumber(sea.ft);
       var windName = "";
@@ -811,11 +915,10 @@
       var days = dayOutlook(marine.hourly, wind && wind.hourly, now);
       markStandout(days, sea.ft);
       var tide = readTide(all[2], all[3], now);
-      var nowTitle = "Right now at Long Beach: " + oneDecimal(sea.ft) + " " + (Math.round(Number(sea.ft)) === 1 ? "foot" : "feet");
+      var period = isFinite(sea.period) && sea.period > 0 ? Math.round(sea.period) : 0;
+      var nowTitle = "Right now at " + spot.name + ": " + oneDecimal(sea.ft) + " " + (Math.round(Number(sea.ft)) === 1 ? "foot" : "feet");
       if (fromNow) nowTitle += " from the " + fromNow;
-      if (isFinite(Number(sea.period)) && Number(sea.period) > 0) {
-        nowTitle += ", about " + Math.round(Number(sea.period)) + " seconds between waves";
-      }
+      if (period) nowTitle += ", about " + period + " seconds between waves";
       nowTitle += ".";
       if (windName) {
         nowTitle += windName === "Calm" ? " Wind is calm" : " Wind " + windName.toLowerCase();
@@ -828,13 +931,16 @@
         }
         nowTitle += ".";
       }
+      var tideLine = "";
       if (tide) {
+        tideLine = "Tide " + (tide.trend || oneDecimal(tide.m) + " m");
+        if (tide.kind && tide.when) tideLine += ", next " + tide.kind + " at " + tide.when;
         nowTitle += " Tide " + oneDecimal(tide.m) + " m at " + tide.station;
         if (tide.trend) nowTitle += ", " + tide.trend;
         if (tide.kind && tide.when) nowTitle += ", " + tide.kind + " at " + tide.when + " PT";
-        nowTitle += ". Heights from the Tofino gauge, TICON-4 via Slackwater and OpenWaters, CC BY 4.0.";
+        nowTitle += ". Tide from the " + tide.station + " gauge, TICON-4 via Slackwater and OpenWaters, CC BY 4.0.";
       }
-      var summary = "Long Beach now, " + (height || oneDecimal(sea.ft)) + " " + (height === "1" ? "foot" : "feet");
+      var summary = spot.name + " now, " + (height || oneDecimal(sea.ft)) + " " + (height === "1" ? "foot" : "feet");
       if (fromNow) summary += " from the " + fromNow;
       if (windName) summary += ", " + windFace(windName).toLowerCase();
       summary += ".";
@@ -844,23 +950,25 @@
         at: Date.now(),
         ttl: tide ? 20 * 60 * 1000 : 5 * 60 * 1000,
         summary: summary,
+        tide: tideLine,
         now: {
           label: "Now",
           value: (height || oneDecimal(sea.ft)) + " ft" + (fromNow ? " " + fromNow : ""),
+          period: period ? period + " s" : "",
           note: windFace(windName),
           title: nowTitle
         },
         days: days
       };
-      try { sessionStorage.setItem("cc.surf.v3", JSON.stringify(pack)); } catch (e) {}
-      paintSurf(host, pack);
-    }).catch(function () { paintSurf(host, null); });
+      try { sessionStorage.setItem(key, JSON.stringify(pack)); } catch (e) {}
+      paintSurf(pack);
+    }).catch(function () { if (run === surfRun) paintSurf(null, "error"); });
   }
 
   var sky = ensureSky();
   if (sky) {
     if (!sky.getAttribute("role")) sky.setAttribute("role", "region");
-    sky.setAttribute("aria-label", "Cumberland weather and Long Beach surf");
+    sky.setAttribute("aria-label", "Cumberland weather and surf report");
     applyTheme(readTheme(), false);
     var toggle = document.getElementById("themeToggle");
     if (toggle) {
@@ -870,7 +978,10 @@
     }
     tickClock(sky.querySelector("[data-sky-time]"));
     loadWeather(sky.querySelector("[data-sky-wx]"));
-    loadSurf(surfHost(sky));
+    try { surfSpot = spotById(localStorage.getItem(SURF_SPOT_KEY)) || spotById(SURF_DEFAULT); } catch (e) { surfSpot = spotById(SURF_DEFAULT); }
+    surfHost(sky);
+    drawerSurfHost();
+    loadSurf();
   }
 
   /* Macintosh desktop: menus, window drag, shade, zoom, close. */
