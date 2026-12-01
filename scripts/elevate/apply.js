@@ -388,8 +388,10 @@ ${ctas}
         <a href="/tapes">Mixtapes</a>
         <a href="/news">Zine</a>
         <a href="/merch">Shop</a>
+        <a href="/boardroom">Boardroom</a>
         <a href="/shipping">Shipping</a>
         <a href="/planet">Planet MP3</a>
+        <a href="/account">Account</a>
         <a href="/contact">Contact</a>
       </div>
     </div>
