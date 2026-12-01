@@ -232,7 +232,7 @@
     { id: "jordan-river", name: "Jordan River", lat: 48.425, lon: -124.05, face: 190 },
     { id: "sombrio", name: "Sombrio", lat: 48.495, lon: -124.30, face: 205 },
     { id: "port-renfrew", name: "Port Renfrew", lat: 48.53, lon: -124.43, face: 225 },
-    { id: "ucluelet", name: "Ucluelet", lat: 48.93, lon: -125.58, face: 235 },
+    { id: "wickaninnish", name: "Wickaninnish", lat: 49.035, lon: -125.80, face: 255 },
     { id: "florencia", name: "Florencia Bay", lat: 49.03, lon: -125.69, face: 245 },
     { id: "long-beach", name: "Long Beach", lat: 49.059, lon: -125.768, face: 260 },
     { id: "cox-bay", name: "Cox Bay", lat: 49.10, lon: -125.89, face: 250 },
