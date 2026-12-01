@@ -279,8 +279,9 @@ body.nav-open { overflow: hidden; }
   padding-bottom: clamp(16px, 2.5vw, 28px);
   border-bottom: 1px solid var(--line);
 }
-.footer-wordmark { display: inline-block; font-size: clamp(48px, 7vw, 112px); font-weight: 600; letter-spacing: -.035em; line-height: .9; font-stretch: 112%; font-variation-settings: "wdth" 112; color: var(--ink); }
-.footer-wordmark:hover { text-decoration: none; color: var(--ink-2); }
+.footer-wordmark { display: inline-block; line-height: 0; color: var(--ink); }
+.footer-wordmark img { display: block; height: clamp(28px, 4.5vw, 48px); width: auto; }
+.footer-wordmark:hover { text-decoration: none; opacity: .72; }
 .footer-row--mark .footer-fact { display: flex; flex-wrap: wrap; justify-content: flex-end; margin: 0 0 10px; max-width: 36ch; gap: 0 .7em; }
 .footer-row--mark .footer-fact span { white-space: nowrap; }
 .footer-label { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 12px; }
@@ -1993,7 +1994,7 @@ main.news-index, .news-index-front { overflow-x: clip; }
 .page-title { font-size: clamp(52px, 7.2vw, 108px); }
 .home-sec-title { font-size: clamp(48px, 5.6vw, 80px); }
 .sec-title { font-size: clamp(36px, 4vw, 56px); line-height: .92; }
-.footer-wordmark { font-size: clamp(56px, 8vw, 120px); }
+.footer-wordmark img { height: clamp(36px, 5vw, 56px); }
 .sec-head--zine .zine-home-title,
 .home .sec-head--zine .zine-home-title,
 .zine-masthead .zine-title {
@@ -2407,7 +2408,7 @@ main.news-index, .news-index-front { overflow-x: clip; }
   .row--join .join-card-art { order: -1; width: min(100%, 420px); max-width: 420px; justify-self: start; }
 
   .footer { gap: 22px; padding-bottom: calc(28px + var(--safe-b)); }
-  .footer-wordmark { font-size: clamp(64px, 18vw, 88px); }
+  .footer-wordmark img { height: clamp(28px, 8vw, 40px); }
   .footer-form button { min-height: 48px; padding: 0 14px; }
   .footer-links { gap: 12px 18px; }
   .footer-links a { padding: 6px 0; }
@@ -2900,7 +2901,7 @@ main.news-index, .news-index-front { overflow-x: clip; }
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .footer-wordmark { font-size: clamp(52px, 15vw, 76px); line-height: .86; }
+  .footer-wordmark img { height: clamp(26px, 9vw, 36px); }
   .sign-chart em { font-size: 10px; letter-spacing: 0; }
 }
 

@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc64";
-const CSS_VERSION = "cc64";
+const VERSION = "cc65";
+const CSS_VERSION = "cc65";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -339,7 +339,7 @@ function footerHtml() {
   const year = new Date().getFullYear();
   return `<footer class="footer">
   <div class="footer-row footer-row--mark">
-    <a class="footer-wordmark" href="/">Club Copy</a>
+    <a class="footer-wordmark" href="/" aria-label="Club Copy home"><img src="/club-copy-nav-ink.webp" alt="Club Copy" width="901" height="418"/></a>
     <p class="footer-fact mono"><span>Independent record label</span><span>British Columbia, Canada</span><span>© 2024 — ${year}</span></p>
   </div>
   <div class="footer-body">
