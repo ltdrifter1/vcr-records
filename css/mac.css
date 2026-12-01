@@ -3706,28 +3706,48 @@ html.mac .home-filters[hidden] { display: none !important; }
 @media (max-width: 860px) {
   html.mac {
     --menu-row: 46px;
-    --report-h: 0px;
-    --chrome-h: calc(var(--menu-row) + env(safe-area-inset-top, 0px));
+    --report-h: 34px;
+    --chrome-h: calc(var(--menu-row) + var(--report-h) + env(safe-area-inset-top, 0px));
     --nav-h: var(--chrome-h);
     --dock-h: 72px;
     --gutter: 12px;
   }
   html.mac:has(.sky) {
-    --chrome-h: calc(var(--menu-row) + env(safe-area-inset-top, 0px));
+    --chrome-h: calc(var(--menu-row) + var(--report-h) + env(safe-area-inset-top, 0px));
     --sky-h: 0px;
     --nav-h: var(--chrome-h);
   }
 
-  /* One chrome row. Weather lives in the Apple menu. */
-  html.mac #nav {
-    height: var(--chrome-h);
-    background-size: 100% 100%;
-  }
+  /* Menu row, then a slim surf strip: badge, break picker, size and wind. */
+  html.mac body,
+  html.mac body.home { --report-h: 34px; }
   html.mac #nav .nav-inner {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
-    grid-template-rows: var(--menu-row);
+    grid-template-rows: var(--menu-row) var(--report-h);
   }
-  html.mac #sky { display: none !important; }
+  html.mac #sky,
+  html.mac body.home #sky {
+    display: flex !important;
+    height: var(--report-h);
+    padding: 0 8px 0 10px;
+    gap: 8px;
+  }
+  html.mac #sky .sky-theme,
+  html.mac #sky .sky-live > :not(.sky-surf) { display: none !important; }
+  html.mac #sky .sky-live,
+  html.mac body.home #sky .sky-live {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 13px;
+  }
+  html.mac #sky .sky-surf { display: inline-flex !important; flex: none; }
+  html.mac #sky .sky-surf-pick { max-width: 9.5em; height: 24px; font-size: 14px; }
+  html.mac #sky .sky-surf::before { content: none !important; margin: 0 !important; }
+  html.mac #sky .sky-surf-day,
+  html.mac #sky .sky-surf-wind { display: none; }
   html.mac #nav .nav-logo img { height: 28px; }
   html.mac #navHam {
     display: flex !important;
