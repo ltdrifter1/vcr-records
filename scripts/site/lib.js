@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc63";
-const CSS_VERSION = "cc62";
+const VERSION = "cc64";
+const CSS_VERSION = "cc64";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -342,45 +342,56 @@ function footerHtml() {
     <a class="footer-wordmark" href="/">Club Copy</a>
     <p class="footer-fact mono"><span>Independent record label</span><span>British Columbia, Canada</span><span>© 2024 — ${year}</span></p>
   </div>
-  <div class="footer-row">
-    <p class="footer-label">Contact</p>
-    <p class="footer-fact"><a href="mailto:charlie@clubcopy.ca">charlie@clubcopy.ca</a> · Press, bookings, demos: <a href="/contact">contact</a></p>
-  </div>
-  <div class="footer-row">
-    <p class="footer-label">Orders</p>
-    <p class="footer-fact">Ships to Canada and the United States · <a href="/shipping">Shipping &amp; returns</a> · Streaming on site via Bandcamp, files after checkout</p>
-  </div>
-  <div class="footer-row">
-    <p class="footer-label">Published by</p>
-    <p class="footer-fact"><a href="/about">Copy House Publishing</a> · <a href="/about">About the label</a></p>
-  </div>
-  <div class="footer-row">
-    <p class="footer-label">Newsletter</p>
-    <div class="footer-news">
-      <form class="footer-form" action="https://formspree.io/f/xqpprzjk" method="POST">
-        <label class="sr-only" for="footerEmail">Email</label>
-        <input type="email" id="footerEmail" name="email" placeholder="Email address" required autocomplete="email"/>
-        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only"/>
-        <button type="submit">Subscribe</button>
-      </form>
-      <p class="footer-fact">Release alerts and first listens. No noise.</p>
+  <div class="footer-body">
+    <div class="footer-row footer-row--info">
+      <p class="footer-label">Label</p>
+      <dl class="footer-meta">
+        <div class="footer-meta-row">
+          <dt>Mail</dt>
+          <dd><a href="mailto:charlie@clubcopy.ca">charlie@clubcopy.ca</a></dd>
+        </div>
+        <div class="footer-meta-row">
+          <dt>Press</dt>
+          <dd>Bookings &amp; demos · <a href="/contact">Contact</a></dd>
+        </div>
+        <div class="footer-meta-row">
+          <dt>Orders</dt>
+          <dd>Canada &amp; US · <a href="/shipping">Shipping &amp; returns</a></dd>
+        </div>
+        <div class="footer-meta-row">
+          <dt>Publisher</dt>
+          <dd><a href="/about">Copy House Publishing</a></dd>
+        </div>
+      </dl>
+    </div>
+    <div class="footer-row footer-row--news">
+      <p class="footer-label">Newsletter</p>
+      <div class="footer-news">
+        <form class="footer-form" action="https://formspree.io/f/xqpprzjk" method="POST">
+          <label class="sr-only" for="footerEmail">Email</label>
+          <input type="email" id="footerEmail" name="email" placeholder="Email address" required autocomplete="email"/>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only"/>
+          <button type="submit">Subscribe</button>
+        </form>
+        <p class="footer-fact">Release alerts and first listens. No noise.</p>
+      </div>
     </div>
   </div>
-  <div class="footer-row footer-row--end">
-    <p class="footer-label">Pages</p>
-    <nav class="footer-links" aria-label="Footer">
-      <a href="/library">Library</a>
-      <a href="/artists">Artists</a>
-      <a href="/tapes">Mixtapes</a>
-      <a href="/videos">Videos</a>
-      <a href="/news">Zine</a>
-      <a href="/merch">Shop</a>
-      <a href="/join">Record Club</a>
-      <a href="/about">About</a>
-      <a href="/planet">Planet MP3</a>
-      <a href="/contact">Contact</a>
-    </nav>
-  </div>
+  <nav class="footer-links" aria-label="Footer">
+    <a href="/library">Library</a>
+    <a href="/artists">Artists</a>
+    <a href="/tapes">Mixtapes</a>
+    <a href="/videos">Videos</a>
+    <a href="/news">Zine</a>
+    <a href="/merch">Shop</a>
+    <a href="/join">Record Club</a>
+    <a href="/boardroom">Boardroom</a>
+    <a href="/about">About</a>
+    <a href="/planet">Planet MP3</a>
+    <a href="/shipping">Shipping</a>
+    <a href="/account">Account</a>
+    <a href="/contact">Contact</a>
+  </nav>
 </footer>`;
 }
 
