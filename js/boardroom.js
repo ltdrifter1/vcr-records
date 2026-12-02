@@ -2581,8 +2581,8 @@
     run = saved.run;
   }
 
-  function hiText(text, x, y, size, color, align) {
-    ctx.font = size + "px Silom, Chicago, Geneva, sans-serif";
+  function hiText(text, x, y, size, color, align, font) {
+    ctx.font = (font ? "700 " : "") + size + "px " + (font || "Silom, Chicago, Geneva, sans-serif");
     ctx.textAlign = align || "center";
     ctx.lineJoin = "round";
     ctx.lineWidth = Math.max(3, size * 0.22);
@@ -2607,16 +2607,22 @@
     ctx.globalAlpha = 1;
     if (state === "play" && rider && rider.combo && rider.combo.n) {
       var cb = rider.combo;
-      var names = cb.names.slice(-4).join(" + ");
-      if (cb.names.length > 4) names = "… + " + names;
       var worth = Math.round(cb.pot * cb.n * mult());
       var heat = worth >= 20000 ? 4 : worth >= 8000 ? 3 : worth >= 3000 ? 2 : worth >= 1000 ? 1 : 0;
       var heatCol = heat === 4 ? STRIPES[Math.floor(clock * 12) % 6] : ["#ffffff", "#ffe14a", "#ff9a3d", "#ff2bd6"][heat];
       var pulse = reduce ? 1 : 1 + Math.sin(clock * (8 + heat * 4)) * 0.04 * heat;
-      hiText(names, W / 2, 26 * S, Math.round(9 * S), "#fff");
-      hiText(fmt(Math.round(cb.pot)) + " × " + cb.n, W / 2, 40 * S, Math.round(12 * S), rider.manual > 0 ? "#3dfff2" : rider.land > 0 ? "#7CFF6B" : "#ffe14a");
-      if (heat) hiText("= " + fmt(worth), W / 2, 56 * S, Math.round((10 + heat * 2) * S * pulse), heatCol);
-      var my = heat ? 61 * S : 45 * S;
+      var stackFont = "Arial Black, Noto Sans, Impact, sans-serif";
+      var stack = cb.names.slice(-5);
+      var lx = 16 * S;
+      var ly = 22 * S;
+      var ni;
+      for (ni = 0; ni < stack.length; ni++) {
+        hiText(stack[ni], lx, ly + ni * 13 * S, Math.round(12 * S), "#ffffff", "left", stackFont);
+      }
+      var syScore = ly + Math.max(1, stack.length) * 13 * S + 2 * S;
+      hiText("×" + cb.n, lx, syScore, Math.round(16 * S), "#ffe14a", "left", stackFont);
+      hiText(fmt(worth), lx, syScore + 16 * S, Math.round((13 + heat) * S * pulse), heat ? heatCol : "#ffe14a", "left", stackFont);
+      var my = 28 * S;
       if (rider.manual > 0) meter(W / 2, my, 70 * S, 1 - rider.manual / C.MANUAL_MAX, rider.manual > C.MANUAL_MAX * 0.7 ? "#ff5252" : "#3dfff2", "MANUAL");
       else if (rider.land > 0) meter(W / 2, my, 70 * S, rider.land / C.LINK_WINDOW, "#7CFF6B", coarse ? "HOLD OR JUMP" : "↓ MANUAL · JUMP");
     }
@@ -2633,21 +2639,24 @@
       if (rider.doubler > 0) tags.push(["RAM ×2 " + Math.ceil(rider.doubler), "#ffe14a"]);
       if (rider.magnet > 0 && rider.fever <= 0) tags.push(["MAGNET " + Math.ceil(rider.magnet), "#ff7a7a"]);
       if (rider.shield) tags.push(["HAPPY MAC", "#7CFF6B"]);
-      for (i = 0; i < tags.length; i++) hiText(tags[i][0], 8 * S, (16 + i * 11) * S, Math.round(8 * S), tags[i][1], "left");
+      for (i = 0; i < tags.length; i++) hiText(tags[i][0], W - 8 * S, (16 + i * 11) * S, Math.round(8 * S), tags[i][1], "right");
 
-      var bw = 54 * S;
-      var bx = 8 * S;
-      var by = canvas.height - 10 * S;
-      ctx.fillStyle = "rgba(0,0,0,0.55)";
-      ctx.fillRect(bx, by - 4 * S, bw, 4 * S);
+      var bw = Math.min(W * 0.46, 240 * S);
+      var bh = Math.max(6, Math.round(7 * S));
+      var bx = (W - bw) / 2;
+      var by = canvas.height - 14 * S;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(bx - 2, by - bh - 2, bw + 4, bh + 4);
+      ctx.fillStyle = "#241c10";
+      ctx.fillRect(bx, by - bh, bw, bh);
       var fill = rider.fever > 0 ? rider.fever / C.FEVER_TIME : rider.feverMeter / C.FEVER_NEED;
       ctx.fillStyle = rider.fever > 0 ? STRIPES[Math.floor(clock * 10) % 6] : "#ffe14a";
-      ctx.fillRect(bx, by - 4 * S, Math.round(bw * fill), 4 * S);
-      hiText(rider.fever > 0 ? "SPECIAL · ←→ ↑↓" : "SPECIAL", bx, by - 6 * S, Math.round(7 * S), rider.fever > 0 ? "#ffe14a" : "#fff", "left");
+      ctx.fillRect(bx, by - bh, Math.max(0, Math.round(bw * fill)), bh);
+      hiText(rider.fever > 0 ? "SPECIAL · ←→ ↑↓" : "SPECIAL", W / 2, by - bh - 3 * S, Math.round(8 * S), "#ffe14a", "center", "Arial Black, Noto Sans, Impact, sans-serif");
 
       var word = course.word;
-      var lx = bx;
-      var ly = by - 18 * S;
+      var lx = 10 * S;
+      var ly = canvas.height - 18 * S;
       for (var li = 0; li < word.length; li++) {
         hiText(word.charAt(li), lx + li * 10 * S, ly, Math.round(9 * S), letterMask & (1 << li) ? "#ffe14a" : "rgba(255,255,255,0.3)", "left");
       }
@@ -2655,12 +2664,12 @@
 
       for (var pi = 0; pi < pills.length; pi++) {
         var py = (16 + (tags.length + pi) * 11) * S;
-        hiText(pills[pi].text, 8 * S, py, Math.round(8 * S), pills[pi].frac >= 0.9 && Math.floor(clock * 4) % 2 ? "#ffe14a" : "#c3d6ff", "left");
+        hiText(pills[pi].text, W - 8 * S, py, Math.round(8 * S), pills[pi].frac >= 0.9 && Math.floor(clock * 4) % 2 ? "#ffe14a" : "#c3d6ff", "right");
       }
 
       if (mode.kind === "session" && sessionLeft <= 10) {
         var big = sessionLeft <= 0 ? "OVERTIME" : clockText(sessionLeft);
-        hiText(big, W / 2, canvas.height - 14 * S, Math.round((sessionLeft <= 3 ? 16 : 12) * S), sessionLeft <= 3 ? "#ff5252" : "#ffe14a");
+        hiText(big, W / 2, canvas.height - 32 * S, Math.round((sessionLeft <= 3 ? 16 : 12) * S), sessionLeft <= 3 ? "#ff5252" : "#ffe14a");
       }
 
       var right = W - 8 * S;
@@ -2728,32 +2737,86 @@
     return LOOKS[id] || LOOKS.dex;
   }
 
+  function deckColors() {
+    var d = C.findById(C.DECKS, save ? save.deck : "stock");
+    return d && d.colors && d.colors.length ? d.colors : ["#d9b77e", "#a57a3d"];
+  }
+
   function draw(dt) {
     resize();
-    var live3d = use3d() && course && rider && state !== "menu";
-    if (screenEl) screenEl.classList.toggle("is-3d", !!live3d);
+    var play3d = use3d() && course && rider && state !== "menu";
+    var menu3d = use3d() && state === "menu";
+    if (screenEl) screenEl.classList.toggle("is-3d", !!(play3d || menu3d));
 
-    if (live3d) {
-      followCam(0); /* keep 2D cam/overlay math coherent for meters */
+    if (menu3d) {
+      var menuWorld = (save && save.lastWorld) || "skate";
+      if (!menuCourse || menuCourse.world !== menuWorld) {
+        menuCourse = new C.Course(menuWorld, 7);
+        menuX = 480;
+      }
+      menuX += dt * (reduce ? 0 : 150);
+      menuCourse.ensure(menuX + 2600);
+      menuCourse.prune(menuX);
+      var menuY = menuCourse.ground(menuX);
       world3d.sync({
-        course: course,
-        rider: rider,
-        world: run.world,
+        course: menuCourse,
+        rider: {
+          x: menuX, y: menuY, v: 260,
+          lat: Math.sin(menuX * 0.004) * 0.7,
+          bal: 0, grounded: true, vy: 0, stun: 0, invuln: 0, manual: 0,
+        },
+        world: menuWorld,
         look: riderLook(),
-        shake: reduce ? 0 : shake,
-        punch: reduce ? 0 : punch,
+        deck: deckColors(),
+        shake: 0,
+        punch: 0,
       });
       world3d.render();
-      /* Clear the 2D buffer; overlays paint on the transparent top canvas. */
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, view.w, view.h);
-      if (flash > 0) {
-        g.fillStyle = "rgba(255,255,255," + flash * 0.55 + ")";
-        g.fillRect(0, 0, view.w, view.h);
-      }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    if (play3d) {
+      followCam(0); /* keep 2D cam/overlay math coherent for meters */
+      try {
+        world3d.sync({
+          course: course,
+          rider: rider,
+          world: run.world,
+          look: riderLook(),
+          deck: deckColors(),
+          shake: reduce ? 0 : shake,
+          punch: reduce ? 0 : punch,
+        });
+        world3d.render();
+      } catch (err) {
+        play3d = false;
+      }
+    }
+    if (play3d) {
+      /* The flat city lives on the offscreen buffer. A same-size width write does not
+         always drop its clip, and blitting that buffer paints the old city over the
+         chase view. Resize once so the clip dies, then copy only the white flash. */
+      var bw = buf.width;
+      var bh = buf.height;
+      buf.width = bw + 1;
+      buf.width = bw;
+      buf.height = bh;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = "source-over";
+      if (flash > 0) {
+        g.fillStyle = "rgba(255,255,255," + flash * 0.55 + ")";
+        g.fillRect(0, 0, bw, bh);
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (flash > 0) ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
       zoom = { z: 1, x: 0, y: 0 };
       drawOverlay();
       return;

@@ -142,6 +142,7 @@ html.mac body.boardroom #main {
   background: transparent;
 }
 .brd-screen.is-3d #brdCanvas { background: transparent; }
+.brd-screen.is-3d #brdWorld { filter: saturate(1.16) contrast(1.05); }
 .brd-screen:not(.is-3d) #brdWorld { display: none; }
 .brd-scan {
   position: absolute;
@@ -152,6 +153,11 @@ html.mac body.boardroom #main {
   opacity: .22;
 }
 .brd-screen.is-menu .brd-scan { opacity: .12; }
+.brd-screen.is-3d .brd-scan {
+  opacity: 1;
+  mix-blend-mode: normal;
+  background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(0, 0, 0, .42) 100%);
+}
 
 .brd-hint {
   position: absolute;
