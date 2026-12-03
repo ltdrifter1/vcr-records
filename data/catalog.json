@@ -3,6 +3,126 @@
   "currency": "cad",
   "releases": [
     {
+      "id": "neighbourhood-spy",
+      "catalogue": "CC073",
+      "title": "Neighbourhood Spy",
+      "artist": "Neighbourhood Spy",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "UK Garage",
+      "tracksCount": 5,
+      "cover": "neighbourhood-spy-cover.webp",
+      "coverThumb": "neighbourhood-spy-cover-480.webp",
+      "page": "/neighbourhood-spy",
+      "formats": {
+        "digital": {
+          "sku": "dg-neighbourhood-spy",
+          "price": 9,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "nsy-01",
+          "title": "Thrill Is Gone",
+          "duration": 302,
+          "bandcampTrackId": 2423795114,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "nsy-02",
+          "title": "Corner Store",
+          "duration": 423,
+          "bandcampTrackId": 2032066151,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "nsy-03",
+          "title": "Got To Do",
+          "duration": 209,
+          "bandcampTrackId": 2958258413,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "nsy-04",
+          "title": "I Try",
+          "duration": 332,
+          "bandcampTrackId": 4013505996,
+          "trackNum": 4,
+          "bpm": null
+        },
+        {
+          "id": "nsy-05",
+          "title": "Way Higher",
+          "duration": 178,
+          "bandcampTrackId": 2550533039,
+          "trackNum": 5,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "neighbourhood-spy",
+      "released": "2026-12-03",
+      "previewTrackId": "nsy-01",
+      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy",
+      "notes": [
+        "Five tracks from Neighbourhood Spy. Digital is $9 CAD, with streaming on site and a download after checkout. Released December 3, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Album · 5 tracks",
+        "released": "December 3, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Neighbourhood Spy — album by Neighbourhood Spy. UK Garage on Club Copy. Digital $9 CAD. Released December 3, 2026."
+    },
+    {
+      "id": "lazy-dub",
+      "catalogue": "CC072",
+      "title": "Lazy Dub",
+      "artist": "LT Drifta",
+      "year": 2026,
+      "kind": "Single",
+      "genre": "Drum & Bass",
+      "tracksCount": 1,
+      "cover": "lazy-dub-cover.webp",
+      "coverThumb": "lazy-dub-cover-480.webp",
+      "page": "/lazy-dub",
+      "formats": {
+        "digital": {
+          "sku": "dg-lazy-dub",
+          "price": 1.5,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "lzd-01",
+          "title": "Lazy Dub",
+          "duration": 263,
+          "bandcampTrackId": 1038138330,
+          "trackNum": 1,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "lt-drifta",
+      "released": "2026-11-29",
+      "previewTrackId": "lzd-01",
+      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/lazy-dub",
+      "notes": [
+        "One track from LT Drifta. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Single · 1 track",
+        "released": "November 29, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Lazy Dub — single by LT Drifta. Drum & Bass on Club Copy. Digital $1.50 CAD. Released November 29, 2026."
+    },
+    {
       "id": "send-it",
       "catalogue": "CC071",
       "title": "Send It",
@@ -91,35 +211,11 @@
       },
       "tracks": [
         {
-          "id": "ns2-01",
-          "title": "Cry",
-          "duration": 229,
-          "bandcampTrackId": 3254721655,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "ns2-02",
-          "title": "Venus",
-          "duration": 310,
-          "bandcampTrackId": 2984499045,
-          "trackNum": 2,
-          "bpm": null
-        },
-        {
           "id": "ns2-03",
-          "title": "Soul Girl",
+          "title": "Soul Vibe",
           "duration": 240,
           "bandcampTrackId": 3109130585,
-          "trackNum": 3,
-          "bpm": null
-        },
-        {
-          "id": "ns2-04",
-          "title": "Interstellar Love",
-          "duration": 323,
-          "bandcampTrackId": 3597456417,
-          "trackNum": 4,
+          "trackNum": 1,
           "bpm": null
         },
         {
@@ -127,6 +223,30 @@
           "title": "281-330",
           "duration": 309,
           "bandcampTrackId": 347205314,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "ns2-02",
+          "title": "Venus",
+          "duration": 310,
+          "bandcampTrackId": 2984499045,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "ns2-01",
+          "title": "Don't Cry",
+          "duration": 229,
+          "bandcampTrackId": 3254721655,
+          "trackNum": 4,
+          "bpm": null
+        },
+        {
+          "id": "ns2-04",
+          "title": "Interstellar Love",
+          "duration": 323,
+          "bandcampTrackId": 3597456417,
           "trackNum": 5,
           "bpm": null
         },
@@ -150,7 +270,7 @@
       "status": "Available",
       "artistId": "neighbourhood-spy",
       "released": "2026-11-29",
-      "previewTrackId": "ns2-01",
+      "previewTrackId": "ns2-03",
       "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy-2",
       "notes": [
         "Seven tracks from Neighbourhood Spy. Digital is $7 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
@@ -345,7 +465,7 @@
     {
       "id": "doomsday",
       "catalogue": "CC067",
-      "title": "Doomsday",
+      "title": "Doom",
       "artist": "Neighbourhood Spy",
       "year": 2026,
       "kind": "Album",
@@ -357,7 +477,7 @@
       "formats": {
         "digital": {
           "sku": "dg-doomsday",
-          "price": 9,
+          "price": 7,
           "currency": "CAD"
         }
       },
@@ -371,10 +491,10 @@
           "bpm": null
         },
         {
-          "id": "dmd-02",
-          "title": "The Time We Faced Doom",
-          "duration": 257,
-          "bandcampTrackId": 2443991551,
+          "id": "dmd-07",
+          "title": "Answered Prayer",
+          "duration": 331,
+          "bandcampTrackId": 141250499,
           "trackNum": 2,
           "bpm": null
         },
@@ -403,18 +523,18 @@
           "bpm": null
         },
         {
-          "id": "dmd-06",
-          "title": "The Mystery of Doom",
-          "duration": 16,
-          "bandcampTrackId": 1443728357,
+          "id": "dmd-02",
+          "title": "The Time We Faced Doom",
+          "duration": 257,
+          "bandcampTrackId": 2443991551,
           "trackNum": 6,
           "bpm": null
         },
         {
-          "id": "dmd-07",
-          "title": "Answered Prayer",
-          "duration": 331,
-          "bandcampTrackId": 141250499,
+          "id": "dmd-06",
+          "title": "The Mystery of Doom",
+          "duration": 16,
+          "bandcampTrackId": 1443728357,
           "trackNum": 7,
           "bpm": null
         },
@@ -431,16 +551,16 @@
       "artistId": "neighbourhood-spy",
       "released": "2026-11-27",
       "previewTrackId": "dmd-01",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/doomsday",
+      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/doom",
       "notes": [
-        "Eight tracks from Neighbourhood Spy. Digital is $9 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
+        "Eight tracks from Neighbourhood Spy. Digital is $7 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Album · 8 tracks",
         "released": "November 27, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Doomsday — album by Neighbourhood Spy. House on Club Copy. Digital $9 CAD. Released November 27, 2026."
+      "description": "Doom — album by Neighbourhood Spy. House on Club Copy. Digital $7 CAD. Released November 27, 2026."
     },
     {
       "id": "say-it",
