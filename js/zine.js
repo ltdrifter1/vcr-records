@@ -411,61 +411,43 @@
     desk.setAttribute("aria-label", "Also on the desk");
 
     var slug = storySlug();
-    var related = (articles || []).filter(function (a) {
-      if (a.archived) return false;
-      return a.slug !== slug;
-    });
-    var typeEl = article.querySelector(".news-kicker span");
-    var typeHint = typeEl ? typeEl.textContent.toLowerCase() : "";
-    var typeMap = {
-      gossip: "gossip",
-      fit: "gossip",
-      ritual: "ritual",
-      cover: "artist",
-      listening: "listening",
-      interview: "interview",
-      release: "release",
-      artist: "artist",
-      note: "label",
-      news: "label",
-      scene: "label"
-    };
-    var want = typeMap[typeHint] || "";
-    related.sort(function (a, b) {
-      var as = a.type === want ? 0 : 1;
-      var bs = b.type === want ? 0 : 1;
-      if (as !== bs) return as - bs;
-      return (b.date || "").localeCompare(a.date || "");
-    });
-    related = related.slice(0, 3);
+    var current = null;
+    for (var c = 0; c < (articles || []).length; c++) {
+      if (articles[c].slug === slug) current = articles[c];
+    }
+    var inIssue = !!(current && current.volume != null && current.volume !== "");
+    var related = inIssue
+      ? (articles || []).filter(function (a) {
+          return !a.archived && String(a.volume) === String(current.volume) && a.slug !== slug;
+        })
+      : [];
 
     var relHtml = related
       .map(function (a) {
+        var detail = [a.format, a.location].filter(Boolean).join(" · ");
         return (
           '<a href="' +
-          a.slug +
+          esc(a.slug) +
           '"><strong>' +
-          (a.headline || "") +
+          esc(a.headline || "") +
           "</strong><span>" +
-          (a.dek || "") +
+          esc(detail) +
           "</span></a>"
         );
       })
       .join("");
 
-    var current = null;
-    for (var c = 0; c < (articles || []).length; c++) {
-      if (articles[c].slug === slug) current = articles[c];
-    }
-
     var release = matchRelease(current, catalog);
-    desk.innerHTML =
-      (release ? releaseCard(current, release) : listenCard(current)) +
-      '<div class="zine-also">' +
-      '<p class="zine-desk-kicker">also on the desk</p>' +
-      '<div class="zine-also-list">' +
-      relHtml +
-      "</div></div>";
+    var also = relHtml
+      ? '<div class="zine-also">' +
+        '<p class="zine-desk-kicker">' +
+        "In this issue" +
+        "</p>" +
+        '<div class="zine-also-list">' +
+        relHtml +
+        "</div></div>"
+      : "";
+    desk.innerHTML = (release ? releaseCard(current, release) : listenCard(current)) + also;
 
     if (nav) article.insertBefore(desk, nav);
     else article.appendChild(desk);
