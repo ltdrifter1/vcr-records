@@ -22,7 +22,9 @@
         "licence": "CC BY-SA 3.0",
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "source": "Wikimedia Commons",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Berlin-Kreuzberg_Paul-Lincke-Ufer.jpg"
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Berlin-Kreuzberg_Paul-Lincke-Ufer.jpg",
+        "place": "Paul-Lincke-Ufer, Kreuzberg",
+        "taken": "16 November 2010"
       },
       "listen": {
         "kind": "mix",

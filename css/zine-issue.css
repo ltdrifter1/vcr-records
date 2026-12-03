@@ -1,0 +1,378 @@
+/* Night Shift Vol. 11 — the issue as a cover, a run, and a colophon.
+   Loaded after mac.css, and only on the zine front, this volume, and its pieces.
+   Original plates are type set to the left edge. A cover-crop (the square
+   front thumb, the 16/9 story hero) slices that edge. Show the whole plate. */
+
+.zine-beats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.zine-beats span {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.zine-beats span + span::before {
+  content: "·";
+  margin: 0 .7em;
+  color: var(--ink-3);
+  letter-spacing: 0;
+}
+
+.front-cover-line {
+  display: block;
+  max-width: 18ch;
+  margin-top: 10px;
+  padding-left: 14px;
+  border-left: 2px solid var(--signal);
+  font-size: clamp(22px, 2.4vw, 34px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+
+.issue-opener-art { margin: 0; background: var(--bg-2); }
+.issue-opener-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: left 70%;
+  background: var(--bg-2);
+}
+@media (min-width: 860px) {
+  .issue-opener-art img { max-height: min(28vh, 300px); }
+}
+.issue-opener-credit {
+  margin: 0;
+  padding: 10px var(--gutter) 0;
+  max-width: 70ch;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .04em;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.issue-opener-credit a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+.issue-opener-copy {
+  padding: clamp(14px, 1.6vw, 22px) var(--gutter) clamp(28px, 4vw, 48px);
+  border-bottom: 1px solid var(--line);
+}
+.issue-opener-meta,
+.issue-entry-meta,
+.issue-also-fmt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.issue-opener-meta span + span::before,
+.issue-entry-meta span + span::before {
+  content: "·";
+  margin: 0 .65em;
+  letter-spacing: 0;
+}
+.issue-opener-headline {
+  margin: 0;
+  max-width: 12ch;
+  font-size: clamp(48px, 7vw, 104px);
+  font-weight: 600;
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -.04em;
+  line-height: .88;
+}
+.issue-opener-headline a { color: inherit; text-decoration: none; }
+.issue-opener-headline a:hover { color: var(--ink-2); }
+.issue-opener-line {
+  max-width: 16ch;
+  margin: 16px 0 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--signal);
+  font-size: clamp(26px, 3vw, 44px);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1.05;
+}
+.issue-opener-dek {
+  max-width: 42ch;
+  margin: 16px 0 0;
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.news-index > .issue-run,
+.news-index > .issue-credits {
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+.issue-run-list { list-style: none; margin: 0; padding: 0; }
+.issue-entry {
+  display: grid;
+  grid-template-columns: 2.6em minmax(120px, 200px) minmax(0, 1fr);
+  gap: 10px 20px;
+  align-items: start;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+.issue-entry:hover { text-decoration: none; }
+.issue-entry--text { grid-template-columns: 2.6em minmax(0, 1fr); }
+.issue-entry-no {
+  padding-top: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  color: var(--ink-3);
+}
+.issue-entry-art {
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.issue-entry-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.issue-entry-art.is-plate { background: #cfc6b9; }
+.issue-entry-art.is-plate img { object-fit: contain; object-position: left center; }
+.issue-entry-main { min-width: 0; }
+.issue-entry-title {
+  display: block;
+  font-size: clamp(24px, 2.4vw, 36px);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.02;
+}
+.issue-entry:hover .issue-entry-title { color: var(--ink-2); }
+.issue-entry-dek {
+  display: block;
+  max-width: 62ch;
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.issue-credits { padding-top: 8px; padding-bottom: clamp(12px, 2vw, 24px); }
+.issue-credits dl { margin: 0; }
+.issue-credits dl > div {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 8px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.issue-credits dt {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.issue-credits dd { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.issue-credits a { text-decoration: underline; text-underline-offset: .18em; }
+.issue-credit-for { color: var(--ink-2); }
+
+.issue-also {
+  margin-top: clamp(28px, 4vw, 48px);
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.issue-also-kicker {
+  margin: 14px 0 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.issue-also ol { list-style: none; margin: 0; padding: 0; }
+.issue-also a {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 2px 16px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+.issue-also a:hover { text-decoration: none; }
+.issue-also-fmt { color: var(--ink-3); }
+.issue-also-title { font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+.issue-also a:hover .issue-also-title { color: var(--ink-2); }
+.issue-also-dek {
+  grid-column: 2;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* Plates: keep the left edge of the type. */
+.story-hero.is-plate { background: #cfc6b9; }
+.story-hero.is-plate img {
+  aspect-ratio: 3 / 2;
+  max-height: none;
+  object-fit: contain;
+  object-position: left center;
+  background: #cfc6b9;
+}
+.front-card .row-art.is-plate,
+.row-art.is-plate { background: #cfc6b9; }
+.front-card .row-art.is-plate img,
+.row-art.is-plate img { object-fit: contain; object-position: left center; }
+
+@media (max-width: 859px) {
+  .story-hero.is-plate img { aspect-ratio: 3 / 2; max-height: none; object-fit: contain; object-position: left center; }
+}
+@media (max-width: 699px) {
+  .front-card .row-art.is-plate { aspect-ratio: 3 / 2; }
+  .issue-credits dl > div { grid-template-columns: 1fr; gap: 4px; }
+  .issue-also a { grid-template-columns: 1fr; gap: 4px; }
+  .issue-also-dek { grid-column: 1; }
+}
+@media (max-width: 640px) {
+  .issue-opener-headline { font-size: clamp(42px, 12vw, 64px); }
+  .issue-opener-line { max-width: none; }
+  .issue-opener-copy { padding-top: 8px; }
+  .issue-opener-meta { margin-bottom: 6px; }
+  .issue-entry {
+    grid-template-columns: 2.2em 108px minmax(0, 1fr);
+    gap: 6px 12px;
+    padding: 16px 0;
+  }
+  .issue-entry-dek {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .issue-entry-title { font-size: 22px; }
+}
+
+/* The window is System 7. The issue inside it stays a cover. */
+html.mac #win .front-cover-line {
+  font-family: var(--ui);
+  font-weight: 400;
+  font-size: clamp(20px, 2.2vw, 30px);
+  letter-spacing: 0;
+  line-height: 1.1;
+  color: #000;
+}
+html.mac body.zine-front #win .front-cover .front-cover-art img {
+  object-position: var(--cover-pos, center);
+}
+html.mac body.zine-front #win .front-cover-line {
+  display: block;
+  grid-row: auto;
+  max-width: calc(100% - 32px);
+  margin: 8px 16px 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--signal);
+  background: transparent;
+}
+html.mac #win .issue-opener-headline,
+html.mac #win .issue-opener-headline a {
+  font-family: var(--ui);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-variation-settings: normal;
+  font-size: clamp(40px, 5.2vw, 72px);
+  letter-spacing: 0;
+  line-height: .9;
+  color: #000;
+  text-decoration: none;
+}
+html.mac #win .issue-opener-line {
+  font-family: var(--ui);
+  font-weight: 400;
+  font-size: clamp(22px, 2.6vw, 36px);
+  letter-spacing: 0;
+  line-height: 1.05;
+  color: #000;
+}
+html.mac #win .issue-opener-dek,
+html.mac #win .issue-entry-dek,
+html.mac #win .issue-also-dek,
+html.mac #win .issue-credits dd {
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: #1a1a1a;
+}
+html.mac #win .issue-entry-title,
+html.mac #win .issue-also-title {
+  font-family: var(--ui);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-variation-settings: normal;
+  letter-spacing: 0;
+  color: #000;
+}
+html.mac #win .issue-entry-title { font-size: clamp(22px, 2.2vw, 32px); }
+html.mac #win .issue-opener-meta,
+html.mac #win .issue-opener-meta span,
+html.mac #win .issue-entry-meta,
+html.mac #win .issue-entry-meta span,
+html.mac #win .issue-entry-no,
+html.mac #win .issue-also-fmt,
+html.mac #win .issue-also-kicker,
+html.mac #win .issue-opener-credit,
+html.mac #win .issue-credits dt,
+html.mac #win .zine-beats,
+html.mac #win .zine-beats span {
+  font-family: var(--ui);
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #333;
+}
+html.mac #win .issue-opener-credit { text-transform: none; letter-spacing: 0; font-size: 12px; line-height: 1.4; }
+html.mac #win .issue-credits a,
+html.mac #win .issue-opener-credit a { color: #000; }
+
+html.mac body.news-story #win .story-hero.is-plate { background: #cfc6b9; }
+html.mac body.news-story #win .story-hero.is-plate img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  object-position: left center;
+  background: #cfc6b9;
+}
+html.mac body.zine-front #win .front-card .row-art.is-plate {
+  aspect-ratio: 3 / 2;
+  background: #cfc6b9;
+}
+html.mac body.zine-front #win .front-card .row-art.is-plate img {
+  object-fit: contain;
+  object-position: left center;
+}
+
+@media (max-width: 640px) {
+  html.mac #win .issue-opener-headline,
+  html.mac #win .issue-opener-headline a { font-size: clamp(40px, 12vw, 56px); }
+  html.mac #win .issue-entry { grid-template-columns: 2.2em 108px minmax(0, 1fr); }
+}
