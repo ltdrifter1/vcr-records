@@ -354,8 +354,11 @@ function issueCard(v, articles, issues) {
 </a>`;
 }
 
+function byBackDate(a, b) {
+  return String(b.date || "").localeCompare(String(a.date || "")) || String(b.code).localeCompare(String(a.code), undefined, { numeric: true });
+}
 function backIssueShelf(issues) {
-  const list = (issues.backIssues || []).slice().sort((a, b) => String(b.code).localeCompare(String(a.code), undefined, { numeric: true }));
+  const list = (issues.backIssues || []).slice().sort(byBackDate);
   if (!list.length) return "";
   return `<section class="back-catalogue" id="back-issues" aria-labelledby="back-issues-title">
   <h2 id="back-issues-title">Back issues</h2>
@@ -371,7 +374,7 @@ function issuesPage(data) {
   const vols = issues.volumes.slice().sort((a, b) => b.number - a.number);
   const start = (zine.startHere && zine.startHere.slugs ? zine.startHere.slugs : []).map((s) => news.articles.find((a) => a.slug === s)).filter(Boolean);
   const cards = vols.map((v) => issueCard(v, news.articles, issues)).join("\n");
-  const backs = (issues.backIssues || []).slice().sort((a, b) => String(b.code).localeCompare(String(a.code), undefined, { numeric: true }));
+  const backs = (issues.backIssues || []).slice().sort(byBackDate);
   const before = backCatalogue(news.articles);
   const main = `
 ${zineHead(issues, zine, "Volumes", { compact: true, crumbs: [["/", "Home"], ["/news", "Night Shift"], [null, "Volumes"]] })}
@@ -405,6 +408,14 @@ ${zineHead(issues, zine, "Volume", { compact: true, crumbs: [["/", "Home"], ["/n
 function archivePage(data) {
   const { news, issues, zine } = data;
   const list = archived(news.articles).sort(byDateDesc);
+  if (!list.length) {
+    const main = `
+${zineHead(issues, zine, "Archive", { compact: true, crumbs: [["/", "Home"], ["/news", "Night Shift"], [null, "From the archive"]] })}
+<header class="issues-head sec-head"><h2 class="sec-title"><span class="sec-kicker">Filed</span>From the archive</h2></header>
+<p class="page-lede">What could be kept is in the volumes. The rest has been taken off the desk.</p>
+<p class="issue-jump mono"><a href="/news/issues">All volumes</a></p>`;
+    return L.page({ title: "Night Shift archive", description: "Night Shift pieces that remain are filed in the volumes.", path: "/news/archive", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+  }
   const rows = list
     .map(
       (a) => `<tr data-title="${attr(a.headline)}" data-artist="${attr((a.artists || []).join(", "))}" data-format="${attr(fmt(a))}" data-volume="${attr(a.volume || "")}" data-date="${attr(a.date)}" data-read="${attr(a.readMinutes || "")}"><td><a href="${attr(a.slug)}">${esc(a.headline)}</a></td><td>${esc((a.artists || []).join(", "))}</td><td>${esc(fmt(a))}</td><td>${esc(a.volume ? volLabel(a.volume) : "")}</td><td><time datetime="${attr(a.date)}">${esc(dateShort(a.date))}</time></td><td>${esc(a.readMinutes ? a.readMinutes + " min" : "")}</td></tr>`

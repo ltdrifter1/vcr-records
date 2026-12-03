@@ -154,6 +154,28 @@
       "note": "Summer is June through August. On 19 July 2021 England let the nightclubs open again. Fabric had about 900 people in."
     },
     {
+      "code": "A15",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Winter 2021–22",
+      "date": "2022-01-14",
+      "dateLabel": "Dec 2021 – Feb 2022",
+      "coverSlug": "/news/caprisongs",
+      "coverHeadline": "CAPRISONGS",
+      "note": "FKA twigs' CAPRISONGS, Young, 14 January 2022, and Mitski's Laurel Hell, Dead Oceans, 4 February 2022."
+    },
+    {
+      "code": "A16",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Spring 2022",
+      "date": "2022-03-18",
+      "dateLabel": "Mar – May 2022",
+      "coverSlug": "/news/motomami",
+      "coverHeadline": "MOTOMAMI",
+      "note": "Rosalía's MOTOMAMI, Columbia, 18 March 2022, and Ethel Cain's Preacher's Daughter, 12 May 2022, on her own label."
+    },
+    {
       "code": "A3",
       "series": "back",
       "grouping": "season",
@@ -162,7 +184,7 @@
       "dateLabel": "Sep – Nov 2022",
       "coverSlug": "/news/bota",
       "coverHeadline": "Baddest of Them All",
-      "note": "B.O.T.A. reached number one on 2 September 2022. Honey Dijon's Black Girl Magic is on Classic Music Company."
+      "note": "B.O.T.A. reached number one on 2 September 2022. Honey Dijon's Black Girl Magic is on Classic Music Company. Shygirl's Nymph and Alvvays' Blue Rev are in the same months."
     },
     {
       "code": "A4",
@@ -239,7 +261,7 @@
       "dateLabel": "Dec 2024 – Feb 2025",
       "coverSlug": "/news/oil-and-chrome",
       "coverHeadline": "Oil and Chrome",
-      "note": "Bandcamp Fridays, the Boiler Room sale on 15 January 2025, Initial D's eurobeat, and SOPHIE's records after 30 January 2021."
+      "note": "Bandcamp Fridays, the Boiler Room sale on 15 January 2025, Initial D's eurobeat, SOPHIE's records after 30 January 2021, and FKA twigs' EUSEXUA."
     },
     {
       "code": "A11",

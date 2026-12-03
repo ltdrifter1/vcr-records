@@ -73,7 +73,7 @@ out("404.html", misc.notFound(data));
 /* Sitemap ---------------------------------------------------------------- */
 const today = new Date().toISOString().slice(0, 10);
 const urls = written
-  .filter((f) => !/^(404|news\/issue|cart|account|thank-you)\.html$/.test(f))
+  .filter((f) => !/^(404|news\/issue|news\/archive|cart|account|thank-you)\.html$/.test(f))
   .map((f) => (f === "index.html" ? "/" : "/" + f.replace(/\.html$/, "")));
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
   .map((u) => `  <url><loc>${L.ORIGIN}${u}</loc><lastmod>${today}</lastmod></url>`)
