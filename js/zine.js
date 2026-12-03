@@ -589,7 +589,8 @@
   function currentVolume(articles) {
     var current = 0;
     (articles || []).forEach(function (a) {
-      if (!a.archived && a.volume != null && a.volume !== "" && Number(a.volume) > current) current = Number(a.volume);
+      var n = Number(a.volume);
+      if (!a.archived && a.volume != null && a.volume !== "" && isFinite(n) && n > current) current = n;
     });
     return current;
   }
@@ -649,7 +650,7 @@
           var el = items[i];
           var slug = slugOf(el);
           if (!slug || slug === "/news" || slug.indexOf("/news/") !== 0) continue;
-          if (slug.indexOf("/news/archive") === 0 || slug.indexOf("/news/artists") === 0 || slug.indexOf("/news/places") === 0 || slug.indexOf("/news/series") === 0 || slug.indexOf("/news/issue") === 0 || slug.indexOf("/news/vol-") === 0) continue;
+          if (slug.indexOf("/news/archive") === 0 || slug.indexOf("/news/artists") === 0 || slug.indexOf("/news/places") === 0 || slug.indexOf("/news/series") === 0 || slug.indexOf("/news/issue") === 0 || slug.indexOf("/news/vol-") === 0 || slug.indexOf("/news/back-") === 0) continue;
           var row = rowFor(slug);
           var ok = !terms.length;
           if (!ok && row) {

@@ -954,7 +954,7 @@ a.zine-plate:focus-visible .zine-plate-open { color: var(--signal); }
 .issue-toc li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "a t" "s t"; gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .issue-toc li a { grid-area: a; font-size: clamp(20px, 2.2vw, 30px); font-weight: 500; letter-spacing: -.02em; line-height: 1.1; }
 .issue-toc li span { grid-area: s; color: var(--ink-2); font-size: 15px; max-width: 64ch; line-height: 1.45; }
-.issue-toc li time, .catalogue-list time, .catalogue-list em { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-style: normal; white-space: nowrap; }
+.issue-toc li time, .catalogue-list time, .catalogue-list em, .catalogue-list span.mono { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-style: normal; white-space: nowrap; }
 .issue-toc li time { grid-area: t; padding-top: 6px; }
 .catalogue-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 24px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .catalogue-list li a { font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
