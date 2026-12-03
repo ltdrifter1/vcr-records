@@ -416,44 +416,15 @@
       if (articles[c].slug === slug) current = articles[c];
     }
     var inIssue = !!(current && current.volume != null && current.volume !== "");
-    var related;
-    if (inIssue) {
-      related = (articles || []).filter(function (a) {
-        return !a.archived && Number(a.volume) === Number(current.volume) && a.slug !== slug;
-      });
-    } else {
-      related = (articles || []).filter(function (a) {
-        if (a.archived) return false;
-        return a.slug !== slug;
-      });
-      var typeEl = article.querySelector(".news-kicker span");
-      var typeHint = typeEl ? typeEl.textContent.toLowerCase() : "";
-      var typeMap = {
-        gossip: "gossip",
-        fit: "gossip",
-        ritual: "ritual",
-        cover: "artist",
-        listening: "listening",
-        interview: "interview",
-        release: "release",
-        artist: "artist",
-        note: "label",
-        news: "label",
-        scene: "label"
-      };
-      var want = typeMap[typeHint] || "";
-      related.sort(function (a, b) {
-        var as = a.type === want ? 0 : 1;
-        var bs = b.type === want ? 0 : 1;
-        if (as !== bs) return as - bs;
-        return (b.date || "").localeCompare(a.date || "");
-      });
-      related = related.slice(0, 3);
-    }
+    var related = inIssue
+      ? (articles || []).filter(function (a) {
+          return !a.archived && String(a.volume) === String(current.volume) && a.slug !== slug;
+        })
+      : [];
 
     var relHtml = related
       .map(function (a) {
-        var detail = inIssue ? [a.format, a.location].filter(Boolean).join(" · ") : a.dek || "";
+        var detail = [a.format, a.location].filter(Boolean).join(" · ");
         return (
           '<a href="' +
           esc(a.slug) +
@@ -470,7 +441,7 @@
     var also = relHtml
       ? '<div class="zine-also">' +
         '<p class="zine-desk-kicker">' +
-        (inIssue ? "In this issue" : "also on the desk") +
+        "In this issue" +
         "</p>" +
         '<div class="zine-also-list">' +
         relHtml +
@@ -600,7 +571,8 @@
   function currentVolume(articles) {
     var current = 0;
     (articles || []).forEach(function (a) {
-      if (!a.archived && a.volume != null && a.volume !== "" && Number(a.volume) > current) current = Number(a.volume);
+      var n = Number(a.volume);
+      if (!a.archived && a.volume != null && a.volume !== "" && isFinite(n) && n > current) current = n;
     });
     return current;
   }
@@ -660,7 +632,7 @@
           var el = items[i];
           var slug = slugOf(el);
           if (!slug || slug === "/news" || slug.indexOf("/news/") !== 0) continue;
-          if (slug.indexOf("/news/archive") === 0 || slug.indexOf("/news/artists") === 0 || slug.indexOf("/news/places") === 0 || slug.indexOf("/news/series") === 0 || slug.indexOf("/news/issue") === 0 || slug.indexOf("/news/vol-") === 0) continue;
+          if (slug.indexOf("/news/archive") === 0 || slug.indexOf("/news/artists") === 0 || slug.indexOf("/news/places") === 0 || slug.indexOf("/news/series") === 0 || slug.indexOf("/news/issue") === 0 || slug.indexOf("/news/vol-") === 0 || slug.indexOf("/news/back-") === 0) continue;
           var row = rowFor(slug);
           var ok = !terms.length;
           if (!ok && row) {

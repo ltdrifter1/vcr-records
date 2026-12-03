@@ -1259,8 +1259,8 @@
       ],
       "words": 1077,
       "readMinutes": 5,
-      "volume": null,
-      "archived": true
+      "volume": 10,
+      "archived": false
     },
     {
       "id": "nightshift-vol-3",
@@ -1297,8 +1297,8 @@
       ],
       "words": 960,
       "readMinutes": 4,
-      "volume": null,
-      "archived": true
+      "volume": "A9",
+      "archived": false
     },
     {
       "id": "romford-kept-the-receipts",
@@ -1483,46 +1483,10 @@
       "volume": 10
     },
     {
-      "id": "thirty-years-on-the-calendar",
-      "slug": "/news/thirty-years-on-the-calendar",
-      "date": "2026-10-17",
-      "archived": true,
-      "format": "Scene Report",
-      "dateLabel": "Oct 17, 2026",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "Thirty Years on the Calendar",
-      "dek": "ADE’s 30th runs 21–25 October: more than 3,600 artists, 1,300 events and 300 rooms, plus a panel asking why anyone needs a dancefloor.",
-      "kicker": "AMSTERDAM",
-      "image": "news-thirty-years.webp",
-      "imageAlt": "The round silver gas holder at Westergasfabriek in daylight, brick arches along the base, two pointed brick porches, an empty paved yard",
-      "credit": "Photo: Bert van As",
-      "location": "Amsterdam",
-      "home": true,
-      "typeLabel": "amsterdam · thirty years",
-      "listen": {
-        "kind": "mix",
-        "title": "Club Copy Radio: Oct-02-26",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/club-copy-radio-oct-02-26",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2412223884&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [],
-      "places": [
-        "Amsterdam"
-      ],
-      "words": 617,
-      "readMinutes": 3,
-      "volume": null
-    },
-    {
       "id": "across-the-street",
       "slug": "/news/across-the-street",
       "date": "2026-10-17",
-      "archived": true,
+      "archived": false,
       "format": "Scene Report",
       "dateLabel": "Oct 17, 2026",
       "type": "gossip",
@@ -1552,7 +1516,7 @@
       ],
       "words": 706,
       "readMinutes": 3,
-      "volume": null
+      "volume": 10
     },
     {
       "id": "deep-sleep",
@@ -1629,49 +1593,10 @@
       "volume": 10
     },
     {
-      "id": "doors-at-six",
-      "slug": "/news/doors-at-six",
-      "date": "2026-10-16",
-      "archived": true,
-      "format": "Scene Report",
-      "dateLabel": "Oct 16, 2026",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "Doors at Six",
-      "dek": "Pokémon Night Out calls itself a party. At The O2 it is Tuesday 10 November, doors at 6, with Marshmello and Alison Wonderland. The stream stays in Los Angeles.",
-      "kicker": "LONDON",
-      "image": "news-doors-at-six.webp",
-      "imageAlt": "Pikachu mascots in a Yokohama street parade, yellow costumes with black-tipped ears, one wearing a flower crown",
-      "credit": "Photo: Yoshikazu Takada",
-      "location": "London",
-      "home": true,
-      "typeLabel": "london · doors at six",
-      "listen": {
-        "kind": "release",
-        "title": "You Are (Love)",
-        "artist": "Riscape",
-        "catalogue": "CC004",
-        "page": "/you-are-love",
-        "url": "https://riscape.bandcamp.com/album/you-are-love",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=3034108622/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Marshmello"
-      ],
-      "places": [
-        "London",
-        "Los Angeles"
-      ],
-      "words": 575,
-      "readMinutes": 3,
-      "volume": null
-    },
-    {
       "id": "while-he-was-playing",
       "slug": "/news/while-he-was-playing",
       "date": "2026-10-12",
-      "archived": true,
+      "archived": false,
       "format": "Scene Report",
       "dateLabel": "Oct 12, 2026",
       "type": "gossip",
@@ -1701,13 +1626,13 @@
       "places": [],
       "words": 879,
       "readMinutes": 4,
-      "volume": null
+      "volume": 10
     },
     {
       "id": "all-night-one-name",
       "slug": "/news/all-night-one-name",
       "date": "2026-10-11",
-      "archived": true,
+      "archived": false,
       "format": "Scene Report",
       "dateLabel": "Oct 11, 2026",
       "type": "gossip",
@@ -1737,7 +1662,7 @@
       ],
       "words": 655,
       "readMinutes": 3,
-      "volume": null
+      "volume": 10
     },
     {
       "id": "the-missing-p",
@@ -1784,46 +1709,6 @@
       "words": 936,
       "readMinutes": 4,
       "volume": 10
-    },
-    {
-      "id": "six-times",
-      "slug": "/news/six-times",
-      "date": "2026-10-08",
-      "archived": true,
-      "format": "Essay",
-      "dateLabel": "Oct 8, 2026",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "Six Times",
-      "dek": "DJ Mag crowned David Guetta No. 1 for a sixth time. The top two names held. Under them, three DJs climbed 22 places and split one prize.",
-      "kicker": "THE POLL",
-      "image": "news-six-times.webp",
-      "imageAlt": "David Guetta and MORTEN behind Pioneer decks at Hï Ibiza in 2022, blue stage light, MORTEN with both arms up",
-      "credit": "Photo: WorldMixNation",
-      "location": "Ibiza",
-      "home": true,
-      "typeLabel": "the poll · six times",
-      "listen": {
-        "kind": "release",
-        "title": "You Are (Love)",
-        "artist": "Riscape",
-        "catalogue": "CC004",
-        "page": "/you-are-love",
-        "url": "https://riscape.bandcamp.com/album/you-are-love",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=3034108622/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Anyma",
-        "David Guetta"
-      ],
-      "places": [
-        "Ibiza",
-        "London"
-      ],
-      "words": 783,
-      "readMinutes": 3,
-      "volume": null
     },
     {
       "id": "rupture-at-twenty",
@@ -1897,42 +1782,6 @@
       "words": 1402,
       "readMinutes": 6,
       "volume": 9
-    },
-    {
-      "id": "drake-went-hot-topic",
-      "slug": "/news/drake-went-hot-topic",
-      "date": "2026-09-19",
-      "archived": true,
-      "format": "Essay",
-      "dateLabel": "Sep 19, 2026",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "Drake Went Hot Topic and the Internet Lost Its Mind",
-      "dek": "Pinkchyu walked him into the mall, spiked the choker, and set Princess to a private Medieval Times. Rollout genius or midlife meme. The timeline cannot pick one.",
-      "kicker": "GOSSIP",
-      "image": "news-drake-hot-topic.webp",
-      "imageAlt": "Pinkchyu in black, studded choker and dark lip, mall light behind her",
-      "credit": null,
-      "location": null,
-      "home": true,
-      "typeLabel": "gossip · fomo",
-      "listen": {
-        "kind": "release",
-        "title": "Tell Me",
-        "artist": "Riscape",
-        "catalogue": "CC009",
-        "page": "/tell-me",
-        "url": "https://riscape.bandcamp.com/album/tell-me-ep",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=1173735553/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Drake"
-      ],
-      "places": [],
-      "words": 803,
-      "readMinutes": 3,
-      "volume": null
     },
     {
       "id": "crystal-tears-on-the-westside",
@@ -2182,7 +2031,7 @@
       "id": "majors-monetized-the-booth",
       "slug": "/news/majors-monetized-the-booth",
       "date": "2026-09-12",
-      "archived": true,
+      "archived": false,
       "format": "Essay",
       "dateLabel": "Sep 12, 2026",
       "type": "gossip",
@@ -2216,91 +2065,7 @@
       "places": [],
       "words": 641,
       "readMinutes": 3,
-      "volume": null
-    },
-    {
-      "id": "mouse-hired-an-empire",
-      "slug": "/news/mouse-hired-an-empire",
-      "date": "2026-09-12",
-      "archived": true,
-      "format": "Essay",
-      "dateLabel": "Sep 12, 2026",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "The Mouse Hired an Empire",
-      "dek": "deadmau5 leaves CAA for IAG — the flex isn’t the festival slot, it’s the software, the series, the IP stack.",
-      "image": "news-mouse-deadmau5.webp",
-      "imageAlt": "deadmau5 performing live, mask on, one leg raised.",
-      "credit": "Photo: GoatLordServant, CC BY 4.0, via Wikimedia Commons",
-      "location": null,
-      "home": true,
-      "typeLabel": "Scene",
-      "imageCredit": {
-        "author": "GoatLordServant",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "source": "Wikimedia Commons",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ADeadmau5_crofoot_kick.jpg"
-      },
-      "listen": {
-        "kind": "release",
-        "title": "Champion Sound",
-        "artist": "LT Drifta",
-        "catalogue": "CC001",
-        "page": "/champion-sound",
-        "url": "https://ltdrifta.bandcamp.com/track/champion-sound",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=24406599/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "deadmau5"
-      ],
-      "places": [],
-      "words": 209,
-      "readMinutes": 1,
-      "volume": null
-    },
-    {
-      "id": "just-sports-means-equity",
-      "slug": "/news/just-sports-means-equity",
-      "date": "2026-09-12",
-      "archived": true,
-      "format": "Essay",
-      "dateLabel": "Sep 12, 2026",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "Just Sports Means Equity",
-      "dek": "Sydney Sweeney didn’t endorse Novig. She joined the cap table, and celebrity A&R grew up.",
-      "image": "news-just-sports-sweeney.webp",
-      "imageAlt": "Sydney Sweeney at a premiere, photographed by Glenn Francis.",
-      "credit": "Photo: Glenn Francis, CC BY-SA 4.0, via Wikimedia Commons",
-      "location": null,
-      "home": true,
-      "typeLabel": "gossip · cap table",
-      "imageCredit": {
-        "author": "Glenn Francis",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "source": "Wikimedia Commons",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ASydney_Sweeney_2019_by_Glenn_Francis.jpg"
-      },
-      "listen": {
-        "kind": "release",
-        "title": "You Are (Love)",
-        "artist": "Riscape",
-        "catalogue": "CC004",
-        "page": "/you-are-love",
-        "url": "https://riscape.bandcamp.com/album/you-are-love",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=3034108622/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Sydney Sweeney"
-      ],
-      "places": [],
-      "words": 711,
-      "readMinutes": 3,
-      "volume": null
+      "volume": 9
     },
     {
       "id": "stars-for-the-floor",
@@ -2364,39 +2129,6 @@
       "words": 412,
       "readMinutes": 2,
       "volume": 8
-    },
-    {
-      "id": "the-mini-held-nothing",
-      "slug": "/news/the-mini-held-nothing",
-      "date": "2026-07-17",
-      "format": "Essay",
-      "dateLabel": "Jul 17, 2026",
-      "type": "fit",
-      "author": "CJ Archer",
-      "headline": "The Mini Held Nothing",
-      "dek": "The bag is the size of a tin on purpose (lip, key, phone in the boot), and it was never meant to carry anyone else’s night.",
-      "image": "news-mini.webp",
-      "imageAlt": "Tiny studded black clutch with silver chain.",
-      "credit": null,
-      "location": null,
-      "home": true,
-      "typeLabel": "Fit",
-      "listen": {
-        "kind": "mix",
-        "title": "NIGHTSHIFT (VOL.3)",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/nightshift-vol-3",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2411714829&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [],
-      "places": [],
-      "words": 492,
-      "readMinutes": 2,
-      "volume": null,
-      "archived": true
     },
     {
       "id": "mezzanine",
@@ -2498,7 +2230,7 @@
       ],
       "words": 461,
       "readMinutes": 2,
-      "volume": null
+      "volume": "A12"
     },
     {
       "id": "the-group-chat-is-the-door",
@@ -2530,7 +2262,7 @@
       "places": [],
       "words": 691,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A11"
     },
     {
       "id": "she-kept-the-flyer",
@@ -2562,7 +2294,7 @@
       "places": [],
       "words": 644,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A8"
     },
     {
       "id": "incense-before-the-aux",
@@ -2594,7 +2326,7 @@
       "places": [],
       "words": 426,
       "readMinutes": 2,
-      "volume": null
+      "volume": "A7"
     },
     {
       "id": "hello-kitty-pants",
@@ -2627,41 +2359,6 @@
       "words": 680,
       "readMinutes": 3,
       "volume": 9
-    },
-    {
-      "id": "please",
-      "slug": "/news/please",
-      "date": "2026-10-23",
-      "format": "Release",
-      "dateLabel": "Oct 23, 2026",
-      "type": "release",
-      "author": "CJ Archer",
-      "headline": "You Are (Love)",
-      "dek": "Riscape's CC004: four house tracks, 15:02, released 18 September 2026. Bandcamp titles the last one Days Like This.",
-      "image": "you-are-love-cover.webp",
-      "imageAlt": "You Are (Love) circular dusk cityscape artwork",
-      "credit": null,
-      "location": null,
-      "home": false,
-      "typeLabel": "Release",
-      "listen": {
-        "kind": "release",
-        "title": "You Are (Love)",
-        "artist": "Riscape",
-        "catalogue": "CC004",
-        "page": "/you-are-love",
-        "url": "https://riscape.bandcamp.com/album/you-are-love",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=3034108622/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Riscape"
-      ],
-      "places": [],
-      "words": 805,
-      "readMinutes": 4,
-      "volume": null,
-      "archived": true
     },
     {
       "id": "riscape-on-club-copy",
@@ -2732,54 +2429,19 @@
       "places": [],
       "words": 754,
       "readMinutes": 3,
-      "volume": null
-    },
-    {
-      "id": "fancy-that",
-      "slug": "/news/fancy-that",
-      "date": "2025-05-09",
-      "archived": true,
-      "format": "Review",
-      "dateLabel": "May 9, 2025",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "Fancy That",
-      "dek": "PinkPantheress, nine tracks and twenty minutes, no features, and she still doesn’t want a long outro.",
-      "image": "news-fancy.webp",
-      "imageAlt": "A TDK cassette, overhead. Photo: Scott Schiller, CC BY 2.0.",
-      "credit": "Photo: Scott Schiller",
-      "location": null,
-      "home": false,
-      "typeLabel": "News",
-      "listen": {
-        "kind": "mix",
-        "title": "Liquid Love: Volume 1",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/volume-1-1",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2408664954&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [
-        "PinkPantheress"
-      ],
-      "places": [],
-      "words": 149,
-      "readMinutes": 1,
-      "volume": null
+      "volume": "A11"
     },
     {
       "id": "eusexua",
       "slug": "/news/eusexua",
       "date": "2025-01-24",
-      "archived": true,
+      "archived": false,
       "format": "Review",
       "dateLabel": "Jan 24, 2025",
       "type": "gossip",
       "author": "CJ Archer",
       "headline": "Eusexua",
-      "dek": "Twigs made a word for the second before you come back into your body, and album three is out today.",
+      "dek": "FKA twigs' third album, Young, 24 January 2025. The title is a word she made for a minute of presence.",
       "image": "news-eusexua.webp",
       "imageAlt": "People on a dancefloor. Photo: CC0 / Wikimedia Commons.",
       "credit": "Photo: Wikimedia Commons",
@@ -2802,150 +2464,9 @@
       "places": [
         "Berlin"
       ],
-      "words": 219,
-      "readMinutes": 1,
-      "volume": null
-    },
-    {
-      "id": "she-named-it-berghain",
-      "slug": "/news/she-named-it-berghain",
-      "date": "2025-10-27",
-      "archived": true,
-      "format": "Review",
-      "dateLabel": "Oct 27, 2025",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "She's Never Been to Berghain",
-      "dek": "Rosalía, Björk, Yves Tumor, the LSO, German in the first breath, and then she said she’s never been inside.",
-      "image": "news-berghain.webp",
-      "imageAlt": "Graffiti steel doors, Berlin. Photo by Michael Mayer, CC BY 2.0.",
-      "credit": "Photo: Michael Mayer",
-      "location": "Berlin",
-      "home": true,
-      "typeLabel": "Gossip",
-      "listen": {
-        "kind": "release",
-        "title": "Pitch Black",
-        "artist": "Forsberg",
-        "catalogue": "CC013",
-        "page": "/pitch-black",
-        "url": "https://forsberg.bandcamp.com/album/pitch-black",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=4167859801/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Rosalía",
-        "Björk"
-      ],
-      "places": [
-        "Berlin"
-      ],
-      "words": 181,
-      "readMinutes": 1,
-      "volume": null
-    },
-    {
-      "id": "the-monster-on-the-bag",
-      "slug": "/news/the-monster-on-the-bag",
-      "date": "2025-07-08",
-      "archived": true,
-      "format": "Essay",
-      "dateLabel": "Jul 8, 2025",
-      "type": "fit",
-      "author": "CJ Archer",
-      "headline": "Labubu on the Strap",
-      "dek": "Lisa clipped a gremlin to a Louis, Dua doubled up, and reseller tabs went ugly. The floor still cared more about the boots than the StockX screenshot.",
-      "image": "news-charm.webp",
-      "imageAlt": "A clear plastic teddy charm. Photo by Michael Scialdone, CC BY 2.0.",
-      "credit": "Photo: Michael Scialdone",
-      "location": null,
-      "home": true,
-      "typeLabel": "Fit",
-      "listen": {
-        "kind": "release",
-        "title": "Champion Sound",
-        "artist": "LT Drifta",
-        "catalogue": "CC001",
-        "page": "/champion-sound",
-        "url": "https://ltdrifta.bandcamp.com/track/champion-sound",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=24406599/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [],
-      "places": [],
-      "words": 486,
-      "readMinutes": 2,
-      "volume": null
-    },
-    {
-      "id": "headphones-on",
-      "slug": "/news/headphones-on",
-      "date": "2025-06-06",
-      "archived": true,
-      "format": "Review",
-      "dateLabel": "Jun 6, 2025",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "Headphones On",
-      "dek": "Addison’s debut is twelve tracks and no features. Charli said trust the ideas, and I did on the walk home.",
-      "image": "news-headphones.webp",
-      "imageAlt": "A Sony Walkman WM-FX151. Photo: YoloBoscaiolo, CC BY-SA 4.0.",
-      "credit": "Photo: YoloBoscaiolo",
-      "location": null,
-      "home": true,
-      "typeLabel": "Gossip",
-      "listen": {
-        "kind": "mix",
-        "title": "Liquid Love: Volume 1",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/volume-1-1",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2408664954&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [
-        "Addison Rae"
-      ],
-      "places": [],
-      "words": 173,
-      "readMinutes": 1,
-      "volume": null
-    },
-    {
-      "id": "the-chaos-came-back",
-      "slug": "/news/the-chaos-came-back",
-      "date": "2025-03-07",
-      "archived": true,
-      "format": "Review",
-      "dateLabel": "Mar 7, 2025",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "MAYHEM",
-      "dek": "Fourteen tracks, Gesaffelstein on Killah, and Abracadabra never left the kitchen after the Grammys.",
-      "image": "news-satan.webp",
-      "imageAlt": "An empty arena from above, stage lights still on. Photo: Richard West, CC BY-SA 2.0.",
-      "credit": "Photo: Richard West",
-      "location": null,
-      "home": false,
-      "typeLabel": "Gossip",
-      "listen": {
-        "kind": "release",
-        "title": "Pitch Black",
-        "artist": "Forsberg",
-        "catalogue": "CC013",
-        "page": "/pitch-black",
-        "url": "https://forsberg.bandcamp.com/album/pitch-black",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=4167859801/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Lady Gaga"
-      ],
-      "places": [],
-      "words": 167,
-      "readMinutes": 1,
-      "volume": null
+      "words": 657,
+      "readMinutes": 3,
+      "volume": "A10"
     },
     {
       "id": "the-camera-got-a-landlord",
@@ -2977,7 +2498,7 @@
       "places": [],
       "words": 731,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A10"
     },
     {
       "id": "the-object-came-back",
@@ -3042,43 +2563,6 @@
       "words": 661,
       "readMinutes": 3,
       "volume": 9
-    },
-    {
-      "id": "they-called-it-satan",
-      "slug": "/news/they-called-it-satan",
-      "date": "2026-09-05",
-      "archived": true,
-      "format": "Essay",
-      "dateLabel": "Sep 5, 2026",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "Istanbul Pulled the Lights",
-      "dek": "Istanbul pulled Anyma after comments called the lights satanic. Tickets were still for sale.",
-      "image": "news-satan.webp",
-      "imageAlt": "An empty arena from above, stage lights still on. Photo: Richard West, CC BY-SA 2.0.",
-      "credit": "Photo: Richard West",
-      "location": null,
-      "home": true,
-      "typeLabel": "Gossip",
-      "listen": {
-        "kind": "mix",
-        "title": "NIGHTSHIFT (VOL.1)",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/nightshift-vol-1",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2409702330&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [
-        "Anyma"
-      ],
-      "places": [
-        "Istanbul"
-      ],
-      "words": 267,
-      "readMinutes": 1,
-      "volume": null
     },
     {
       "id": "love-deluxe",
@@ -3247,72 +2731,6 @@
       "volume": 5
     },
     {
-      "id": "the-jersey-stayed-on",
-      "slug": "/news/the-jersey-stayed-on",
-      "date": "2026-04-18",
-      "format": "Essay",
-      "dateLabel": "Apr 18, 2026",
-      "type": "fit",
-      "author": "CJ Archer",
-      "headline": "The Jersey Stayed On",
-      "dek": "A football shirt under the strobe isn’t matchday cosplay. It’s the same comfort argument as the pajama pants, only with better colour and a badge as jewelry.",
-      "image": "news-jersey.webp",
-      "imageAlt": "Football jersey worn as street fashion with jeans and Jordans.",
-      "credit": null,
-      "location": null,
-      "home": false,
-      "typeLabel": "Fit",
-      "listen": {
-        "kind": "mix",
-        "title": "NIGHTSHIFT (VOL.3)",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/nightshift-vol-3",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2411714829&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [],
-      "places": [],
-      "words": 523,
-      "readMinutes": 2,
-      "volume": null,
-      "archived": true
-    },
-    {
-      "id": "they-sold-the-afters",
-      "slug": "/news/they-sold-the-afters",
-      "date": "2026-03-14",
-      "format": "Essay",
-      "dateLabel": "Mar 14, 2026",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "They Sold the Afters",
-      "dek": "Dice listed an afters for twenty-five at the door of a kitchen, and the pin that used to be the ticket got replaced by a checkout button.",
-      "image": "news-afters-sold.webp",
-      "imageAlt": "Friends in a warm kitchen late at night, wine glasses on the counter.",
-      "credit": null,
-      "location": null,
-      "home": false,
-      "typeLabel": "Gossip",
-      "listen": {
-        "kind": "mix",
-        "title": "Café Après: Vol. 1 (Part 3)",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/cafe-apres-vol-1-part-3-3",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2410923741&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [],
-      "places": [],
-      "words": 498,
-      "readMinutes": 2,
-      "volume": null,
-      "archived": true
-    },
-    {
       "id": "last-emperor",
       "slug": "/news/last-emperor",
       "date": "2026-01-28",
@@ -3380,7 +2798,7 @@
       ],
       "words": 667,
       "readMinutes": 3,
-      "volume": null,
+      "volume": "A9",
       "archived": false
     },
     {
@@ -3413,7 +2831,7 @@
       "places": [],
       "words": 694,
       "readMinutes": 3,
-      "volume": null,
+      "volume": "A14",
       "kicker": "Essay",
       "archived": false
     },
@@ -3449,149 +2867,7 @@
       "places": [],
       "words": 811,
       "readMinutes": 4,
-      "volume": null
-    },
-    {
-      "id": "any-jungle",
-      "slug": "/news/any-jungle",
-      "date": "2024-08-30",
-      "format": "Essay",
-      "dateLabel": "Aug 30, 2024",
-      "type": "release",
-      "author": "CJ Archer",
-      "headline": "any jungle",
-      "dek": "The 30 August 2026 note reviewed a LT Drifta title the artist page's six-record list does not include.",
-      "image": "news-any-jungle.webp",
-      "imageAlt": "White vinyl on black with melting Club Copy lettering. any jungle",
-      "credit": null,
-      "location": null,
-      "home": false,
-      "typeLabel": "Release",
-      "listen": {
-        "kind": "mix",
-        "title": "DEEP IN THA JUNGLE — '94 HARDCORE",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/deep-in-tha-jungle-94-hardcore-1",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2408944698&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [
-        "LT Drifta"
-      ],
-      "places": [],
-      "words": 704,
-      "readMinutes": 3,
-      "volume": null,
-      "archived": true
-    },
-    {
-      "id": "j-adore",
-      "slug": "/news/j-adore",
-      "date": "2024-08-10",
-      "format": "Release",
-      "dateLabel": "Aug 10, 2024",
-      "type": "release",
-      "author": "CJ Archer",
-      "headline": "j'adore",
-      "dek": "Two Forsberg tracks, 10 August 2026. Bandcamp times them 3:27 and 4:51. The sleeve credits CJ Archer as producer.",
-      "image": "news-jadore.webp",
-      "imageAlt": "Fisheye photo of a blue car at dusk. j'adore",
-      "credit": null,
-      "location": null,
-      "home": false,
-      "typeLabel": "Release",
-      "listen": {
-        "kind": "release",
-        "title": "j'adore",
-        "artist": "Forsberg",
-        "catalogue": "CC007",
-        "page": "/j-adore",
-        "url": "https://forsberg.bandcamp.com/album/jadore",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=1515606478/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Forsberg"
-      ],
-      "places": [],
-      "words": 720,
-      "readMinutes": 3,
-      "volume": null,
-      "archived": true
-    },
-    {
-      "id": "champion-sound",
-      "slug": "/news/champion-sound",
-      "date": "2025-12-15",
-      "format": "Release",
-      "dateLabel": "15 December 2025",
-      "type": "release",
-      "author": "CJ Archer",
-      "headline": "Champion Sound",
-      "dek": "CC001 is one instrumental track, 4:53, dated 15 December 2025 on Bandcamp. The number is still the first. The sleeve date is not.",
-      "image": "news-champion-sound.webp",
-      "imageAlt": "Champion Sound circular logo artwork",
-      "credit": null,
-      "location": null,
-      "home": false,
-      "typeLabel": "Release",
-      "listen": {
-        "kind": "release",
-        "title": "Champion Sound",
-        "artist": "LT Drifta",
-        "catalogue": "CC001",
-        "page": "/champion-sound",
-        "url": "https://ltdrifta.bandcamp.com/track/champion-sound",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=24406599/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "LT Drifta"
-      ],
-      "places": [],
-      "words": 754,
-      "readMinutes": 3,
-      "volume": null,
-      "archived": true
-    },
-    {
-      "id": "lions-gate",
-      "slug": "/news/lions-gate",
-      "date": "2024-06-01",
-      "format": "Essay",
-      "dateLabel": "Jun 1, 2024",
-      "type": "release",
-      "author": "CJ Archer",
-      "headline": "Lions’ Gate",
-      "dek": "A 1 June 2024 note named a LT Drifta cut after the bridge. The current artist page does not list the title.",
-      "image": "news-rosco-bw.webp",
-      "imageAlt": "Vancouver street at night. Rooms sign, alley wires",
-      "credit": null,
-      "location": "Vancouver",
-      "home": false,
-      "typeLabel": "Release",
-      "listen": {
-        "kind": "release",
-        "title": "Champion Sound",
-        "artist": "LT Drifta",
-        "catalogue": "CC001",
-        "page": "/champion-sound",
-        "url": "https://ltdrifta.bandcamp.com/track/champion-sound",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=24406599/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "LT Drifta"
-      ],
-      "places": [
-        "Vancouver"
-      ],
-      "words": 744,
-      "readMinutes": 3,
-      "volume": null,
-      "archived": true
+      "volume": "A7"
     },
     {
       "id": "dummy",
@@ -3627,7 +2903,7 @@
       ],
       "words": 631,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A9"
     },
     {
       "id": "buried-treasure",
@@ -3659,7 +2935,7 @@
       "places": [],
       "words": 779,
       "readMinutes": 4,
-      "volume": null
+      "volume": "A8"
     },
     {
       "id": "no-prompt-can-touch",
@@ -3691,43 +2967,8 @@
       "places": [],
       "words": 765,
       "readMinutes": 3,
-      "volume": null,
-      "archived": true
-    },
-    {
-      "id": "summer-madness",
-      "slug": "/news/summer-madness",
-      "date": "2024-10-23",
-      "format": "Release",
-      "dateLabel": "Oct 23, 2024",
-      "type": "release",
-      "author": "CJ Archer",
-      "headline": "Summer Madness",
-      "dek": "Eight short electronic tracks, released 14 November 2025. The Bandcamp sleeve times Summer Madness at 20:35.",
-      "image": "news-summer-madness.webp",
-      "imageAlt": "Hands framing a sunset over misty hills. Summer Madness",
-      "credit": null,
-      "location": null,
-      "home": false,
-      "typeLabel": "Release",
-      "listen": {
-        "kind": "release",
-        "title": "Summer Madness",
-        "artist": "LT Drifta",
-        "catalogue": "CC006",
-        "page": "/summer-madness",
-        "url": "https://ltdrifta.bandcamp.com/album/summer-madness",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=2185705270/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "LT Drifta"
-      ],
-      "places": [],
-      "words": 825,
-      "readMinutes": 4,
-      "volume": null,
-      "archived": true
+      "volume": "A7",
+      "archived": false
     },
     {
       "id": "lt-drifta-on-club-copy",
@@ -3763,7 +3004,7 @@
       ],
       "words": 824,
       "readMinutes": 4,
-      "volume": null,
+      "volume": "A9",
       "archived": false
     },
     {
@@ -3798,78 +3039,7 @@
       "places": [],
       "words": 682,
       "readMinutes": 3,
-      "volume": null
-    },
-    {
-      "id": "beat-tape",
-      "slug": "/news/beat-tape",
-      "date": "2026-10-22",
-      "format": "Essay",
-      "dateLabel": "Oct 22, 2026",
-      "type": "release",
-      "author": "Club Copy",
-      "headline": "Beat Tape",
-      "dek": "A 22 August 2023 note announced a CJ Archer beat tape. The current Club Copy catalogue does not list one.",
-      "image": "news-beat-tape.webp",
-      "imageAlt": "Club Copy oval logo with star on textured gray",
-      "credit": null,
-      "location": null,
-      "home": true,
-      "typeLabel": "Release",
-      "listen": {
-        "kind": "release",
-        "title": "Classic Jazz",
-        "artist": "LT Drifta",
-        "catalogue": "CC003",
-        "page": "/classic-jazz",
-        "url": "https://ltdrifta.bandcamp.com/album/classic-jazz",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=3806994513/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "LT Drifta",
-        "CJ Archer"
-      ],
-      "places": [],
-      "words": 719,
-      "readMinutes": 3,
-      "volume": null,
-      "archived": true
-    },
-    {
-      "id": "nanana",
-      "slug": "/news/nanana",
-      "date": "2023-06-16",
-      "archived": true,
-      "format": "Review",
-      "dateLabel": "Jun 16, 2023",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "It Goes Like Nanana",
-      "dek": "Peggy Gou’s Nanana as the aux between the kitchen and the gorge — Italo sunshine from a booth that already put in the hours.",
-      "image": "news-nanana.webp",
-      "imageAlt": "A rave crowd, 2008. Photo: Ildar Sagdejev, CC BY-SA 4.0.",
-      "credit": "Photo: Ildar Sagdejev",
-      "location": null,
-      "home": false,
-      "typeLabel": "Gossip",
-      "listen": {
-        "kind": "release",
-        "title": "please wait",
-        "artist": "Forsberg",
-        "catalogue": "CC010",
-        "page": "/please-wait",
-        "url": "https://forsberg.bandcamp.com/track/please-wait",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=1737504659/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Peggy Gou"
-      ],
-      "places": [],
-      "words": 116,
-      "readMinutes": 1,
-      "volume": null
+      "volume": "A6"
     },
     {
       "id": "initial-d",
@@ -3901,7 +3071,7 @@
       "places": [],
       "words": 718,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A10"
     },
     {
       "id": "ahmad-jamal-73",
@@ -3935,42 +3105,7 @@
       "places": [],
       "words": 705,
       "readMinutes": 3,
-      "volume": null
-    },
-    {
-      "id": "the-sad-banger",
-      "slug": "/news/the-sad-banger",
-      "date": "2023-04-17",
-      "archived": true,
-      "format": "Review",
-      "dateLabel": "Apr 17, 2023",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "The Desert Played the Sad Banger",
-      "dek": "Four Tet, Fred again.., and Skrillex under one Coachella sunset — Cumberland watched from the kitchen like it was a voice note.",
-      "image": "news-sad-banger.webp",
-      "imageAlt": "Desert at dusk. Photo: Kerry Bolger, CC BY-SA 4.0.",
-      "credit": "Photo: Kerry Bolger",
-      "location": null,
-      "home": false,
-      "typeLabel": "Gossip",
-      "listen": {
-        "kind": "release",
-        "title": "Pitch Black",
-        "artist": "Forsberg",
-        "catalogue": "CC013",
-        "page": "/pitch-black",
-        "url": "https://forsberg.bandcamp.com/album/pitch-black",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=4167859801/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [],
-      "places": [
-        "Cumberland"
-      ],
-      "words": 174,
-      "readMinutes": 1,
-      "volume": null
+      "volume": "A5"
     },
     {
       "id": "donuts",
@@ -4004,7 +3139,7 @@
       "places": [],
       "words": 729,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A4"
     },
     {
       "id": "black-girl-magic",
@@ -4038,19 +3173,19 @@
       "places": [],
       "words": 675,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A3"
     },
     {
       "id": "blue-rev",
       "slug": "/news/blue-rev",
       "date": "2022-10-07",
-      "archived": true,
+      "archived": false,
       "format": "Review",
       "dateLabel": "Oct 7, 2022",
       "type": "gossip",
       "author": "CJ Archer",
-      "headline": "Easy on Your Own",
-      "dek": "Alvvays came back with Blue Rev, named for a Canadian cooler and built for the night drive that doesn’t end.",
+      "headline": "Blue Rev",
+      "dek": "Alvvays' third album, Polyvinyl, 7 October 2022: fourteen songs after a stolen recorder and a flooded basement.",
       "image": "news-blue-rev.webp",
       "imageAlt": "A highway at night. Photo: Rick Doble, CC BY-SA 4.0.",
       "credit": "Photo: Rick Doble",
@@ -4071,21 +3206,21 @@
         "Alvvays"
       ],
       "places": [],
-      "words": 105,
-      "readMinutes": 1,
-      "volume": null
+      "words": 565,
+      "readMinutes": 2,
+      "volume": "A3"
     },
     {
       "id": "nymph",
       "slug": "/news/nymph",
       "date": "2022-09-30",
-      "archived": true,
+      "archived": false,
       "format": "Review",
       "dateLabel": "Sep 30, 2022",
       "type": "gossip",
       "author": "CJ Archer",
-      "headline": "Come for Me",
-      "dek": "Shygirl’s Nymph is thirty-two minutes of club bathroom light — Nike, Shlut, and a body that doesn’t ask permission.",
+      "headline": "Nymph",
+      "dek": "Shygirl's debut album, Because Music, 30 September 2022: twelve tracks in thirty-two minutes.",
       "image": "news-nymph.webp",
       "imageAlt": "A bathroom sink. Photo: Chris McKenna, public domain.",
       "credit": "Photo: Chris McKenna",
@@ -4106,9 +3241,9 @@
         "Shygirl"
       ],
       "places": [],
-      "words": 190,
-      "readMinutes": 1,
-      "volume": null
+      "words": 527,
+      "readMinutes": 2,
+      "volume": "A3"
     },
     {
       "id": "bota",
@@ -4144,54 +3279,19 @@
       ],
       "words": 742,
       "readMinutes": 3,
-      "volume": null
-    },
-    {
-      "id": "what-i-want",
-      "slug": "/news/what-i-want",
-      "date": "2022-06-24",
-      "archived": true,
-      "format": "Review",
-      "dateLabel": "Jun 24, 2022",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "What I Want",
-      "dek": "MUNA’s chorus doesn’t whisper — silk chiffon, a gay bar, and a kitchen disco bulb with everybody’s ex in the other room.",
-      "image": "news-what-i-want.webp",
-      "imageAlt": "A disco ball on a ceiling. Photo: Phillip Pessar, CC BY 2.0.",
-      "credit": "Photo: Phillip Pessar",
-      "location": null,
-      "home": false,
-      "typeLabel": "Gossip",
-      "listen": {
-        "kind": "release",
-        "title": "Pitch Black",
-        "artist": "Forsberg",
-        "catalogue": "CC013",
-        "page": "/pitch-black",
-        "url": "https://forsberg.bandcamp.com/album/pitch-black",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=4167859801/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "MUNA"
-      ],
-      "places": [],
-      "words": 148,
-      "readMinutes": 1,
-      "volume": null
+      "volume": "A3"
     },
     {
       "id": "american-teenager",
       "slug": "/news/american-teenager",
       "date": "2022-05-12",
-      "archived": true,
+      "archived": false,
       "format": "Review",
       "dateLabel": "May 12, 2022",
       "type": "listening",
       "author": "CJ Archer",
-      "headline": "American Teenager",
-      "dek": "Ethel Cain’s Preacher’s Daughter is the highway record — church, motels, and a girl who kept the aux like a weapon.",
+      "headline": "Preacher's Daughter",
+      "dek": "Ethel Cain's debut, Daughters of Cain, 12 May 2022: thirteen songs and seventy-five minutes.",
       "image": "news-teenager.webp",
       "imageAlt": "Supai Motel neon at night. Photo: G. Edward Johnson, CC BY 4.0.",
       "credit": "Photo: G. Edward Johnson",
@@ -4212,21 +3312,21 @@
         "Ethel Cain"
       ],
       "places": [],
-      "words": 135,
-      "readMinutes": 1,
-      "volume": null
+      "words": 558,
+      "readMinutes": 2,
+      "volume": "A16"
     },
     {
       "id": "motomami",
       "slug": "/news/motomami",
       "date": "2022-03-18",
-      "archived": true,
+      "archived": false,
       "format": "Review",
       "dateLabel": "Mar 18, 2022",
       "type": "gossip",
       "author": "CJ Archer",
-      "headline": "The Bike, Not the Ballad",
-      "dek": "Rosalía’s MOTOMAMI refuses the wedding-slideshow ballad — SAOKO, CHICKEN TERIYAKI, tradition you ride instead of frame.",
+      "headline": "MOTOMAMI",
+      "dek": "Rosalía's third album, Columbia, 18 March 2022: sixteen songs, from SAOKO to SAKURA.",
       "image": "news-motomami.webp",
       "imageAlt": "A motorcycle. Photo: Daniel K. Gebhart, CC BY 2.5.",
       "credit": "Photo: Daniel K. Gebhart",
@@ -4247,9 +3347,9 @@
         "Rosalía"
       ],
       "places": [],
-      "words": 108,
-      "readMinutes": 1,
-      "volume": null
+      "words": 568,
+      "readMinutes": 2,
+      "volume": "A16"
     },
     {
       "id": "summer-of-jungle",
@@ -4283,19 +3383,19 @@
       "places": [],
       "words": 739,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A12"
     },
     {
       "id": "working-for-the-knife",
       "slug": "/news/working-for-the-knife",
       "date": "2022-02-04",
-      "archived": true,
+      "archived": false,
       "format": "Review",
       "dateLabel": "Feb 4, 2022",
       "type": "listening",
       "author": "CJ Archer",
-      "headline": "Working for the Knife",
-      "dek": "Mitski’s Laurel Hell as fluorescent shift energy — the knife and the thing it cuts, then a Cumberland walk to the car in February.",
+      "headline": "Laurel Hell",
+      "dek": "Mitski's sixth album, Dead Oceans, 4 February 2022. The lead single had already named the job.",
       "image": "news-knife.webp",
       "imageAlt": "A kitchen sink. Photo: Larry McElhiney, CC BY-SA 4.0.",
       "credit": "Photo: Larry McElhiney",
@@ -4318,21 +3418,21 @@
       "places": [
         "Cumberland"
       ],
-      "words": 100,
-      "readMinutes": 1,
-      "volume": null
+      "words": 585,
+      "readMinutes": 3,
+      "volume": "A15"
     },
     {
       "id": "caprisongs",
       "slug": "/news/caprisongs",
       "date": "2022-01-14",
-      "archived": true,
+      "archived": false,
       "format": "Review",
       "dateLabel": "Jan 14, 2022",
       "type": "gossip",
       "author": "CJ Archer",
-      "headline": "The Mixtape Didn't Ask",
-      "dek": "FKA twigs put the club on a mixtape, and the kitchen already had the aux.",
+      "headline": "CAPRISONGS",
+      "dek": "FKA twigs' mixtape, Young, 14 January 2022: seventeen tracks with the door left open, after MAGDALENE.",
       "image": "news-caprisongs.webp",
       "imageAlt": "A gas station at night. Photo: Doug Davey, CC BY 2.0.",
       "credit": "Photo: Doug Davey",
@@ -4353,49 +3453,9 @@
         "FKA twigs"
       ],
       "places": [],
-      "words": 81,
-      "readMinutes": 1,
-      "volume": null
-    },
-    {
-      "id": "cj-archer-interview",
-      "slug": "/news/cj-archer-interview",
-      "date": "2026-10-22",
-      "format": "Interview",
-      "dateLabel": "Oct 22, 2026",
-      "type": "interview",
-      "author": "Club Copy",
-      "headline": "CJ Archer",
-      "dek": "The 27 October 2022 conversation, kept as printed, and read against the catalogue the label actually released.",
-      "image": "news-interview.webp",
-      "imageAlt": "A computer desk. Photo: Dhivyabsk, CC BY-SA 4.0.",
-      "credit": "Photo: Dhivyabsk",
-      "location": null,
-      "home": false,
-      "typeLabel": "Interview",
-      "listen": {
-        "kind": "release",
-        "title": "j'adore",
-        "artist": "Forsberg",
-        "catalogue": "CC007",
-        "page": "/j-adore",
-        "url": "https://forsberg.bandcamp.com/album/jadore",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/album=1515606478/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "CJ Archer",
-        "LT Drifta",
-        "Forsberg",
-        "Riscape"
-      ],
-      "places": [
-        "Vancouver"
-      ],
-      "words": 1019,
-      "readMinutes": 4,
-      "volume": null,
-      "archived": true
+      "words": 605,
+      "readMinutes": 3,
+      "volume": "A15"
     },
     {
       "id": "to-hell-with-it",
@@ -4429,7 +3489,7 @@
       "places": [],
       "words": 684,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A9"
     },
     {
       "id": "the-rooms-opened",
@@ -4464,7 +3524,7 @@
       ],
       "words": 603,
       "readMinutes": 3,
-      "volume": null,
+      "volume": "A2",
       "kicker": "Essay",
       "archived": false
     },
@@ -4500,7 +3560,7 @@
       ],
       "words": 794,
       "readMinutes": 4,
-      "volume": null
+      "volume": "A10"
     },
     {
       "id": "untrue",
@@ -4534,75 +3594,7 @@
       "places": [],
       "words": 765,
       "readMinutes": 3,
-      "volume": null
-    },
-    {
-      "id": "the-kitchen-was-the-club",
-      "slug": "/news/the-kitchen-was-the-club",
-      "date": "2021-04-12",
-      "format": "Essay",
-      "dateLabel": "Apr 12, 2021",
-      "type": "ritual",
-      "author": "CJ Archer",
-      "headline": "The Kitchen Was the Club",
-      "dek": "In April 2021 there was no door and no cloakroom, just a link, a stick of incense, and socks on linoleum while someone DJed from another province.",
-      "image": "news-kitchen.webp",
-      "imageAlt": "An apartment kitchen. Photo: Gogerr, CC BY-SA 4.0.",
-      "credit": "Photo: Gogerr",
-      "location": null,
-      "home": false,
-      "typeLabel": "Ritual",
-      "listen": {
-        "kind": "mix",
-        "title": "Café Après: Vol. 1 (Part 3)",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/cafe-apres-vol-1-part-3-3",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2410923741&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [],
-      "places": [],
-      "words": 544,
-      "readMinutes": 2,
-      "volume": null,
-      "archived": true
-    },
-    {
-      "id": "the-coat-on-the-chair",
-      "slug": "/news/the-coat-on-the-chair",
-      "date": "2021-06-04",
-      "format": "Essay",
-      "dateLabel": "Jun 4, 2021",
-      "type": "fit",
-      "author": "CJ Archer",
-      "headline": "The Coat on the Chair",
-      "dek": "In June 2021 the going-out top stayed on and the coat never left the kitchen chair. There was no cloakroom to prove you’d meant to leave, only the fit as evidence.",
-      "image": "news-coat.webp",
-      "imageAlt": "A wet Vancouver street at dusk. The coat walked out with nowhere to check it.",
-      "credit": null,
-      "location": "Vancouver",
-      "home": false,
-      "typeLabel": "Fit",
-      "listen": {
-        "kind": "mix",
-        "title": "Café Après: Vol. 1 (Part 3)",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/cafe-apres-vol-1-part-3-3",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2410923741&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [],
-      "places": [
-        "Vancouver"
-      ],
-      "words": 528,
-      "readMinutes": 2,
-      "volume": null,
-      "archived": true
+      "volume": "A1"
     },
     {
       "id": "the-file-is-the-record",
@@ -4634,75 +3626,7 @@
       "places": [],
       "words": 421,
       "readMinutes": 2,
-      "volume": null
-    },
-    {
-      "id": "the-wristband-in-the-drawer",
-      "slug": "/news/the-wristband-in-the-drawer",
-      "date": "2022-01-28",
-      "format": "Essay",
-      "dateLabel": "Jan 28, 2022",
-      "type": "ritual",
-      "author": "CJ Archer",
-      "headline": "The Wristband in the Drawer",
-      "dek": "You kept the first night back in cheap plastic you don’t wear. It isn’t a shrine, just proof that a door existed again after the rooms wobbled.",
-      "image": "news-wristband.webp",
-      "imageAlt": "A Vancouver festival wristband. Photo: Richard Eriksson, CC BY 2.0.",
-      "credit": "Photo: Richard Eriksson",
-      "location": "Vancouver",
-      "home": false,
-      "typeLabel": "Ritual",
-      "listen": {
-        "kind": "mix",
-        "title": "NIGHTSHIFT (VOL.3)",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/nightshift-vol-3",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2411714829&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [],
-      "places": [
-        "Vancouver"
-      ],
-      "words": 533,
-      "readMinutes": 2,
-      "volume": null,
-      "archived": true
-    },
-    {
-      "id": "the-platforms-came-back",
-      "slug": "/news/the-platforms-came-back",
-      "date": "2022-04-08",
-      "format": "Essay",
-      "dateLabel": "Apr 8, 2022",
-      "type": "fit",
-      "author": "CJ Archer",
-      "headline": "The Platforms Came Back",
-      "dek": "When the rooms opened for real in April 2022, everyone who got dressed arrived in Buffalo height they’d practiced on linoleum, a heel that remembered 1999 before the trend reports did.",
-      "image": "news-platforms.webp",
-      "imageAlt": "Platform heels. Photo: Stevelefrancais, CC BY-SA 4.0.",
-      "credit": "Photo: Stevelefrancais",
-      "location": null,
-      "home": false,
-      "typeLabel": "Fit",
-      "listen": {
-        "kind": "mix",
-        "title": "NIGHTSHIFT (VOL.3)",
-        "artist": "LT Drifta",
-        "catalogue": "mix",
-        "page": "/tapes",
-        "url": "https://soundcloud.com/ltdrifta/nightshift-vol-3",
-        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2411714829&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
-        "embedHeight": 166
-      },
-      "artists": [],
-      "places": [],
-      "words": 466,
-      "readMinutes": 2,
-      "volume": null,
-      "archived": true
+      "volume": "A10"
     },
     {
       "id": "homogenic",
@@ -4738,7 +3662,7 @@
       ],
       "words": 711,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A13"
     },
     {
       "id": "the-algorithm-is-not-a-room",
@@ -4770,7 +3694,7 @@
       "places": [],
       "words": 373,
       "readMinutes": 2,
-      "volume": null
+      "volume": "A3"
     }
   ]
 }

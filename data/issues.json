@@ -130,5 +130,183 @@
       "coverLine": "The number is the review.",
       "note": "November keeps the count small, and Hard Wax is only the first one. A record that works moves 150 copies. The next one might move three. Larry Heard's early singles left as an album he had not authorized, with an extra m in the title. Drexciya printed a question about the ships and said it would not be answered. Todd Edwards had fifteen to thirty seconds on a sampler, lost his nerve, and the 12-inch went out anyway. Hush held 210, and the rent did not care if the room was empty. The chart is in the back. One job per sign."
     }
+  ],
+  "backIssues": [
+    {
+      "code": "A1",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Spring 2021",
+      "date": "2021-03-22",
+      "dateLabel": "Mar – May 2021",
+      "coverSlug": "/news/untrue",
+      "coverHeadline": "Essential Listening: Untrue",
+      "note": "Spring is March through May. The piece is Burial's Untrue, on Hyperdub, 5 November 2007."
+    },
+    {
+      "code": "A2",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Summer 2021",
+      "date": "2021-07-19",
+      "dateLabel": "Jun – Aug 2021",
+      "coverSlug": "/news/the-rooms-opened",
+      "coverHeadline": "The Rooms Opened",
+      "note": "Summer is June through August. On 19 July 2021 England let the nightclubs open again. Fabric had about 900 people in."
+    },
+    {
+      "code": "A15",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Winter 2021–22",
+      "date": "2022-01-14",
+      "dateLabel": "Dec 2021 – Feb 2022",
+      "coverSlug": "/news/caprisongs",
+      "coverHeadline": "CAPRISONGS",
+      "note": "FKA twigs' CAPRISONGS, Young, 14 January 2022, and Mitski's Laurel Hell, Dead Oceans, 4 February 2022."
+    },
+    {
+      "code": "A16",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Spring 2022",
+      "date": "2022-03-18",
+      "dateLabel": "Mar – May 2022",
+      "coverSlug": "/news/motomami",
+      "coverHeadline": "MOTOMAMI",
+      "note": "Rosalía's MOTOMAMI, Columbia, 18 March 2022, and Ethel Cain's Preacher's Daughter, 12 May 2022, on her own label."
+    },
+    {
+      "code": "A3",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Fall 2022",
+      "date": "2022-09-02",
+      "dateLabel": "Sep – Nov 2022",
+      "coverSlug": "/news/bota",
+      "coverHeadline": "Baddest of Them All",
+      "note": "B.O.T.A. reached number one on 2 September 2022. Honey Dijon's Black Girl Magic is on Classic Music Company. Shygirl's Nymph and Alvvays' Blue Rev are in the same months."
+    },
+    {
+      "code": "A4",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Winter 2022–23",
+      "date": "2022-12-12",
+      "dateLabel": "Dec 2022 – Feb 2023",
+      "coverSlug": "/news/donuts",
+      "coverHeadline": "Donuts",
+      "note": "Winter is December 2022 through February 2023. The piece is J Dilla's Donuts, Stones Throw, 7 February 2006: thirty-one instrumentals, released three days before he died."
+    },
+    {
+      "code": "A5",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Spring 2023",
+      "date": "2023-05-23",
+      "dateLabel": "Mar – May 2023",
+      "coverSlug": "/news/ahmad-jamal-73",
+      "coverHeadline": "Ahmad Jamal '73",
+      "note": "Spring is March through May. Ahmad Jamal '73, on 20th Century Records, puts the trio on electric piano."
+    },
+    {
+      "code": "A6",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Winter 2023–24",
+      "date": "2024-02-12",
+      "dateLabel": "Dec 2023 – Feb 2024",
+      "coverSlug": "/news/endtroducing",
+      "coverHeadline": "Endtroducing",
+      "note": "Winter is December 2023 through February 2024. The piece is DJ Shadow's 1996 Mo' Wax debut, an album built from other people's records."
+    },
+    {
+      "code": "A7",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Spring 2024",
+      "date": "2024-03-08",
+      "dateLabel": "Mar – May 2024",
+      "coverSlug": "/news/the-monk-in-the-booth",
+      "coverHeadline": "Born I Sat Down",
+      "note": "On 8 March 2024 the desk wrote about what a prompt cannot supply. Born I toured Hip Hop Soundbaths with Plum Village monastics. The album is AMIDA."
+    },
+    {
+      "code": "A8",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Fall 2024",
+      "date": "2024-09-03",
+      "dateLabel": "Sep – Nov 2024",
+      "coverSlug": "/news/buried-treasure",
+      "coverHeadline": "Buried Treasure",
+      "note": "September and November: digging, and the flyer as the night's first pressing. October 2024 is its own back issue, A9."
+    },
+    {
+      "code": "A9",
+      "series": "back",
+      "grouping": "month",
+      "title": "Back Issue: October 2024",
+      "date": "2024-10-14",
+      "dateLabel": "October 2024",
+      "coverSlug": "/news/dummy",
+      "coverHeadline": "Dummy",
+      "note": "Portishead's Dummy, Go! Beat, 22 August 1994. PinkPantheress's To Hell With It, October 2021. NIGHTSHIFT Vol. 3, and the Forsberg and LT Drifta pages."
+    },
+    {
+      "code": "A10",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Winter 2024–25",
+      "date": "2024-12-07",
+      "dateLabel": "Dec 2024 – Feb 2025",
+      "coverSlug": "/news/oil-and-chrome",
+      "coverHeadline": "Oil and Chrome",
+      "note": "Bandcamp Fridays, the Boiler Room sale on 15 January 2025, Initial D's eurobeat, SOPHIE's records after 30 January 2021, and FKA twigs' EUSEXUA."
+    },
+    {
+      "code": "A11",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Spring 2025",
+      "date": "2025-03-21",
+      "dateLabel": "Mar – May 2025",
+      "coverSlug": "/news/she-showed-up",
+      "coverHeadline": "She Showed Up",
+      "note": "The address still moves person to person. On 25 May 2025 Lorde stood in the crowd at Mary's Underground in Sydney."
+    },
+    {
+      "code": "A12",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Summer 2025",
+      "date": "2025-06-21",
+      "dateLabel": "Jun – Aug 2025",
+      "coverSlug": "/news/summer-of-jungle",
+      "coverHeadline": "She Called It the Summer of Jungle",
+      "note": "Nia Archives' Forbidden Feelingz, on her label HIJINXX, from Bradford. The other piece is the bathroom line."
+    },
+    {
+      "code": "A13",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Fall 2025",
+      "date": "2025-11-15",
+      "dateLabel": "Sep – Nov 2025",
+      "coverSlug": "/news/homogenic",
+      "coverHeadline": "Homogenic",
+      "note": "Fall is September through November. The piece is Björk's Homogenic, September 1997, with Mark Bell and the Icelandic String Octet."
+    },
+    {
+      "code": "A14",
+      "series": "back",
+      "grouping": "season",
+      "title": "Back Issue: Winter 2025–26",
+      "date": "2025-12-22",
+      "dateLabel": "Dec 2025",
+      "coverSlug": "/news/selling-your-digs-back",
+      "coverHeadline": "Revibed Isn't Digging",
+      "note": "Winter runs December 2025 through February 2026. This issue holds 22 December: Revibed has sold digital rips of rare records since 2024, and Terre Thaemlitz told them to stop. January and February 2026 are Vol. 01 and Vol. 02."
+    }
   ]
 }

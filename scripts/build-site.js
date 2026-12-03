@@ -51,6 +51,7 @@ data.merch.products.forEach((p) => out(`merch/${p.slug}.html`, productPage(p, da
 out("news.html", zine.zineIndex(data));
 data.news.articles.forEach((a) => out(`news/${a.id}.html`, zine.storyPage(a, data)));
 data.issues.volumes.forEach((v) => out(`news/vol-${String(v.number).padStart(2, "0")}.html`, zine.volumePage(v, data)));
+(data.issues.backIssues || []).forEach((v) => out(`news/back-${String(v.code).toLowerCase()}.html`, zine.volumePage(v, data)));
 out("news/issues.html", zine.issuesPage(data));
 out("news/issue.html", zine.issueShell(data));
 out("news/archive.html", zine.archivePage(data));
@@ -72,7 +73,7 @@ out("404.html", misc.notFound(data));
 /* Sitemap ---------------------------------------------------------------- */
 const today = new Date().toISOString().slice(0, 10);
 const urls = written
-  .filter((f) => !/^(404|news\/issue|cart|account|thank-you)\.html$/.test(f))
+  .filter((f) => !/^(404|news\/issue|news\/archive|cart|account|thank-you)\.html$/.test(f))
   .map((f) => (f === "index.html" ? "/" : "/" + f.replace(/\.html$/, "")));
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
   .map((u) => `  <url><loc>${L.ORIGIN}${u}</loc><lastmod>${today}</lastmod></url>`)
