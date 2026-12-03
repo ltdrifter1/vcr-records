@@ -1259,8 +1259,8 @@
       ],
       "words": 1077,
       "readMinutes": 5,
-      "volume": null,
-      "archived": true
+      "volume": 10,
+      "archived": false
     },
     {
       "id": "nightshift-vol-3",
@@ -1297,8 +1297,8 @@
       ],
       "words": 960,
       "readMinutes": 4,
-      "volume": null,
-      "archived": true
+      "volume": "A9",
+      "archived": false
     },
     {
       "id": "romford-kept-the-receipts",
@@ -1522,7 +1522,7 @@
       "id": "across-the-street",
       "slug": "/news/across-the-street",
       "date": "2026-10-17",
-      "archived": true,
+      "archived": false,
       "format": "Scene Report",
       "dateLabel": "Oct 17, 2026",
       "type": "gossip",
@@ -1552,7 +1552,7 @@
       ],
       "words": 706,
       "readMinutes": 3,
-      "volume": null
+      "volume": 10
     },
     {
       "id": "deep-sleep",
@@ -1671,7 +1671,7 @@
       "id": "while-he-was-playing",
       "slug": "/news/while-he-was-playing",
       "date": "2026-10-12",
-      "archived": true,
+      "archived": false,
       "format": "Scene Report",
       "dateLabel": "Oct 12, 2026",
       "type": "gossip",
@@ -1701,13 +1701,13 @@
       "places": [],
       "words": 879,
       "readMinutes": 4,
-      "volume": null
+      "volume": 10
     },
     {
       "id": "all-night-one-name",
       "slug": "/news/all-night-one-name",
       "date": "2026-10-11",
-      "archived": true,
+      "archived": false,
       "format": "Scene Report",
       "dateLabel": "Oct 11, 2026",
       "type": "gossip",
@@ -1737,7 +1737,7 @@
       ],
       "words": 655,
       "readMinutes": 3,
-      "volume": null
+      "volume": 10
     },
     {
       "id": "the-missing-p",
@@ -2182,7 +2182,7 @@
       "id": "majors-monetized-the-booth",
       "slug": "/news/majors-monetized-the-booth",
       "date": "2026-09-12",
-      "archived": true,
+      "archived": false,
       "format": "Essay",
       "dateLabel": "Sep 12, 2026",
       "type": "gossip",
@@ -2216,7 +2216,7 @@
       "places": [],
       "words": 641,
       "readMinutes": 3,
-      "volume": null
+      "volume": 9
     },
     {
       "id": "mouse-hired-an-empire",
@@ -2498,7 +2498,7 @@
       ],
       "words": 461,
       "readMinutes": 2,
-      "volume": null
+      "volume": "A12"
     },
     {
       "id": "the-group-chat-is-the-door",
@@ -2530,7 +2530,7 @@
       "places": [],
       "words": 691,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A11"
     },
     {
       "id": "she-kept-the-flyer",
@@ -2562,7 +2562,7 @@
       "places": [],
       "words": 644,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A8"
     },
     {
       "id": "incense-before-the-aux",
@@ -2594,7 +2594,7 @@
       "places": [],
       "words": 426,
       "readMinutes": 2,
-      "volume": null
+      "volume": "A7"
     },
     {
       "id": "hello-kitty-pants",
@@ -2732,7 +2732,7 @@
       "places": [],
       "words": 754,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A11"
     },
     {
       "id": "fancy-that",
@@ -2977,7 +2977,7 @@
       "places": [],
       "words": 731,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A10"
     },
     {
       "id": "the-object-came-back",
@@ -3380,7 +3380,7 @@
       ],
       "words": 667,
       "readMinutes": 3,
-      "volume": null,
+      "volume": "A9",
       "archived": false
     },
     {
@@ -3413,7 +3413,7 @@
       "places": [],
       "words": 694,
       "readMinutes": 3,
-      "volume": null,
+      "volume": "A14",
       "kicker": "Essay",
       "archived": false
     },
@@ -3449,7 +3449,7 @@
       "places": [],
       "words": 811,
       "readMinutes": 4,
-      "volume": null
+      "volume": "A7"
     },
     {
       "id": "any-jungle",
@@ -3627,7 +3627,7 @@
       ],
       "words": 631,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A9"
     },
     {
       "id": "buried-treasure",
@@ -3659,7 +3659,7 @@
       "places": [],
       "words": 779,
       "readMinutes": 4,
-      "volume": null
+      "volume": "A8"
     },
     {
       "id": "no-prompt-can-touch",
@@ -3691,8 +3691,8 @@
       "places": [],
       "words": 765,
       "readMinutes": 3,
-      "volume": null,
-      "archived": true
+      "volume": "A7",
+      "archived": false
     },
     {
       "id": "summer-madness",
@@ -3763,7 +3763,7 @@
       ],
       "words": 824,
       "readMinutes": 4,
-      "volume": null,
+      "volume": "A9",
       "archived": false
     },
     {
@@ -3798,7 +3798,7 @@
       "places": [],
       "words": 682,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A6"
     },
     {
       "id": "beat-tape",
@@ -3901,7 +3901,7 @@
       "places": [],
       "words": 718,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A10"
     },
     {
       "id": "ahmad-jamal-73",
@@ -3935,7 +3935,7 @@
       "places": [],
       "words": 705,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A5"
     },
     {
       "id": "the-sad-banger",
@@ -4004,7 +4004,7 @@
       "places": [],
       "words": 729,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A4"
     },
     {
       "id": "black-girl-magic",
@@ -4038,7 +4038,7 @@
       "places": [],
       "words": 675,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A3"
     },
     {
       "id": "blue-rev",
@@ -4144,7 +4144,7 @@
       ],
       "words": 742,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A3"
     },
     {
       "id": "what-i-want",
@@ -4283,7 +4283,7 @@
       "places": [],
       "words": 739,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A12"
     },
     {
       "id": "working-for-the-knife",
@@ -4429,7 +4429,7 @@
       "places": [],
       "words": 684,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A9"
     },
     {
       "id": "the-rooms-opened",
@@ -4464,7 +4464,7 @@
       ],
       "words": 603,
       "readMinutes": 3,
-      "volume": null,
+      "volume": "A2",
       "kicker": "Essay",
       "archived": false
     },
@@ -4500,7 +4500,7 @@
       ],
       "words": 794,
       "readMinutes": 4,
-      "volume": null
+      "volume": "A10"
     },
     {
       "id": "untrue",
@@ -4534,7 +4534,7 @@
       "places": [],
       "words": 765,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A1"
     },
     {
       "id": "the-kitchen-was-the-club",
@@ -4634,7 +4634,7 @@
       "places": [],
       "words": 421,
       "readMinutes": 2,
-      "volume": null
+      "volume": "A10"
     },
     {
       "id": "the-wristband-in-the-drawer",
@@ -4738,7 +4738,7 @@
       ],
       "words": 711,
       "readMinutes": 3,
-      "volume": null
+      "volume": "A13"
     },
     {
       "id": "the-algorithm-is-not-a-room",
@@ -4770,7 +4770,7 @@
       "places": [],
       "words": 373,
       "readMinutes": 2,
-      "volume": null
+      "volume": "A3"
     }
   ]
 }
