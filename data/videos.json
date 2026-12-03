@@ -2,8 +2,35 @@
   "channelId": "UCoUAHrbj51FuAMl2lsRYjbA",
   "handle": "ltdrifta",
   "channelUrl": "https://www.youtube.com/@ltdrifta",
-  "fetchedAt": "2026-11-29",
+  "fetchedAt": "2026-12-03",
   "videos": [
+    {
+      "id": "XzNimxlBwYY",
+      "title": "Neighbourhood Spy - Comes Love",
+      "published": "2026-12-03",
+      "url": "https://www.youtube.com/watch?v=XzNimxlBwYY",
+      "thumbnail": "https://i1.ytimg.com/vi/XzNimxlBwYY/hqdefault.jpg",
+      "description": "*insert heart emoji*",
+      "views": 3
+    },
+    {
+      "id": "L-p5PlflBsE",
+      "title": "Neighbourhood Spy - Hot Music",
+      "published": "2026-12-03",
+      "url": "https://www.youtube.com/watch?v=L-p5PlflBsE",
+      "thumbnail": "https://i1.ytimg.com/vi/L-p5PlflBsE/hqdefault.jpg",
+      "description": "#newmusic",
+      "views": 2
+    },
+    {
+      "id": "I6JC2pDDiQs",
+      "title": "Neighbourhood Spy - Soul Vibe #newmusic",
+      "published": "2026-12-03",
+      "url": "https://www.youtube.com/watch?v=I6JC2pDDiQs",
+      "thumbnail": "https://i2.ytimg.com/vi/I6JC2pDDiQs/hqdefault.jpg",
+      "description": "Neighbourhood Spy - Soul Vibe [Garage] | Club Copy & Copy House Publishing",
+      "views": 109
+    },
     {
       "id": "_bmJZpCSKqk",
       "title": "Why Is My Heart So Heavy",
@@ -11,7 +38,7 @@
       "url": "https://www.youtube.com/watch?v=_bmJZpCSKqk",
       "thumbnail": "https://i4.ytimg.com/vi/_bmJZpCSKqk/hqdefault.jpg",
       "description": "LT DRIFTA – Why Is My Heart So Heavy [Drum & Bass] | Club Copy & Copy House Publishing",
-      "views": 14
+      "views": 15
     },
     {
       "id": "Yv_4uBJ66fo",
