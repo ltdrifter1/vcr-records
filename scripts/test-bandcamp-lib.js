@@ -70,7 +70,7 @@ assert.ok(!catalog.releases.some((r) => r.id === "i-give-everything" || r.catalo
 assert.ok(!products["dg-i-give-everything"]);
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "lt-drifta").map((r) => r.id).sort(),
-  ["02-just-cant-take", "artificial-intelligence", "carry-me-home", "champion-sound", "classic-jazz", "ep1", "for-my-sins", "get-me-down", "high-low", "links", "lt-invades-blue-note", "send-it", "shaolin-style", "slims-return", "summer-madness", "three-4-zone", "why-is-my-heart-so-heavy"]
+  ["02-just-cant-take", "artificial-intelligence", "carry-me-home", "champion-sound", "classic-jazz", "ep1", "for-my-sins", "get-me-down", "high-low", "lazy-dub", "links", "lt-invades-blue-note", "send-it", "shaolin-style", "slims-return", "summer-madness", "three-4-zone", "why-is-my-heart-so-heavy"]
 );
 assert.deepStrictEqual(
   ["get-me-down", "three-4-zone"].map((id) => {
@@ -430,7 +430,7 @@ assert.strictEqual(neighbourhoodSpy.bandcamp, "https://neighbourhoodspy.bandcamp
 assert.strictEqual(neighbourhoodSpy.photo, "artists/neighbourhood-spy.webp");
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "neighbourhood-spy").map((r) => r.id),
-  ["neighbourhood-spy-2", "modern-sounds", "you-dont-know-me", "doomsday"]
+  ["neighbourhood-spy", "neighbourhood-spy-2", "modern-sounds", "you-dont-know-me", "doomsday"]
 );
 const modernSounds = catalog.releases.find((r) => r.id === "modern-sounds");
 assert.deepStrictEqual(
@@ -455,18 +455,18 @@ assert.deepStrictEqual(
 const doomsday = catalog.releases.find((r) => r.id === "doomsday");
 assert.deepStrictEqual(
   [doomsday.catalogue, doomsday.title, doomsday.artistId, doomsday.kind, doomsday.released, doomsday.page, doomsday.formats.digital.price, doomsday.formats.digital.sku, doomsday.bandcampUrl, doomsday.tracks.length, products[doomsday.formats.digital.sku].unitAmount],
-  ["CC067", "Doomsday", "neighbourhood-spy", "Album", "2026-11-27", "/doomsday", 9, "dg-doomsday", "https://neighbourhoodspy.bandcamp.com/album/doomsday", 8, 900]
+  ["CC067", "Doom", "neighbourhood-spy", "Album", "2026-11-27", "/doomsday", 7, "dg-doomsday", "https://neighbourhoodspy.bandcamp.com/album/doom", 8, 700]
 );
 assert.deepStrictEqual(
   doomsday.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
   [
     [1, "dmd-01", "Overture (Intro)", 116, 2539084093],
-    [2, "dmd-02", "The Time We Faced Doom", 257, 2443991551],
+    [2, "dmd-07", "Answered Prayer", 331, 141250499],
     [3, "dmd-03", "Goodnight My Love", 275, 4193627385],
     [4, "dmd-04", "You Don't Know Me", 299, 1339968133],
     [5, "dmd-05", "Comes Love", 268, 3839277276],
-    [6, "dmd-06", "The Mystery of Doom", 16, 1443728357],
-    [7, "dmd-07", "Answered Prayer", 331, 141250499],
+    [6, "dmd-02", "The Time We Faced Doom", 257, 2443991551],
+    [7, "dmd-06", "The Mystery of Doom", 16, 1443728357],
     [8, "dmd-08", "Fall", 284, 2769534421],
   ]
 );
@@ -478,11 +478,11 @@ assert.deepStrictEqual(
 assert.deepStrictEqual(
   neighbourhoodSpy2.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
   [
-    [1, "ns2-01", "Cry", 229, 3254721655],
-    [2, "ns2-02", "Venus", 310, 2984499045],
-    [3, "ns2-03", "Soul Girl", 240, 3109130585],
-    [4, "ns2-04", "Interstellar Love", 323, 3597456417],
-    [5, "ns2-05", "281-330", 309, 347205314],
+    [1, "ns2-03", "Soul Vibe", 240, 3109130585],
+    [2, "ns2-05", "281-330", 309, 347205314],
+    [3, "ns2-02", "Venus", 310, 2984499045],
+    [4, "ns2-01", "Don't Cry", 229, 3254721655],
+    [5, "ns2-04", "Interstellar Love", 323, 3597456417],
     [6, "ns2-06", "Tracey In My Room", 232, 3550093117],
     [7, "ns2-07", "All I Need To Get By", 226, 4087908497],
   ]
@@ -515,5 +515,27 @@ assert.deepStrictEqual(
     [4, "snd-04", "New Stance", 243, 2090016363],
   ]
 );
+
+const lazyDub = catalog.releases.find((r) => r.id === "lazy-dub");
+assert.deepStrictEqual(
+  [lazyDub.catalogue, lazyDub.title, lazyDub.artistId, lazyDub.kind, lazyDub.genre, lazyDub.released, lazyDub.page, lazyDub.formats.digital.price, lazyDub.formats.digital.sku, lazyDub.bandcampUrl, lazyDub.tracks[0].id, lazyDub.tracks[0].duration, lazyDub.tracks[0].bandcampTrackId, products[lazyDub.formats.digital.sku].unitAmount],
+  ["CC072", "Lazy Dub", "lt-drifta", "Single", "Drum & Bass", "2026-11-29", "/lazy-dub", 1.5, "dg-lazy-dub", "https://ltdrifta.bandcamp.com/track/lazy-dub", "lzd-01", 263, 1038138330, 150]
+);
+const neighbourhoodSpyAlbum = catalog.releases.find((r) => r.id === "neighbourhood-spy");
+assert.deepStrictEqual(
+  [neighbourhoodSpyAlbum.catalogue, neighbourhoodSpyAlbum.title, neighbourhoodSpyAlbum.artistId, neighbourhoodSpyAlbum.kind, neighbourhoodSpyAlbum.genre, neighbourhoodSpyAlbum.released, neighbourhoodSpyAlbum.page, neighbourhoodSpyAlbum.formats.digital.price, neighbourhoodSpyAlbum.formats.digital.sku, neighbourhoodSpyAlbum.bandcampUrl, neighbourhoodSpyAlbum.tracks.length, products[neighbourhoodSpyAlbum.formats.digital.sku].unitAmount],
+  ["CC073", "Neighbourhood Spy", "neighbourhood-spy", "Album", "UK Garage", "2026-12-03", "/neighbourhood-spy", 9, "dg-neighbourhood-spy", "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy", 5, 900]
+);
+assert.deepStrictEqual(
+  neighbourhoodSpyAlbum.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
+  [
+    [1, "nsy-01", "Thrill Is Gone", 302, 2423795114],
+    [2, "nsy-02", "Corner Store", 423, 2032066151],
+    [3, "nsy-03", "Got To Do", 209, 2958258413],
+    [4, "nsy-04", "I Try", 332, 4013505996],
+    [5, "nsy-05", "Way Higher", 178, 2550533039],
+  ]
+);
+assert.strictEqual(neighbourhoodSpy2.previewTrackId, "ns2-03");
 
 console.log("bandcamp lib ok");
