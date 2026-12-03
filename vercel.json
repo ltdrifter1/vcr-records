@@ -164,6 +164,316 @@
   ],
   "redirects": [
     {
+      "source": "/news/archive",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/archive.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/what-i-want",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/what-i-want.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-sad-banger",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-sad-banger.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/nanana",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/nanana.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/fancy-that",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/fancy-that.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/headphones-on",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/headphones-on.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/she-named-it-berghain",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/she-named-it-berghain.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/lions-gate",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/lions-gate.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/j-adore",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/j-adore.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/any-jungle",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/any-jungle.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/summer-madness",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/summer-madness.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/champion-sound",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/champion-sound.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/beat-tape",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/beat-tape.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/cj-archer-interview",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/cj-archer-interview.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/please",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/please.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/six-times",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/six-times.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/doors-at-six",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/doors-at-six.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/thirty-years-on-the-calendar",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/thirty-years-on-the-calendar.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/drake-went-hot-topic",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/drake-went-hot-topic.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/just-sports-means-equity",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/just-sports-means-equity.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/mouse-hired-an-empire",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/mouse-hired-an-empire.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/they-called-it-satan",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/they-called-it-satan.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-mini-held-nothing",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-mini-held-nothing.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-jersey-stayed-on",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-jersey-stayed-on.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/they-sold-the-afters",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/they-sold-the-afters.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-kitchen-was-the-club",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-kitchen-was-the-club.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-coat-on-the-chair",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-coat-on-the-chair.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-wristband-in-the-drawer",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-wristband-in-the-drawer.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-platforms-came-back",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-platforms-came-back.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-monster-on-the-bag",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-monster-on-the-bag.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-chaos-came-back",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
+      "source": "/news/the-chaos-came-back.html",
+      "destination": "/news/issues",
+      "permanent": true
+    },
+    {
       "source": "/cc-rom",
       "destination": "/boardroom",
       "permanent": true
