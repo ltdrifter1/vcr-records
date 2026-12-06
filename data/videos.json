@@ -2,8 +2,26 @@
   "channelId": "UCoUAHrbj51FuAMl2lsRYjbA",
   "handle": "ltdrifta",
   "channelUrl": "https://www.youtube.com/@ltdrifta",
-  "fetchedAt": "2026-12-05",
+  "fetchedAt": "2026-12-06",
   "videos": [
+    {
+      "id": "-ZAY8vLPTT4",
+      "title": "#newmusic",
+      "published": "2026-12-06",
+      "url": "https://www.youtube.com/watch?v=-ZAY8vLPTT4",
+      "thumbnail": "https://i2.ytimg.com/vi/-ZAY8vLPTT4/hqdefault.jpg",
+      "description": "Encouraging the preservation of a youthful, sensitive soul into old age.",
+      "views": 160
+    },
+    {
+      "id": "FZS30I5iGFc",
+      "title": "all i really want #newmusic",
+      "published": "2026-12-06",
+      "url": "https://www.youtube.com/watch?v=FZS30I5iGFc",
+      "thumbnail": "https://i3.ytimg.com/vi/FZS30I5iGFc/hqdefault.jpg",
+      "description": "on the necessity of learning how to let loved ones go rather than simply holding on.",
+      "views": 195
+    },
     {
       "id": "XzNimxlBwYY",
       "title": "Neighbourhood Spy - Comes Love",
@@ -29,7 +47,7 @@
       "url": "https://www.youtube.com/watch?v=I6JC2pDDiQs",
       "thumbnail": "https://i2.ytimg.com/vi/I6JC2pDDiQs/hqdefault.jpg",
       "description": "Neighbourhood Spy - Soul Vibe [Garage] | Club Copy & Copy House Publishing",
-      "views": 642
+      "views": 638
     },
     {
       "id": "_bmJZpCSKqk",
