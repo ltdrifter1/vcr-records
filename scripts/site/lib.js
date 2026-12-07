@@ -264,8 +264,6 @@ function navHtml(current) {
       <div class="menu menu--special">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Special</button>
         <div class="menu-list" role="menu">
-          ${menuItem("/boardroom", "Boardroom…", current)}
-          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up</button>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
@@ -301,7 +299,6 @@ function drawerHtml(current) {
     <a href="/account"${onPath(current, "/account") ? ' aria-current="page"' : ""}>Account</a>
     <a href="/about"${onPath(current, "/about") ? ' aria-current="page"' : ""}>About</a>
     <a href="/planet"${onPath(current, "/planet") ? ' aria-current="page"' : ""}>Planet MP3</a>
-    <a href="/boardroom"${onPath(current, "/boardroom") ? ' aria-current="page"' : ""}>Boardroom</a>
     <a href="/shipping"${onPath(current, "/shipping") ? ' aria-current="page"' : ""}>Shipping &amp; Returns</a>
     <a href="/contact"${onPath(current, "/contact") ? ' aria-current="page"' : ""}>Contact</a>
   </div>
@@ -385,7 +382,6 @@ function footerHtml() {
     <a href="/news">Zine</a>
     <a href="/merch">Shop</a>
     <a href="/join">Record Club</a>
-    <a href="/boardroom">Boardroom</a>
     <a href="/about">About</a>
     <a href="/planet">Planet MP3</a>
     <a href="/shipping">Shipping</a>
