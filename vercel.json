@@ -39,9 +39,6 @@
     },
     "api/soundcloud-feed.js": {
       "maxDuration": 10
-    },
-    "api/boardroom.js": {
-      "maxDuration": 10
     }
   },
   "headers": [
@@ -475,7 +472,22 @@
     },
     {
       "source": "/cc-rom",
-      "destination": "/boardroom",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cc-rom.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/boardroom",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/boardroom.html",
+      "destination": "/",
       "permanent": true
     },
     {
