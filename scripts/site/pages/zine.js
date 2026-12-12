@@ -11,7 +11,7 @@ const byDateDesc = (a, b) => (b.date || "").localeCompare(a.date || "");
 /* Collage sheet is linked on Night Shift pages only, after the Mac window styles. */
 const ZINE_STYLES = [
   "https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Special+Elite&display=swap",
-  "/css/zine-collage.css?v=zc1",
+  "/css/zine-collage.css?v=zc2",
 ];
 function zinePage(o) {
   o.styles = ZINE_STYLES.concat(o.styles || []);
@@ -154,9 +154,9 @@ function coverBlock(vol, article, zine) {
 function frontCover(vol, article) {
   if (!article) return "";
   const count = vol.count;
-  const credit = coverCreditText(article);
+  const credit = isPlate(article) ? "Plate · Night Shift" : coverCreditText(article);
   const line = vol.coverLine ? `<span class="front-cover-line">${esc(vol.coverLine)}</span>` : "";
-  return `<a class="front-cover${line ? " front-cover--line" : ""}" href="${attr(article.slug)}">
+  return `<a class="front-cover${line ? " front-cover--line" : ""}${isPlate(article) ? " front-cover--plate" : ""}" href="${attr(article.slug)}">
   ${article.image ? `<span class="front-cover-art"><img src="${asset(article.image)}" alt="${attr(article.imageAlt || "")}" width="1600" height="1066" loading="eager" fetchpriority="high"/></span>` : ""}
   <span class="front-cover-stamp"><span>${esc(volLabel(vol.number))}</span><span>${esc(fmt(article))}</span></span>
   <span class="front-cover-copy">
@@ -237,7 +237,7 @@ function spreadCover(vol, article) {
   const place = article.location ? ` · ${esc(article.location)}` : "";
   const caption = credit ? `${esc(credit)}${place}` : "";
   return `<article class="issue-spread">
-  ${article.image ? `<figure class="issue-spread-figure"><a href="${attr(article.slug)}"><img src="${asset(article.image)}" alt="${attr(article.imageAlt || "")}" width="1600" height="1200" loading="eager" fetchpriority="high"/></a>${caption ? `<figcaption class="mono">${caption}</figcaption>` : ""}</figure>` : ""}
+  ${article.image ? `<figure class="issue-spread-figure${isPlate(article) ? " is-plate" : ""}"><a href="${attr(article.slug)}"><img src="${asset(article.image)}" alt="${attr(article.imageAlt || "")}" width="1600" height="1200" loading="eager" fetchpriority="high"/></a>${caption ? `<figcaption class="mono">${caption}</figcaption>` : ""}</figure>` : ""}
   <div class="issue-spread-copy">
     <p class="issue-spread-kicker mono"><span>01</span><span>${esc(fmt(article))}</span>${article.location ? `<span>${esc(article.location)}</span>` : ""}${article.author ? `<span>${esc(article.author)}</span>` : ""}</p>
     <h2 class="issue-spread-title"><a href="${attr(article.slug)}">${esc(article.headline)}</a></h2>
