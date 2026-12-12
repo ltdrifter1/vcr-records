@@ -1236,11 +1236,6 @@
       "permanent": true
     },
     {
-      "source": "/doom",
-      "destination": "/doomsday",
-      "permanent": true
-    },
-    {
       "source": "/message",
       "destination": "/library",
       "permanent": true

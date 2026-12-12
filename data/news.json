@@ -117,16 +117,6 @@
         "source": "Wikimedia Commons",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Detroit_River_Walk.JPG"
       },
-      "listen": {
-        "kind": "release",
-        "title": "Three 4 Zone",
-        "artist": "L.T. Drifta",
-        "catalogue": "CC014",
-        "page": "/three-4-zone",
-        "url": "https://ltdrifta.bandcamp.com/track/three-4-zone",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=3048030883/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
       "artists": [
         "Drexciya",
         "James Stinson",
@@ -153,16 +143,6 @@
       "location": "Jersey",
       "home": true,
       "typeLabel": "jersey · the seconds",
-      "listen": {
-        "kind": "release",
-        "title": "Please Wait",
-        "artist": "Forsberg",
-        "catalogue": "CC010",
-        "page": "/please-wait",
-        "url": "https://forsberg.bandcamp.com/track/please-wait",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=1737504659/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
       "artists": [
         "Todd Edwards"
       ],
@@ -2646,16 +2626,6 @@
       "location": "Berlin",
       "home": true,
       "typeLabel": "Gossip",
-      "listen": {
-        "kind": "release",
-        "title": "please wait",
-        "artist": "Forsberg",
-        "catalogue": "CC010",
-        "page": "/please-wait",
-        "url": "https://forsberg.bandcamp.com/track/please-wait",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=1737504659/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
       "artists": [],
       "places": [
         "Berlin"
@@ -2817,16 +2787,6 @@
       "location": null,
       "home": true,
       "typeLabel": "Essay",
-      "listen": {
-        "kind": "release",
-        "title": "run it back",
-        "artist": "Forsberg",
-        "catalogue": "CC011",
-        "page": "/run-it-back",
-        "url": "https://forsberg.bandcamp.com/track/run-it-back",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=2830265795/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
       "artists": [],
       "places": [],
       "words": 694,
@@ -3298,16 +3258,6 @@
       "location": null,
       "home": false,
       "typeLabel": "Listening",
-      "listen": {
-        "kind": "release",
-        "title": "Three 4 Zone",
-        "artist": "LT Drifta",
-        "catalogue": "CC014",
-        "page": "/three-4-zone",
-        "url": "https://ltdrifta.bandcamp.com/track/three-4-zone",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=3048030883/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
       "artists": [
         "Ethel Cain"
       ],
