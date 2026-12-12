@@ -3,6 +3,142 @@
   "currency": "cad",
   "releases": [
     {
+      "id": "shaolin-style",
+      "catalogue": "CC075",
+      "title": "Shaolin Style",
+      "artist": "LT Drifta",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "Drum & Bass",
+      "tracksCount": 4,
+      "cover": "shaolin-style-cover.webp",
+      "coverThumb": "shaolin-style-cover-480.webp",
+      "page": "/shaolin-style",
+      "formats": {
+        "digital": {
+          "sku": "dg-shaolin-style",
+          "price": 4.5,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "ssl-01",
+          "title": "Shaolin Style",
+          "duration": 215,
+          "bandcampTrackId": 2257223020,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "ssl-02",
+          "title": "Personal",
+          "duration": 234,
+          "bandcampTrackId": 3935247749,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "ssl-03",
+          "title": "Stop",
+          "duration": 223,
+          "bandcampTrackId": 235648073,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "ssl-04",
+          "title": "Detroit City",
+          "duration": 287,
+          "bandcampTrackId": 3273252518,
+          "trackNum": 4,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "lt-drifta",
+      "released": "2026-12-04",
+      "previewTrackId": "ssl-01",
+      "bandcampUrl": "https://ltdrifta.bandcamp.com/album/shaolin-style",
+      "notes": [
+        "Four tracks from LT Drifta. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released December 4, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Album · 4 tracks",
+        "released": "December 4, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Shaolin Style: album by LT Drifta. Drum & Bass on Club Copy. Digital $4.50 CAD. Released December 4, 2026."
+    },
+    {
+      "id": "most-gutter",
+      "catalogue": "CC074",
+      "title": "Most Gutter",
+      "artist": "Neighbourhood Spy",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "UK Garage",
+      "tracksCount": 4,
+      "cover": "most-gutter-cover.webp",
+      "coverThumb": "most-gutter-cover-480.webp",
+      "page": "/most-gutter",
+      "formats": {
+        "digital": {
+          "sku": "dg-most-gutter",
+          "price": 4.5,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "mgt-01",
+          "title": "Always Find A Way",
+          "duration": 180,
+          "bandcampTrackId": 972735314,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "mgt-02",
+          "title": "On A Mission",
+          "duration": 240,
+          "bandcampTrackId": 2216353584,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "mgt-03",
+          "title": "Prologue",
+          "duration": 77,
+          "bandcampTrackId": 2085977258,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "mgt-04",
+          "title": "How It Feels",
+          "duration": 310,
+          "bandcampTrackId": 621976951,
+          "trackNum": 4,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "neighbourhood-spy",
+      "released": "2026-12-04",
+      "previewTrackId": "mgt-01",
+      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/most-gutter",
+      "notes": [
+        "Four tracks from Neighbourhood Spy. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released December 4, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Album · 4 tracks",
+        "released": "December 4, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Most Gutter: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $4.50 CAD. Released December 4, 2026."
+    },
+    {
       "id": "neighbourhood-spy",
       "catalogue": "CC073",
       "title": "Neighbourhood Spy",
@@ -10,7 +146,7 @@
       "year": 2026,
       "kind": "Album",
       "genre": "UK Garage",
-      "tracksCount": 5,
+      "tracksCount": 4,
       "cover": "neighbourhood-spy-cover.webp",
       "coverThumb": "neighbourhood-spy-cover-480.webp",
       "page": "/neighbourhood-spy",
@@ -23,27 +159,11 @@
       },
       "tracks": [
         {
-          "id": "nsy-01",
-          "title": "Thrill Is Gone",
-          "duration": 302,
-          "bandcampTrackId": 2423795114,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "nsy-02",
-          "title": "Corner Store",
-          "duration": 423,
-          "bandcampTrackId": 2032066151,
-          "trackNum": 2,
-          "bpm": null
-        },
-        {
           "id": "nsy-03",
           "title": "Got To Do",
           "duration": 209,
           "bandcampTrackId": 2958258413,
-          "trackNum": 3,
+          "trackNum": 1,
           "bpm": null
         },
         {
@@ -51,7 +171,7 @@
           "title": "I Try",
           "duration": 332,
           "bandcampTrackId": 4013505996,
-          "trackNum": 4,
+          "trackNum": 2,
           "bpm": null
         },
         {
@@ -59,136 +179,32 @@
           "title": "Way Higher",
           "duration": 178,
           "bandcampTrackId": 2550533039,
-          "trackNum": 5,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "nsy-01",
+          "title": "Thrill Is Gone",
+          "duration": 302,
+          "bandcampTrackId": 2423795114,
+          "trackNum": 4,
           "bpm": null
         }
       ],
       "status": "Available",
       "artistId": "neighbourhood-spy",
       "released": "2026-12-03",
-      "previewTrackId": "nsy-01",
+      "previewTrackId": "nsy-03",
       "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy",
       "notes": [
-        "Five tracks from Neighbourhood Spy. Digital is $9 CAD, with streaming on site and a download after checkout. Released December 3, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Album · 5 tracks",
-        "released": "December 3, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Neighbourhood Spy — album by Neighbourhood Spy. UK Garage on Club Copy. Digital $9 CAD. Released December 3, 2026."
-    },
-    {
-      "id": "lazy-dub",
-      "catalogue": "CC072",
-      "title": "Lazy Dub",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "lazy-dub-cover.webp",
-      "coverThumb": "lazy-dub-cover-480.webp",
-      "page": "/lazy-dub",
-      "formats": {
-        "digital": {
-          "sku": "dg-lazy-dub",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "lzd-01",
-          "title": "Lazy Dub",
-          "duration": 263,
-          "bandcampTrackId": 1038138330,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-11-29",
-      "previewTrackId": "lzd-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/lazy-dub",
-      "notes": [
-        "One track from LT Drifta. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 29, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Lazy Dub — single by LT Drifta. Drum & Bass on Club Copy. Digital $1.50 CAD. Released November 29, 2026."
-    },
-    {
-      "id": "send-it",
-      "catalogue": "CC071",
-      "title": "Send It",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Album",
-      "genre": "Drum & Bass",
-      "tracksCount": 4,
-      "cover": "send-it-cover.webp",
-      "coverThumb": "send-it-cover-480.webp",
-      "page": "/send-it",
-      "formats": {
-        "digital": {
-          "sku": "dg-send-it",
-          "price": 5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "snd-01",
-          "title": "Outer Space",
-          "duration": 177,
-          "bandcampTrackId": 3541957533,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "snd-02",
-          "title": "Send It",
-          "duration": 202,
-          "bandcampTrackId": 4095271604,
-          "trackNum": 2,
-          "bpm": null
-        },
-        {
-          "id": "snd-03",
-          "title": "Care To Elaborate?",
-          "duration": 355,
-          "bandcampTrackId": 425697317,
-          "trackNum": 3,
-          "bpm": null
-        },
-        {
-          "id": "snd-04",
-          "title": "New Stance",
-          "duration": 243,
-          "bandcampTrackId": 2090016363,
-          "trackNum": 4,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-11-29",
-      "previewTrackId": "snd-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/album/send-it",
-      "notes": [
-        "Four tracks from LT Drifta. Digital is $5 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
+        "Four tracks from Neighbourhood Spy. Digital is $9 CAD, with streaming on site and a download after checkout. Released December 3, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Album · 4 tracks",
-        "released": "November 29, 2026",
+        "released": "December 3, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Send It — album by LT Drifta. Drum & Bass on Club Copy. Digital $5 CAD. Released November 29, 2026."
+      "description": "Neighbourhood Spy: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $9 CAD. Released December 3, 2026."
     },
     {
       "id": "neighbourhood-spy-2",
@@ -198,7 +214,7 @@
       "year": 2026,
       "kind": "Album",
       "genre": "House",
-      "tracksCount": 7,
+      "tracksCount": 6,
       "cover": "neighbourhood-spy-2-cover.webp",
       "coverThumb": "neighbourhood-spy-2-cover-480.webp",
       "page": "/neighbourhood-spy-2",
@@ -219,27 +235,11 @@
           "bpm": null
         },
         {
-          "id": "ns2-05",
-          "title": "281-330",
-          "duration": 309,
-          "bandcampTrackId": 347205314,
+          "id": "ns2-07",
+          "title": "All I Need To Get By",
+          "duration": 226,
+          "bandcampTrackId": 4087908497,
           "trackNum": 2,
-          "bpm": null
-        },
-        {
-          "id": "ns2-02",
-          "title": "Venus",
-          "duration": 310,
-          "bandcampTrackId": 2984499045,
-          "trackNum": 3,
-          "bpm": null
-        },
-        {
-          "id": "ns2-01",
-          "title": "Don't Cry",
-          "duration": 229,
-          "bandcampTrackId": 3254721655,
-          "trackNum": 4,
           "bpm": null
         },
         {
@@ -247,7 +247,7 @@
           "title": "Interstellar Love",
           "duration": 323,
           "bandcampTrackId": 3597456417,
-          "trackNum": 5,
+          "trackNum": 3,
           "bpm": null
         },
         {
@@ -255,15 +255,23 @@
           "title": "Tracey In My Room",
           "duration": 232,
           "bandcampTrackId": 3550093117,
-          "trackNum": 6,
+          "trackNum": 4,
           "bpm": null
         },
         {
-          "id": "ns2-07",
-          "title": "All I Need To Get By",
-          "duration": 226,
-          "bandcampTrackId": 4087908497,
-          "trackNum": 7,
+          "id": "ns2-05",
+          "title": "281-330",
+          "duration": 309,
+          "bandcampTrackId": 347205314,
+          "trackNum": 5,
+          "bpm": null
+        },
+        {
+          "id": "ns2-01",
+          "title": "Don't Cry",
+          "duration": 229,
+          "bandcampTrackId": 3254721655,
+          "trackNum": 6,
           "bpm": null
         }
       ],
@@ -273,74 +281,14 @@
       "previewTrackId": "ns2-03",
       "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy-2",
       "notes": [
-        "Seven tracks from Neighbourhood Spy. Digital is $7 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
+        "Six tracks from Neighbourhood Spy. Digital is $7 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Album · 7 tracks",
+        "format": "Digital Album · 6 tracks",
         "released": "November 29, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
       "description": "NEIGHBOURHOOD SPY 2 — album by Neighbourhood Spy. House on Club Copy. Digital $7 CAD. Released November 29, 2026."
-    },
-    {
-      "id": "missing",
-      "catalogue": "CC069",
-      "title": "Missing",
-      "artist": "Archie",
-      "year": 2026,
-      "kind": "Album",
-      "genre": "UK Garage",
-      "tracksCount": 3,
-      "cover": "missing-cover.webp",
-      "coverThumb": "missing-cover-480.webp",
-      "page": "/missing",
-      "formats": {
-        "digital": {
-          "sku": "dg-missing",
-          "price": 4.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "mis-01",
-          "title": "It Could Be Sweet",
-          "duration": 326,
-          "bandcampTrackId": 3189907514,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "mis-02",
-          "title": "Teardrop",
-          "duration": 329,
-          "bandcampTrackId": 1363663787,
-          "trackNum": 2,
-          "bpm": null
-        },
-        {
-          "id": "mis-03",
-          "title": "Missing",
-          "duration": 326,
-          "bandcampTrackId": 2259453345,
-          "trackNum": 3,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "archie",
-      "released": "2026-11-29",
-      "previewTrackId": "mis-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/album/missing",
-      "notes": [
-        "Three tracks from Archie. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Album · 3 tracks",
-        "released": "November 29, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Missing — album by Archie. UK Garage on Club Copy. Digital $4.50 CAD. Released November 29, 2026."
     },
     {
       "id": "modern-sounds",
@@ -463,106 +411,6 @@
       "description": "YOU DON'T KNOW ME — single by Neighbourhood Spy. House on Club Copy. Digital $1.50 CAD. Released November 27, 2026."
     },
     {
-      "id": "doomsday",
-      "catalogue": "CC067",
-      "title": "Doom",
-      "artist": "Neighbourhood Spy",
-      "year": 2026,
-      "kind": "Album",
-      "genre": "House",
-      "tracksCount": 8,
-      "cover": "doomsday-cover.webp",
-      "coverThumb": "doomsday-cover-480.webp",
-      "page": "/doomsday",
-      "formats": {
-        "digital": {
-          "sku": "dg-doomsday",
-          "price": 7,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "dmd-01",
-          "title": "Overture (Intro)",
-          "duration": 116,
-          "bandcampTrackId": 2539084093,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "dmd-07",
-          "title": "Answered Prayer",
-          "duration": 331,
-          "bandcampTrackId": 141250499,
-          "trackNum": 2,
-          "bpm": null
-        },
-        {
-          "id": "dmd-03",
-          "title": "Goodnight My Love",
-          "duration": 275,
-          "bandcampTrackId": 4193627385,
-          "trackNum": 3,
-          "bpm": null
-        },
-        {
-          "id": "dmd-04",
-          "title": "You Don't Know Me",
-          "duration": 299,
-          "bandcampTrackId": 1339968133,
-          "trackNum": 4,
-          "bpm": null
-        },
-        {
-          "id": "dmd-05",
-          "title": "Comes Love",
-          "duration": 268,
-          "bandcampTrackId": 3839277276,
-          "trackNum": 5,
-          "bpm": null
-        },
-        {
-          "id": "dmd-02",
-          "title": "The Time We Faced Doom",
-          "duration": 257,
-          "bandcampTrackId": 2443991551,
-          "trackNum": 6,
-          "bpm": null
-        },
-        {
-          "id": "dmd-06",
-          "title": "The Mystery of Doom",
-          "duration": 16,
-          "bandcampTrackId": 1443728357,
-          "trackNum": 7,
-          "bpm": null
-        },
-        {
-          "id": "dmd-08",
-          "title": "Fall",
-          "duration": 284,
-          "bandcampTrackId": 2769534421,
-          "trackNum": 8,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "neighbourhood-spy",
-      "released": "2026-11-27",
-      "previewTrackId": "dmd-01",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/doom",
-      "notes": [
-        "Eight tracks from Neighbourhood Spy. Digital is $7 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Album · 8 tracks",
-        "released": "November 27, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Doom — album by Neighbourhood Spy. House on Club Copy. Digital $7 CAD. Released November 27, 2026."
-    },
-    {
       "id": "say-it",
       "catalogue": "CC065",
       "title": "say it",
@@ -605,50 +453,6 @@
         "published": "Club Copy · Copy House Publishing"
       },
       "description": "say it — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 26, 2026."
-    },
-    {
-      "id": "que-sera",
-      "catalogue": "CC062",
-      "title": "Que Sera",
-      "artist": "Forsberg",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "House",
-      "tracksCount": 1,
-      "cover": "que-sera-cover.webp",
-      "coverThumb": "que-sera-cover-480.webp",
-      "page": "/que-sera",
-      "formats": {
-        "digital": {
-          "sku": "dg-que-sera",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "qsr-01",
-          "title": "Que Sera",
-          "duration": 245,
-          "bandcampTrackId": 771604924,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "forsberg",
-      "released": "2026-11-25",
-      "previewTrackId": "qsr-01",
-      "bandcampUrl": "https://forsberg.bandcamp.com/track/que-sera",
-      "notes": [
-        "One track from Forsberg. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 25, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 25, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Que Sera — single by Forsberg. House on Club Copy. Digital $1.50 CAD. Released November 25, 2026."
     },
     {
       "id": "lions-gate",
@@ -695,138 +499,6 @@
       "description": "Lions' Gate — single by DW. Downtempo on Club Copy. Digital $1.50 CAD. Released November 14, 2026."
     },
     {
-      "id": "the-jamz",
-      "catalogue": "CC059",
-      "title": "The Jamz",
-      "artist": "Archie",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "UK Garage",
-      "tracksCount": 1,
-      "cover": "the-jamz-cover.webp",
-      "coverThumb": "the-jamz-cover-480.webp",
-      "page": "/the-jamz",
-      "formats": {
-        "digital": {
-          "sku": "dg-the-jamz",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "jam-01",
-          "title": "The Jamz",
-          "duration": 395,
-          "bandcampTrackId": 970818772,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "archie",
-      "released": "2026-11-13",
-      "previewTrackId": "jam-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/the-jamz",
-      "notes": [
-        "One track from Archie. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 13, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 13, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "The Jamz — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 13, 2026."
-    },
-    {
-      "id": "call-ur-name-girl",
-      "catalogue": "CC058",
-      "title": "call ur name",
-      "artist": "Archie",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "UK Garage",
-      "tracksCount": 1,
-      "cover": "call-ur-name-girl-cover.webp",
-      "coverThumb": "call-ur-name-girl-cover-480.webp",
-      "page": "/call-ur-name-girl",
-      "formats": {
-        "digital": {
-          "sku": "dg-call-ur-name-girl",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "cun-01",
-          "title": "call ur name",
-          "duration": 219,
-          "bandcampTrackId": 2583621297,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "archie",
-      "released": "2026-11-13",
-      "previewTrackId": "cun-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/call-ur-name-2",
-      "notes": [
-        "One track from Archie. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 13, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 13, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "call ur name — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 13, 2026."
-    },
-    {
-      "id": "get-u-now",
-      "catalogue": "CC064",
-      "title": "Get-U-Now",
-      "artist": "Archie",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "UK Garage",
-      "tracksCount": 1,
-      "cover": "get-u-now-cover.webp",
-      "coverThumb": "get-u-now-cover-480.webp",
-      "page": "/get-u-now",
-      "formats": {
-        "digital": {
-          "sku": "dg-get-u-now",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "gun-01",
-          "title": "Get-U-Now",
-          "duration": 398,
-          "bandcampTrackId": 2370203316,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "archie",
-      "released": "2026-11-13",
-      "previewTrackId": "gun-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/get-u-now",
-      "notes": [
-        "One track from Archie. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 13, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 13, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Get-U-Now — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 13, 2026."
-    },
-    {
       "id": "st-germain-rose-rouge",
       "catalogue": "CC053",
       "title": "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version)",
@@ -871,50 +543,6 @@
       "description": "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version) — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 10, 2026."
     },
     {
-      "id": "give-everything",
-      "catalogue": "CC052",
-      "title": "Give Everything",
-      "artist": "Archie",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "UK Garage",
-      "tracksCount": 1,
-      "cover": "give-everything-cover.webp",
-      "coverThumb": "give-everything-cover-480.webp",
-      "page": "/give-everything",
-      "formats": {
-        "digital": {
-          "sku": "dg-give-everything",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "gev-01",
-          "title": "Give Everything",
-          "duration": 222,
-          "bandcampTrackId": 2354268309,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "archie",
-      "released": "2026-11-09",
-      "previewTrackId": "gev-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/give-everything",
-      "notes": [
-        "One track from Archie. The sleeve note says \"Defining the distinct roles of the mind, heart, and soul.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 9, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Give Everything — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
-    },
-    {
       "id": "were-all-mad-here",
       "catalogue": "CC051",
       "title": "All Mad Here",
@@ -957,50 +585,6 @@
         "published": "Club Copy · Copy House Publishing"
       },
       "description": "All Mad Here — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
-    },
-    {
-      "id": "02-just-cant-take",
-      "catalogue": "CC050",
-      "title": "Just Can't Take",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "02-just-cant-take-cover.webp",
-      "coverThumb": "02-just-cant-take-cover-480.webp",
-      "page": "/02-just-cant-take",
-      "formats": {
-        "digital": {
-          "sku": "dg-02-just-cant-take",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "jct-01",
-          "title": "Just Can't Take",
-          "duration": 209,
-          "bandcampTrackId": 1699937414,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-11-09",
-      "previewTrackId": "jct-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/just-cant-take",
-      "notes": [
-        "One track from LT Drifta. A poetic reflection on transcending binary judgments in a field beyond right and wrong. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 9, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Just Can't Take — single by LT Drifta. Drum & Bass on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
     },
     {
       "id": "wake-up-mr-mac",
@@ -1141,139 +725,6 @@
         "published": "Club Copy · Copy House Publishing"
       },
       "description": "Outta Tha Woods — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
-    },
-    {
-      "id": "why-is-my-heart-so-heavy",
-      "catalogue": "CC046",
-      "title": "Why Is My Heart So Heavy",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "why-is-my-heart-so-heavy-cover.webp",
-      "coverThumb": "why-is-my-heart-so-heavy-cover-480.webp",
-      "page": "/why-is-my-heart-so-heavy",
-      "formats": {
-        "digital": {
-          "sku": "dg-why-is-my-heart-so-heavy",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "wih-01",
-          "title": "Why Is My Heart So Heavy",
-          "duration": 257,
-          "bandcampTrackId": 2291011584,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-11-03",
-      "previewTrackId": "wih-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/why-is-my-heart-so-heavy",
-      "notes": [
-        "One track from LT Drifta. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 3, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 3, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Why Is My Heart So Heavy — single by LT Drifta. Drum & Bass on Club Copy. Digital $1.50 CAD. Released November 3, 2026."
-    },
-    {
-      "id": "carry-me-home",
-      "catalogue": "CC045",
-      "title": "Anile - Carry Me Home (LT's Bootleg)",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "carry-me-home-cover.webp",
-      "coverThumb": "carry-me-home-cover-480.webp",
-      "page": "/carry-me-home",
-      "formats": {
-        "digital": {
-          "sku": "dg-carry-me-home",
-          "price": 0,
-          "currency": "CAD",
-          "free": true
-        }
-      },
-      "tracks": [
-        {
-          "id": "cmh-01",
-          "title": "Anile - Carry Me Home (LT's Bootleg)",
-          "duration": 243,
-          "bandcampTrackId": 2056516668,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-10-31",
-      "previewTrackId": "cmh-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/anile-carry-me-home-lts-bootleg",
-      "notes": [
-        "One track from LT Drifta. Digital is a free download, with streaming on site. Released October 31, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 31, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Anile - Carry Me Home (LT's Bootleg) — single by LT Drifta. Drum & Bass on Club Copy. Free download. Released October 31, 2026."
-    },
-    {
-      "id": "artificial-intelligence",
-      "catalogue": "CC043",
-      "title": "Artificial Intelligence",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "artificial-intelligence-cover.webp",
-      "coverThumb": "artificial-intelligence-cover-480.webp",
-      "page": "/artificial-intelligence",
-      "formats": {
-        "digital": {
-          "sku": "dg-artificial-intelligence",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "ari-01",
-          "title": "Artificial Intelligence",
-          "duration": 243,
-          "bandcampTrackId": 1927802715,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-10-30",
-      "previewTrackId": "ari-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/artificial-intelligence",
-      "notes": [
-        "One track from LT Drifta. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released October 30, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 30, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Artificial Intelligence — single by LT Drifta. Drum & Bass on Club Copy. Digital $1.50 CAD. Released October 30, 2026."
     },
     {
       "id": "a-ap-forever",
@@ -1454,229 +905,6 @@
       "description": "Jhené Aiko - So Good (Archie Bootleg) — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
     },
     {
-      "id": "for-my-sins",
-      "catalogue": "CC038",
-      "title": "For My Sins",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "for-my-sins-cover.webp",
-      "coverThumb": "for-my-sins-cover-480.webp",
-      "page": "/for-my-sins",
-      "formats": {
-        "digital": {
-          "sku": "dg-for-my-sins",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "fms-01",
-          "title": "For My Sins",
-          "duration": 240,
-          "bandcampTrackId": 3491237466,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-10-25",
-      "previewTrackId": "fms-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/for-my-sins",
-      "notes": [
-        "One track from LT Drifta. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released October 25, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 25, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "For My Sins — single by LT Drifta. Drum & Bass on Club Copy. Digital $1.50 CAD. Released October 25, 2026."
-    },
-    {
-      "id": "high-low",
-      "catalogue": "CC037",
-      "title": "Lenzman, Redeyes - High & Low (Remix)",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "high-low-cover.webp",
-      "coverThumb": "high-low-cover-480.webp",
-      "page": "/high-low",
-      "formats": {
-        "digital": {
-          "sku": "dg-high-low",
-          "price": 0,
-          "currency": "CAD",
-          "free": true
-        }
-      },
-      "tracks": [
-        {
-          "id": "hl-01",
-          "title": "Lenzman, Redeyes - High & Low (Remix)",
-          "duration": 267,
-          "bandcampTrackId": 1473938968,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-10-25",
-      "previewTrackId": "hl-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/lenzman-redeyes-high-low-remix",
-      "notes": [
-        "One track from LT Drifta. Digital is a free download, with streaming on site. Released October 25, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 25, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Lenzman, Redeyes - High & Low (Remix) — single by LT Drifta. Drum & Bass on Club Copy. Free download. Released October 25, 2026."
-    },
-    {
-      "id": "shaolin-style",
-      "catalogue": "CC034",
-      "title": "Lavery - Shaolin Style (L.T.'s VIP Mix)",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "shaolin-style-cover.webp",
-      "coverThumb": "shaolin-style-cover-480.webp",
-      "page": "/shaolin-style",
-      "formats": {
-        "digital": {
-          "sku": "dg-shaolin-style",
-          "price": 0,
-          "currency": "CAD",
-          "free": true
-        }
-      },
-      "tracks": [
-        {
-          "id": "sha-01",
-          "title": "Lavery - Shaolin Style (L.T.'s VIP Mix)",
-          "duration": 278,
-          "bandcampTrackId": 717888588,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-10-24",
-      "previewTrackId": "sha-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/lavery-shaolin-style-l-t-s-vip-mix",
-      "notes": [
-        "One track from LT Drifta. The sleeve note says \"the art of shadowboxing.\" Digital is a free download, with streaming on site. Released October 24, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 24, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Lavery - Shaolin Style (L.T.'s VIP Mix) — single by LT Drifta. Drum & Bass on Club Copy. Free download. Released October 24, 2026."
-    },
-    {
-      "id": "lifetime",
-      "catalogue": "CC032",
-      "title": "l i f e t i m e",
-      "artist": "Forsberg",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "House",
-      "tracksCount": 1,
-      "cover": "lifetime-cover.webp",
-      "coverThumb": "lifetime-cover-480.webp",
-      "page": "/lifetime",
-      "formats": {
-        "digital": {
-          "sku": "dg-lifetime",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "lft-01",
-          "title": "l i f e t i m e",
-          "duration": 288,
-          "bandcampTrackId": 2823529420,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "forsberg",
-      "released": "2026-10-24",
-      "previewTrackId": "lft-01",
-      "bandcampUrl": "https://forsberg.bandcamp.com/track/l-i-f-e-t-i-m-e",
-      "notes": [
-        "One track from Forsberg. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released October 24, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 24, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "l i f e t i m e — single by Forsberg. House on Club Copy. Digital $1.50 CAD. Released October 24, 2026."
-    },
-    {
-      "id": "links",
-      "catalogue": "CC031",
-      "title": "The Chameleon - Links (L.T.'s VIP Mix)",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "links-cover.webp",
-      "coverThumb": "links-cover-480.webp",
-      "page": "/links",
-      "formats": {
-        "digital": {
-          "sku": "dg-links",
-          "price": 0,
-          "currency": "CAD",
-          "free": true
-        }
-      },
-      "tracks": [
-        {
-          "id": "lnk-01",
-          "title": "The Chameleon - Links (L.T.'s VIP Mix)",
-          "duration": 297,
-          "bandcampTrackId": 414441591,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-10-23",
-      "previewTrackId": "lnk-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/the-chameleon-links-l-t-s-vip-mix",
-      "notes": [
-        "One track from LT Drifta. The sleeve note says \"1995.\" Digital is a free download, with streaming on site. Released October 23, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 23, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "The Chameleon - Links (L.T.'s VIP Mix) — single by LT Drifta. Drum & Bass on Club Copy. Free download. Released October 23, 2026."
-    },
-    {
       "id": "get-me-down",
       "catalogue": "CC020",
       "title": "Nia Archives - Get Me Down (Molly's Hazy Jungle Edit)",
@@ -1720,50 +948,6 @@
         "published": "Club Copy · Copy House Publishing"
       },
       "description": "Nia Archives - Get Me Down (Molly's Hazy Jungle Edit) — single by LT Drifta. Drum & Bass on Club Copy. Free download. Released October 19, 2026."
-    },
-    {
-      "id": "three-4-zone",
-      "catalogue": "CC014",
-      "title": "Three 4 Zone",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "three-4-zone-cover.webp",
-      "coverThumb": "three-4-zone-cover-480.webp",
-      "page": "/three-4-zone",
-      "formats": {
-        "digital": {
-          "sku": "dg-three-4-zone",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "t4z-01",
-          "title": "Three 4 Zone",
-          "duration": 401,
-          "bandcampTrackId": 3048030883,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-10-18",
-      "previewTrackId": "t4z-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/three-4-zone",
-      "notes": [
-        "One track from LT Drifta. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released October 18, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 18, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Three 4 Zone — single by LT Drifta. Drum & Bass on Club Copy. Digital $1.50 CAD. Released October 18, 2026."
     },
     {
       "id": "pitch-black",
@@ -1824,138 +1008,6 @@
         "published": "Club Copy · Copy House Publishing"
       },
       "description": "Pitch Black — album by Forsberg. House on Club Copy. Digital $4 CAD. Released October 18, 2026."
-    },
-    {
-      "id": "try-to-love-again",
-      "catalogue": "CC012",
-      "title": "try to love again",
-      "artist": "Forsberg",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "House",
-      "tracksCount": 1,
-      "cover": "try-to-love-again-cover.webp",
-      "coverThumb": "try-to-love-again-cover-480.webp",
-      "page": "/try-to-love-again",
-      "formats": {
-        "digital": {
-          "sku": "dg-try-to-love-again",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "ttla-01",
-          "title": "try to love again",
-          "duration": 360,
-          "bandcampTrackId": 898873433,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "forsberg",
-      "released": "2026-10-18",
-      "previewTrackId": "ttla-01",
-      "bandcampUrl": "https://forsberg.bandcamp.com/track/try-to-love-again",
-      "notes": [
-        "One track from Forsberg. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released October 18, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 18, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "try to love again — single by Forsberg. House on Club Copy. Digital $1.50 CAD. Released October 18, 2026."
-    },
-    {
-      "id": "run-it-back",
-      "catalogue": "CC011",
-      "title": "run it back",
-      "artist": "Forsberg",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "House",
-      "tracksCount": 1,
-      "cover": "run-it-back-cover.webp",
-      "coverThumb": "run-it-back-cover-480.webp",
-      "page": "/run-it-back",
-      "formats": {
-        "digital": {
-          "sku": "dg-run-it-back",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "rib-01",
-          "title": "run it back",
-          "duration": 150,
-          "bandcampTrackId": 2830265795,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "forsberg",
-      "released": "2026-10-18",
-      "previewTrackId": "rib-01",
-      "bandcampUrl": "https://forsberg.bandcamp.com/track/run-it-back",
-      "notes": [
-        "One track from Forsberg. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released October 18, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 18, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "run it back — single by Forsberg. House on Club Copy. Digital $1.50 CAD. Released October 18, 2026."
-    },
-    {
-      "id": "please-wait",
-      "catalogue": "CC010",
-      "title": "please wait",
-      "artist": "Forsberg",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "House",
-      "tracksCount": 1,
-      "cover": "please-wait-cover.webp",
-      "coverThumb": "please-wait-cover-480.webp",
-      "page": "/please-wait",
-      "formats": {
-        "digital": {
-          "sku": "dg-please-wait",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "pw-01",
-          "title": "please wait",
-          "duration": 330,
-          "bandcampTrackId": 1737504659,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "forsberg",
-      "released": "2026-10-17",
-      "previewTrackId": "pw-01",
-      "bandcampUrl": "https://forsberg.bandcamp.com/track/please-wait",
-      "notes": [
-        "One track from Forsberg. Digital is $1.50 CAD, with streaming and a 16-bit/44.1kHz download. Released October 17, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital single · 1 track · 16-bit/44.1kHz",
-        "released": "October 17, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "please wait — single by Forsberg. One track on Club Copy. Digital $1.50 CAD. Released October 17, 2026."
     },
     {
       "id": "tell-me",
