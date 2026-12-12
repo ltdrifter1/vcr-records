@@ -2,7 +2,7 @@
   "channelId": "UCoUAHrbj51FuAMl2lsRYjbA",
   "handle": "ltdrifta",
   "channelUrl": "https://www.youtube.com/@ltdrifta",
-  "fetchedAt": "2026-12-11",
+  "fetchedAt": "2026-12-12",
   "videos": [
     {
       "id": "GA9etHqB3rM",
@@ -11,7 +11,7 @@
       "url": "https://www.youtube.com/watch?v=GA9etHqB3rM",
       "thumbnail": "https://i4.ytimg.com/vi/GA9etHqB3rM/hqdefault.jpg",
       "description": "www.clubcopy.ca",
-      "views": 357
+      "views": 356
     },
     {
       "id": "f7jXae6sO_0",
@@ -20,7 +20,7 @@
       "url": "https://www.youtube.com/watch?v=f7jXae6sO_0",
       "thumbnail": "https://i3.ytimg.com/vi/f7jXae6sO_0/hqdefault.jpg",
       "description": "www.clubcopy.ca",
-      "views": 547
+      "views": 550
     },
     {
       "id": "FZS30I5iGFc",
@@ -65,7 +65,7 @@
       "url": "https://www.youtube.com/watch?v=I6JC2pDDiQs",
       "thumbnail": "https://i2.ytimg.com/vi/I6JC2pDDiQs/hqdefault.jpg",
       "description": "Neighbourhood Spy - Soul Vibe [Garage] | Club Copy & Copy House Publishing",
-      "views": 645
+      "views": 646
     },
     {
       "id": "_bmJZpCSKqk",
@@ -83,7 +83,7 @@
       "url": "https://www.youtube.com/watch?v=Yv_4uBJ66fo",
       "thumbnail": "https://i2.ytimg.com/vi/Yv_4uBJ66fo/hqdefault.jpg",
       "description": "'95 flow",
-      "views": 8
+      "views": 9
     }
   ]
 }
