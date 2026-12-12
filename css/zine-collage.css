@@ -1,0 +1,1255 @@
+/* Night Shift collage.
+   Loaded only on zine pages, after the Mac window sheet.
+   The desktop, menu bar, and window frame stay as they are.
+   The document inside the window is the pasted zine. */
+
+html.mac body.news-listing {
+  --marker: "Permanent Marker", "Segoe Print", cursive;
+  --type: "Special Elite", "Courier New", monospace;
+  --cut: Anton, Impact, "Arial Narrow", sans-serif;
+  --read: "Noto Sans", Geneva, Verdana, sans-serif;
+  --ink: #161616;
+  --mag: #9d0b4a;
+  --blue: #1d4ed8;
+  --yellow: #ffe566;
+  --pink: #ffd4e6;
+  --scrap: #fffdf8;
+  --card: #f6edd9;
+  --tape: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 214, 120, .62) 46%, rgba(255, 196, 80, .38));
+  --torn: polygon(
+    1% 2.4%, 5% .3%, 11% 1.8%, 18% 0, 26% 1.7%, 34% .2%, 43% 1.8%, 52% 0, 61% 1.6%, 70% .3%, 78% 1.8%, 87% .2%, 94% 1.5%, 100% .6%,
+    99.2% 9%, 100% 20%, 98.6% 32%, 100% 44%, 99% 56%, 100% 68%, 98.5% 80%, 100% 91%, 98.6% 98%,
+    92% 100%, 83% 98.2%, 74% 100%, 64% 98.3%, 54% 100%, 44% 98.2%, 34% 100%, 24% 98.4%, 14% 100%, 6% 98.2%, 0 96%,
+    1.2% 86%, 0 74%, 1.3% 62%, 0 48%, 1.2% 36%, 0 22%, .8% 12%
+  );
+}
+
+html.mac body.news-listing #winBody {
+  background-color: #f3e6cc;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  background-blend-mode: multiply;
+  color: var(--ink);
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+/* Staples ------------------------------------------------------------ */
+html.mac body.news-listing #win .page-head.zine-masthead,
+html.mac body.news-listing #win .zine-sheet--story {
+  position: relative;
+}
+html.mac body.news-listing #win .page-head.zine-masthead {
+  margin: 0;
+  padding: 26px 16px 6px;
+  background: transparent;
+  border: 0;
+}
+html.mac body.news-listing #win .zine-sheet--story {
+  padding: 28px 18px 40px;
+  max-width: none;
+}
+html.mac body.news-listing #win .page-head.zine-masthead::before,
+html.mac body.news-listing #win .page-head.zine-masthead::after,
+html.mac body.news-listing #win .zine-sheet--story::before,
+html.mac body.news-listing #win .zine-sheet--story::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  z-index: 4;
+  width: 18px;
+  height: 7px;
+  border-radius: 1px;
+  pointer-events: none;
+  background: linear-gradient(#e4e7ea, #8d939a);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 #5a5f64,
+    0 8px 0 -2px #aeb4ba,
+    0 8px 0 -1px #666b70;
+}
+html.mac body.news-listing #win .page-head.zine-masthead::before,
+html.mac body.news-listing #win .zine-sheet--story::before { left: 32%; transform: rotate(-8deg); }
+html.mac body.news-listing #win .page-head.zine-masthead::after,
+html.mac body.news-listing #win .zine-sheet--story::after { right: 32%; transform: rotate(7deg); }
+
+/* Masthead ---------------------------------------------------------- */
+html.mac body.news-listing #win .zine-masthead .zine-plate {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .crumbs,
+html.mac body.news-listing #win .crumbs a {
+  font-family: var(--type);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .zine-masthead .zine-title,
+html.mac body.news-listing #win .zine-masthead .zine-home-title,
+html.mac body.news-listing #win .zine-running-name {
+  font-family: var(--marker);
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .zine-logo,
+html.mac body.news-listing #win .zine-logo:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .zine-logo-night {
+  font-family: var(--marker);
+  color: var(--ink);
+}
+html.mac body.news-listing #win .zine-logo-shift {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 0.06em 0.14em 0.04em;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--cut);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  transform: rotate(-2deg);
+  box-shadow: 3px 3px 0 var(--mag);
+}
+html.mac body.news-listing #win .zine-masthead .zine-plate-num {
+  width: 86px;
+  height: 86px;
+  min-width: 86px;
+  margin: 0;
+  padding: 8px 6px 6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yellow) center / 108% 108% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='M40 6c17 1 29 12 31 27 2 18-9 36-26 40C22 77 6 61 8 40 10 18 23 5 40 6z' fill='none' stroke='%231d4ed8' stroke-width='2.4'/%3E%3C/svg%3E");
+  box-shadow: 3px 4px 0 rgba(22, 22, 22, .2);
+  color: var(--ink);
+  transform: rotate(8deg);
+}
+html.mac body.news-listing #win .zine-masthead .zine-plate-vol {
+  font-family: var(--type);
+  font-size: 11px;
+  color: var(--ink);
+  letter-spacing: 0.08em;
+}
+html.mac body.news-listing #win .zine-masthead .zine-plate-digit {
+  font-family: var(--cut);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+html.mac body.news-listing #win .zine-masthead .zine-plate-filed {
+  font-family: var(--type);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .zine-masthead .zine-plate-beats {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+  background: transparent;
+  border: 0;
+}
+html.mac body.news-listing #win .zine-masthead .zine-plate-beats > span {
+  flex: 1 1 0;
+  min-height: 36px;
+  padding: 7px 8px;
+  border: 1px solid var(--ink);
+  background: var(--scrap);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--type);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: rotate(-1deg);
+}
+html.mac body.news-listing #win .zine-masthead .zine-plate-beats > span:nth-child(2) {
+  transform: rotate(1deg);
+  background: #fff;
+}
+html.mac body.news-listing #win .zine-masthead .zine-plate-beats > span:nth-child(3) {
+  transform: rotate(-.4deg);
+  background: var(--pink);
+}
+html.mac body.news-listing #win .zine-masthead .zine-plate-beats > span::after { content: none; }
+html.mac body.news-listing #win .zine-cols {
+  margin: 10px 0 0;
+  padding: 0;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+}
+html.mac body.news-listing #win .zine-cols a,
+html.mac body.news-listing #win .zine-cols a:first-child {
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--scrap);
+  color: var(--ink);
+  border: 1px dashed var(--ink);
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 rgba(22, 22, 22, .18);
+  font-family: var(--type);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-decoration: none;
+  transform: rotate(-1deg);
+}
+html.mac body.news-listing #win .zine-cols a:nth-child(even) { transform: rotate(1.1deg); }
+html.mac body.news-listing #win .zine-cols a:first-child {
+  background: var(--ink);
+  color: var(--yellow);
+  border-style: solid;
+  transform: rotate(-1.4deg);
+}
+html.mac body.news-listing #win .zine-cols a:hover,
+html.mac body.news-listing #win .zine-cols a:focus-visible {
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .zine-cols a:first-child:hover,
+html.mac body.news-listing #win .zine-cols a:first-child:focus-visible {
+  background: var(--ink);
+  color: #fff;
+}
+html.mac body.news-listing #win .zine-running .zine-slug,
+html.mac body.news-listing #win .zine-running .zine-slug span {
+  font-family: var(--type);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #3a342c;
+}
+
+/* Cover -------------------------------------------------------------- */
+html.mac body.news-listing #win .news-index-front {
+  padding: 0 0 12px;
+  background: transparent;
+}
+html.mac body.news-listing #win .front-cover,
+html.mac body.news-listing #win .front-cover:hover,
+html.mac body.news-listing #win .front-cover:focus-visible {
+  color: var(--ink);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .front-cover-art {
+  margin: 16px 20px 6px 16px;
+  height: clamp(188px, 24vw, 268px);
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+  transform: rotate(-1deg);
+}
+html.mac body.news-listing #win .front-cover-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  clip-path: var(--torn);
+  filter: grayscale(1) contrast(1.22) brightness(1.05) drop-shadow(3px 4px 0 rgba(22, 18, 12, .28));
+  transform: none;
+}
+html.mac body.news-listing #win .front-cover:hover .front-cover-art img { transform: none; }
+html.mac body.news-listing #win .front-cover-art::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -11px;
+  left: 18%;
+  width: 92px;
+  height: 24px;
+  pointer-events: none;
+  background: var(--tape);
+  border: 1px solid rgba(170, 140, 50, .35);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .05);
+  transform: rotate(-3deg);
+}
+html.mac body.news-listing #win .front-cover-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: var(--torn);
+  background-image: radial-gradient(rgba(0, 0, 0, .18) .45px, transparent .7px);
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+}
+html.mac body.news-listing #win .front-cover-stamp {
+  width: 74px;
+  height: 74px;
+  margin: 20px 30px 0 0;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yellow) center / 112% 112% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='M39 8c16 0 28 10 30 25 2 16-8 34-24 38C22 76 7 60 9 41 11 20 23 8 39 8z' fill='none' stroke='%23e1066a' stroke-width='2.3'/%3E%3C/svg%3E");
+  box-shadow: 2px 3px 0 rgba(22, 22, 22, .22);
+  color: var(--ink);
+  font-family: var(--cut);
+  font-size: 11px;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-transform: none;
+  transform: rotate(11deg);
+}
+html.mac body.news-listing #win .front-cover-stamp span:first-child {
+  font-family: var(--cut);
+  font-size: 14px;
+}
+html.mac body.news-listing #win .front-cover-headline {
+  grid-row: 2;
+  grid-column: 1;
+  display: block;
+  width: auto;
+  max-width: calc(100% - 28px);
+  margin: 10px 16px 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  font-size: clamp(34px, 4.8vw, 58px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-decoration: none;
+}
+html.mac body.news-listing #win .front-cover:hover .front-cover-headline,
+html.mac body.news-listing #win .front-cover:focus-visible .front-cover-headline {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  text-decoration: none;
+}
+html.mac body.news-listing #win .front-cover--line .front-cover-line {
+  max-width: 22ch;
+  margin: 0;
+  padding: 8px 16px 0;
+  color: var(--ink);
+  font-family: var(--marker);
+  font-size: clamp(22px, 2.5vw, 32px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+html.mac body.news-listing #win .front-cover-line::before {
+  content: "";
+  display: inline-block;
+  width: 34px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24' fill='none' stroke='%23e1066a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 15c16-10 26-9 42-4'/%3E%3Cpath d='M36 6l8 5-9 5'/%3E%3C/svg%3E");
+}
+html.mac body.news-listing #win .front-cover-dek {
+  max-width: 62ch;
+  padding: 12px 16px 0;
+  color: #241f1a;
+  font-family: var(--read);
+  font-size: 17px;
+  line-height: 1.5;
+}
+html.mac body.news-listing #win .front-cover-meta,
+html.mac body.news-listing #win .front-cover-meta span {
+  font-family: var(--type);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .front-cover-read {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 8px 16px 0;
+  padding: 4px 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--marker);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  transform: rotate(-1.5deg);
+}
+html.mac body.news-listing #win .front-cover:hover .front-cover-read,
+html.mac body.news-listing #win .front-cover:focus-visible .front-cover-read {
+  background: var(--ink);
+  color: var(--yellow);
+  border-color: var(--ink);
+}
+
+/* Ransom scraps ------------------------------------------------------ */
+html.mac body.news-listing #win .paste {
+  display: inline-block;
+  margin: 0.04em 0.05em 0.1em;
+  padding: 0.02em 0.1em 0.06em;
+  line-height: 0.92;
+  vertical-align: baseline;
+  text-decoration: none;
+  transform: rotate(var(--tilt, -1deg));
+}
+html.mac body.news-listing #win .paste-tilt-0 { --tilt: -1.7deg; }
+html.mac body.news-listing #win .paste-tilt-1 { --tilt: 1.35deg; }
+html.mac body.news-listing #win .paste-tilt-2 { --tilt: -.7deg; }
+html.mac body.news-listing #win .paste-tilt-3 { --tilt: 1.7deg; }
+html.mac body.news-listing #win .paste-tilt-4 { --tilt: -1.15deg; }
+html.mac body.news-listing #win .paste-tilt-5 { --tilt: .75deg; }
+html.mac body.news-listing #win .paste-1 {
+  font-family: var(--marker);
+  background: var(--scrap);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(22, 22, 22, .12);
+}
+html.mac body.news-listing #win .paste-2 {
+  font-family: var(--cut);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  background: var(--ink);
+  color: #fff;
+}
+html.mac body.news-listing #win .paste-3 {
+  font-family: var(--type);
+  background: var(--yellow);
+  color: var(--ink);
+}
+html.mac body.news-listing #win .paste-4 {
+  font-family: var(--marker);
+  background: var(--pink);
+  color: #6d0636;
+}
+
+/* Contents ----------------------------------------------------------- */
+html.mac body.news-listing #win .front-contents,
+html.mac body.news-listing #win .back-catalogue,
+html.mac body.news-listing #win .issue-jump,
+html.mac body.news-listing #win .zine-stars-pin,
+html.mac body.news-listing #win .issue-spread,
+html.mac body.news-listing #win .issue-spread-contents,
+html.mac body.news-listing #win .issue-colophon,
+html.mac body.news-listing #win .issue-contents,
+html.mac body.news-listing #win .start-here {
+  padding: 18px 16px 6px;
+  background: transparent;
+}
+html.mac body.news-listing #win .front-contents > h2,
+html.mac body.news-listing #win .back-catalogue > h2,
+html.mac body.news-listing #win .issues-head h2,
+html.mac body.news-listing #win .issue-spread-contents > h2,
+html.mac body.news-listing #win .issue-colophon > h2,
+html.mac body.news-listing #win .issue-contents > h2,
+html.mac body.news-listing #win .start-here > h2,
+html.mac body.news-listing #win .zine-stars-title {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 0 0 4px;
+  border: 0;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6c14-4 20 3 32-1s18 3 30 0 16 3 28-1 14 2 27 0' fill='none' stroke='%23e1066a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% 8px;
+  color: var(--ink);
+  font-family: var(--marker);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+html.mac body.news-listing #win .front-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 18px;
+  padding: 6px 0 8px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+html.mac body.news-listing #win .front-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 12px 14px;
+  background: var(--card);
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: 3px 4px 0 rgba(22, 22, 22, .16);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .front-card:nth-child(odd) { transform: rotate(-.7deg); }
+html.mac body.news-listing #win .front-card:nth-child(even) { transform: rotate(.55deg); }
+html.mac body.news-listing #win .front-card:hover,
+html.mac body.news-listing #win .front-card:focus-visible {
+  background: var(--scrap);
+  color: var(--ink);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .front-card:hover .row-title,
+html.mac body.news-listing #win .front-card:focus-visible .row-title {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .14em;
+}
+html.mac body.news-listing #win .front-card:hover .row-dek,
+html.mac body.news-listing #win .front-card:hover .row-meta span,
+html.mac body.news-listing #win .front-card:hover .row-no,
+html.mac body.news-listing #win .front-card:focus-visible .row-dek,
+html.mac body.news-listing #win .front-card:focus-visible .row-meta span,
+html.mac body.news-listing #win .front-card:focus-visible .row-no {
+  color: #241f1a;
+}
+html.mac body.news-listing #win .front-card .row-art {
+  position: relative;
+  grid-area: auto;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html.mac body.news-listing #win .front-card .row-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: var(--torn);
+  filter: grayscale(1) contrast(1.16) brightness(1.04) drop-shadow(2px 3px 0 rgba(22, 18, 12, .22));
+  transform: none;
+}
+html.mac body.news-listing #win .front-card--plate .row-art img {
+  object-fit: contain;
+  object-position: left center;
+  filter: none;
+  clip-path: none;
+}
+html.mac body.news-listing #win .front-card .row-art::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -8px;
+  left: 16%;
+  width: 48px;
+  height: 14px;
+  pointer-events: none;
+  background: var(--tape);
+  transform: rotate(-4deg);
+}
+html.mac body.news-listing #win .front-card .row-meta,
+html.mac body.news-listing #win .front-card .row-meta span,
+html.mac body.news-listing #win .front-card .row-no {
+  font-family: var(--type);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .front-card .row-title,
+html.mac body.news-listing #win .front-list-title {
+  font-family: var(--marker);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .front-card .row-dek,
+html.mac body.news-listing #win .front-list-dek {
+  font-family: var(--read);
+  font-size: 15px;
+  line-height: 1.45;
+  color: #241f1a;
+}
+html.mac body.news-listing #win .front-list {
+  margin-top: 14px;
+  padding: 4px 12px 4px 14px;
+  background: var(--scrap);
+  border: 0;
+  border-left: 3px solid var(--mag);
+  box-shadow: 3px 4px 0 rgba(22, 22, 22, .12);
+}
+html.mac body.news-listing #win .front-list li a,
+html.mac body.news-listing #win .front-list li a:hover,
+html.mac body.news-listing #win .front-list li a:focus-visible {
+  background: transparent;
+  color: var(--ink);
+  border-bottom: 1px dashed rgba(22, 22, 22, .28);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .front-list li a:hover .front-list-title,
+html.mac body.news-listing #win .front-list li a:focus-visible .front-list-title {
+  text-decoration: underline;
+  text-underline-offset: .14em;
+}
+html.mac body.news-listing #win .front-list li a:hover .front-list-dek,
+html.mac body.news-listing #win .front-list li a:hover .front-list-meta,
+html.mac body.news-listing #win .front-list li a:hover .front-list-no,
+html.mac body.news-listing #win .front-list li a:focus-visible .front-list-dek,
+html.mac body.news-listing #win .front-list li a:focus-visible .front-list-meta,
+html.mac body.news-listing #win .front-list li a:focus-visible .front-list-no {
+  color: #241f1a;
+}
+html.mac body.news-listing #win .front-list-no,
+html.mac body.news-listing #win .front-list-meta {
+  font-family: var(--type);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .catalogue-list {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+html.mac body.news-listing #win .catalogue-list li {
+  border-bottom: 1px dashed rgba(22, 22, 22, .28);
+}
+html.mac body.news-listing #win .catalogue-list li a {
+  font-family: var(--read);
+  font-size: 16px;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .catalogue-list em,
+html.mac body.news-listing #win .catalogue-list time,
+html.mac body.news-listing #win .catalogue-list span.mono {
+  font-family: var(--type);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .issue-jump a,
+html.mac body.news-listing #win .front-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 8px;
+  background: var(--scrap);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(22, 22, 22, .16);
+  font-family: var(--type);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-transform: none;
+}
+html.mac body.news-listing #win .issue-note {
+  max-width: none;
+  margin: 8px 16px 0;
+  padding: 14px 16px;
+  background: var(--scrap);
+  border: 0;
+  box-shadow: 3px 4px 0 rgba(22, 22, 22, .12);
+  transform: rotate(-.35deg);
+}
+html.mac body.news-listing #win .issue-note .sec-kicker {
+  font-family: var(--marker);
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mag);
+}
+html.mac body.news-listing #win .issue-note .page-lede,
+html.mac body.news-listing #win .zine-letters .page-lede,
+html.mac body.news-listing #win .page-lede {
+  font-family: var(--read);
+  font-size: 16px;
+  line-height: 1.55;
+  color: #241f1a;
+}
+
+/* Stars -------------------------------------------------------------- */
+html.mac body.news-listing #win .zine-stars-kicker {
+  font-family: var(--type);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mag);
+}
+html.mac body.news-listing #win .zine-stars-pin-chart {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--marker);
+  text-decoration: none;
+  transform: rotate(1.5deg);
+}
+html.mac body.news-listing #win .zine-stars-pin-scroll {
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+html.mac body.news-listing #win .zine-stars-pin-scroll ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+html.mac body.news-listing #win .zine-stars-pin-scroll a,
+html.mac body.news-listing #win .zine-stars-pin-scroll a:hover,
+html.mac body.news-listing #win .zine-stars-pin-scroll a:focus-visible {
+  background: var(--scrap);
+  color: var(--ink);
+  border: 0;
+  box-shadow: 3px 3px 0 rgba(22, 22, 22, .14);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .zine-stars-pin-scroll li:nth-child(3n + 1) a { background: #fff8e4; transform: rotate(-.8deg); }
+html.mac body.news-listing #win .zine-stars-pin-scroll li:nth-child(3n + 2) a { background: #ffe8f2; transform: rotate(.7deg); }
+html.mac body.news-listing #win .zine-stars-pin-scroll li:nth-child(3n) a { background: #e7eeff; transform: rotate(-.3deg); }
+html.mac body.news-listing #win .zine-stars-pin-scroll .sign-name {
+  font-family: var(--marker);
+  font-size: 20px;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .zine-stars-pin-scroll .sign-glyph,
+html.mac body.news-listing #win .zine-stars-pin-scroll a:hover .sign-glyph,
+html.mac body.news-listing #win .zine-stars-pin-scroll a:focus-visible .sign-glyph { color: var(--ink); }
+html.mac body.news-listing #win .zine-stars-pin-scroll em {
+  font-family: var(--type);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .zine-stars-pin-scroll p,
+html.mac body.news-listing #win .zine-stars-pin-scroll a:hover p,
+html.mac body.news-listing #win .zine-stars-pin-scroll a:hover em,
+html.mac body.news-listing #win .zine-stars-pin-scroll a:focus-visible p,
+html.mac body.news-listing #win .zine-stars-pin-scroll a:focus-visible em {
+  font-family: var(--read);
+  font-size: 15px;
+  line-height: 1.45;
+  color: #241f1a;
+}
+
+/* Letters ------------------------------------------------------------ */
+html.mac body.news-listing #win .zine-letters {
+  position: relative;
+  margin: 18px 16px 8px;
+  padding: 18px 16px 16px;
+  background: var(--scrap);
+  border: 0;
+  box-shadow: 4px 5px 0 rgba(22, 22, 22, .14);
+  transform: rotate(-.4deg);
+}
+html.mac body.news-listing #win .zine-letters::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 24%;
+  width: 84px;
+  height: 22px;
+  background: var(--tape);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+html.mac body.news-listing #win .zine-letters .sec-kicker,
+html.mac body.news-listing #win .zine-letters .field label {
+  font-family: var(--type);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .zine-letters .sec-title {
+  font-family: var(--marker);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+html.mac body.news-listing #win .zine-letters-form input,
+html.mac body.news-listing #win .zine-letters-form textarea {
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--type);
+  font-size: 16px;
+  line-height: 1.4;
+}
+html.mac body.news-listing #win .zine-letters .btn {
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--ink);
+  color: var(--yellow);
+  border: 0;
+  box-shadow: 3px 3px 0 var(--mag);
+  font-family: var(--marker);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html.mac body.news-listing #win .zine-letters .btn:hover,
+html.mac body.news-listing #win .zine-letters .btn:focus-visible {
+  background: var(--mag);
+  color: #fff;
+}
+
+/* Other zine listings ------------------------------------------------ */
+html.mac body.news-listing #win .issue-index {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 4px 16px 12px;
+  background: transparent;
+}
+html.mac body.news-listing #win .issue-card {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  margin: 0;
+  padding: 10px;
+  background: var(--card);
+  border: 0;
+  box-shadow: 3px 4px 0 rgba(22, 22, 22, .16);
+  text-decoration: none;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .issue-card:nth-child(odd) { transform: rotate(-.5deg); }
+html.mac body.news-listing #win .issue-card:nth-child(even) { transform: rotate(.45deg); }
+html.mac body.news-listing #win .issue-card:hover,
+html.mac body.news-listing #win .issue-card:focus-visible {
+  background: var(--scrap);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .issue-card .row-title,
+html.mac body.news-listing #win .issue-spread-name,
+html.mac body.news-listing #win .issue-toc li a {
+  font-family: var(--marker);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .issue-card .issue-face,
+html.mac body.news-listing #win .issue-card .row-art {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: transparent;
+}
+html.mac body.news-listing #win .issue-card .row-art img,
+html.mac body.news-listing #win .issue-spread-art img {
+  filter: grayscale(1) contrast(1.12);
+  clip-path: var(--torn);
+}
+html.mac body.news-listing #win .issue-spread-figure {
+  position: relative;
+  margin: 8px 16px 8px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+html.mac body.news-listing #win .issue-spread-figure img {
+  width: 100%;
+  clip-path: var(--torn);
+  filter: grayscale(1) contrast(1.2) brightness(1.04) drop-shadow(3px 4px 0 rgba(22, 18, 12, .25));
+  transform: rotate(-.6deg);
+}
+html.mac body.news-listing #win .issue-spread-figure::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -8px;
+  left: 20%;
+  width: 86px;
+  height: 22px;
+  background: var(--tape);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+html.mac body.news-listing #win .issue-spread-title,
+html.mac body.news-listing #win .issue-spread-title a {
+  max-width: 18ch;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: clamp(34px, 5vw, 60px);
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-decoration: none;
+  background: transparent;
+}
+html.mac body.news-listing #win .issue-spread-title a:hover { background: transparent; color: inherit; text-decoration: none; }
+html.mac body.news-listing #win .issue-spread-line { font-family: var(--marker); font-weight: 400; }
+html.mac body.news-listing #win .issue-spread-dek,
+html.mac body.news-listing #win .issue-spread-list .issue-spread-dek,
+html.mac body.news-listing #win .issue-colophon dd,
+html.mac body.news-listing #win .issue-toc li span {
+  font-family: var(--read);
+  color: #241f1a;
+}
+html.mac body.news-listing #win .issue-spread-list a,
+html.mac body.news-listing #win .issue-spread-list a:hover,
+html.mac body.news-listing #win .issue-spread-list a:focus-visible {
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .issue-spread-list a:hover .issue-spread-name,
+html.mac body.news-listing #win .issue-spread-list a:hover .issue-spread-dek,
+html.mac body.news-listing #win .issue-spread-list a:hover .issue-spread-meta,
+html.mac body.news-listing #win .issue-spread-list a:focus-visible .issue-spread-name,
+html.mac body.news-listing #win .issue-spread-list a:focus-visible .issue-spread-dek,
+html.mac body.news-listing #win .issue-spread-list a:focus-visible .issue-spread-meta {
+  color: var(--ink);
+}
+html.mac body.news-listing #win .issue-toc li { border-bottom: 1px dashed rgba(22, 22, 22, .28); }
+html.mac body.news-listing #win .library-files,
+html.mac body.news-listing #win .library-files table { background: transparent; }
+html.mac body.news-listing #win .library-files td,
+html.mac body.news-listing #win .library-files th { border-bottom-color: rgba(22, 22, 22, .2); }
+
+/* Article ------------------------------------------------------------ */
+html.mac body.news-listing #win .story-hero {
+  margin: 4px 0 16px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+html.mac body.news-listing #win .story-hero:not(.story-hero--plate):not(.story-hero--signs) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  width: 100%;
+}
+html.mac body.news-listing #win .story-hero:not(.story-hero--plate):not(.story-hero--signs) img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: clamp(200px, 32vh, 320px);
+  aspect-ratio: auto;
+  max-height: none;
+  object-fit: cover;
+  border: 0;
+  clip-path: var(--torn);
+  filter: grayscale(1) contrast(1.22) brightness(1.05) drop-shadow(3px 4px 0 rgba(22, 18, 12, .28));
+  transform: rotate(-.7deg);
+}
+html.mac body.news-listing #win .story-hero:not(.story-hero--plate):not(.story-hero--signs)::after {
+  content: "";
+  grid-area: 1 / 1;
+  z-index: 1;
+  width: 100%;
+  height: clamp(200px, 32vh, 320px);
+  justify-self: stretch;
+  pointer-events: none;
+  clip-path: var(--torn);
+  transform: rotate(-.7deg);
+  background-image: radial-gradient(rgba(0, 0, 0, .16) .45px, transparent .7px);
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+}
+html.mac body.news-listing #win .story-hero:not(.story-hero--signs)::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  left: 18%;
+  width: 88px;
+  height: 22px;
+  pointer-events: none;
+  background: var(--tape);
+  border: 1px solid rgba(170, 140, 50, .28);
+  transform: rotate(-2.5deg);
+}
+html.mac body.news-listing #win .story-hero--plate,
+html.mac body.news-listing #win .story-hero--signs {
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  background: transparent;
+}
+html.mac body.news-listing #win .story-hero--plate img {
+  width: min(100%, 720px);
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  filter: none;
+  clip-path: none;
+  transform: none;
+}
+html.mac body.news-listing #win .story-hero--signs::before,
+html.mac body.news-listing #win .story-hero--signs::after,
+html.mac body.news-listing #win .story-hero--plate::after { content: none; }
+html.mac body.news-listing #win .story-hero figcaption,
+html.mac body.news-listing #win .story-hero figcaption a {
+  position: relative;
+  z-index: 2;
+  grid-area: 2 / 1;
+  max-width: 68ch;
+  padding-top: 10px;
+  background: transparent;
+  font-family: var(--type);
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .news-kicker,
+html.mac body.news-listing #win .news-kicker span {
+  display: inline-flex;
+  width: fit-content;
+  margin: 0 0 8px;
+  padding: 2px 8px 3px;
+  background: var(--mag);
+  color: #fff;
+  font-family: var(--marker);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+html.mac body.news-listing #win .zine-headline {
+  max-width: 16ch;
+  margin: 4px 0 14px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: clamp(36px, 5.4vw, 68px);
+  line-height: 1.16;
+  letter-spacing: 0;
+}
+html.mac body.news-listing #win .zine-dek {
+  display: inline-block;
+  max-width: 42ch;
+  margin: 0 0 18px;
+  padding: 8px 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 rgba(22, 22, 22, .12);
+  font-family: var(--type);
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+html.mac body.news-listing #win .file-info {
+  margin: 0 0 28px;
+  padding: 12px 14px;
+  background: var(--scrap);
+  border: 1px dashed var(--ink);
+  box-shadow: 3px 3px 0 rgba(22, 22, 22, .1);
+  transform: rotate(-.25deg);
+}
+html.mac body.news-listing #win .file-info dt {
+  font-family: var(--type);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .file-info dd {
+  font-family: var(--read);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .news-body {
+  max-width: 66ch;
+}
+html.mac body.news-listing #win .news-body p,
+html.mac body.news-listing #win .news-body li {
+  font-family: var(--read);
+  font-size: clamp(17px, 1.15vw, 19px);
+  line-height: 1.65;
+  color: #1a1a1a;
+}
+html.mac body.news-listing #win .news-body > p:first-of-type::first-letter {
+  float: left;
+  padding: 0.06em 0.08em 0 0;
+  color: var(--mag);
+  font-family: var(--marker);
+  font-size: 2.5em;
+  font-weight: 400;
+  line-height: 0.8;
+}
+html.mac body.news-listing #win .news-body h2 {
+  display: block;
+  margin: 1.5em 0 0.45em;
+  padding-bottom: 4px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6c14-4 20 3 32-1s18 3 30 0 16 3 28-1 14 2 27 0' fill='none' stroke='%231d4ed8' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: min(100%, 280px) 7px;
+  color: var(--ink);
+  font-family: var(--marker);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+html.mac body.news-listing #win .news-body h3 {
+  font-family: var(--marker);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html.mac body.news-listing #win .news-body a {
+  color: #143f9e;
+  text-decoration: underline;
+  text-decoration-color: var(--mag);
+  text-underline-offset: 0.16em;
+}
+html.mac body.news-listing #win .news-body a:visited { color: #143f9e; }
+html.mac body.news-listing #win .news-body blockquote {
+  margin: 1.4em 0 1.4em 4px;
+  padding: 12px 14px;
+  border: 0;
+  background: var(--scrap);
+  box-shadow: 3px 4px 0 rgba(22, 22, 22, .14);
+  transform: rotate(-.45deg);
+}
+html.mac body.news-listing #win .news-body blockquote p {
+  font-family: var(--type);
+  font-size: clamp(18px, 1.7vw, 22px);
+  line-height: 1.45;
+  color: var(--ink);
+}
+html.mac body.news-listing #win .news-body figure img,
+html.mac body.news-listing #win .news-figure img {
+  clip-path: var(--torn);
+  filter: grayscale(1) contrast(1.12) brightness(1.03);
+}
+html.mac body.news-listing #win .news-body .news-ctas a {
+  min-height: 40px;
+  padding: 6px 12px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--marker);
+  font-size: 15px;
+  text-decoration: none;
+}
+html.mac body.news-listing #win .news-body .news-ctas a:hover {
+  background: var(--ink);
+  color: var(--yellow);
+}
+html.mac body.news-listing #win .news-byline {
+  font-family: var(--type);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #3a342c;
+}
+html.mac body.news-listing #win .news-nav {
+  border-top: 0;
+  gap: 10px;
+}
+html.mac body.news-listing #win .news-nav a {
+  display: inline-block;
+  max-width: 100%;
+  padding: 8px 10px;
+  background: var(--scrap);
+  color: var(--ink);
+  box-shadow: 2px 3px 0 rgba(22, 22, 22, .14);
+  font-family: var(--type);
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+}
+html.mac body.news-listing #win .news-nav a:nth-child(2) {
+  font-family: var(--marker);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Phone -------------------------------------------------------------- */
+@media (max-width: 860px) {
+  html.mac body.news-listing #win .zine-masthead .zine-title,
+  html.mac body.news-listing #win .zine-masthead .zine-home-title { font-size: clamp(40px, 12vw, 52px); }
+  html.mac body.news-listing #win .zine-masthead .zine-plate-num {
+    width: 70px;
+    height: 70px;
+    min-width: 70px;
+  }
+  html.mac body.news-listing #win .zine-masthead .zine-plate-digit { font-size: 22px; }
+  html.mac body.news-listing #win .zine-masthead .zine-plate-beats > span { font-size: 11px; letter-spacing: 0; }
+  html.mac body.news-listing #win .zine-cols a,
+  html.mac body.news-listing #win .zine-cols a:first-child { min-height: 44px; }
+  html.mac body.news-listing #win .front-cover-art { height: 150px; margin: 12px 12px 4px; }
+  html.mac body.news-listing #win .front-cover-art,
+  html.mac body.news-listing #win .front-card,
+  html.mac body.news-listing #win .issue-card,
+  html.mac body.news-listing #win .issue-note,
+  html.mac body.news-listing #win .zine-letters,
+  html.mac body.news-listing #win .file-info,
+  html.mac body.news-listing #win .news-body blockquote,
+  html.mac body.news-listing #win .news-body h2,
+  html.mac body.news-listing #win .story-hero:not(.story-hero--plate):not(.story-hero--signs) img,
+  html.mac body.news-listing #win .story-hero:not(.story-hero--plate):not(.story-hero--signs)::after,
+  html.mac body.news-listing #win .issue-spread-figure img,
+  html.mac body.news-listing #win .zine-stars-pin-scroll a,
+  html.mac body.news-listing #win .zine-cols a,
+  html.mac body.news-listing #win .zine-plate-beats > span {
+    transform: none;
+  }
+  html.mac body.news-listing #win .front-cover-headline,
+  html.mac body.news-listing #win .zine-headline { font-size: clamp(32px, 9vw, 44px); }
+  html.mac body.news-listing #win .front-grid,
+  html.mac body.news-listing #win .issue-index { grid-template-columns: 1fr; }
+  html.mac body.news-listing #win .front-card .row-art { width: 100%; }
+  html.mac body.news-listing #win .story-hero:not(.story-hero--plate):not(.story-hero--signs) img,
+  html.mac body.news-listing #win .story-hero:not(.story-hero--plate):not(.story-hero--signs)::after {
+    height: clamp(150px, 40vw, 200px);
+  }
+  html.mac body.news-listing #win .paste-tilt-0 { --tilt: -.8deg; }
+  html.mac body.news-listing #win .paste-tilt-1 { --tilt: .7deg; }
+  html.mac body.news-listing #win .paste-tilt-2 { --tilt: -.4deg; }
+  html.mac body.news-listing #win .paste-tilt-3 { --tilt: .8deg; }
+  html.mac body.news-listing #win .paste-tilt-4 { --tilt: -.5deg; }
+  html.mac body.news-listing #win .paste-tilt-5 { --tilt: .4deg; }
+  html.mac body.news-listing #win .news-nav { grid-template-columns: 1fr; }
+  html.mac body.news-listing #win .news-nav a { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.mac body.news-listing #win .paste,
+  html.mac body.news-listing #win .front-cover-art,
+  html.mac body.news-listing #win .front-cover-stamp,
+  html.mac body.news-listing #win .front-card,
+  html.mac body.news-listing #win .issue-card,
+  html.mac body.news-listing #win .zine-plate-num,
+  html.mac body.news-listing #win .zine-logo-shift,
+  html.mac body.news-listing #win .zine-cols a,
+  html.mac body.news-listing #win .zine-plate-beats > span,
+  html.mac body.news-listing #win .zine-letters,
+  html.mac body.news-listing #win .issue-note,
+  html.mac body.news-listing #win .file-info,
+  html.mac body.news-listing #win .news-kicker,
+  html.mac body.news-listing #win .news-body blockquote,
+  html.mac body.news-listing #win .news-body h2,
+  html.mac body.news-listing #win .story-hero img,
+  html.mac body.news-listing #win .story-hero::after,
+  html.mac body.news-listing #win .page-head.zine-masthead::before,
+  html.mac body.news-listing #win .page-head.zine-masthead::after,
+  html.mac body.news-listing #win .zine-sheet--story::before,
+  html.mac body.news-listing #win .zine-sheet--story::after {
+    transform: none;
+  }
+}

@@ -836,6 +836,32 @@
     });
   }
 
+  /* Paste display headlines into scraps. The words are unchanged. */
+  function pasteCutouts() {
+    if (!document.body.classList.contains("news-listing")) return;
+    var nodes = document.querySelectorAll(".front-cover-headline, .zine-headline, .issue-spread-title");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.firstElementChild && el.childNodes.length === 1 && el.firstElementChild.tagName === "A") {
+        el = el.firstElementChild;
+      }
+      if (el.getAttribute("data-pasted") === "1" || el.querySelector(".paste")) continue;
+      var text = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!text) continue;
+      var words = text.split(" ");
+      el.setAttribute("data-pasted", "1");
+      el.textContent = "";
+      for (var w = 0; w < words.length; w++) {
+        if (w) el.appendChild(document.createTextNode(" "));
+        var span = document.createElement("span");
+        span.className = "paste paste-" + ((w % 4) + 1) + " paste-tilt-" + (w % 6);
+        span.textContent = words[w];
+        el.appendChild(span);
+      }
+    }
+  }
+
+  pasteCutouts();
   ensureStoryFolio();
   stampDates();
   bindStarsPin();

@@ -8,6 +8,17 @@ const { signGlyph, signChart } = require("../signs");
 const ORDER = ["Feature", "Essay", "Interview", "Scene Report", "Review", "Release", "Mix", "Column", "Horoscope"];
 const byDateDesc = (a, b) => (b.date || "").localeCompare(a.date || "");
 
+/* Collage sheet is linked on Night Shift pages only, after the Mac window styles. */
+const ZINE_STYLES = [
+  "https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Special+Elite&display=swap",
+  "/css/zine-collage.css?v=zc1",
+];
+function zinePage(o) {
+  o.styles = ZINE_STYLES.concat(o.styles || []);
+  return L.page(o);
+}
+
+
 function fmt(a) {
   return a.format || a.typeLabel || a.kicker || "";
 }
@@ -394,7 +405,7 @@ ${zineHead(issues, zine, "Night Shift")}
   <p class="issue-jump mono"><a href="/news/issues">All volumes</a><a href="/news/issues#back">Back issues</a><a href="/news/archive">From the archive</a><a href="/news/artists">Artists</a><a href="/news/places">Places</a><a href="/news/series/stars-for-the-floor">Stars</a></p>
   ${lettersBlock()}
 </div>`;
-  return L.page({
+  return zinePage({
     title: "Night Shift",
     description: `Night Shift is the Club Copy zine: the floor, the fit, the afters. ${volLabel(cur)}, ${vol.dateLabel}.`,
     path: "/news",
@@ -433,7 +444,7 @@ ${jump}`;
   const main = `
 ${zineHead(issues, zine, crumb, { compact: true, folio, crumbs: [["/", "Home"], ["/news", "Night Shift"], ["/news/issues", "Volumes"], [null, crumb]] })}
 ${body}`;
-  return L.page({
+  return zinePage({
     title: back ? `Night Shift ${vol.title}` : `Night Shift ${volLabel(vol.number)} — ${vol.dateLabel}`,
     description: vol.note || `Night Shift ${volLabel(vol.number)}, ${vol.dateLabel}: ${list.length} stories. Cover: ${cover ? cover.headline : ""}.`,
     path: volPath(vol),
@@ -503,7 +514,7 @@ ${before.length ? `<section class="back-catalogue" id="before" aria-labelledby="
   <p class="page-lede">Earlier pieces from the desk, grouped by year.</p>
   ${yearGroups(before).map(([y, l]) => `<section><h3 class="mono">${esc(y)}</h3>${catalogueList(l)}</section>`).join("\n")}
 </section>` : ""}`;
-  return L.page({ title: "Night Shift volumes", description: "Every monthly volume of Night Shift, and the back issues from before 2026.", path: "/news/issues", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+  return zinePage({ title: "Night Shift volumes", description: "Every monthly volume of Night Shift, and the back issues from before 2026.", path: "/news/issues", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
 }
 
 function issueShell(data) {
@@ -511,7 +522,7 @@ function issueShell(data) {
   const main = `
 ${zineHead(issues, zine, "Volume", { compact: true, crumbs: [["/", "Home"], ["/news", "Night Shift"], ["/news/issues", "Volumes"], [null, "Volume"]] })}
 <div data-issue-page></div>`;
-  return L.page({ title: "Night Shift volume", description: "A Night Shift volume.", path: "/news/issue", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, noindex: true, scripts: ["cc.js", "zine.js", "issue.js"] });
+  return zinePage({ title: "Night Shift volume", description: "A Night Shift volume.", path: "/news/issue", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, noindex: true, scripts: ["cc.js", "zine.js", "issue.js"] });
 }
 
 function archivePage(data) {
@@ -523,7 +534,7 @@ ${zineHead(issues, zine, "Archive", { compact: true, crumbs: [["/", "Home"], ["/
 <header class="issues-head sec-head"><h2 class="sec-title"><span class="sec-kicker">Filed</span>From the archive</h2></header>
 <p class="page-lede">What could be kept is in the volumes. The rest has been taken off the desk.</p>
 <p class="issue-jump mono"><a href="/news/issues">All volumes</a></p>`;
-    return L.page({ title: "Night Shift archive", description: "Night Shift pieces that remain are filed in the volumes.", path: "/news/archive", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+    return zinePage({ title: "Night Shift archive", description: "Night Shift pieces that remain are filed in the volumes.", path: "/news/archive", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
   }
   const rows = list
     .map(
@@ -556,7 +567,7 @@ ${rows}
     </table>
   </div>
 </section>`;
-  return L.page({ title: "Night Shift archive", description: `${list.length} archived Night Shift pieces.`, path: "/news/archive", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+  return zinePage({ title: "Night Shift archive", description: `${list.length} archived Night Shift pieces.`, path: "/news/archive", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
 }
 
 function tagIndex(data, key, title, lede) {
@@ -571,7 +582,7 @@ ${zineHead(issues, zine, title, { compact: true, crumbs: [["/", "Home"], ["/news
 <div class="library-index">
 ${names.map((n) => `<section id="${attr(slugify(n))}"><h3>${esc(n)}</h3>${catalogueList(map[n].sort(byDateDesc))}</section>`).join("\n")}
 </div>`;
-  return L.page({ title: `Night Shift ${title.toLowerCase()}`, description: lede, path: "/news/" + title.toLowerCase(), nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+  return zinePage({ title: `Night Shift ${title.toLowerCase()}`, description: lede, path: "/news/" + title.toLowerCase(), nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
 }
 
 function seriesPage(data) {
@@ -581,7 +592,7 @@ function seriesPage(data) {
 ${zineHead(issues, zine, "Stars", { compact: true, crumbs: [["/", "Home"], ["/news", "Night Shift"], [null, "Stars for the Floor"]] })}
 ${starsPin(zine)}
 <section class="back-catalogue" aria-labelledby="series-title"><h2 id="series-title">The column</h2>${catalogueList(list)}</section>`;
-  return L.page({ title: "Stars for the Floor", description: "Night Shift's monthly horoscope for the dancefloor.", path: "/news/series/stars-for-the-floor", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+  return zinePage({ title: "Stars for the Floor", description: "Night Shift's monthly horoscope for the dancefloor.", path: "/news/series/stars-for-the-floor", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
 }
 
 function storyPage(a, data) {
@@ -650,7 +661,7 @@ ${content.trim()}
     </nav>
   </article>
 </div>`;
-  return L.page({
+  return zinePage({
     title: a.headline,
     description: a.dek || a.headline,
     path: a.slug,
