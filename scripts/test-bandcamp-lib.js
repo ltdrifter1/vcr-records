@@ -70,7 +70,7 @@ assert.ok(!catalog.releases.some((r) => r.id === "i-give-everything" || r.catalo
 assert.ok(!products["dg-i-give-everything"]);
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "lt-drifta").map((r) => r.id).sort(),
-  ["champion-sound", "classic-jazz", "ep1", "get-me-down", "lt-invades-blue-note", "shaolin-style", "slims-return", "summer-madness"],
+  ["champion-sound", "classic-jazz", "ep1", "get-me-down", "lt-invades-blue-note", "slims-return", "summer-madness"],
 );
 assert.deepStrictEqual(
   ["get-me-down"].map((id) => {
@@ -85,16 +85,6 @@ assert.deepStrictEqual(
 assert.ok(!catalog.releases.some((r) => r.id === "whats-luv" || r.id === "everyday" || r.catalogue === "CC033" || r.catalogue === "CC025"));
 assert.ok(!products["dg-whats-luv"]);
 assert.ok(!products["dg-everyday"]);
-assert.deepStrictEqual(
-  ["shaolin-style"].map((id) => {
-    const r = catalog.releases.find((x) => x.id === id);
-    const t = r.tracks[0];
-    return [r.catalogue, r.title, r.artistId, r.kind, r.released, r.page, r.previewTrackId, r.formats.digital.price, r.formats.digital.sku, r.bandcampUrl, t.id, t.duration, t.bandcampTrackId, products[r.formats.digital.sku].unitAmount];
-  }),
-  [
-    ["CC075", "Shaolin Style", "lt-drifta", "Album", "2026-12-04", "/shaolin-style", "ssl-01", 4.5, "dg-shaolin-style", "https://ltdrifta.bandcamp.com/album/shaolin-style", "ssl-01", 215, 2257223020, 450],
-  ]
-);
 
 const tellMe = catalog.releases.find((r) => r.id === "tell-me");
 assert.ok(tellMe);
@@ -192,10 +182,8 @@ assert.strictEqual(bc.freeDownloadUrl({}), null);
 for (const rel of catalog.releases) {
   const digital = rel.formats && rel.formats.digital;
   if (!digital) continue;
-  // Bandcamp name-your-price at $0 stays free. A bootleg title is not enough
-  // once Bandcamp sets a minimum (iPod Touch, So Good, the Archie Rose Rouge edit, Que Sera).
-  const pricedDespiteTitle = rel.id === "ipod-touch" || rel.id === "so-good" || rel.id === "st-germain-rose-rouge" || rel.id === "que-sera";
-  if ((isFreeDownloadTitle(rel.title) && !pricedDespiteTitle) || digital.free) {
+  // Bandcamp name-your-price at $0 stays free, including the bootleg singles.
+  if (isFreeDownloadTitle(rel.title) || digital.free) {
     assert.strictEqual(digital.price, 0, rel.title);
     assert.strictEqual(digital.free, true, rel.title);
     assert.strictEqual(products[digital.sku].unitAmount, 0, rel.title);
@@ -213,8 +201,8 @@ assert.deepStrictEqual(
     return [r.catalogue, r.title, r.artistId, r.released, r.page, r.formats.digital.price, r.formats.digital.sku, r.bandcampUrl, t.id, t.duration, t.bandcampTrackId, products[r.formats.digital.sku].unitAmount];
   }),
   [
-    ["CC040", "Ninajirachi - iPod Touch (Archie's Garage Bootleg)", "archie", "2026-11-09", "/ipod-touch", 1.5, "dg-ipod-touch", "https://archie4ever.bandcamp.com/track/ninajirachi-ipod-touch-archies-garage-bootleg", "ipt-01", 232, 3733824340, 150],
-    ["CC039", "Jhené Aiko - So Good (Archie Bootleg)", "archie", "2026-11-09", "/so-good", 1.5, "dg-so-good", "https://archie4ever.bandcamp.com/track/jhen-aiko-so-good-archie-bootleg", "sgd-01", 218, 2796235860, 150],
+    ["CC040", "Ninajirachi - iPod Touch (Archie's Garage Bootleg)", "archie", "2026-11-09", "/ipod-touch", 0, "dg-ipod-touch", "https://archie4ever.bandcamp.com/track/ninajirachi-ipod-touch-archies-garage-bootleg", "ipt-01", 232, 3733824340, 0],
+    ["CC039", "Jhené Aiko - So Good (Archie Bootleg)", "archie", "2026-11-09", "/so-good", 0, "dg-so-good", "https://archie4ever.bandcamp.com/track/jhen-aiko-so-good-archie-bootleg", "sgd-01", 218, 2796235860, 0],
   ]
 );
 
@@ -258,7 +246,7 @@ assert.deepStrictEqual(
     return [r.catalogue, r.title, r.artistId, r.kind, r.released, r.page, r.formats.digital.price, r.formats.digital.sku, r.bandcampUrl, t.id, t.duration, t.bandcampTrackId, products[r.formats.digital.sku].unitAmount];
   }),
   [
-    ["CC053", "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version)", "archie", "Single", "2026-11-10", "/st-germain-rose-rouge", 1.5, "dg-st-germain-rose-rouge", "https://archie4ever.bandcamp.com/track/st-germain-rose-rouge-mollys-hazy-edit-jorja-smith-version", "srr-01", 237, 3125623343, 150],
+    ["CC053", "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version)", "archie", "Single", "2026-11-10", "/st-germain-rose-rouge", 0, "dg-st-germain-rose-rouge", "https://archie4ever.bandcamp.com/track/st-germain-rose-rouge-mollys-hazy-edit-jorja-smith-version", "srr-01", 237, 3125623343, 0],
     ["CC051", "All Mad Here", "archie", "Single", "2026-11-09", "/were-all-mad-here", 1.5, "dg-were-all-mad-here", "https://archie4ever.bandcamp.com/track/all-mad-here", "wamh-01", 282, 63309943, 150],
     ["CC049", "Wake Up Mr. Mac", "archie", "Single", "2026-11-06", "/wake-up-mr-mac", 1.5, "dg-wake-up-mr-mac", "https://archie4ever.bandcamp.com/track/wake-up-mr-mac", "wum-01", 188, 4002056174, 150],
     ["CC048", "LT Invades Blue Note: Tracks From Shades of Blue", "lt-drifta", "Album", "2026-11-06", "/lt-invades-blue-note", 3, "dg-lt-invades-blue-note", "https://ltdrifta.bandcamp.com/album/lt-invades-blue-note-tracks-from-shades-of-blue", "lbn-01", 292, 108853771, 300],
@@ -359,7 +347,7 @@ assert.deepStrictEqual(
 const neighbourhoodSpyAlbum = catalog.releases.find((r) => r.id === "neighbourhood-spy");
 assert.deepStrictEqual(
   [neighbourhoodSpyAlbum.catalogue, neighbourhoodSpyAlbum.title, neighbourhoodSpyAlbum.artistId, neighbourhoodSpyAlbum.kind, neighbourhoodSpyAlbum.genre, neighbourhoodSpyAlbum.released, neighbourhoodSpyAlbum.page, neighbourhoodSpyAlbum.formats.digital.price, neighbourhoodSpyAlbum.formats.digital.sku, neighbourhoodSpyAlbum.bandcampUrl, neighbourhoodSpyAlbum.tracks.length, products[neighbourhoodSpyAlbum.formats.digital.sku].unitAmount],
-  ["CC073", "Neighbourhood Spy", "neighbourhood-spy", "Album", "UK Garage", "2026-12-03", "/neighbourhood-spy", 9, "dg-neighbourhood-spy", "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy", 4, 900]
+  ["CC073", "Neighbourhood Spy", "neighbourhood-spy", "Album", "UK Garage", "2026-12-03", "/neighbourhood-spy", 4.5, "dg-neighbourhood-spy", "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy", 4, 450]
 );
 assert.deepStrictEqual(
   neighbourhoodSpyAlbum.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
@@ -380,9 +368,20 @@ const deletedFromBandcamp = [
   ["lazy-dub", "CC072"], ["send-it", "CC071"], ["why-is-my-heart-so-heavy", "CC046"], ["carry-me-home", "CC045"], ["artificial-intelligence", "CC043"],
   ["for-my-sins", "CC038"], ["02-just-cant-take", "CC050"], ["three-4-zone", "CC014"], ["high-low", "CC037"], ["links", "CC031"], ["doomsday", "CC067"],
   ["tell-me-more", "CC076"],
+  ["shaolin-style", "CC075"],
 ];
-assert.ok(catalog.releases.some((r) => r.id === "shaolin-style" && r.catalogue === "CC075" && r.tracks.length === 4), "CC075 Shaolin Style album");
-assert.ok(catalog.releases.some((r) => r.id === "most-gutter" && r.catalogue === "CC074" && r.tracks.length === 4), "CC074 Most Gutter album");
+const mostGutter = catalog.releases.find((r) => r.id === "most-gutter");
+assert.strictEqual(mostGutter.catalogue, "CC074");
+assert.strictEqual(mostGutter.previewTrackId, "mgt-04");
+assert.deepStrictEqual(
+  mostGutter.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
+  [
+    [1, "mgt-04", "How It Feels", 310, 621976951],
+    [2, "mgt-03", "Prologue", 77, 2085977258],
+    [3, "mgt-01", "Always Find A Way", 180, 972735314],
+    [4, "mgt-02", "On A Mission", 240, 2216353584],
+  ]
+);
 for (const [id, cc] of deletedFromBandcamp) {
   assert.ok(!catalog.releases.some((r) => r.id === id || r.catalogue === cc), id);
   assert.ok(!products["dg-" + id], id);

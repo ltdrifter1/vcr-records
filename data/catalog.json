@@ -3,74 +3,6 @@
   "currency": "cad",
   "releases": [
     {
-      "id": "shaolin-style",
-      "catalogue": "CC075",
-      "title": "Shaolin Style",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Album",
-      "genre": "Drum & Bass",
-      "tracksCount": 4,
-      "cover": "shaolin-style-cover.webp",
-      "coverThumb": "shaolin-style-cover-480.webp",
-      "page": "/shaolin-style",
-      "formats": {
-        "digital": {
-          "sku": "dg-shaolin-style",
-          "price": 4.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "ssl-01",
-          "title": "Shaolin Style",
-          "duration": 215,
-          "bandcampTrackId": 2257223020,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "ssl-02",
-          "title": "Personal",
-          "duration": 234,
-          "bandcampTrackId": 3935247749,
-          "trackNum": 2,
-          "bpm": null
-        },
-        {
-          "id": "ssl-03",
-          "title": "Stop",
-          "duration": 223,
-          "bandcampTrackId": 235648073,
-          "trackNum": 3,
-          "bpm": null
-        },
-        {
-          "id": "ssl-04",
-          "title": "Detroit City",
-          "duration": 287,
-          "bandcampTrackId": 3273252518,
-          "trackNum": 4,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-12-04",
-      "previewTrackId": "ssl-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/album/shaolin-style",
-      "notes": [
-        "Four tracks from LT Drifta. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released December 4, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Album · 4 tracks",
-        "released": "December 4, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Shaolin Style: album by LT Drifta. Drum & Bass on Club Copy. Digital $4.50 CAD. Released December 4, 2026."
-    },
-    {
       "id": "most-gutter",
       "catalogue": "CC074",
       "title": "Most Gutter",
@@ -91,19 +23,11 @@
       },
       "tracks": [
         {
-          "id": "mgt-01",
-          "title": "Always Find A Way",
-          "duration": 180,
-          "bandcampTrackId": 972735314,
+          "id": "mgt-04",
+          "title": "How It Feels",
+          "duration": 310,
+          "bandcampTrackId": 621976951,
           "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "mgt-02",
-          "title": "On A Mission",
-          "duration": 240,
-          "bandcampTrackId": 2216353584,
-          "trackNum": 2,
           "bpm": null
         },
         {
@@ -111,14 +35,22 @@
           "title": "Prologue",
           "duration": 77,
           "bandcampTrackId": 2085977258,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "mgt-01",
+          "title": "Always Find A Way",
+          "duration": 180,
+          "bandcampTrackId": 972735314,
           "trackNum": 3,
           "bpm": null
         },
         {
-          "id": "mgt-04",
-          "title": "How It Feels",
-          "duration": 310,
-          "bandcampTrackId": 621976951,
+          "id": "mgt-02",
+          "title": "On A Mission",
+          "duration": 240,
+          "bandcampTrackId": 2216353584,
           "trackNum": 4,
           "bpm": null
         }
@@ -126,7 +58,7 @@
       "status": "Available",
       "artistId": "neighbourhood-spy",
       "released": "2026-12-04",
-      "previewTrackId": "mgt-01",
+      "previewTrackId": "mgt-04",
       "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/most-gutter",
       "notes": [
         "Four tracks from Neighbourhood Spy. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released December 4, 2026. Produced for Club Copy and Copy House Publishing."
@@ -153,7 +85,7 @@
       "formats": {
         "digital": {
           "sku": "dg-neighbourhood-spy",
-          "price": 9,
+          "price": 4.5,
           "currency": "CAD"
         }
       },
@@ -197,14 +129,14 @@
       "previewTrackId": "nsy-03",
       "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy",
       "notes": [
-        "Four tracks from Neighbourhood Spy. Digital is $9 CAD, with streaming on site and a download after checkout. Released December 3, 2026. Produced for Club Copy and Copy House Publishing."
+        "Four tracks from Neighbourhood Spy. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released December 3, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Album · 4 tracks",
         "released": "December 3, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Neighbourhood Spy: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $9 CAD. Released December 3, 2026."
+      "description": "Neighbourhood Spy: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $4.50 CAD. Released December 3, 2026."
     },
     {
       "id": "neighbourhood-spy-2",
@@ -513,8 +445,9 @@
       "formats": {
         "digital": {
           "sku": "dg-st-germain-rose-rouge",
-          "price": 1.5,
-          "currency": "CAD"
+          "price": 0,
+          "currency": "CAD",
+          "free": true
         }
       },
       "tracks": [
@@ -533,14 +466,14 @@
       "previewTrackId": "srr-01",
       "bandcampUrl": "https://archie4ever.bandcamp.com/track/st-germain-rose-rouge-mollys-hazy-edit-jorja-smith-version",
       "notes": [
-        "One track from Archie. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 10, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from Archie. Digital is a free download, with streaming on site. Released November 10, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 10, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version) — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 10, 2026."
+      "description": "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version): single by Archie. UK garage on Club Copy. Free download. Released November 10, 2026."
     },
     {
       "id": "were-all-mad-here",
@@ -831,8 +764,9 @@
       "formats": {
         "digital": {
           "sku": "dg-ipod-touch",
-          "price": 1.5,
-          "currency": "CAD"
+          "price": 0,
+          "currency": "CAD",
+          "free": true
         }
       },
       "tracks": [
@@ -851,14 +785,14 @@
       "previewTrackId": "ipt-01",
       "bandcampUrl": "https://archie4ever.bandcamp.com/track/ninajirachi-ipod-touch-archies-garage-bootleg",
       "notes": [
-        "One track from Archie. The sleeve note says \"FL studio so late, fell asleep on the keys.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from Archie. The sleeve note says \"FL studio so late, fell asleep on the keys.\" Digital is a free download, with streaming on site. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 9, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Ninajirachi - iPod Touch (Archie's Garage Bootleg) — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
+      "description": "Ninajirachi - iPod Touch (Archie's Garage Bootleg): single by Archie. UK garage on Club Copy. Free download. Released November 9, 2026."
     },
     {
       "id": "so-good",
@@ -875,8 +809,9 @@
       "formats": {
         "digital": {
           "sku": "dg-so-good",
-          "price": 1.5,
-          "currency": "CAD"
+          "price": 0,
+          "currency": "CAD",
+          "free": true
         }
       },
       "tracks": [
@@ -895,14 +830,14 @@
       "previewTrackId": "sgd-01",
       "bandcampUrl": "https://archie4ever.bandcamp.com/track/jhen-aiko-so-good-archie-bootleg",
       "notes": [
-        "One track from Archie. The sleeve note says \"Describing friendship as a single soul inhabiting two bodies.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from Archie. The sleeve note says \"Describing friendship as a single soul inhabiting two bodies.\" Digital is a free download, with streaming on site. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 9, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Jhené Aiko - So Good (Archie Bootleg) — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
+      "description": "Jhené Aiko - So Good (Archie Bootleg): single by Archie. UK garage on Club Copy. Free download. Released November 9, 2026."
     },
     {
       "id": "get-me-down",
