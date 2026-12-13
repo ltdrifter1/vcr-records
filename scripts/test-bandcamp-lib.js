@@ -303,7 +303,7 @@ const neighbourhoodSpy = catalog.artists.find((a) => a.id === "neighbourhood-spy
 assert.ok(neighbourhoodSpy);
 assert.strictEqual(neighbourhoodSpy.name, "Neighbourhood Spy");
 assert.strictEqual(neighbourhoodSpy.bandcamp, "https://neighbourhoodspy.bandcamp.com");
-assert.strictEqual(neighbourhoodSpy.photo, "artists/neighbourhood-spy.webp");
+assert.strictEqual(neighbourhoodSpy.photo, "artists/neighbourhood-spy.webp?v=bc3");
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "neighbourhood-spy").map((r) => r.id),
   ["most-gutter", "neighbourhood-spy", "neighbourhood-spy-2", "modern-sounds", "you-dont-know-me"]
