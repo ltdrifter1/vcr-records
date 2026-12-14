@@ -366,7 +366,7 @@ ${ctas}
   <div class="band">
     <div class="footer-top">
       <div>
-        <a class="footer-wordmark" href="/">Club Copy</a>
+        <a class="footer-wordmark" href="/" aria-label="Club Copy home"><img src="/club-copy-nav-ink.webp" alt="Club Copy" width="901" height="418"/></a>
         <p class="footer-publisher"><a href="/about">Copy House Publishing</a></p>
         <p class="footer-mail"><a href="mailto:charlie@clubcopy.ca">charlie@clubcopy.ca</a></p>
       </div>
@@ -390,6 +390,7 @@ ${ctas}
         <a href="/merch">Shop</a>
         <a href="/shipping">Shipping</a>
         <a href="/planet">Planet MP3</a>
+        <a href="/account">Account</a>
         <a href="/contact">Contact</a>
       </div>
     </div>

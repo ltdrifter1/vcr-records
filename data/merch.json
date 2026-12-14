@@ -10,7 +10,7 @@
       "typeLabel": "Apparel",
       "price": 85,
       "sort": 87,
-      "featured": true,
+      "featured": false,
       "fit": "Relaxed fit · midweight fleece",
       "ships": "Packed in BC · 2–4 business days",
       "stock": "Sold out",
@@ -24,8 +24,8 @@
       "colours": [],
       "image": "merch/club-copy/prod-hoodie.webp",
       "imageByColour": {},
-      "lede": "Relaxed fleece hoodie with no drawstrings and a quiet mark.",
-      "description": "Relaxed fleece hoodie with no drawstrings and a quiet mark.",
+      "lede": "A black fleece with no drawstrings, and a mark you only see up close.",
+      "description": "A black fleece with no drawstrings, and a mark you only see up close.\n\nRelaxed, midweight, a kangaroo pocket, rib at the cuff. The oval is the same black as the cloth, so it reads as a plain sweatshirt until someone is near enough to find it. No cords in the hood. Nothing swinging. Just the weight, and the quiet.",
       "gallery": [
         {
           "src": "/merch/club-copy/prod-hoodie.webp",
@@ -84,8 +84,8 @@
         "black": "merch/club-copy/prod-simple-tee-black.jpg",
         "white": "merch/club-copy/prod-simple-tee-white.jpg"
       },
-      "lede": "Heavy tee, small mark on the chest. Comes in black or white.",
-      "description": "Heavy tee, small mark on the chest. Comes in black or white.",
+      "lede": "Heavy cotton, a small mark on the chest, black or white.",
+      "description": "Heavy cotton, a small mark on the chest, black or white.\n\nRegular fit, the kind of tee that already feels settled in the hand. The oval sits small on the left chest: white on black, black on white. The rest of the shirt is left alone.",
       "gallery": [
         {
           "src": "/merch/club-copy/prod-simple-tee-black.jpg",
@@ -144,8 +144,8 @@
       "colours": [],
       "image": "merch/club-copy/prod-longsleeve-white.jpg",
       "imageByColour": {},
-      "lede": "A long sleeve with the mark on it. That's it.",
-      "description": "A long sleeve with the mark on it. That's it.",
+      "lede": "White, long sleeves, one small black mark and nothing else.",
+      "description": "White, long sleeves, one small black mark and nothing else.\n\nRegular fit. The oval sits on the chest and the arms stay clean. It is the least a shirt can carry and still belong to the label.",
       "gallery": [
         {
           "src": "/merch/club-copy/prod-longsleeve-white.jpg",
@@ -198,8 +198,8 @@
       "colours": [],
       "image": "merch/club-copy/prod-sleeve-tee.webp",
       "imageByColour": {},
-      "lede": "Print on the sleeve only. The front is clean.",
-      "description": "Print on the sleeve only. The front is clean.",
+      "lede": "The front is bare. The name runs down the sleeve.",
+      "description": "The front is bare. The name runs down the sleeve.\n\nA black long sleeve with the oval turned tall along the left arm, and a smaller one at the collar you find when you pull it on. The chest stays empty on purpose.",
       "gallery": [],
       "heroImage": "/merch/club-copy/prod-sleeve-tee.webp",
       "heroAlt": "Sleeve Tee",
@@ -239,8 +239,8 @@
       "colours": [],
       "image": "merch/club-copy/prod-crewneck.jpg",
       "imageByColour": {},
-      "lede": "Relaxed fleece crew. Small mark, no hood.",
-      "description": "Relaxed fleece crew. Small mark, no hood.",
+      "lede": "Grey fleece, no hood, the mark the same colour as the cloth.",
+      "description": "Grey fleece, no hood, the mark the same colour as the cloth.\n\nRelaxed, midweight, rib at the neck and the cuff. The oval is grey on grey, so the crewneck looks plain from across a room and specific once it is on you.",
       "gallery": [
         {
           "src": "/merch/club-copy/prod-crewneck.jpg",
@@ -288,8 +288,8 @@
       "colours": [],
       "image": "merch/club-copy/prod-cap.webp",
       "imageByColour": {},
-      "lede": "Washed six panel, one size. The mark sits low.",
-      "description": "Washed six panel, one size. The mark sits low.",
+      "lede": "A washed black cap. The mark sits low and almost disappears.",
+      "description": "A washed black cap. The mark sits low and almost disappears.\n\nSix panels, one size, a curved brim. The oval is tonal, set into the front panel rather than shouted across it. It looks like a cap you already owned.",
       "gallery": [
         {
           "src": "/merch/club-copy/prod-cap.webp",
@@ -342,8 +342,8 @@
       "colours": [],
       "image": "merch/club-copy/prod-bikini.jpg",
       "imageByColour": {},
-      "lede": "Stretch two piece for the water. True to size.",
-      "description": "Stretch two piece for the water. True to size.",
+      "lede": "A black string bikini, the mark on one cup, ties at the neck and the hips.",
+      "description": "A black string bikini, the mark on one cup, ties at the neck and the hips.\n\nStretch jersey, true to size. The oval is small and white on the right triangle. Everything else is a tie: the neck, the back, and both hips. For the water, and for the hour after you get out.",
       "gallery": [
         {
           "src": "/merch/club-copy/prod-bikini.jpg",
@@ -382,7 +382,7 @@
       "typeLabel": "Goods",
       "price": 22,
       "sort": 80,
-      "featured": false,
+      "featured": true,
       "fit": "One size",
       "ships": "Packed in BC · 2–4 business days",
       "stock": "In stock",
@@ -391,8 +391,8 @@
       "colours": [],
       "image": "merch/club-copy/prod-slipmat.webp",
       "imageByColour": {},
-      "lede": "Slipmats for the decks, sold as a pair.",
-      "description": "Slipmats for the decks, sold as a pair.",
+      "lede": "A pair of felt mats, black and natural, for under the record.",
+      "description": "A pair of felt mats, black and natural, for under the record.\n\nOne black, one undyed, both with the oval and the spindle hole through the middle. They sit on the platter and stay there. Sold as the pair.",
       "gallery": [
         {
           "src": "/merch/club-copy/prod-slipmat.webp",
@@ -440,8 +440,8 @@
       "colours": [],
       "image": "merch/club-copy/prod-poly-outer.webp",
       "imageByColour": {},
-      "lede": "Clear sleeves for your records.",
-      "description": "Clear sleeves for your records.",
+      "lede": "A clear 12-inch sleeve, so the jacket stays the picture.",
+      "description": "A clear 12-inch sleeve, so the jacket stays the picture.\n\nArchival, acid-free, 3 mil. The oval sits in one corner. The rest is nothing, which is the whole job of a sleeve.",
       "gallery": [
         {
           "src": "/merch/club-copy/prod-poly-outer.webp",
