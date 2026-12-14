@@ -7,7 +7,7 @@ function latestFor(artist, releases) {
   return releases.find((r) => r.artistId === artist.id) || null;
 }
 
-/** Roster line. The artist page carries the full bio; the index stays to one or two sentences. */
+/** Roster line is the Bandcamp bio. The artist page carries the longer copy. */
 function rosterLine(a) {
   return a.blurb || a.bio;
 }
@@ -85,7 +85,7 @@ ${releases.length ? `<section class="sec" aria-labelledby="rel-title">${L.sectio
 `;
   return L.page({
     title: artist.name,
-    description: `${artist.name}: ${artist.tagline || ""}. ${artist.blurb || L.bioParagraphs(artist.bio)[0] || ""}`.replace(/\s+/g, " ").trim(),
+    description: `${artist.name}: ${artist.tagline || ""}. ${L.bioParagraphs(artist.bio)[0] || artist.blurb || ""}`.replace(/\s+/g, " ").trim(),
     path: "/artists/" + artist.id,
     main,
     image: artist.photo,
