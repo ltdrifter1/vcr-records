@@ -36,7 +36,7 @@ function productCard(p) {
     ${p.lede ? `<p class="row-dek">${esc(p.lede)}</p>` : ""}
     <div class="row-actions">
       <a class="btn btn-small" href="/merch/${attr(p.slug)}">${sold ? "Sold out" : "View"} · $${money(p.price)}</a>
-      <span class="mono row-fmt product-type">${esc(p.typeLabel)}</span><span class="product-price sr-only">$${money(p.price)}</span>
+      <span class="product-price sr-only">$${money(p.price)}</span>
     </div>
   </div>
   <a class="product-visual row-art" href="/merch/${attr(p.slug)}" aria-label="${attr(p.name)}"><img src="${asset(p.image)}" alt="${attr(p.title)}" width="1200" height="1200" loading="lazy"/></a>
@@ -49,7 +49,7 @@ function shopIndex(data) {
 <header class="page-head">
   ${L.crumbs([["/", "Home"], [null, "Shop"]])}
   <h1 class="page-title">Shop</h1>
-  <p class="page-lede">Label goods. Music lives in the <a href="/library">library</a>. Ships to Canada and the United States.</p>
+  <p class="page-lede">What you can wear, and what goes under the record. The music is in the <a href="/library">library</a>. Ships to Canada and the United States.</p>
 </header>
 <section class="filters store-bar" aria-label="Shop filters">
   <div class="store-filters filter" role="group" aria-label="Filter">
@@ -61,8 +61,8 @@ function shopIndex(data) {
   <div class="store-sort filter">
     <label class="mono store-label" for="storeSort">Sort</label>
     <select id="storeSort">
-      <option value="newest">Catalogue order</option>
-      <option value="oldest">Reverse catalogue</option>
+      <option value="newest">In stock first</option>
+      <option value="oldest">Reversed</option>
       <option value="az">A–Z</option>
       <option value="za">Z–A</option>
     </select>
@@ -75,7 +75,7 @@ ${merch.products.map(productCard).join("\n")}
 `;
   return L.page({
     title: "Shop",
-    description: "Club Copy label goods: apparel, slipmats and sleeves. Ships to Canada and the US.",
+    description: "Club Copy shop: clothes, slipmats and record sleeves. Ships to Canada and the US.",
     path: "/merch",
     bodyClass: "shop-page",
     main,
@@ -101,9 +101,22 @@ function restockForm(p) {
   </form>`;
 }
 
+/** Three other goods you can still buy. Sold-out pieces fill in only when the rack is thin. */
+function alsoInShop(p, products) {
+  const rest = products.filter((x) => x.slug !== p.slug);
+  const live = rest.filter((x) => Number(x.stockQty) > 0);
+  const gone = rest.filter((x) => !(Number(x.stockQty) > 0));
+  const pool = live.length >= 3 ? live : live.concat(gone);
+  if (!pool.length) return [];
+  const start = Math.max(0, products.findIndex((x) => x.slug === p.slug)) % pool.length;
+  const out = [];
+  for (let i = 0; i < pool.length && out.length < 3; i++) out.push(pool[(start + i) % pool.length]);
+  return out;
+}
+
 function productPage(p, data) {
   const { merch } = data;
-  const related = (p.related || []).filter((s) => s !== p.slug).map((s) => merch.products.find((x) => x.slug === s)).filter(Boolean).slice(0, 3);
+  const related = alsoInShop(p, merch.products);
   const gallery = p.gallery && p.gallery.length ? p.gallery : [{ src: p.heroImage || asset(p.image), alt: p.heroAlt || p.title, colour: null, cover: false }];
   const imgMap = Object.keys(p.imageByColour || {}).length ? ` data-img-map='${JSON.stringify(p.imageByColour).replace(/'/g, "&#39;")}'` : "";
   const sold = soldOut(p);
@@ -113,7 +126,7 @@ function productPage(p, data) {
     ${L.crumbs([["/", "Home"], ["/merch", "Shop"], [null, p.name]])}
     <p class="mono row-meta"><span>${esc(p.typeLabel)}</span><span${sold ? ' class="is-sold"' : ""}>${esc(p.stock || "")}</span></p>
     <h1 class="lead-title">${esc(p.name)}</h1>
-    <p class="page-lede">${esc(p.description || p.lede || "")}</p>
+    ${L.bioBlock(p.description || p.lede || "", "page-lede")}
     <p class="mono pdp-price">$${money(p.price)} CAD</p>
     ${(p.metaLines || []).map((m) => `<p class="mono pdp-meta">${esc(m)}</p>`).join("\n    ")}
     ${p.colours.length ? `<div class="pdp-block"><span class="mono pdp-label">Colour</span><div class="pdp-opts" id="pdpColours" role="group">${p.colours.map((c, i) => `<button type="button" class="pdp-opt${i === 0 ? " is-active" : ""}" data-colour="${attr(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("")}</div></div>` : ""}
@@ -129,18 +142,18 @@ function productPage(p, data) {
     ${gallery.length > 1 ? `<div class="pdp-thumbs" id="pdpThumbs" role="group" aria-label="Product images">${gallery.map((g, i) => `<button type="button" class="pdp-thumb${i === 0 ? " is-active" : ""}" aria-pressed="${i === 0}" data-src="${attr(g.src)}" data-alt="${attr(g.alt || "")}"${g.colour ? ` data-colour="${attr(g.colour)}"` : ""}${g.cover ? ' data-cover="1"' : ""}><img src="${attr(g.src)}" alt="" loading="lazy"/></button>`).join("")}</div>` : ""}
   </div>
 </section>
-${related.length ? `<section class="sec" aria-labelledby="more-title">${L.sectionHead("More from the collection", { titleId: "more-title", link: ["/merch", "All goods"] })}<ul class="store-grid store-grid--related">${related.map(productCard).join("\n")}</ul></section>` : ""}
+${related.length ? `<section class="sec" aria-labelledby="more-title">${L.sectionHead("Also in the shop", { titleId: "more-title", link: ["/merch", "All"] })}<ul class="store-grid store-grid--related">${related.map(productCard).join("\n")}</ul></section>` : ""}
 `;
   return L.page({
     title: p.name,
-    description: p.description || p.lede || `${p.name} from Club Copy.`,
+    description: (p.lede || p.description || `${p.name} from Club Copy.`).replace(/\s+/g, " ").trim(),
     path: "/merch/" + p.slug,
     bodyClass: "shop-page pdp",
     main,
     image: p.heroImage || p.image,
     ogType: "product",
     scripts: ["product.js"],
-    jsonld: [{ "@context": "https://schema.org", "@type": "Product", name: p.name, image: L.ORIGIN + asset(p.heroImage || p.image), description: p.description || p.lede, sku: p.sku, brand: { "@type": "Brand", name: "Club Copy" }, offers: { "@type": "Offer", priceCurrency: "CAD", price: String(p.price), availability: sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock", url: L.ORIGIN + "/merch/" + p.slug } }],
+    jsonld: [{ "@context": "https://schema.org", "@type": "Product", name: p.name, image: L.ORIGIN + asset(p.heroImage || p.image), description: L.bioText(p.description || p.lede), sku: p.sku, brand: { "@type": "Brand", name: "Club Copy" }, offers: { "@type": "Offer", priceCurrency: "CAD", price: String(p.price), availability: sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock", url: L.ORIGIN + "/merch/" + p.slug } }],
   });
 }
 

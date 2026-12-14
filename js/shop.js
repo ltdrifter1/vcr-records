@@ -21,14 +21,24 @@
     var items = products();
     var sort = sortSelect.value;
     items.sort(function (a, b) {
-      var af = a.classList.contains('product--featured') ? 0 : 1;
-      var bf = b.classList.contains('product--featured') ? 0 : 1;
+      function stocked(el) {
+        var q = Number(el.dataset.stockQty);
+        return !isNaN(q) && q > 0;
+      }
+      var af = a.classList.contains('product--featured') && stocked(a) ? 0 : 1;
+      var bf = b.classList.contains('product--featured') && stocked(b) ? 0 : 1;
       if (af !== bf) return af - bf;
 
       var an = (a.dataset.name || '').toLowerCase();
       var bn = (b.dataset.name || '').toLowerCase();
       if (sort === 'az') return an.localeCompare(bn);
       if (sort === 'za') return bn.localeCompare(an);
+
+      if (sort === 'newest') {
+        var aIn = stocked(a) ? 0 : 1;
+        var bIn = stocked(b) ? 0 : 1;
+        if (aIn !== bIn) return aIn - bIn;
+      }
 
       var ar = typeRank(a);
       var br = typeRank(b);
