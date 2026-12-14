@@ -187,6 +187,98 @@
       "volume": 12
     },
     {
+      "id": "the-same-figure",
+      "slug": "/news/the-same-figure",
+      "date": "2026-12-21",
+      "format": "Feature",
+      "dateLabel": "Dec 21, 2026",
+      "type": "gossip",
+      "author": "CJ Archer",
+      "headline": "The Same Figure",
+      "dek": "On 27 November 2026 Neighbourhood Spy released YOU DON'T KNOW ME twice. Bandcamp times both at 299.016 seconds. The single is filed as house. The album that holds the same figure is filed as UK garage, and its title keeps the shape of a Ray Charles record.",
+      "kicker": "THE RUN",
+      "image": "news-the-same-figure.webp",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Club Copy, 27 Nov 2026, the figure 299.016 in large type, and the words two catalogue numbers at the foot.",
+      "credit": "Plate: Night Shift",
+      "location": "Cumberland",
+      "home": true,
+      "typeLabel": "cumberland · the figure",
+      "imageCredit": {
+        "author": "Night Shift",
+        "licence": "Original plate for this issue",
+        "source": "Night Shift"
+      },
+      "listen": {
+        "kind": "release",
+        "title": "YOU DON'T KNOW ME",
+        "artist": "Neighbourhood Spy",
+        "catalogue": "CC066",
+        "page": "/you-dont-know-me",
+        "url": "https://neighbourhoodspy.bandcamp.com/track/you-dont-know-me-2",
+        "embed": "https://bandcamp.com/EmbeddedPlayer/track=1141969136/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
+        "embedHeight": 120
+      },
+      "artists": [
+        "Neighbourhood Spy",
+        "Ray Charles",
+        "Armand van Helden",
+        "Duane Harden"
+      ],
+      "places": [
+        "Cumberland"
+      ],
+      "words": 2012,
+      "readMinutes": 9,
+      "volume": 12
+    },
+    {
+      "id": "in-your-mind",
+      "slug": "/news/in-your-mind",
+      "date": "2026-12-21",
+      "format": "Essay",
+      "dateLabel": "Dec 21, 2026",
+      "type": "essay",
+      "author": "CJ Archer",
+      "headline": "In Your Mind",
+      "dek": "Phuture called the track In Your Mind. The tapes from Ron Hardy's club called it his acid track. Trax TX142, 1987, prints Acid Tracks at 12:16.",
+      "kicker": "CHICAGO",
+      "image": "news-in-your-mind.webp",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Trax, TX142, 1987, the time 12:16 in large type, and the words the pressing at the foot.",
+      "credit": "Plate: Night Shift",
+      "location": "Chicago",
+      "home": true,
+      "typeLabel": "chicago · tx142",
+      "imageCredit": {
+        "author": "Night Shift",
+        "licence": "Original plate for this issue",
+        "source": "Night Shift"
+      },
+      "listen": {
+        "kind": "release",
+        "title": "Pitch Black",
+        "artist": "Forsberg",
+        "catalogue": "CC013",
+        "page": "/pitch-black",
+        "url": "https://forsberg.bandcamp.com/album/pitch-black",
+        "embed": "https://bandcamp.com/EmbeddedPlayer/track=2277520901/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
+        "embedHeight": 120
+      },
+      "artists": [
+        "Phuture",
+        "DJ Pierre",
+        "Marshall Jefferson",
+        "Ron Hardy"
+      ],
+      "places": [
+        "Chicago",
+        "London",
+        "Manchester"
+      ],
+      "words": 1090,
+      "readMinutes": 5,
+      "volume": 12
+    },
+    {
       "id": "the-list-stayed-short",
       "slug": "/news/the-list-stayed-short",
       "date": "2026-11-21",
