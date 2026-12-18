@@ -70,7 +70,7 @@ assert.ok(!catalog.releases.some((r) => r.id === "i-give-everything" || r.catalo
 assert.ok(!products["dg-i-give-everything"]);
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "lt-drifta").map((r) => r.id).sort(),
-  ["champion-sound", "classic-jazz", "ep1", "get-me-down", "lt-invades-blue-note", "slims-return", "summer-madness"],
+  ["champion-sound", "classic-jazz", "ep1", "get-me-down", "lt-invades-blue-note", "setting-sun", "slims-return", "summer-madness"],
 );
 assert.deepStrictEqual(
   ["get-me-down"].map((id) => {
@@ -91,7 +91,7 @@ assert.ok(tellMe);
 assert.strictEqual(tellMe.artist, "Riscape");
 assert.strictEqual(tellMe.artistId, "riscape");
 assert.strictEqual(tellMe.catalogue, "CC009");
-assert.strictEqual(tellMe.title, "Tell Me");
+assert.strictEqual(tellMe.title, "Tell Me EP");
 assert.strictEqual(tellMe.kind, "EP");
 assert.strictEqual(tellMe.released, "2026-10-10");
 assert.strictEqual(tellMe.page, "/tell-me");
@@ -108,6 +108,7 @@ assert.deepStrictEqual(
   ]
 );
 assert.strictEqual(products["dg-tell-me"].unitAmount, 499);
+assert.strictEqual(products["dg-tell-me"].name, "Tell Me EP: Digital (EP)");
 assert.strictEqual(bc.pickCueTrack(tellMe).id, "tm-01");
 
 const yal = catalog.releases.find((r) => r.id === "you-are-love");
@@ -139,7 +140,7 @@ assert.deepStrictEqual(
     "j-adore",
   ]
 );
-assert.ok(!catalog.releases.some((r) => r.id === "safe-as" || r.catalogue === "CC018"));
+assert.ok(!catalog.releases.some((r) => r.id === "safe-as"));
 assert.ok(!products["dg-safe-as"]);
 assert.ok(!catalog.releases.some((r) => r.id === "outta-this-mess" || r.catalogue === "CC016"));
 assert.ok(!products["dg-outta-this-mess"]);
@@ -229,7 +230,7 @@ assert.deepStrictEqual(
     [4, "cjz-04", "Four", 232, 3543321373],
     [5, "cjz-05", "Colors of You", 249, 2495793093],
     [6, "cjz-07", "Variations In Fall", 305, 2845806792],
-    [7, "cjz-06", "Taste Honey", 254, 1897886972],
+    [7, "cjz-06", "Taste Of Honey", 254, 1897886972],
   ]
 );
 const champion = catalog.releases.find((r) => r.id === "champion-sound");
@@ -248,7 +249,7 @@ assert.deepStrictEqual(
   [
     ["CC053", "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version)", "archie", "Single", "2026-11-10", "/st-germain-rose-rouge", 0, "dg-st-germain-rose-rouge", "https://archie4ever.bandcamp.com/track/st-germain-rose-rouge-mollys-hazy-edit-jorja-smith-version", "srr-01", 237, 3125623343, 0],
     ["CC051", "All Mad Here", "archie", "Single", "2026-11-09", "/were-all-mad-here", 1.5, "dg-were-all-mad-here", "https://archie4ever.bandcamp.com/track/all-mad-here", "wamh-01", 282, 63309943, 150],
-    ["CC049", "Wake Up Mr. Mac", "archie", "Single", "2026-11-06", "/wake-up-mr-mac", 1.5, "dg-wake-up-mr-mac", "https://archie4ever.bandcamp.com/track/wake-up-mr-mac", "wum-01", 188, 4002056174, 150],
+    ["CC049", "Mr. Mac", "archie", "Single", "2026-11-06", "/wake-up-mr-mac", 1.5, "dg-wake-up-mr-mac", "https://archie4ever.bandcamp.com/track/mr-mac", "wum-01", 188, 4002056174, 150],
     ["CC048", "LT Invades Blue Note: Tracks From Shades of Blue", "lt-drifta", "Album", "2026-11-06", "/lt-invades-blue-note", 3, "dg-lt-invades-blue-note", "https://ltdrifta.bandcamp.com/album/lt-invades-blue-note-tracks-from-shades-of-blue", "lbn-01", 292, 108853771, 300],
     ["CC047", "Outta Tha Woods", "archie", "Single", "2026-11-09", "/outta-tha-woods", 1.5, "dg-outta-tha-woods", "https://archie4ever.bandcamp.com/track/outta-tha-woods", "otw-01", 286, 1458289628, 150],
   ]
@@ -306,7 +307,7 @@ assert.strictEqual(neighbourhoodSpy.bandcamp, "https://neighbourhoodspy.bandcamp
 assert.strictEqual(neighbourhoodSpy.photo, "artists/neighbourhood-spy.webp?v=bc3");
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "neighbourhood-spy").map((r) => r.id),
-  ["most-gutter", "neighbourhood-spy", "neighbourhood-spy-2", "modern-sounds", "you-dont-know-me"]
+  ["my-favorite-things", "most-gutter", "neighbourhood-spy", "neighbourhood-spy-2", "modern-sounds", "you-dont-know-me"]
 );
 const modernSounds = catalog.releases.find((r) => r.id === "modern-sounds");
 assert.deepStrictEqual(
@@ -387,5 +388,50 @@ for (const [id, cc] of deletedFromBandcamp) {
   assert.ok(!products["dg-" + id], id);
 }
 assert.ok(!catalog.releases.some((r) => (r.tracks || []).some((t) => t.title === "Corner Store")));
+
+const settingSun = catalog.releases.find((r) => r.id === "setting-sun");
+assert.deepStrictEqual(
+  [settingSun.catalogue, settingSun.title, settingSun.artistId, settingSun.kind, settingSun.genre, settingSun.released, settingSun.page, settingSun.formats.digital.price, settingSun.formats.digital.sku, settingSun.bandcampUrl, settingSun.previewTrackId, settingSun.tracks.length, products[settingSun.formats.digital.sku].unitAmount, products[settingSun.formats.digital.sku].name],
+  ["CC018", "Setting Sun", "lt-drifta", "Album", "Drum & Bass", "2026-12-18", "/setting-sun", 4.5, "dg-setting-sun", "https://ltdrifta.bandcamp.com/album/setting-sun", "ssu-01", 4, 450, "Setting Sun: Digital (Album)"]
+);
+assert.deepStrictEqual(
+  settingSun.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
+  [
+    [1, "ssu-01", "Paul Newman", 245, 3491586864],
+    [2, "ssu-02", "Cool Jazz", 318, 3372652649],
+    [3, "ssu-03", "Setting Sun", 314, 623008997],
+    [4, "ssu-04", "Pacific", 245, 101974237],
+  ]
+);
+const snowday = catalog.releases.find((r) => r.id === "snowday");
+assert.deepStrictEqual(
+  [snowday.catalogue, snowday.title, snowday.artistId, snowday.kind, snowday.genre, snowday.released, snowday.page, snowday.formats.digital.price, snowday.formats.digital.sku, snowday.bandcampUrl, snowday.previewTrackId, snowday.tracks.length, products[snowday.formats.digital.sku].unitAmount, products[snowday.formats.digital.sku].name],
+  ["CC077", "Snowday", "dw", "Album", "Downtempo", "2026-12-18", "/snowday", 4.5, "dg-snowday", "https://dw1990.bandcamp.com/album/snowday", "sdy-01", 5, 450, "Snowday: Digital (Album)"]
+);
+assert.deepStrictEqual(
+  snowday.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
+  [
+    [1, "sdy-01", "Skating", 191, 4259733562],
+    [2, "sdy-02", "Snowday", 250, 1814140100],
+    [3, "sdy-03", "Greensleeves", 237, 499608003],
+    [4, "sdy-04", "Time Is", 200, 990533168],
+    [5, "sdy-05", "The Christmas Song", 227, 53590489],
+  ]
+);
+const favoriteThings = catalog.releases.find((r) => r.id === "my-favorite-things");
+assert.deepStrictEqual(
+  [favoriteThings.catalogue, favoriteThings.title, favoriteThings.artistId, favoriteThings.kind, favoriteThings.genre, favoriteThings.released, favoriteThings.page, favoriteThings.formats.digital.price, favoriteThings.formats.digital.sku, favoriteThings.bandcampUrl, favoriteThings.previewTrackId, favoriteThings.tracks.length, products[favoriteThings.formats.digital.sku].unitAmount, products[favoriteThings.formats.digital.sku].name],
+  ["CC078", "My Favorite Things / I've Got My Love To Keep Me Warm", "neighbourhood-spy", "Album", "UK Garage", "2026-12-18", "/my-favorite-things", 9, "dg-my-favorite-things", "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-ive-got-my-love-to-keep-me-warm", "mft-01", 2, 900, "My Favorite Things / I've Got My Love To Keep Me Warm: Digital (Album)"]
+);
+assert.deepStrictEqual(
+  favoriteThings.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
+  [
+    [1, "mft-01", "My Favorite Things", 796, 523081763],
+    [2, "mft-02", "I've Got My Love To Keep Me Warm", 241, 3365277763],
+  ]
+);
+assert.strictEqual(products["dg-wake-up-mr-mac"].name, "Mr. Mac: Digital (Single)");
+assert.strictEqual(catalog.releases.find((r) => r.id === "ep1").cover, "ep1-cover.webp");
+assert.strictEqual(catalog.releases.find((r) => r.id === "outta-tha-woods").catalogue, "CC047");
 
 console.log("bandcamp lib ok");
