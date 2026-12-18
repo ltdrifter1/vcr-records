@@ -1113,6 +1113,9 @@
     } else if (act === "copy") {
       var text = String(window.getSelection && window.getSelection());
       if (text && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+    } else if (act === "copy-link") {
+      var href = String(window.location && window.location.href || "");
+      if (href && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(href);
     } else if (act === "select-all" && winBody) {
       var range = document.createRange();
       range.selectNodeContents(winBody);
