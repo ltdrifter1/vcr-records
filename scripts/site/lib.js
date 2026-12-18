@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc70";
-const CSS_VERSION = "cc70";
+const VERSION = "cc71";
+const CSS_VERSION = "cc71";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -124,6 +124,7 @@ function write(rel, html) {
 /* Shell                                                                   */
 /* ---------------------------------------------------------------------- */
 
+/* Catalogue menu only — identity/ops live under Club Copy. */
 const NAV = [
   ["/library", "Library"],
   ["/artists", "Artists"],
@@ -131,8 +132,6 @@ const NAV = [
   ["/videos", "Videos"],
   ["/news", "Zine"],
   ["/merch", "Shop"],
-  ["/join", "Join"],
-  ["/contact", "Contact"],
 ];
 
 const THEME_BOOT = `<script>
@@ -212,7 +211,7 @@ function menuItem(href, label, current) {
 }
 
 function navHtml(current) {
-  const fileLinks = NAV.map(([href, label]) => menuItem(href, label, current)).join("\n          ");
+  const catalogueLinks = NAV.map(([href, label]) => menuItem(href, label, current)).join("\n          ");
   return `<header class="nav" id="nav">
   <div class="nav-inner">
     <a href="/" class="nav-logo" aria-label="Club Copy home"><img src="/club-copy-nav-ink.webp" alt="Club Copy" width="901" height="418"/></a>
@@ -220,34 +219,28 @@ function navHtml(current) {
       <div class="menu menu--app">
         <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
         <div class="menu-list" role="menu">
-          <a role="menuitem" href="/">Home</a>
           <a role="menuitem" href="/about">About This Label</a>
           <a role="menuitem" href="/planet">Planet MP3</a>
           <div class="menu-rule" role="separator"></div>
-          <a role="menuitem" href="/account">Account</a>
           <a role="menuitem" href="/join">Record Club</a>
+          <a role="menuitem" href="/account">Account</a>
           <a role="menuitem" href="/shipping">Shipping &amp; Returns</a>
           <div class="menu-rule" role="separator"></div>
           <a role="menuitem" href="/contact">Contact</a>
         </div>
       </div>
       <div class="menu menu--file">
-        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">File</button>
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Catalogue</button>
         <div class="menu-list" role="menu">
-          ${fileLinks}
+          ${catalogueLinks}
           <div class="menu-rule" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" data-mac="close">Close</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="close">Close Window</button>
         </div>
       </div>
       <div class="menu menu--edit">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Edit</button>
         <div class="menu-list" role="menu">
-          <button type="button" class="menu-item" role="menuitem" data-mac="undo" disabled>Undo</button>
-          <div class="menu-rule" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" data-mac="cut" disabled>Cut</button>
-          <button type="button" class="menu-item" role="menuitem" data-mac="copy">Copy</button>
-          <button type="button" class="menu-item" role="menuitem" data-mac="paste" disabled>Paste</button>
-          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="copy-link">Copy Link</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="select-all">Select All</button>
         </div>
       </div>
@@ -262,11 +255,11 @@ function navHtml(current) {
         </div>
       </div>
       <div class="menu menu--special">
-        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Special</button>
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">After Hours</button>
         <div class="menu-list" role="menu">
           <a role="menuitem" href="/skate"${onPath(current, "/skate") ? ' aria-current="page"' : ""}>Skate Session…</a>
           <div class="menu-rule" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="shutdown">Shut Down</button>

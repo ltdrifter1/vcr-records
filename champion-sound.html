@@ -53,8 +53,8 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc70"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc70"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc71"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc71"/>
   <link rel="preload" as="image" href="/champion-sound-cover.webp" fetchpriority="high"/>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicAlbum","name":"Champion Sound","byArtist":{"@type":"MusicGroup","name":"LT Drifta","url":"https://www.clubcopy.ca/artists/lt-drifta"},"albumReleaseType":"SingleRelease","datePublished":"2025-12-15","image":"https://www.clubcopy.ca/champion-sound-cover.webp","recordLabel":{"@type":"Organization","name":"Club Copy"},"catalogNumber":"CC001","numTracks":1,"track":[{"@type":"MusicRecording","name":"Champion Sound","position":1,"duration":"PT4M53S"}],"offers":[{"@type":"Offer","price":"1.5","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"Champion Sound — Digital"}}]}</script>
 </head>
@@ -67,19 +67,18 @@
       <div class="menu menu--app">
         <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
         <div class="menu-list" role="menu">
-          <a role="menuitem" href="/">Home</a>
           <a role="menuitem" href="/about">About This Label</a>
           <a role="menuitem" href="/planet">Planet MP3</a>
           <div class="menu-rule" role="separator"></div>
-          <a role="menuitem" href="/account">Account</a>
           <a role="menuitem" href="/join">Record Club</a>
+          <a role="menuitem" href="/account">Account</a>
           <a role="menuitem" href="/shipping">Shipping &amp; Returns</a>
           <div class="menu-rule" role="separator"></div>
           <a role="menuitem" href="/contact">Contact</a>
         </div>
       </div>
       <div class="menu menu--file">
-        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">File</button>
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Catalogue</button>
         <div class="menu-list" role="menu">
           <a role="menuitem" href="/library">Library</a>
           <a role="menuitem" href="/artists">Artists</a>
@@ -87,21 +86,14 @@
           <a role="menuitem" href="/videos">Videos</a>
           <a role="menuitem" href="/news">Zine</a>
           <a role="menuitem" href="/merch">Shop</a>
-          <a role="menuitem" href="/join">Join</a>
-          <a role="menuitem" href="/contact">Contact</a>
           <div class="menu-rule" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" data-mac="close">Close</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="close">Close Window</button>
         </div>
       </div>
       <div class="menu menu--edit">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Edit</button>
         <div class="menu-list" role="menu">
-          <button type="button" class="menu-item" role="menuitem" data-mac="undo" disabled>Undo</button>
-          <div class="menu-rule" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" data-mac="cut" disabled>Cut</button>
-          <button type="button" class="menu-item" role="menuitem" data-mac="copy">Copy</button>
-          <button type="button" class="menu-item" role="menuitem" data-mac="paste" disabled>Paste</button>
-          <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-mac="copy-link">Copy Link</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="select-all">Select All</button>
         </div>
       </div>
@@ -116,11 +108,11 @@
         </div>
       </div>
       <div class="menu menu--special">
-        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Special</button>
+        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">After Hours</button>
         <div class="menu-list" role="menu">
           <a role="menuitem" href="/skate">Skate Session…</a>
           <div class="menu-rule" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="shutdown">Shut Down</button>
@@ -342,12 +334,12 @@
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>
-<script src="/js/site.js?v=cc70"></script>
-<script src="/js/cart.js?v=cc70"></script>
-<script src="/js/member.js?v=cc70"></script>
-<script src="/js/player.js?v=cc70"></script>
-<script src="/js/cc.js?v=cc70"></script>
-<script src="/js/release-bind.js?v=cc70"></script>
+<script src="/js/site.js?v=cc71"></script>
+<script src="/js/cart.js?v=cc71"></script>
+<script src="/js/member.js?v=cc71"></script>
+<script src="/js/player.js?v=cc71"></script>
+<script src="/js/cc.js?v=cc71"></script>
+<script src="/js/release-bind.js?v=cc71"></script>
 <script>VCRReleaseBind({"releaseId":"champion-sound","previewTrackId":"cs-01","tracks":[{"id":"cs-01","title":"Champion Sound"}]});
 (function(){var F={"digital":{"sku":"dg-champion-sound","name":"Champion Sound — Digital (Single)","price":1.5,"image":"/champion-sound-cover.webp"}};var t=null;function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("click",function(){var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");})();</script>
 </body>
