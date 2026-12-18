@@ -16,10 +16,11 @@
  */
 const {
   PRODUCTS,
-  SHIPPING,
   priceIdFromEnv,
   musicMemberUnitAmount,
   isMusicProduct,
+  isCassetteOrCd,
+  checkoutShippingParams,
 } = require("../lib/catalog");
 const {
   getBalance,
@@ -157,6 +158,7 @@ module.exports = async function handler(req, res) {
   const lineParams = {};
   let lineIndex = 0;
   let hasPhysical = false;
+  let hasMusicPhysical = false;
   const skusOrdered = [];
   let memberPricedLines = 0;
   let creditEligible = 0;
@@ -180,6 +182,7 @@ module.exports = async function handler(req, res) {
       );
     }
     if (!product.digital) hasPhysical = true;
+    if (isCassetteOrCd(product)) hasMusicPhysical = true;
     const qty = Math.min(20, Math.max(1, parseInt(raw.qty, 10) || 1));
     if (product.stock != null && qty > product.stock) {
       res.statusCode = 409;
@@ -306,36 +309,7 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  const shippingParams = {
-    "shipping_address_collection[allowed_countries][0]": "CA",
-    "shipping_address_collection[allowed_countries][1]": "US",
-    "shipping_options[0][shipping_rate_data][type]": "fixed_amount",
-    "shipping_options[0][shipping_rate_data][fixed_amount][amount]":
-      SHIPPING.ca.amount,
-    "shipping_options[0][shipping_rate_data][fixed_amount][currency]": currency,
-    "shipping_options[0][shipping_rate_data][display_name]": SHIPPING.ca.label,
-    "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]":
-      "business_day",
-    "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]":
-      "3",
-    "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]":
-      "business_day",
-    "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]":
-      "7",
-    "shipping_options[1][shipping_rate_data][type]": "fixed_amount",
-    "shipping_options[1][shipping_rate_data][fixed_amount][amount]":
-      SHIPPING.us.amount,
-    "shipping_options[1][shipping_rate_data][fixed_amount][currency]": currency,
-    "shipping_options[1][shipping_rate_data][display_name]": SHIPPING.us.label,
-    "shipping_options[1][shipping_rate_data][delivery_estimate][minimum][unit]":
-      "business_day",
-    "shipping_options[1][shipping_rate_data][delivery_estimate][minimum][value]":
-      "5",
-    "shipping_options[1][shipping_rate_data][delivery_estimate][maximum][unit]":
-      "business_day",
-    "shipping_options[1][shipping_rate_data][delivery_estimate][maximum][value]":
-      "12",
-  };
+  const shippingParams = checkoutShippingParams(hasMusicPhysical, currency);
 
   const flat = {
     mode: "payment",

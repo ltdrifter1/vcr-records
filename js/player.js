@@ -440,6 +440,7 @@
   function buildQueueFromRelease(release) {
     var vinyl = (release.formats && release.formats.vinyl) || null;
     var cassette = (release.formats && release.formats.cassette) || null;
+    var cd = (release.formats && release.formats.cd) || null;
     var digital = (release.formats && release.formats.digital) || null;
     return (release.tracks || [])
       .filter(function (t) {
@@ -490,6 +491,10 @@
           cassetteImage: absoluteAsset((cassette && cassette.image) || release.cover),
           cassetteStock: cassette && cassette.stock != null ? Number(cassette.stock) : null,
           cassetteBackorder: !!(cassette && cassette.backorder),
+          cdSku: cd && cd.sku ? cd.sku : null,
+          cdPrice: cd && cd.price != null ? Number(cd.price) : null,
+          cdImage: absoluteAsset((cd && cd.image) || release.cover),
+          cdStock: cd && cd.stock != null ? Number(cd.stock) : null,
           digitalPrice: digital && digital.price != null ? Number(digital.price) : null,
           digitalSku: digital && digital.sku ? digital.sku : null,
           digitalStock: digital && digital.stock != null ? Number(digital.stock) : null,
@@ -504,7 +509,7 @@
       if (track.vinylStock != null && track.vinylStock <= 0) return false;
       window.VCRCart.add({
         sku: track.vinylSku,
-        name: track.releaseTitle + " — Vinyl",
+        name: track.releaseTitle + ": Vinyl",
         price: track.vinylPrice,
         image: track.vinylImage || track.cover,
         qty: 1,
@@ -517,11 +522,24 @@
       if (track.cassetteStock != null && track.cassetteStock <= 0) return false;
       window.VCRCart.add({
         sku: track.cassetteSku,
-        name: track.releaseTitle + " — Cassette",
+        name: track.releaseTitle + ": Cassette",
         price: track.cassettePrice,
         image: track.cassetteImage || track.cover,
         qty: 1,
         id: track.cassetteSku,
+      });
+      return true;
+    }
+    if (format === "cd") {
+      if (!track.cdSku) return false;
+      if (track.cdStock != null && track.cdStock <= 0) return false;
+      window.VCRCart.add({
+        sku: track.cdSku,
+        name: track.releaseTitle + ": CD",
+        price: track.cdPrice,
+        image: track.cdImage || track.cover,
+        qty: 1,
+        id: track.cdSku,
       });
       return true;
     }
@@ -530,7 +548,7 @@
       if (Number(track.digitalPrice) === 0) return false;
       window.VCRCart.add({
         sku: track.digitalSku,
-        name: track.releaseTitle + " — Digital",
+        name: track.releaseTitle + ": Digital",
         price: track.digitalPrice,
         image: track.cover,
         qty: 1,
@@ -1077,6 +1095,23 @@
 
   function buyOffer(track) {
     if (!track || track.isSoundcloud) return null;
+    if (track.digitalSku && stockOk(track.digitalStock)) {
+      if (Number(track.digitalPrice) === 0) {
+        return { act: "free-download", label: "Free download" };
+      }
+      if (track.digitalPrice != null) {
+        return {
+          act: "buy-digital",
+          label: "Buy · " + shelfMoney(track.digitalPrice),
+        };
+      }
+    }
+    if (track.cdSku && stockOk(track.cdStock)) {
+      return {
+        act: "buy-cd",
+        label: track.cdPrice != null ? "Add CD · " + shelfMoney(track.cdPrice) : "Add CD",
+      };
+    }
     if (track.cassetteSku && stockOk(track.cassetteStock)) {
       return {
         act: "buy-cassette",
@@ -1087,15 +1122,6 @@
       return {
         act: "buy-vinyl",
         label: track.vinylPrice != null ? "Add vinyl · " + shelfMoney(track.vinylPrice) : "Add vinyl",
-      };
-    }
-    if (track.digitalSku && stockOk(track.digitalStock)) {
-      if (Number(track.digitalPrice) === 0) {
-        return { act: "free-download", label: "Free download" };
-      }
-      return {
-        act: "buy-digital",
-        label: track.digitalPrice != null ? "Buy · " + shelfMoney(track.digitalPrice) : "Buy",
       };
     }
     if (track.page) return { act: "buy-page", label: "Shop" };
@@ -1279,6 +1305,14 @@
         btn.hidden = !hasVinyl;
         btn.textContent = track && track.vinylPrice != null ? "Vinyl · $" + track.vinylPrice : "Vinyl";
         btn.disabled = !!(track && track.vinylStock != null && track.vinylStock <= 0);
+      } else if (format === "cd") {
+        var hasCd = !!(track && track.cdSku);
+        btn.hidden = !hasCd;
+        var cdOutBtn = !!(track && track.cdSku && track.cdStock != null && track.cdStock <= 0);
+        btn.textContent = cdOutBtn
+          ? "CD · Sold out"
+          : (track && track.cdPrice != null ? "CD · $" + track.cdPrice : "CD");
+        btn.disabled = cdOutBtn;
       } else if (format === "cassette") {
         var hasCassette = !!(track && track.cassetteSku);
         btn.hidden = !hasCassette;
@@ -2902,11 +2936,22 @@
         setRoomFormatsOpen(false);
         return;
       }
+      if (format === "cd" && !fmtTrack.cdSku) {
+        if (fmtTrack.page) {
+          window.location.href = fmtTrack.page;
+        }
+        setRoomFormatsOpen(false);
+        return;
+      }
       if (format === "vinyl" && fmtTrack.vinylStock != null && fmtTrack.vinylStock <= 0) {
         if (el) el.textContent = "Sold out";
         return;
       }
       if (format === "cassette" && fmtTrack.cassetteStock != null && fmtTrack.cassetteStock <= 0) {
+        if (el) el.textContent = "Sold out";
+        return;
+      }
+      if (format === "cd" && fmtTrack.cdStock != null && fmtTrack.cdStock <= 0) {
         if (el) el.textContent = "Sold out";
         return;
       }
@@ -2927,6 +2972,14 @@
       }
       if (addVinylToBag(track)) flashBuyLabel(el, true);
       else if (track && track.page) window.location.href = track.page;
+    } else if (act === "buy-cd") {
+      var cdTrack = current();
+      if (cdTrack && cdTrack.cdStock != null && cdTrack.cdStock <= 0) {
+        if (el) el.textContent = "Sold out";
+        return;
+      }
+      if (addFormatToBag(cdTrack, "cd")) flashBuyLabel(el, true);
+      else if (cdTrack && cdTrack.page) window.location.href = cdTrack.page;
     } else if (act === "buy-cassette") {
       var cassTrack = current();
       if (cassTrack && cassTrack.cassetteStock != null && cassTrack.cassetteStock <= 0) {
@@ -3408,6 +3461,14 @@
       html += '<button type="button" class="vcr-stage__fmt" data-act="buy-format" data-format="cassette"' +
         (cassOut ? " disabled" : "") + ">" +
         label("cassette", cassLabel) +
+        "</button>";
+    }
+    if (track.cdSku) {
+      var cdOut = track.cdStock != null && track.cdStock <= 0;
+      var cdLabel = cdOut ? "CD · Sold out" : "CD" + formatPrice(track.cdPrice, track.cdSku);
+      html += '<button type="button" class="vcr-stage__fmt" data-act="buy-format" data-format="cd"' +
+        (cdOut ? " disabled" : "") + ">" +
+        label("cd", cdLabel) +
         "</button>";
     }
     if (track.vinylSku) {
