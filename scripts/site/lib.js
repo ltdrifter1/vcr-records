@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc69";
-const CSS_VERSION = "cc69";
+const VERSION = "cc70";
+const CSS_VERSION = "cc70";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -264,6 +264,8 @@ function navHtml(current) {
       <div class="menu menu--special">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Special</button>
         <div class="menu-list" role="menu">
+          <a role="menuitem" href="/skate"${onPath(current, "/skate") ? ' aria-current="page"' : ""}>Skate Session…</a>
+          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up</button>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
@@ -450,7 +452,7 @@ ${desktopHtml(o.nav || o.path)}
     <main id="main"${o.mainClass ? ` class="${o.mainClass}"` : ""}${o.mainAttrs ? " " + o.mainAttrs : ""}>
 ${o.main}
     </main>
-    ${footerHtml()}
+    ${o.noFooter ? "" : footerHtml()}
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>

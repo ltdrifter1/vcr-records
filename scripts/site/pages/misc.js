@@ -250,6 +250,56 @@ ${head("Planet MP3", "Music that follows the day. Planet MP3 shapes what you hea
   return L.page({ title: "Planet MP3", description: "Planet MP3: music that follows the day. A Club Copy listening project.", path: "/planet", main, image: "/planetmp3-logo.webp" });
 }
 
+function skate() {
+  const main = `
+<section class="skate" id="skateApp" aria-label="Skate Session">
+  <div class="skate-chrome">
+    <div class="skate-chrome-row">
+      <div>
+        <p class="skate-kicker mono">Special · 1996</p>
+        <h1 class="skate-title">SESSION</h1>
+      </div>
+      <p class="skate-now mono" id="skateNow" hidden><span class="skate-now-lab">Shuffle</span> <span id="skateNowTrack">—</span></p>
+    </div>
+    <p class="skate-lede">Ollie the gaps. Grind the rails. Keep the combo alive. Club Copy shuffles while you roll.</p>
+  </div>
+  <div class="skate-stage">
+    <canvas id="skateCanvas" width="960" height="540" aria-label="Skate Session playfield"></canvas>
+    <div class="skate-hud" id="skateHud" aria-live="polite">
+      <span class="skate-hud-score mono" id="skateScore">0</span>
+      <span class="skate-hud-combo mono" id="skateCombo" hidden>×1</span>
+      <span class="skate-hud-best mono" id="skateBest">BEST 0</span>
+    </div>
+    <div class="skate-overlay" id="skateOverlay">
+      <p class="skate-overlay-mark mono">CLUB COPY</p>
+      <p class="skate-overlay-title" id="skateOverlayTitle">SESSION</p>
+      <p class="skate-overlay-copy" id="skateOverlayCopy">Drop in. Music shuffles from the catalogue.</p>
+      <button type="button" class="skate-drop" id="skateDrop">Drop In</button>
+      <p class="skate-keys mono" id="skateKeys">SPACE ollie · ← → tricks · ↓ grind</p>
+    </div>
+  </div>
+  <div class="skate-pad" aria-hidden="true">
+    <button type="button" class="skate-pad-btn" data-skate="left" aria-label="Trick left">←</button>
+    <button type="button" class="skate-pad-btn skate-pad-btn--jump" data-skate="jump" aria-label="Ollie">OLLIE</button>
+    <button type="button" class="skate-pad-btn" data-skate="right" aria-label="Trick right">→</button>
+    <button type="button" class="skate-pad-btn" data-skate="grind" aria-label="Grind">GRIND</button>
+  </div>
+</section>`;
+  return L.page({
+    title: "Skate Session",
+    winTitle: "Skate Session",
+    description: "A 1990s-inspired Club Copy skate session. Ollie, grind, and keep the combo alive while the catalogue shuffles.",
+    path: "/skate",
+    bodyClass: "skate",
+    noFooter: true,
+    noindex: true,
+    styles: ["/css/skate.css?v=s3"],
+    scripts: ["skate.js"],
+    scriptVersion: "s3",
+    main,
+  });
+}
+
 function notFound(data) {
   const rel = data.catalog.releases.find((r) => r.id === "champion-sound") || data.catalog.releases[0];
   const main = `
@@ -282,4 +332,4 @@ ${produced.length ? `<section class="sec" aria-labelledby="prod-title">${L.secti
   return L.page({ title: "CJ Archer", description: "CJ Archer: producer, founder of Club Copy and Copy House Publishing, Vancouver BC.", path: "/artists/cj-archer", nav: "/artists", main, scripts: ["cc.js"], jsonld: [{ "@context": "https://schema.org", "@type": "Person", name: "CJ Archer", url: L.ORIGIN + "/artists/cj-archer", jobTitle: "Producer", worksFor: { "@type": "Organization", name: "Club Copy" } }] });
 }
 
-module.exports = { person, joinPage, about, contact, shipping, cart, account, thankYou, planet, notFound };
+module.exports = { person, joinPage, about, contact, shipping, cart, account, thankYou, planet, skate, notFound };

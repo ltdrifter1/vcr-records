@@ -53,8 +53,8 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc69"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc69"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc70"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc70"/>
   <link rel="preload" as="image" href="/neighbourhood-spy-cover.webp" fetchpriority="high"/>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicAlbum","name":"Neighbourhood Spy","byArtist":{"@type":"MusicGroup","name":"Neighbourhood Spy","url":"https://www.clubcopy.ca/artists/neighbourhood-spy"},"albumReleaseType":"AlbumRelease","datePublished":"2026-12-03","image":"https://www.clubcopy.ca/neighbourhood-spy-cover.webp","recordLabel":{"@type":"Organization","name":"Club Copy"},"catalogNumber":"CC073","numTracks":4,"track":[{"@type":"MusicRecording","name":"Got To Do","position":1,"duration":"PT3M29S"},{"@type":"MusicRecording","name":"I Try","position":2,"duration":"PT5M32S"},{"@type":"MusicRecording","name":"Way Higher","position":3,"duration":"PT2M58S"},{"@type":"MusicRecording","name":"Thrill Is Gone","position":4,"duration":"PT5M2S"}],"offers":[{"@type":"Offer","price":"4.5","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"Neighbourhood Spy — Digital"}}]}</script>
 </head>
@@ -118,6 +118,8 @@
       <div class="menu menu--special">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Special</button>
         <div class="menu-list" role="menu">
+          <a role="menuitem" href="/skate">Skate Session…</a>
+          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up</button>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
@@ -343,12 +345,12 @@
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>
-<script src="/js/site.js?v=cc69"></script>
-<script src="/js/cart.js?v=cc69"></script>
-<script src="/js/member.js?v=cc69"></script>
-<script src="/js/player.js?v=cc69"></script>
-<script src="/js/cc.js?v=cc69"></script>
-<script src="/js/release-bind.js?v=cc69"></script>
+<script src="/js/site.js?v=cc70"></script>
+<script src="/js/cart.js?v=cc70"></script>
+<script src="/js/member.js?v=cc70"></script>
+<script src="/js/player.js?v=cc70"></script>
+<script src="/js/cc.js?v=cc70"></script>
+<script src="/js/release-bind.js?v=cc70"></script>
 <script>VCRReleaseBind({"releaseId":"neighbourhood-spy","previewTrackId":"nsy-03","tracks":[{"id":"nsy-03","title":"Got To Do"},{"id":"nsy-04","title":"I Try"},{"id":"nsy-05","title":"Way Higher"},{"id":"nsy-01","title":"Thrill Is Gone"}]});
 (function(){var F={"digital":{"sku":"dg-neighbourhood-spy","name":"Neighbourhood Spy — Digital (Album)","price":4.5,"image":"/neighbourhood-spy-cover.webp"}};var t=null;function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("click",function(){var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");})();</script>
 </body>
