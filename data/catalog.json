@@ -3,6 +3,202 @@
   "currency": "cad",
   "releases": [
     {
+      "id": "my-favorite-things",
+      "catalogue": "CC078",
+      "title": "My Favorite Things / I've Got My Love To Keep Me Warm",
+      "artist": "Neighbourhood Spy",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "UK Garage",
+      "tracksCount": 2,
+      "cover": "my-favorite-things-cover.webp",
+      "coverThumb": "my-favorite-things-cover-480.webp",
+      "page": "/my-favorite-things",
+      "formats": {
+        "digital": {
+          "sku": "dg-my-favorite-things",
+          "price": 9,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "mft-01",
+          "title": "My Favorite Things",
+          "duration": 796,
+          "bandcampTrackId": 523081763,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "mft-02",
+          "title": "I've Got My Love To Keep Me Warm",
+          "duration": 241,
+          "bandcampTrackId": 3365277763,
+          "trackNum": 2,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "neighbourhood-spy",
+      "released": "2026-12-18",
+      "previewTrackId": "mft-01",
+      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-ive-got-my-love-to-keep-me-warm",
+      "notes": [
+        "Two tracks from Neighbourhood Spy. Digital is $9 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Album · 2 tracks",
+        "released": "December 18, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "My Favorite Things / I've Got My Love To Keep Me Warm: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $9 CAD. Released December 18, 2026."
+    },
+    {
+      "id": "setting-sun",
+      "catalogue": "CC018",
+      "title": "Setting Sun",
+      "artist": "LT Drifta",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "Drum & Bass",
+      "tracksCount": 4,
+      "cover": "setting-sun-cover.webp",
+      "coverThumb": "setting-sun-cover-480.webp",
+      "page": "/setting-sun",
+      "formats": {
+        "digital": {
+          "sku": "dg-setting-sun",
+          "price": 4.5,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "ssu-01",
+          "title": "Paul Newman",
+          "duration": 245,
+          "bandcampTrackId": 3491586864,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "ssu-02",
+          "title": "Cool Jazz",
+          "duration": 318,
+          "bandcampTrackId": 3372652649,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "ssu-03",
+          "title": "Setting Sun",
+          "duration": 314,
+          "bandcampTrackId": 623008997,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "ssu-04",
+          "title": "Pacific",
+          "duration": 245,
+          "bandcampTrackId": 101974237,
+          "trackNum": 4,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "lt-drifta",
+      "released": "2026-12-18",
+      "previewTrackId": "ssu-01",
+      "bandcampUrl": "https://ltdrifta.bandcamp.com/album/setting-sun",
+      "notes": [
+        "Four tracks from LT Drifta. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Album · 4 tracks",
+        "released": "December 18, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Setting Sun: album by LT Drifta. Drum & Bass on Club Copy. Digital $4.50 CAD. Released December 18, 2026."
+    },
+    {
+      "id": "snowday",
+      "catalogue": "CC077",
+      "title": "Snowday",
+      "artist": "DW",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "Downtempo",
+      "tracksCount": 5,
+      "cover": "snowday-cover.webp",
+      "coverThumb": "snowday-cover-480.webp",
+      "page": "/snowday",
+      "formats": {
+        "digital": {
+          "sku": "dg-snowday",
+          "price": 4.5,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "sdy-01",
+          "title": "Skating",
+          "duration": 191,
+          "bandcampTrackId": 4259733562,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "sdy-02",
+          "title": "Snowday",
+          "duration": 250,
+          "bandcampTrackId": 1814140100,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "sdy-03",
+          "title": "Greensleeves",
+          "duration": 237,
+          "bandcampTrackId": 499608003,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "sdy-04",
+          "title": "Time Is",
+          "duration": 200,
+          "bandcampTrackId": 990533168,
+          "trackNum": 4,
+          "bpm": null
+        },
+        {
+          "id": "sdy-05",
+          "title": "The Christmas Song",
+          "duration": 227,
+          "bandcampTrackId": 53590489,
+          "trackNum": 5,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "dw",
+      "released": "2026-12-18",
+      "previewTrackId": "sdy-01",
+      "bandcampUrl": "https://dw1990.bandcamp.com/album/snowday",
+      "notes": [
+        "Five tracks from DW. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital Album · 5 tracks",
+        "released": "December 18, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Snowday: album by DW. Downtempo on Club Copy. Digital $4.50 CAD. Released December 18, 2026."
+    },
+    {
       "id": "most-gutter",
       "catalogue": "CC074",
       "title": "Most Gutter",
@@ -522,7 +718,7 @@
     {
       "id": "wake-up-mr-mac",
       "catalogue": "CC049",
-      "title": "Wake Up Mr. Mac",
+      "title": "Mr. Mac",
       "artist": "Archie",
       "year": 2026,
       "kind": "Single",
@@ -541,7 +737,7 @@
       "tracks": [
         {
           "id": "wum-01",
-          "title": "Wake Up Mr. Mac",
+          "title": "Mr. Mac",
           "duration": 188,
           "bandcampTrackId": 4002056174,
           "trackNum": 1,
@@ -552,7 +748,7 @@
       "artistId": "archie",
       "released": "2026-11-06",
       "previewTrackId": "wum-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/wake-up-mr-mac",
+      "bandcampUrl": "https://archie4ever.bandcamp.com/track/mr-mac",
       "notes": [
         "One track from Archie. The sleeve note says \"Comparing a bookless room to a soulless body.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 6, 2026. Produced for Club Copy and Copy House Publishing."
       ],
@@ -561,7 +757,7 @@
         "released": "November 6, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Wake Up Mr. Mac — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 6, 2026."
+      "description": "Mr. Mac: single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 6, 2026."
     },
     {
       "id": "lt-invades-blue-note",
@@ -947,7 +1143,7 @@
     {
       "id": "tell-me",
       "catalogue": "CC009",
-      "title": "Tell Me",
+      "title": "Tell Me EP",
       "artist": "Riscape",
       "year": 2026,
       "kind": "EP",
@@ -1002,7 +1198,7 @@
         "released": "October 10, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Tell Me — EP by Riscape. Three tracks on Club Copy. Digital $4.99 CAD. Released October 10, 2026."
+      "description": "Tell Me EP: EP by Riscape. Three tracks on Club Copy. Digital $4.99 CAD. Released October 10, 2026."
     },
     {
       "id": "you-are-love",
@@ -1155,7 +1351,7 @@
         },
         {
           "id": "cjz-06",
-          "title": "Taste Honey",
+          "title": "Taste Of Honey",
           "duration": 254,
           "bandcampTrackId": 1897886972,
           "trackNum": 7,
