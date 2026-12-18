@@ -2961,8 +2961,6 @@
       onIpodKey(e);
       return;
     }
-    /* Skate Session owns Space / arrows while that page is open. */
-    if (document.body.classList.contains("skate")) return;
     if (!current()) return;
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || e.target.isContentEditable) return;
@@ -3713,7 +3711,6 @@
     closeStage: closeStage,
     openRoom: openRoom,
     closeRoom: closeRoom,
-    shuffle: ipodShuffle,
     toggle: toggle,
     play: play,
     pause: pause,

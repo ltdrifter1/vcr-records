@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc71";
-const CSS_VERSION = "cc71";
+const VERSION = "cc72";
+const CSS_VERSION = "cc72";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -257,8 +257,6 @@ function navHtml(current) {
       <div class="menu menu--special">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">After Hours</button>
         <div class="menu-list" role="menu">
-          <a role="menuitem" href="/skate"${onPath(current, "/skate") ? ' aria-current="page"' : ""}>Skate Session…</a>
-          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
