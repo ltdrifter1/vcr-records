@@ -66,12 +66,13 @@ out("cart.html", misc.cart());
 out("account.html", misc.account());
 out("thank-you.html", misc.thankYou(data));
 out("planet.html", misc.planet());
+out("skate.html", misc.skate());
 out("404.html", misc.notFound(data));
 
 /* Sitemap ---------------------------------------------------------------- */
 const today = new Date().toISOString().slice(0, 10);
 const urls = written
-  .filter((f) => !/^(404|news\/issue|news\/archive|cart|account|thank-you)\.html$/.test(f))
+  .filter((f) => !/^(404|news\/issue|news\/archive|cart|account|thank-you|skate)\.html$/.test(f))
   .map((f) => (f === "index.html" ? "/" : "/" + f.replace(/\.html$/, "")));
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
   .map((u) => `  <url><loc>${L.ORIGIN}${u}</loc><lastmod>${today}</lastmod></url>`)
