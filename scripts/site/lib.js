@@ -78,7 +78,7 @@ function specLine(rel) {
 }
 function formatGlyphs(rel) {
   const f = rel.formats || {};
-  return [f.digital ? "DL" : "", f.cassette ? "CS" : "", f.vinyl ? "LP" : ""].filter(Boolean).join(" / ");
+  return [f.digital ? "DL" : "", f.cassette ? "CS" : "", f.cd ? "CD" : "", f.vinyl ? "LP" : ""].filter(Boolean).join(" / ");
 }
 function freeDownload(rel) {
   const d = rel && rel.formats && rel.formats.digital;
@@ -101,6 +101,10 @@ function priceLine(rel) {
   if (f.cassette) {
     if (f.cassette.stock === 0 || f.cassette.soldOut) bits.push("Cassette sold out");
     else if (f.cassette.price != null) bits.push("Cassette $" + money(f.cassette.price));
+  }
+  if (f.cd) {
+    if (f.cd.stock === 0 || f.cd.soldOut) bits.push("CD sold out");
+    else if (f.cd.price != null) bits.push("CD $" + money(f.cd.price));
   }
   if (f.vinyl && f.vinyl.price != null) bits.push("Vinyl $" + money(f.vinyl.price));
   return bits.join(" · ");
@@ -410,7 +414,7 @@ function page(o) {
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>${esc(title)}</title>
-  <meta name="description" content="${attr(o.description || "Club Copy is an independent record label from the Pacific Northwest. House, jungle and instrumental hip-hop on digital and cassette.")}"/>
+  <meta name="description" content="${attr(o.description || "Club Copy is an independent record label from the Pacific Northwest. House, jungle and instrumental hip-hop on digital, cassette and CD.")}"/>
   <meta name="theme-color" content="#808080"/>
   <meta name="color-scheme" content="light"/>
   <link rel="canonical" href="${canonical}"/>

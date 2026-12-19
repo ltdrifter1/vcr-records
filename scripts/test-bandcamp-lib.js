@@ -397,7 +397,7 @@ assert.deepStrictEqual(
 assert.deepStrictEqual(
   settingSun.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
   [
-    [1, "ssu-01", "Paul Newman", 245, 3491586864],
+    [1, "ssu-01", "Failure To Communicate", 245, 3491586864],
     [2, "ssu-02", "Cool Jazz", 318, 3372652649],
     [3, "ssu-03", "Setting Sun", 314, 623008997],
     [4, "ssu-04", "Pacific", 245, 101974237],

@@ -55,7 +55,7 @@ module.exports = function home(data) {
   return L.page({
     title: "",
     winTitle: "New Arrivals",
-    description: "Club Copy is an independent record label from the Pacific Northwest. House, jungle and instrumental hip-hop on digital and cassette, streamed on site.",
+    description: "Club Copy is an independent record label from the Pacific Northwest. House, jungle and instrumental hip-hop on digital, cassette and CD, streamed on site.",
     path: "/",
     canonical: L.ORIGIN + "/",
     bodyClass: "home",
