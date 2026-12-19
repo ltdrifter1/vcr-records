@@ -210,7 +210,7 @@ Scores are **/10**. Weighted score = (score/10) × category weight.
 1. **The listening plate** — A future-facing record object (sleeve + LCD + Play) that reinterprets iPod-era grammar without rebuilding the hardware.
 2. **Steel + spec type** — Aluminum field, Lucida chrome, Oswald lockups, Plex catalogue lines. Unmistakably digital, not nostalgic Bondi.
 3. **Night Shift as a paper** — Masthead, desks, polaroid, a voice that could only be this label’s Vancouver/PNW floor.
-4. **A real catalogue player** — `catalog.json`, Bandcamp streams, aluminum dock, numbered library rows, member prices. Files you keep, not an embed.
+4. **A real catalogue player** — `catalog.json`, Bandcamp streams, aluminum dock, numbered library rows, member prices. Played on the site, not in an embed.
 5. **Collectible economy** — Cassette backorder, Record Club tiers, SKUs, CC numbers. The site sells objects, not a lifestyle theme.
 
 ## 5. Top 5 Creative Gaps
