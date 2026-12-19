@@ -137,6 +137,7 @@
     var glyphs = [];
     if (rel.formats && rel.formats.digital) glyphs.push(isFreeDownload(rel) ? 'Free' : 'DL');
     if (rel.formats && rel.formats.cassette) glyphs.push('CS');
+    if (rel.formats && rel.formats.cd) glyphs.push('CD');
     if (rel.formats && rel.formats.vinyl) glyphs.push('LP');
     if (glyphs.length) bits.push(glyphs.join(' / '));
     var clocked = releaseClock(rel);
@@ -148,6 +149,9 @@
     var formats = [];
     if (rel.formats && rel.formats.cassette) {
       formats.push(cassetteLabel(rel.formats.cassette));
+    }
+    if (rel.formats && rel.formats.cd) {
+      formats.push(rel.formats.cd.stock != null && Number(rel.formats.cd.stock) <= 0 ? 'CD sold out' : 'CD');
     }
     if (rel.formats && rel.formats.vinyl) formats.push('12″');
     if (rel.formats && rel.formats.digital) formats.push('Digital');
@@ -188,11 +192,20 @@
     );
   }
 
+  function pricedFormat(name, fmt) {
+    if (!fmt) return name;
+    if (fmt.stock != null && Number(fmt.stock) <= 0) return name + ' sold out';
+    if (fmt.backorder) return name + ' backorder';
+    if (fmt.price != null) return name + ' $' + money(fmt.price);
+    return name;
+  }
+
   function otherFormatsLabel(rel) {
     var f = rel.formats || {};
     var other = [];
-    if (f.cassette) other.push(cassetteLabel(f.cassette));
-    if (f.vinyl) other.push('Vinyl');
+    if (f.cassette) other.push(pricedFormat('Cassette', f.cassette));
+    if (f.cd) other.push(pricedFormat('CD', f.cd));
+    if (f.vinyl) other.push(pricedFormat('Vinyl', f.vinyl));
     return other;
   }
 

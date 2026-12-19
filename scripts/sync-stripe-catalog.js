@@ -242,8 +242,11 @@ function isMusicSku(sku, product) {
   return (
     product.digital ||
     product.format === "cassette" ||
+    product.format === "cd" ||
     product.format === "vinyl" ||
     sku.startsWith("dg-") ||
+    sku.startsWith("cs-") ||
+    sku.startsWith("cd-") ||
     sku.includes("cassette") ||
     sku.includes("vinyl")
   );

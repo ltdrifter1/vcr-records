@@ -28,6 +28,11 @@
     return sku.indexOf('dg-') === 0 || sku.indexOf('club-') === 0;
   }
 
+  function isCassetteOrCd(item) {
+    var sku = String(item.sku || '').toLowerCase();
+    return sku.indexOf('cs-') === 0 || sku.indexOf('cd-') === 0;
+  }
+
   var creditState = {
     email: '',
     balanceCents: 0,
@@ -184,13 +189,22 @@
     }
     document.getElementById('sumTotal').textContent = VCRCart.money(total);
     var allDigital = items.length > 0 && items.every(function (i) { return isDigital(i); });
+    var musicShip = items.some(isCassetteOrCd);
     var shipEl = document.getElementById('sumShipping');
     var noteEl = document.getElementById('checkoutNote');
-    if (shipEl) shipEl.textContent = allDigital ? 'Free — digital order' : 'CA $8 / US $14';
+    if (shipEl) {
+      shipEl.textContent = allDigital
+        ? 'Free — digital order'
+        : musicShip
+          ? 'CA $6 / US $9 / world $15'
+          : 'CA $8 / US $14';
+    }
     if (noteEl && !wasCanceled) {
       noteEl.textContent = allDigital
         ? 'Digital order — download links / membership are emailed after checkout. No shipping required.'
-        : 'Ships from British Columbia in 2–4 business days. Tracked. Canada $8 CAD · United States $14 CAD — choose at payment. We ship to CA & US.';
+        : musicShip
+          ? 'Ships from British Columbia in 2-4 business days. Tracked. Canada $6 CAD, United States $9 CAD, rest of world $15 CAD. Choose the rate at payment.'
+          : 'Ships from British Columbia in 2–4 business days. Tracked. Canada $8 CAD · United States $14 CAD — choose at payment. We ship to CA & US.';
     }
     checkoutBtn.disabled = items.length === 0;
     if (err) { err.hidden = true; err.textContent = ''; }

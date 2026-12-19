@@ -35,7 +35,7 @@ ${releases.map(catRow).join("\n")}
 `;
   return L.page({
     title: "Library",
-    description: `${releases.length} releases from Club Copy. House, jungle and instrumental hip-hop on digital and cassette, streamed on site.`,
+    description: `${releases.length} releases from Club Copy. House, jungle and instrumental hip-hop on digital, cassette and CD, streamed on site.`,
     path: "/library",
     bodyClass: "library-index",
     main,
