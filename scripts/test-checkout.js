@@ -34,7 +34,7 @@ for (const rel of catalog.releases) {
     assert.strictEqual(product.format, key, fmt.sku + " format");
     if (key === "digital") assert.strictEqual(product.digital, true);
     if (key === "cassette" || key === "cd") assert.ok(!product.digital, fmt.sku);
-    assert.ok(!String(product.name).includes("\u2014") || fmt.sku === "cs-you-are-love" || key === "digital", fmt.sku + " name");
+    assert.ok(!String(product.name).includes("\u2014") || key === "digital", fmt.sku + " name");
   }
   if (rel.kind === "Album") {
     assert.ok(rel.formats.digital && rel.formats.digital.price > 0, rel.catalogue);
@@ -59,13 +59,24 @@ for (const rel of catalog.releases) {
     assert.ok(html.includes(rel.title + ": CD"), rel.id);
   }
   if (rel.kind === "Single") {
-    assert.ok(!rel.formats.cassette, rel.catalogue + " single cassette");
-    assert.ok(!rel.formats.cd, rel.catalogue + " single cd");
     assert.ok(!rel.formats.vinyl, rel.catalogue + " single vinyl");
     const html = releasePage(rel, data);
-    assert.ok(!html.includes('id="buyCdBtn"'), rel.id);
-    assert.ok(!html.includes("cs-" + rel.id), rel.id);
-    assert.ok(!html.includes("cd-" + rel.id), rel.id);
+    if (rel.id === "j-adore") {
+      assert.strictEqual(rel.formats.cassette.sku, "cs-j-adore");
+      assert.strictEqual(rel.formats.cassette.price, 12);
+      assert.strictEqual(rel.formats.cd.sku, "cd-j-adore");
+      assert.strictEqual(rel.formats.cd.price, 15);
+      assert.ok(html.includes('id="buyBtn"'), rel.id);
+      assert.ok(html.includes('id="buyCdBtn"'), rel.id);
+      assert.ok(html.includes("Cassette · $12"), rel.id);
+      assert.ok(html.includes("CD · $15"), rel.id);
+    } else {
+      assert.ok(!rel.formats.cassette, rel.catalogue + " single cassette");
+      assert.ok(!rel.formats.cd, rel.catalogue + " single cd");
+      assert.ok(!html.includes('id="buyCdBtn"'), rel.id);
+      assert.ok(!html.includes("cs-" + rel.id), rel.id);
+      assert.ok(!html.includes("cd-" + rel.id), rel.id);
+    }
   }
 }
 
@@ -98,18 +109,41 @@ assert.ok(!ep1Html.includes("Cassette ·"));
 const yal = catalog.releases.find((r) => r.id === "you-are-love");
 assert.strictEqual(yal.kind, "EP");
 assert.strictEqual(yal.formats.cassette.sku, "cs-you-are-love");
-assert.strictEqual(yal.formats.cassette.price, 20);
-assert.strictEqual(yal.formats.cassette.stock, 0);
-assert.ok(!yal.formats.cd);
+assert.strictEqual(yal.formats.cassette.price, 12);
+assert.ok(yal.formats.cassette.stock == null);
+assert.strictEqual(yal.formats.cd.sku, "cd-you-are-love");
+assert.strictEqual(yal.formats.cd.price, 15);
+assert.ok(!yal.formats.vinyl);
 const yalHtml = releasePage(yal, data);
-assert.ok(yalHtml.includes("Cassette · Sold out"));
-assert.ok(yalHtml.includes("disabled"));
-assert.ok(!yalHtml.includes('id="buyCdBtn"'));
+assert.ok(yalHtml.includes("Cassette · $12"));
+assert.ok(yalHtml.includes("CD · $15"));
+assert.ok(yalHtml.includes('id="buyBtn"'));
+assert.ok(yalHtml.includes('id="buyCdBtn"'));
+assert.ok(!yalHtml.includes("Cassette · Sold out"));
+assert.ok(!yalHtml.includes("disabled"));
 
 const tellMe = findCat("CC009");
 assert.strictEqual(tellMe.kind, "EP");
-assert.ok(!tellMe.formats.cassette);
-assert.ok(!tellMe.formats.cd);
+assert.strictEqual(tellMe.formats.cassette.sku, "cs-tell-me");
+assert.strictEqual(tellMe.formats.cassette.price, 12);
+assert.strictEqual(tellMe.formats.cd.sku, "cd-tell-me");
+assert.strictEqual(tellMe.formats.cd.price, 15);
+assert.ok(!tellMe.formats.vinyl);
+const tellMeHtml = releasePage(tellMe, data);
+assert.ok(tellMeHtml.includes("Cassette · $12"));
+assert.ok(tellMeHtml.includes("CD · $15"));
+assert.ok(tellMeHtml.includes('id="buyBtn"'));
+assert.ok(tellMeHtml.includes('id="buyCdBtn"'));
+
+const raindrops = findCat("CC078");
+assert.strictEqual(raindrops.title, "Raindrops on Roses / I've Got My Love To Keep Me Warm");
+assert.strictEqual(raindrops.page, "/my-favorite-things");
+assert.strictEqual(raindrops.formats.digital.price, 3);
+assert.strictEqual(raindrops.formats.digital.sku, "dg-my-favorite-things");
+assert.strictEqual(PRODUCTS["dg-my-favorite-things"].unitAmount, 300);
+assert.strictEqual(raindrops.tracks[0].title, "Raindrops on Roses");
+assert.strictEqual(raindrops.bandcampUrl, "https://neighbourhoodspy.bandcamp.com/album/raindrops-on-roses-ive-got-my-love-to-keep-me-warm");
+assert.ok(!raindrops.formats.vinyl);
 
 assert.strictEqual(MUSIC_SHIPPING.ca.amount, 600);
 assert.strictEqual(MUSIC_SHIPPING.us.amount, 900);
@@ -219,9 +253,52 @@ async function post(items, extra) {
   assert.strictEqual(disc.status, 200, JSON.stringify(disc.payload));
   assert.strictEqual(disc.form["line_items[0][price_data][unit_amount]"], "1500");
   assert.strictEqual(disc.form["line_items[0][price_data][product_data][metadata][format]"], "cd");
+  assert.strictEqual(disc.form["line_items[0][price_data][product_data][name]"], "Raindrops on Roses / I've Got My Love To Keep Me Warm: CD");
   assert.strictEqual(disc.form["metadata[has_physical]"], "1");
   assert.strictEqual(disc.form["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], "600");
   assert.strictEqual(disc.form["shipping_options[2][shipping_rate_data][fixed_amount][amount]"], "1500");
+
+  const raindropDigital = await post([{ sku: "dg-my-favorite-things", qty: 1 }]);
+  assert.strictEqual(raindropDigital.status, 200, JSON.stringify(raindropDigital.payload));
+  assert.strictEqual(raindropDigital.form["metadata[has_physical]"], "0");
+  assert.strictEqual(raindropDigital.form["line_items[0][price_data][unit_amount]"], "300");
+  assert.strictEqual(raindropDigital.form["line_items[0][price_data][product_data][name]"], "Raindrops on Roses / I've Got My Love To Keep Me Warm: Digital (Album)");
+  assert.ok(!raindropDigital.form["shipping_address_collection[allowed_countries][0]"]);
+
+  const tellMeTape = await post([{ sku: "cs-tell-me", qty: 1 }]);
+  assert.strictEqual(tellMeTape.status, 200, JSON.stringify(tellMeTape.payload));
+  assert.strictEqual(tellMeTape.form["metadata[has_physical]"], "1");
+  assert.strictEqual(tellMeTape.form["line_items[0][price_data][unit_amount]"], "1200");
+  assert.strictEqual(tellMeTape.form["line_items[0][price_data][product_data][name]"], "Tell Me EP: Cassette");
+  assert.strictEqual(tellMeTape.form["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], "600");
+
+  const tellMeDisc = await post([{ sku: "cd-tell-me", qty: 1 }]);
+  assert.strictEqual(tellMeDisc.status, 200, JSON.stringify(tellMeDisc.payload));
+  assert.strictEqual(tellMeDisc.form["line_items[0][price_data][unit_amount]"], "1500");
+  assert.strictEqual(tellMeDisc.form["line_items[0][price_data][product_data][metadata][format]"], "cd");
+
+  const yalTape = await post([{ sku: "cs-you-are-love", qty: 1 }]);
+  assert.strictEqual(yalTape.status, 200, JSON.stringify(yalTape.payload));
+  assert.strictEqual(yalTape.form["metadata[has_physical]"], "1");
+  assert.strictEqual(yalTape.form["line_items[0][price_data][unit_amount]"], "1200");
+  assert.strictEqual(yalTape.form["line_items[0][price_data][product_data][name]"], "You Are (Love): Cassette");
+  assert.strictEqual(yalTape.form["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], "600");
+
+  const yalDisc = await post([{ sku: "cd-you-are-love", qty: 1 }]);
+  assert.strictEqual(yalDisc.status, 200, JSON.stringify(yalDisc.payload));
+  assert.strictEqual(yalDisc.form["line_items[0][price_data][unit_amount]"], "1500");
+  assert.strictEqual(yalDisc.form["metadata[has_physical]"], "1");
+
+  const jadoreTape = await post([{ sku: "cs-j-adore", qty: 1 }]);
+  assert.strictEqual(jadoreTape.status, 200, JSON.stringify(jadoreTape.payload));
+  assert.strictEqual(jadoreTape.form["line_items[0][price_data][unit_amount]"], "1200");
+  assert.strictEqual(jadoreTape.form["metadata[has_physical]"], "1");
+  assert.strictEqual(jadoreTape.form["shipping_options[2][shipping_rate_data][fixed_amount][amount]"], "1500");
+
+  const jadoreDisc = await post([{ sku: "cd-j-adore", qty: 1 }]);
+  assert.strictEqual(jadoreDisc.status, 200, JSON.stringify(jadoreDisc.payload));
+  assert.strictEqual(jadoreDisc.form["line_items[0][price_data][unit_amount]"], "1500");
+  assert.strictEqual(jadoreDisc.form["line_items[0][price_data][product_data][name]"], "j'adore: CD");
 
   const club = await post([{ sku: "cd-snowday", qty: 1 }], {
     body: { email: "member@example.com" },
@@ -248,10 +325,6 @@ async function post(items, extra) {
   assert.strictEqual(mixed.status, 200, JSON.stringify(mixed.payload));
   assert.strictEqual(mixed.form["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], "600");
   assert.ok(Object.values(mixed.form).includes("JP"));
-
-  const sold = await post([{ sku: "cs-you-are-love", qty: 1 }]);
-  assert.strictEqual(sold.status, 409);
-  assert.strictEqual(sold.payload.code, "OUT_OF_STOCK");
 
   const free = await post([{ sku: "dg-get-me-down", qty: 1 }]);
   assert.strictEqual(free.status, 400);
