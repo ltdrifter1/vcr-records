@@ -5,7 +5,7 @@
     {
       "id": "my-favorite-things",
       "catalogue": "CC078",
-      "title": "My Favorite Things / I've Got My Love To Keep Me Warm",
+      "title": "Raindrops on Roses / I've Got My Love To Keep Me Warm",
       "artist": "Neighbourhood Spy",
       "year": 2026,
       "kind": "Album",
@@ -17,7 +17,7 @@
       "formats": {
         "digital": {
           "sku": "dg-my-favorite-things",
-          "price": 9,
+          "price": 3,
           "currency": "CAD"
         },
         "cassette": {
@@ -34,7 +34,7 @@
       "tracks": [
         {
           "id": "mft-01",
-          "title": "My Favorite Things",
+          "title": "Raindrops on Roses",
           "duration": 796,
           "bandcampTrackId": 523081763,
           "trackNum": 1,
@@ -53,16 +53,16 @@
       "artistId": "neighbourhood-spy",
       "released": "2026-12-18",
       "previewTrackId": "mft-01",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-ive-got-my-love-to-keep-me-warm",
+      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/raindrops-on-roses-ive-got-my-love-to-keep-me-warm",
       "notes": [
-        "Two tracks from Neighbourhood Spy. Digital is $9 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
+        "Two tracks from Neighbourhood Spy. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital, cassette, CD · 2 tracks",
         "released": "December 18, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "My Favorite Things / I've Got My Love To Keep Me Warm: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
+      "description": "Raindrops on Roses / I've Got My Love To Keep Me Warm: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
     },
     {
       "id": "setting-sun",
@@ -1247,6 +1247,16 @@
           "sku": "dg-tell-me",
           "price": 4.99,
           "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-tell-me",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-tell-me",
+          "price": 15,
+          "currency": "CAD"
         }
       },
       "tracks": [
@@ -1281,14 +1291,14 @@
       "previewTrackId": "tm-01",
       "bandcampUrl": "https://riscape.bandcamp.com/album/tell-me-ep",
       "notes": [
-        "Three tracks from Riscape. My Whole Life, Tell Me Something, Tell Me Nothing. Digital is $4.99 CAD, with streaming and a 24-bit/44.1kHz download. Released October 10, 2026. Produced for Club Copy and Copy House Publishing."
+        "Three tracks from Riscape. My Whole Life, Tell Me Something, Tell Me Nothing. Digital is $4.99 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming and a 24-bit/44.1kHz download. Released October 10, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital EP · 3 tracks · 24-bit/44.1kHz",
+        "format": "Digital, cassette, CD · 3 tracks · 24-bit/44.1kHz",
         "released": "October 10, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Tell Me EP: EP by Riscape. Three tracks on Club Copy. Digital $4.99 CAD. Released October 10, 2026."
+      "description": "Tell Me EP: EP by Riscape. Three tracks on Club Copy. Digital $4.99 CAD, cassette $12 CAD, CD $15 CAD. Released October 10, 2026."
     },
     {
       "id": "you-are-love",
@@ -1310,12 +1320,13 @@
         },
         "cassette": {
           "sku": "cs-you-are-love",
-          "price": 20,
-          "currency": "CAD",
-          "note": "Sold out",
-          "image": "you-are-love-jcard.webp",
-          "edition": "Cassette",
-          "stock": 0
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-you-are-love",
+          "price": 15,
+          "currency": "CAD"
         }
       },
       "tracks": [
@@ -1359,14 +1370,14 @@
       "previewTrackId": "yal-01",
       "bandcampUrl": "https://riscape.bandcamp.com/album/you-are-love",
       "notes": [
-        "Riscape’s first Club Copy record is four tracks: piano in a kitchen with the windows open, house that still has a tune. Digital is live. The cassette is sold out."
+        "Riscape's first Club Copy record is four tracks: piano in a kitchen with the windows open, house that still has a tune. Digital is $9 CAD, cassette is $12 CAD, and CD is $15 CAD."
       ],
       "specs": {
-        "format": "Digital EP · cassette sold out",
+        "format": "Digital, cassette, CD · 4 tracks",
         "released": "September 18, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "You Are (Love) — EP by Riscape. Four tracks on Club Copy. Digital $9 CAD. Cassette sold out."
+      "description": "You Are (Love): EP by Riscape. Four tracks on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released September 18, 2026."
     },
     {
       "id": "classic-jazz",
@@ -1543,6 +1554,16 @@
           "sku": "dg-j-adore",
           "price": 3,
           "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-j-adore",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-j-adore",
+          "price": 15,
+          "currency": "CAD"
         }
       },
       "tracks": [
@@ -1572,15 +1593,15 @@
       "bandcampUrl": "https://forsberg.bandcamp.com/album/jadore",
       "released": "2026-08-10",
       "notes": [
-        "Two tracks from Forsberg — soft pressure, late light, and a car ride that doesn’t end when the song does — produced for Club Copy and Copy House Publishing."
+        "Two tracks from Forsberg. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released August 10, 2026. Produced by CJ Archer for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Single · 2 tracks",
+        "format": "Digital, cassette, CD · 2 tracks",
         "year": "2026",
         "produced by": "CJ Archer",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "j'adore — 2-track single by Forsberg. House on Club Copy. Digital, $3 CAD."
+      "description": "j'adore: 2-track single by Forsberg. House on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released August 10, 2026."
     },
     {
       "id": "summer-madness",

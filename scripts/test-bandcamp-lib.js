@@ -117,7 +117,20 @@ assert.strictEqual(yal.status, "Available");
 assert.strictEqual(yal.previewTrackId, "yal-01");
 assert.ok(/riscape\.bandcamp\.com/.test(yal.bandcampUrl));
 assert.strictEqual(yal.formats.digital.sku, "dg-you-are-love");
-assert.strictEqual(yal.formats.cassette.stock, 0);
+assert.strictEqual(yal.formats.cassette.sku, "cs-you-are-love");
+assert.strictEqual(yal.formats.cassette.price, 12);
+assert.ok(yal.formats.cassette.stock == null);
+assert.strictEqual(yal.formats.cd.sku, "cd-you-are-love");
+assert.strictEqual(yal.formats.cd.price, 15);
+assert.strictEqual(products["cs-you-are-love"].unitAmount, 1200);
+assert.strictEqual(products["cs-you-are-love"].stock, undefined);
+assert.strictEqual(products["cd-you-are-love"].unitAmount, 1500);
+assert.strictEqual(tellMe.formats.cassette.sku, "cs-tell-me");
+assert.strictEqual(tellMe.formats.cassette.price, 12);
+assert.strictEqual(tellMe.formats.cd.sku, "cd-tell-me");
+assert.strictEqual(tellMe.formats.cd.price, 15);
+assert.strictEqual(products["cs-tell-me"].unitAmount, 1200);
+assert.strictEqual(products["cd-tell-me"].unitAmount, 1500);
 assert.strictEqual(bc.pickCueTrack(yal).id, "yal-01");
 assert.strictEqual(bc.pickCueTrack(yal, "yal-02").id, "yal-02");
 assert.strictEqual(yal.tracks[3].title, "Days Like This");
@@ -237,6 +250,12 @@ const champion = catalog.releases.find((r) => r.id === "champion-sound");
 assert.strictEqual(champion.released, "2025-12-15");
 assert.strictEqual(catalog.releases.find((r) => r.id === "j-adore").formats.digital.price, 3);
 assert.strictEqual(products["dg-j-adore"].unitAmount, 300);
+assert.strictEqual(jadore.formats.cassette.sku, "cs-j-adore");
+assert.strictEqual(jadore.formats.cassette.price, 12);
+assert.strictEqual(jadore.formats.cd.sku, "cd-j-adore");
+assert.strictEqual(jadore.formats.cd.price, 15);
+assert.strictEqual(products["cs-j-adore"].unitAmount, 1200);
+assert.strictEqual(products["cd-j-adore"].unitAmount, 1500);
 
 const lakeshore = catalog.releases.find((r) => r.id === "ep1");
 assert.ok(!lakeshore.bandcampUrl);
@@ -421,12 +440,12 @@ assert.deepStrictEqual(
 const favoriteThings = catalog.releases.find((r) => r.id === "my-favorite-things");
 assert.deepStrictEqual(
   [favoriteThings.catalogue, favoriteThings.title, favoriteThings.artistId, favoriteThings.kind, favoriteThings.genre, favoriteThings.released, favoriteThings.page, favoriteThings.formats.digital.price, favoriteThings.formats.digital.sku, favoriteThings.bandcampUrl, favoriteThings.previewTrackId, favoriteThings.tracks.length, products[favoriteThings.formats.digital.sku].unitAmount, products[favoriteThings.formats.digital.sku].name],
-  ["CC078", "My Favorite Things / I've Got My Love To Keep Me Warm", "neighbourhood-spy", "Album", "UK Garage", "2026-12-18", "/my-favorite-things", 9, "dg-my-favorite-things", "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-ive-got-my-love-to-keep-me-warm", "mft-01", 2, 900, "My Favorite Things / I've Got My Love To Keep Me Warm: Digital (Album)"]
+  ["CC078", "Raindrops on Roses / I've Got My Love To Keep Me Warm", "neighbourhood-spy", "Album", "UK Garage", "2026-12-18", "/my-favorite-things", 3, "dg-my-favorite-things", "https://neighbourhoodspy.bandcamp.com/album/raindrops-on-roses-ive-got-my-love-to-keep-me-warm", "mft-01", 2, 300, "Raindrops on Roses / I've Got My Love To Keep Me Warm: Digital (Album)"]
 );
 assert.deepStrictEqual(
   favoriteThings.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
   [
-    [1, "mft-01", "My Favorite Things", 796, 523081763],
+    [1, "mft-01", "Raindrops on Roses", 796, 523081763],
     [2, "mft-02", "I've Got My Love To Keep Me Warm", 241, 3365277763],
   ]
 );
