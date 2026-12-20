@@ -3,6 +3,232 @@
   "currency": "cad",
   "releases": [
     {
+      "id": "my-favorite-things",
+      "catalogue": "CC078",
+      "title": "Raindrops on Roses / I've Got My Love To Keep Me Warm",
+      "artist": "Neighbourhood Spy",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "UK Garage",
+      "tracksCount": 2,
+      "cover": "my-favorite-things-cover.webp",
+      "coverThumb": "my-favorite-things-cover-480.webp",
+      "page": "/my-favorite-things",
+      "formats": {
+        "digital": {
+          "sku": "dg-my-favorite-things",
+          "price": 3,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-my-favorite-things",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-my-favorite-things",
+          "price": 15,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "mft-01",
+          "title": "Raindrops on Roses",
+          "duration": 796,
+          "bandcampTrackId": 523081763,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "mft-02",
+          "title": "I've Got My Love To Keep Me Warm",
+          "duration": 241,
+          "bandcampTrackId": 3365277763,
+          "trackNum": 2,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "neighbourhood-spy",
+      "released": "2026-12-18",
+      "previewTrackId": "mft-01",
+      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/raindrops-on-roses-ive-got-my-love-to-keep-me-warm",
+      "notes": [
+        "Two tracks from Neighbourhood Spy. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital, cassette, CD · 2 tracks",
+        "released": "December 18, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Raindrops on Roses / I've Got My Love To Keep Me Warm: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
+    },
+    {
+      "id": "setting-sun",
+      "catalogue": "CC018",
+      "title": "Setting Sun",
+      "artist": "LT Drifta",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "Drum & Bass",
+      "tracksCount": 4,
+      "cover": "setting-sun-cover.webp",
+      "coverThumb": "setting-sun-cover-480.webp",
+      "page": "/setting-sun",
+      "formats": {
+        "digital": {
+          "sku": "dg-setting-sun",
+          "price": 4.5,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-setting-sun",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-setting-sun",
+          "price": 15,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "ssu-01",
+          "title": "Failure To Communicate",
+          "duration": 245,
+          "bandcampTrackId": 3491586864,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "ssu-02",
+          "title": "Cool Jazz",
+          "duration": 318,
+          "bandcampTrackId": 3372652649,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "ssu-03",
+          "title": "Setting Sun",
+          "duration": 314,
+          "bandcampTrackId": 623008997,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "ssu-04",
+          "title": "Pacific",
+          "duration": 245,
+          "bandcampTrackId": 101974237,
+          "trackNum": 4,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "lt-drifta",
+      "released": "2026-12-18",
+      "previewTrackId": "ssu-01",
+      "bandcampUrl": "https://ltdrifta.bandcamp.com/album/setting-sun",
+      "notes": [
+        "Four tracks from LT Drifta. Digital is $4.50 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital, cassette, CD · 4 tracks",
+        "released": "December 18, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Setting Sun: album by LT Drifta. Drum & Bass on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
+    },
+    {
+      "id": "snowday",
+      "catalogue": "CC077",
+      "title": "Snowday",
+      "artist": "DW",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "Downtempo",
+      "tracksCount": 5,
+      "cover": "snowday-cover.webp",
+      "coverThumb": "snowday-cover-480.webp",
+      "page": "/snowday",
+      "formats": {
+        "digital": {
+          "sku": "dg-snowday",
+          "price": 4.5,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-snowday",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-snowday",
+          "price": 15,
+          "currency": "CAD"
+        }
+      },
+      "tracks": [
+        {
+          "id": "sdy-01",
+          "title": "Skating",
+          "duration": 191,
+          "bandcampTrackId": 4259733562,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "sdy-02",
+          "title": "Snowday",
+          "duration": 250,
+          "bandcampTrackId": 1814140100,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "sdy-03",
+          "title": "Greensleeves",
+          "duration": 237,
+          "bandcampTrackId": 499608003,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "sdy-04",
+          "title": "Time Is",
+          "duration": 200,
+          "bandcampTrackId": 990533168,
+          "trackNum": 4,
+          "bpm": null
+        },
+        {
+          "id": "sdy-05",
+          "title": "The Christmas Song",
+          "duration": 227,
+          "bandcampTrackId": 53590489,
+          "trackNum": 5,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "dw",
+      "released": "2026-12-18",
+      "previewTrackId": "sdy-01",
+      "bandcampUrl": "https://dw1990.bandcamp.com/album/snowday",
+      "notes": [
+        "Five tracks from DW. Digital is $4.50 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital, cassette, CD · 5 tracks",
+        "released": "December 18, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Snowday: album by DW. Downtempo on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
+    },
+    {
       "id": "most-gutter",
       "catalogue": "CC074",
       "title": "Most Gutter",
@@ -18,6 +244,16 @@
         "digital": {
           "sku": "dg-most-gutter",
           "price": 4.5,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-most-gutter",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-most-gutter",
+          "price": 15,
           "currency": "CAD"
         }
       },
@@ -61,14 +297,14 @@
       "previewTrackId": "mgt-04",
       "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/most-gutter",
       "notes": [
-        "Four tracks from Neighbourhood Spy. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released December 4, 2026. Produced for Club Copy and Copy House Publishing."
+        "Four tracks from Neighbourhood Spy. Digital is $4.50 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 4, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Album · 4 tracks",
+        "format": "Digital, cassette, CD · 4 tracks",
         "released": "December 4, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Most Gutter: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $4.50 CAD. Released December 4, 2026."
+      "description": "Most Gutter: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 4, 2026."
     },
     {
       "id": "neighbourhood-spy",
@@ -86,6 +322,16 @@
         "digital": {
           "sku": "dg-neighbourhood-spy",
           "price": 4.5,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-neighbourhood-spy",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-neighbourhood-spy",
+          "price": 15,
           "currency": "CAD"
         }
       },
@@ -129,14 +375,14 @@
       "previewTrackId": "nsy-03",
       "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy",
       "notes": [
-        "Four tracks from Neighbourhood Spy. Digital is $4.50 CAD, with streaming on site and a download after checkout. Released December 3, 2026. Produced for Club Copy and Copy House Publishing."
+        "Four tracks from Neighbourhood Spy. Digital is $4.50 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 3, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Album · 4 tracks",
+        "format": "Digital, cassette, CD · 4 tracks",
         "released": "December 3, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Neighbourhood Spy: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $4.50 CAD. Released December 3, 2026."
+      "description": "Neighbourhood Spy: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 3, 2026."
     },
     {
       "id": "neighbourhood-spy-2",
@@ -154,6 +400,16 @@
         "digital": {
           "sku": "dg-neighbourhood-spy-2",
           "price": 7,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-neighbourhood-spy-2",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-neighbourhood-spy-2",
+          "price": 15,
           "currency": "CAD"
         }
       },
@@ -213,14 +469,14 @@
       "previewTrackId": "ns2-03",
       "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy-2",
       "notes": [
-        "Six tracks from Neighbourhood Spy. Digital is $7 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
+        "Six tracks from Neighbourhood Spy. Digital is $7 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Album · 6 tracks",
+        "format": "Digital, cassette, CD · 6 tracks",
         "released": "November 29, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "NEIGHBOURHOOD SPY 2 — album by Neighbourhood Spy. House on Club Copy. Digital $7 CAD. Released November 29, 2026."
+      "description": "NEIGHBOURHOOD SPY 2: album by Neighbourhood Spy. House on Club Copy. Digital $7 CAD, cassette $12 CAD, CD $15 CAD. Released November 29, 2026."
     },
     {
       "id": "modern-sounds",
@@ -238,6 +494,16 @@
         "digital": {
           "sku": "dg-modern-sounds",
           "price": 6,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-modern-sounds",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-modern-sounds",
+          "price": 15,
           "currency": "CAD"
         }
       },
@@ -289,14 +555,14 @@
       "previewTrackId": "msu-01",
       "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/modern-sounds-in-uk-garage-and-jungle-music",
       "notes": [
-        "Five tracks from Neighbourhood Spy. Digital is $6 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
+        "Five tracks from Neighbourhood Spy. Digital is $6 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Album · 5 tracks",
+        "format": "Digital, cassette, CD · 5 tracks",
         "released": "November 27, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC — album by Neighbourhood Spy. UK Garage on Club Copy. Digital $6 CAD. Released November 27, 2026."
+      "description": "MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $6 CAD, cassette $12 CAD, CD $15 CAD. Released November 27, 2026."
     },
     {
       "id": "you-dont-know-me",
@@ -522,7 +788,7 @@
     {
       "id": "wake-up-mr-mac",
       "catalogue": "CC049",
-      "title": "Wake Up Mr. Mac",
+      "title": "Mr. Mac",
       "artist": "Archie",
       "year": 2026,
       "kind": "Single",
@@ -541,7 +807,7 @@
       "tracks": [
         {
           "id": "wum-01",
-          "title": "Wake Up Mr. Mac",
+          "title": "Mr. Mac",
           "duration": 188,
           "bandcampTrackId": 4002056174,
           "trackNum": 1,
@@ -552,7 +818,7 @@
       "artistId": "archie",
       "released": "2026-11-06",
       "previewTrackId": "wum-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/wake-up-mr-mac",
+      "bandcampUrl": "https://archie4ever.bandcamp.com/track/mr-mac",
       "notes": [
         "One track from Archie. The sleeve note says \"Comparing a bookless room to a soulless body.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 6, 2026. Produced for Club Copy and Copy House Publishing."
       ],
@@ -561,7 +827,7 @@
         "released": "November 6, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Wake Up Mr. Mac — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 6, 2026."
+      "description": "Mr. Mac: single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 6, 2026."
     },
     {
       "id": "lt-invades-blue-note",
@@ -579,6 +845,16 @@
         "digital": {
           "sku": "dg-lt-invades-blue-note",
           "price": 3,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-lt-invades-blue-note",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-lt-invades-blue-note",
+          "price": 15,
           "currency": "CAD"
         }
       },
@@ -606,14 +882,14 @@
       "previewTrackId": "lbn-01",
       "bandcampUrl": "https://ltdrifta.bandcamp.com/album/lt-invades-blue-note-tracks-from-shades-of-blue",
       "notes": [
-        "Two tracks from LT Drifta. Digital is $3 CAD, with streaming on site and a download after checkout. Released November 6, 2026. Produced for Club Copy and Copy House Publishing."
+        "Two tracks from LT Drifta. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 6, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Album · 2 tracks",
+        "format": "Digital, cassette, CD · 2 tracks",
         "released": "November 6, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "LT Invades Blue Note: Tracks From Shades of Blue — album by LT Drifta. Drum & Bass on Club Copy. Digital $3 CAD. Released November 6, 2026."
+      "description": "LT Invades Blue Note: Tracks From Shades of Blue: album by LT Drifta. Drum & Bass on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released November 6, 2026."
     },
     {
       "id": "outta-tha-woods",
@@ -901,6 +1177,16 @@
           "sku": "dg-pitch-black",
           "price": 4,
           "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-pitch-black",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-pitch-black",
+          "price": 15,
+          "currency": "CAD"
         }
       },
       "tracks": [
@@ -935,19 +1221,19 @@
       "previewTrackId": "pb-01",
       "bandcampUrl": "https://forsberg.bandcamp.com/album/pitch-black",
       "notes": [
-        "Three tracks from Forsberg. Digital is $4 CAD, with streaming on site and a download after checkout. Released October 18, 2026. Produced for Club Copy and Copy House Publishing."
+        "Three tracks from Forsberg. Digital is $4 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released October 18, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Album · 3 tracks",
+        "format": "Digital, cassette, CD · 3 tracks",
         "released": "October 18, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Pitch Black — album by Forsberg. House on Club Copy. Digital $4 CAD. Released October 18, 2026."
+      "description": "Pitch Black: album by Forsberg. House on Club Copy. Digital $4 CAD, cassette $12 CAD, CD $15 CAD. Released October 18, 2026."
     },
     {
       "id": "tell-me",
       "catalogue": "CC009",
-      "title": "Tell Me",
+      "title": "Tell Me EP",
       "artist": "Riscape",
       "year": 2026,
       "kind": "EP",
@@ -960,6 +1246,16 @@
         "digital": {
           "sku": "dg-tell-me",
           "price": 4.99,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-tell-me",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-tell-me",
+          "price": 15,
           "currency": "CAD"
         }
       },
@@ -995,14 +1291,14 @@
       "previewTrackId": "tm-01",
       "bandcampUrl": "https://riscape.bandcamp.com/album/tell-me-ep",
       "notes": [
-        "Three tracks from Riscape. My Whole Life, Tell Me Something, Tell Me Nothing. Digital is $4.99 CAD, with streaming and a 24-bit/44.1kHz download. Released October 10, 2026. Produced for Club Copy and Copy House Publishing."
+        "Three tracks from Riscape. My Whole Life, Tell Me Something, Tell Me Nothing. Digital is $4.99 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming and a 24-bit/44.1kHz download. Released October 10, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital EP · 3 tracks · 24-bit/44.1kHz",
+        "format": "Digital, cassette, CD · 3 tracks · 24-bit/44.1kHz",
         "released": "October 10, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Tell Me — EP by Riscape. Three tracks on Club Copy. Digital $4.99 CAD. Released October 10, 2026."
+      "description": "Tell Me EP: EP by Riscape. Three tracks on Club Copy. Digital $4.99 CAD, cassette $12 CAD, CD $15 CAD. Released October 10, 2026."
     },
     {
       "id": "you-are-love",
@@ -1024,12 +1320,13 @@
         },
         "cassette": {
           "sku": "cs-you-are-love",
-          "price": 20,
-          "currency": "CAD",
-          "note": "Sold out",
-          "image": "you-are-love-jcard.webp",
-          "edition": "Cassette",
-          "stock": 0
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-you-are-love",
+          "price": 15,
+          "currency": "CAD"
         }
       },
       "tracks": [
@@ -1073,14 +1370,14 @@
       "previewTrackId": "yal-01",
       "bandcampUrl": "https://riscape.bandcamp.com/album/you-are-love",
       "notes": [
-        "Riscape’s first Club Copy record is four tracks: piano in a kitchen with the windows open, house that still has a tune. Digital is live. The cassette is sold out."
+        "Riscape's first Club Copy record is four tracks: piano in a kitchen with the windows open, house that still has a tune. Digital is $9 CAD, cassette is $12 CAD, and CD is $15 CAD."
       ],
       "specs": {
-        "format": "Digital EP · cassette sold out",
+        "format": "Digital, cassette, CD · 4 tracks",
         "released": "September 18, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "You Are (Love) — EP by Riscape. Four tracks on Club Copy. Digital $9 CAD. Cassette sold out."
+      "description": "You Are (Love): EP by Riscape. Four tracks on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released September 18, 2026."
     },
     {
       "id": "classic-jazz",
@@ -1099,6 +1396,16 @@
         "digital": {
           "sku": "dg-classic-jazz",
           "price": 9,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-classic-jazz",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-classic-jazz",
+          "price": 15,
           "currency": "CAD"
         }
       },
@@ -1155,7 +1462,7 @@
         },
         {
           "id": "cjz-06",
-          "title": "Taste Honey",
+          "title": "Taste Of Honey",
           "duration": 254,
           "bandcampTrackId": 1897886972,
           "trackNum": 7,
@@ -1167,14 +1474,14 @@
       "released": "2025-10-04",
       "bandcampUrl": "https://ltdrifta.bandcamp.com/album/classic-jazz",
       "notes": [
-        "Seven standards, rebuilt. White label. Released October 4, 2025. Produced for Club Copy and Copy House Publishing."
+        "Seven standards, rebuilt. White label. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released October 4, 2025. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Album · 7 tracks",
+        "format": "Digital, cassette, CD · 7 tracks",
         "released": "October 4, 2025",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Classic Jazz — 7-track album by LT Drifta. Jazz on Club Copy. Digital, $9 CAD. Released October 4, 2025."
+      "description": "Classic Jazz: 7-track album by LT Drifta. Jazz on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released October 4, 2025."
     },
     {
       "id": "ep1",
@@ -1247,6 +1554,16 @@
           "sku": "dg-j-adore",
           "price": 3,
           "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-j-adore",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-j-adore",
+          "price": 15,
+          "currency": "CAD"
         }
       },
       "tracks": [
@@ -1276,15 +1593,15 @@
       "bandcampUrl": "https://forsberg.bandcamp.com/album/jadore",
       "released": "2026-08-10",
       "notes": [
-        "Two tracks from Forsberg — soft pressure, late light, and a car ride that doesn’t end when the song does — produced for Club Copy and Copy House Publishing."
+        "Two tracks from Forsberg. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released August 10, 2026. Produced by CJ Archer for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Single · 2 tracks",
+        "format": "Digital, cassette, CD · 2 tracks",
         "year": "2026",
         "produced by": "CJ Archer",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "j'adore — 2-track single by Forsberg. House on Club Copy. Digital, $3 CAD."
+      "description": "j'adore: 2-track single by Forsberg. House on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released August 10, 2026."
     },
     {
       "id": "summer-madness",
@@ -1303,6 +1620,16 @@
         "digital": {
           "sku": "dg-summer-madness",
           "price": 9,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-summer-madness",
+          "price": 12,
+          "currency": "CAD"
+        },
+        "cd": {
+          "sku": "cd-summer-madness",
+          "price": 15,
           "currency": "CAD"
         }
       },
@@ -1379,14 +1706,14 @@
       "released": "2025-11-14",
       "bandcampUrl": "https://ltdrifta.bandcamp.com/album/summer-madness",
       "notes": [
-        "Warm room. Nobody wants to leave. Vancouver late hours with jazz and soul in the flips. Released November 14, 2025. Produced for Club Copy and Copy House Publishing."
+        "Warm room. Nobody wants to leave. Vancouver late hours with jazz and soul in the flips. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released November 14, 2025. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital Album · 8 tracks",
+        "format": "Digital, cassette, CD · 8 tracks",
         "released": "November 14, 2025",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Summer Madness — 8-track album by LT Drifta. Drum & Bass on Club Copy. Digital, $9 CAD. Released November 14, 2025."
+      "description": "Summer Madness: 8-track album by LT Drifta. Drum & Bass on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released November 14, 2025."
     },
     {
       "id": "champion-sound",
