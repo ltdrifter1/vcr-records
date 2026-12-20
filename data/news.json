@@ -46,7 +46,7 @@
         "London",
         "Harlesden"
       ],
-      "words": 2010,
+      "words": 1960,
       "readMinutes": 9,
       "volume": 12
     },
@@ -92,8 +92,8 @@
       "places": [
         "London"
       ],
-      "words": 1085,
-      "readMinutes": 5,
+      "words": 906,
+      "readMinutes": 4,
       "volume": 12
     },
     {
@@ -134,7 +134,7 @@
       "places": [
         "Detroit"
       ],
-      "words": 1159,
+      "words": 1157,
       "readMinutes": 5,
       "volume": 12
     },
@@ -147,7 +147,7 @@
       "type": "gossip",
       "author": "CJ Archer",
       "headline": "Eleven Straight",
-      "dek": "Sean Horton called September 2004 the inaugural Decibel festival and paid for the early years on about a dozen of his own cards. The email that paused it counted eleven editions. The Septembers from that festival through 2015 come to twelve.",
+      "dek": "Sean Horton called September 2004 the inaugural Decibel festival and paid for the early years on about a dozen of his own cards. The email that paused it counted eleven editions. The rooms were the point.",
       "kicker": "SEATTLE",
       "image": "news-eleven-straight.webp",
       "imageAlt": "A typographic plate on warm paper: a thin rule, the line Decibel, Seattle, 2004, the number 2,500 in large type, and the words the door at the foot.",
@@ -182,53 +182,8 @@
         "Portland",
         "Montreal"
       ],
-      "words": 1931,
+      "words": 1812,
       "readMinutes": 8,
-      "volume": 12
-    },
-    {
-      "id": "the-same-figure",
-      "slug": "/news/the-same-figure",
-      "date": "2026-12-21",
-      "format": "Feature",
-      "dateLabel": "Dec 21, 2026",
-      "type": "gossip",
-      "author": "CJ Archer",
-      "headline": "The Same Figure",
-      "dek": "On 27 November 2026 Neighbourhood Spy released YOU DON'T KNOW ME twice. Bandcamp times both at 299.016 seconds. The single is filed as house. The album that holds the same figure is filed as UK garage, and its title keeps the shape of a Ray Charles record.",
-      "kicker": "THE RUN",
-      "image": "news-the-same-figure.webp",
-      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Club Copy, 27 Nov 2026, the figure 299.016 in large type, and the words two catalogue numbers at the foot.",
-      "credit": "Plate: Night Shift",
-      "location": "Cumberland",
-      "home": true,
-      "typeLabel": "cumberland · the figure",
-      "imageCredit": {
-        "author": "Night Shift",
-        "licence": "Original plate for this issue",
-        "source": "Night Shift"
-      },
-      "listen": {
-        "kind": "release",
-        "title": "YOU DON'T KNOW ME",
-        "artist": "Neighbourhood Spy",
-        "catalogue": "CC066",
-        "page": "/you-dont-know-me",
-        "url": "https://neighbourhoodspy.bandcamp.com/track/you-dont-know-me-2",
-        "embed": "https://bandcamp.com/EmbeddedPlayer/track=1141969136/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
-        "embedHeight": 120
-      },
-      "artists": [
-        "Neighbourhood Spy",
-        "Ray Charles",
-        "Armand van Helden",
-        "Duane Harden"
-      ],
-      "places": [
-        "Cumberland"
-      ],
-      "words": 2012,
-      "readMinutes": 9,
       "volume": 12
     },
     {
@@ -240,10 +195,10 @@
       "type": "essay",
       "author": "CJ Archer",
       "headline": "In Your Mind",
-      "dek": "Phuture called the track In Your Mind. The tapes from Ron Hardy's club called it his acid track. Trax TX142, 1987, prints Acid Tracks at 12:16.",
+      "dek": "Phuture called the track In Your Mind. Ron Hardy played the cassette at the Music Box. Trax TX142, 1987: Discogs times Acid Tracks at 12:26.",
       "kicker": "CHICAGO",
       "image": "news-in-your-mind.webp",
-      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Trax, TX142, 1987, the time 12:16 in large type, and the words the pressing at the foot.",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Trax, TX142, 1987, the time 12:26 in large type, and the words the pressing at the foot.",
       "credit": "Plate: Night Shift",
       "location": "Chicago",
       "home": true,
@@ -271,11 +226,41 @@
       ],
       "places": [
         "Chicago",
-        "London",
-        "Manchester"
+        "London"
       ],
-      "words": 1090,
-      "readMinutes": 5,
+      "words": 1910,
+      "readMinutes": 8,
+      "volume": 12
+    },
+    {
+      "id": "stars-for-the-solstice",
+      "slug": "/news/stars-for-the-solstice",
+      "date": "2026-12-21",
+      "format": "Horoscope",
+      "dateLabel": "Dec 21, 2026",
+      "type": "gossip",
+      "author": "CJ Archer",
+      "headline": "Stars for the Solstice",
+      "kicker": "Monthly horoscope",
+      "dek": "The longest night of the year. One thing for every sign, and the hour you leave.",
+      "location": null,
+      "home": true,
+      "typeLabel": "Horoscope",
+      "listen": {
+        "kind": "mix",
+        "title": "NIGHTSHIFT (VOL.1)",
+        "artist": "LT Drifta",
+        "catalogue": "mix",
+        "page": "/tapes",
+        "url": "https://soundcloud.com/ltdrifta/nightshift-vol-1",
+        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2409702330&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
+        "embedHeight": 166
+      },
+      "artists": [],
+      "places": [],
+      "series": "Stars for the Floor",
+      "words": 411,
+      "readMinutes": 2,
       "volume": 12
     },
     {

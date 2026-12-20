@@ -201,21 +201,27 @@ function frontContents(list, opts) {
 </section>`;
 }
 
-function starsPin(zine) {
+function latestStars(news) {
+  const list = ((news && news.articles) || []).filter((a) => a.series === "Stars for the Floor").sort(byDateDesc);
+  return list[0] || { slug: "/news/stars-for-the-floor", headline: "Stars for the Floor" };
+}
+
+function starsPin(zine, news) {
   const stars = zine.stars || [];
   if (!stars.length) return "";
+  const chart = latestStars(news);
   return `<aside class="zine-stars-pin" aria-labelledby="stars-pin-title">
   <div class="zine-stars-pin-head">
     <p class="zine-stars-kicker mono">Monthly horoscope</p>
     <div class="zine-stars-pin-bar">
       <h2 class="zine-stars-title" id="stars-pin-title">Stars for the Floor</h2>
-      <a class="sec-link zine-stars-pin-chart" href="/news/stars-for-the-floor">The chart</a>
+      <a class="sec-link zine-stars-pin-chart" href="${attr(chart.slug)}">The chart</a>
     </div>
   </div>
   <p class="mono zine-stars-pin-count" data-stars-count><span class="zine-stars-pin-swipe">Swipe · </span><span data-stars-index>1</span> / ${stars.length}</p>
   <div class="zine-stars-pin-scroll">
     <ol>
-      ${stars.map((s) => `<li><a href="/news/stars-for-the-floor#${attr(s.id)}">${signGlyph(s.id)}<span class="sign-name">${esc(s.sign)}</span><em class="mono">${esc(s.dates)}</em><p>${esc(s.text)}</p></a></li>`).join("\n      ")}
+      ${stars.map((s) => `<li><a href="${attr(chart.slug)}#${attr(s.id)}">${signGlyph(s.id)}<span class="sign-name">${esc(s.sign)}</span><em class="mono">${esc(s.dates)}</em><p>${esc(s.text)}</p></a></li>`).join("\n      ")}
     </ol>
   </div>
 </aside>`;
@@ -395,7 +401,7 @@ ${zineHead(issues, zine, "Night Shift")}
   ${frontCover(vol, cover)}
   ${issueNote(vol)}
   ${frontContents(inVolume(articles, cur), { excludeSlug: cover && cover.slug, title: "In this volume", startAt: 2 })}
-  ${starsPin(zine)}
+  ${starsPin(zine, news)}
   ${back.length ? `<section class="back-catalogue" id="back-catalogue" aria-labelledby="back-title">
     <h2 id="back-title">Before the volumes</h2>
     ${catalogueList(back.slice(0, 10))}
@@ -590,7 +596,7 @@ function seriesPage(data) {
   const list = news.articles.filter((a) => a.series === "Stars for the Floor").sort(byDateDesc);
   const main = `
 ${zineHead(issues, zine, "Stars", { compact: true, crumbs: [["/", "Home"], ["/news", "Night Shift"], [null, "Stars for the Floor"]] })}
-${starsPin(zine)}
+${starsPin(zine, data.news)}
 <section class="back-catalogue" aria-labelledby="series-title"><h2 id="series-title">The column</h2>${catalogueList(list)}</section>`;
   return zinePage({ title: "Stars for the Floor", description: "Night Shift's monthly horoscope for the dancefloor.", path: "/news/series/stars-for-the-floor", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
 }
@@ -611,7 +617,7 @@ function storyPage(a, data) {
     content = content.slice(heroMatch[0].length);
   }
   content = content.replace(/(src|href)="(\.\.\/)+/g, '$1="/');
-  if (a.id === "stars-for-the-floor") {
+  if (a.series === "Stars for the Floor") {
     const stars = (data.zine && data.zine.stars) || [];
     let n = 0;
     content = content.replace(/<span class="zine-star-glyph" aria-hidden="true"><\/span>/g, () => {
