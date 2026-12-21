@@ -1,6 +1,269 @@
 {
   "articles": [
     {
+      "id": "the-last-page-of-the-manual",
+      "slug": "/news/the-last-page-of-the-manual",
+      "date": "2026-12-21",
+      "format": "Feature",
+      "dateLabel": "Dec 21, 2026",
+      "type": "gossip",
+      "author": "CJ Archer",
+      "headline": "The Last Page of the Manual",
+      "dek": "Marc Clair and Gus Lawrence started Reinforced in 1989. The first 12-inch was 700 white labels. On RIVET 1202, Gus put a spoken-word sample on Mr Kirk's Nightmare and played it to the others only after it was on the record.",
+      "kicker": "DOLLIS HILL",
+      "image": "news-the-last-page-of-the-manual.webp",
+      "imageAlt": "Dollis Hill Underground station on an overcast day: the platform, a yellow safety line, a bench, and the roundel reading Dollis Hill, with tracks on both sides.",
+      "credit": "Photo: Nigel Thompson",
+      "location": "Dollis Hill",
+      "home": true,
+      "typeLabel": "dollis hill · the manual",
+      "imageCredit": {
+        "author": "Nigel Thompson",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dollis_Hill_Underground_station,_Greater_London_-_geograph.org.uk_-_5945447.jpg"
+      },
+      "listen": {
+        "kind": "mix",
+        "title": "DEEP IN THA JUNGLE — 1996 ATMOSPHERE",
+        "artist": "LT Drifta",
+        "catalogue": "mix",
+        "page": "/tapes",
+        "url": "https://soundcloud.com/ltdrifta/deep-in-tha-jungle-1996-atmosphere-3",
+        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2408944689&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
+        "embedHeight": 166
+      },
+      "artists": [
+        "4hero",
+        "Marc Mac",
+        "Dego",
+        "Gus Lawrence",
+        "Goldie"
+      ],
+      "places": [
+        "Dollis Hill",
+        "London",
+        "Harlesden"
+      ],
+      "words": 1960,
+      "readMinutes": 9,
+      "volume": 12
+    },
+    {
+      "id": "dubstep-warz",
+      "slug": "/news/dubstep-warz",
+      "date": "2026-12-21",
+      "format": "Review",
+      "dateLabel": "Dec 21, 2026",
+      "type": "listening",
+      "author": "CJ Archer",
+      "headline": "Dubstep Warz",
+      "dek": "On 10 January 2006 Mary Anne Hobbs broadcast Dubstep Warz on BBC Radio 1, two hours. The BBC's list of that show, published with the 6 September 2010 repeat, marks most of the entries white. Skream's Midnight Request Line is one of the lines that already says Tempa.",
+      "kicker": "RADIO",
+      "image": "news-dubstep-warz.webp",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line BBC Radio 1, London, 2006, the date 10 Jan in large type, and the words two hours at the foot.",
+      "credit": "Plate: Night Shift",
+      "location": "London",
+      "home": true,
+      "typeLabel": "radio 1 · the whites",
+      "imageCredit": {
+        "author": "Night Shift",
+        "licence": "Original plate for this issue",
+        "source": "Night Shift"
+      },
+      "listen": {
+        "kind": "release",
+        "title": "Three 4 Zone",
+        "artist": "L.T. Drifta",
+        "catalogue": "CC014",
+        "page": "/three-4-zone",
+        "url": "https://ltdrifta.bandcamp.com/track/three-4-zone",
+        "embed": "https://bandcamp.com/EmbeddedPlayer/track=3048030883/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
+        "embedHeight": 120
+      },
+      "artists": [
+        "Mary Anne Hobbs",
+        "Skream",
+        "Mala",
+        "Kode9",
+        "Digital Mystikz"
+      ],
+      "places": [
+        "London"
+      ],
+      "words": 906,
+      "readMinutes": 4,
+      "volume": 12
+    },
+    {
+      "id": "the-hot-side",
+      "slug": "/news/the-hot-side",
+      "date": "2026-12-21",
+      "format": "Essay",
+      "dateLabel": "Dec 21, 2026",
+      "type": "essay",
+      "author": "CJ Archer",
+      "headline": "The Hot Side",
+      "dek": "A hot dance 12-inch is short because the groove has to be. One cutting room, asked for it loud at 45, stops at 9:15. Another stops at six minutes. A file of the same track never has to choose.",
+      "kicker": "THE CUT",
+      "image": "news-the-hot-side.webp",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Purpose Maker, PM-002, 1997, the time 9:08 in large type, and the words side A at the foot.",
+      "credit": "Plate: Night Shift",
+      "location": "Detroit",
+      "home": true,
+      "typeLabel": "the cut · the side",
+      "imageCredit": {
+        "author": "Night Shift",
+        "licence": "Original plate for this issue",
+        "source": "Night Shift"
+      },
+      "listen": {
+        "kind": "release",
+        "title": "Que Sera",
+        "artist": "Forsberg",
+        "catalogue": "CC062",
+        "page": "/que-sera",
+        "url": "https://forsberg.bandcamp.com/track/que-sera",
+        "embed": "https://bandcamp.com/EmbeddedPlayer/track=771604924/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
+        "embedHeight": 120
+      },
+      "artists": [
+        "Jeff Mills"
+      ],
+      "places": [
+        "Detroit"
+      ],
+      "words": 1157,
+      "readMinutes": 5,
+      "volume": 12
+    },
+    {
+      "id": "eleven-straight",
+      "slug": "/news/eleven-straight",
+      "date": "2026-12-21",
+      "format": "Scene Report",
+      "dateLabel": "Dec 21, 2026",
+      "type": "gossip",
+      "author": "CJ Archer",
+      "headline": "Eleven Straight",
+      "dek": "Sean Horton called September 2004 the inaugural Decibel festival and paid for the early years on about a dozen of his own cards. The email that paused it counted eleven editions. The rooms were the point.",
+      "kicker": "SEATTLE",
+      "image": "news-eleven-straight.webp",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Decibel, Seattle, 2004, the number 2,500 in large type, and the words the door at the foot.",
+      "credit": "Plate: Night Shift",
+      "location": "Seattle",
+      "home": true,
+      "typeLabel": "seattle · the rooms",
+      "imageCredit": {
+        "author": "Night Shift",
+        "licence": "Original plate for this issue",
+        "source": "Night Shift"
+      },
+      "listen": {
+        "kind": "mix",
+        "title": "NIGHTSHIFT (VOL.2)",
+        "artist": "LT Drifta",
+        "catalogue": "mix",
+        "page": "/tapes",
+        "url": "https://soundcloud.com/ltdrifta/nightshift-vol-2",
+        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2409707106&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
+        "embedHeight": 166
+      },
+      "artists": [
+        "Sean Horton",
+        "Lusine",
+        "John Tejada"
+      ],
+      "places": [
+        "Seattle",
+        "Detroit",
+        "Olympia",
+        "Portland",
+        "Montreal"
+      ],
+      "words": 1812,
+      "readMinutes": 8,
+      "volume": 12
+    },
+    {
+      "id": "in-your-mind",
+      "slug": "/news/in-your-mind",
+      "date": "2026-12-21",
+      "format": "Essay",
+      "dateLabel": "Dec 21, 2026",
+      "type": "essay",
+      "author": "CJ Archer",
+      "headline": "In Your Mind",
+      "dek": "Phuture called the track In Your Mind. Ron Hardy played the cassette at the Music Box. Trax TX142, 1987: Discogs times Acid Tracks at 12:26.",
+      "kicker": "CHICAGO",
+      "image": "news-in-your-mind.webp",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Trax, TX142, 1987, the time 12:26 in large type, and the words the pressing at the foot.",
+      "credit": "Plate: Night Shift",
+      "location": "Chicago",
+      "home": true,
+      "typeLabel": "chicago · tx142",
+      "imageCredit": {
+        "author": "Night Shift",
+        "licence": "Original plate for this issue",
+        "source": "Night Shift"
+      },
+      "listen": {
+        "kind": "release",
+        "title": "Pitch Black",
+        "artist": "Forsberg",
+        "catalogue": "CC013",
+        "page": "/pitch-black",
+        "url": "https://forsberg.bandcamp.com/album/pitch-black",
+        "embed": "https://bandcamp.com/EmbeddedPlayer/track=2277520901/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
+        "embedHeight": 120
+      },
+      "artists": [
+        "Phuture",
+        "DJ Pierre",
+        "Marshall Jefferson",
+        "Ron Hardy"
+      ],
+      "places": [
+        "Chicago",
+        "London"
+      ],
+      "words": 1910,
+      "readMinutes": 8,
+      "volume": 12
+    },
+    {
+      "id": "stars-for-the-solstice",
+      "slug": "/news/stars-for-the-solstice",
+      "date": "2026-12-21",
+      "format": "Horoscope",
+      "dateLabel": "Dec 21, 2026",
+      "type": "gossip",
+      "author": "CJ Archer",
+      "headline": "Stars for the Solstice",
+      "kicker": "Monthly horoscope",
+      "dek": "The longest night of the year. One thing for every sign, and the hour you leave.",
+      "location": null,
+      "home": true,
+      "typeLabel": "Horoscope",
+      "listen": {
+        "kind": "mix",
+        "title": "NIGHTSHIFT (VOL.1)",
+        "artist": "LT Drifta",
+        "catalogue": "mix",
+        "page": "/tapes",
+        "url": "https://soundcloud.com/ltdrifta/nightshift-vol-1",
+        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2409702330&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
+        "embedHeight": 166
+      },
+      "artists": [],
+      "places": [],
+      "series": "Stars for the Floor",
+      "words": 410,
+      "readMinutes": 2,
+      "volume": 12
+    },
+    {
       "id": "the-list-stayed-short",
       "slug": "/news/the-list-stayed-short",
       "date": "2026-11-21",
