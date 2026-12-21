@@ -2,8 +2,17 @@
   "channelId": "UCoUAHrbj51FuAMl2lsRYjbA",
   "handle": "ltdrifta",
   "channelUrl": "https://www.youtube.com/@ltdrifta",
-  "fetchedAt": "2026-12-18",
+  "fetchedAt": "2026-12-21",
   "videos": [
+    {
+      "id": "cgFGuaMVITs",
+      "title": "LT Drifta - Failure To Communicate",
+      "published": "2026-12-20",
+      "url": "https://www.youtube.com/watch?v=cgFGuaMVITs",
+      "thumbnail": "https://i4.ytimg.com/vi/cgFGuaMVITs/hqdefault.jpg",
+      "description": "",
+      "views": 344
+    },
     {
       "id": "GA9etHqB3rM",
       "title": "Archie - So Good",
@@ -20,7 +29,7 @@
       "url": "https://www.youtube.com/watch?v=f7jXae6sO_0",
       "thumbnail": "https://i3.ytimg.com/vi/f7jXae6sO_0/hqdefault.jpg",
       "description": "www.clubcopy.ca",
-      "views": 549
+      "views": 550
     },
     {
       "id": "FZS30I5iGFc",
