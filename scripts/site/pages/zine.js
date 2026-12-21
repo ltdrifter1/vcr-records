@@ -446,7 +446,9 @@ ${jump}`
     : `${coverBlock(v, cover, zine)}
 ${issueNote(v)}
 ${contents(list, { excludeSlug: cover && cover.slug })}
-${jump}`;
+${!back && Number(vol.number) === Number(issues.current) ? colophon(v, issueOrder(list, vol.coverSlug)) : ""}
+${jump}
+${!back && Number(vol.number) === Number(issues.current) ? lettersBlock() : ""}`;
   const main = `
 ${zineHead(issues, zine, crumb, { compact: true, folio, crumbs: [["/", "Home"], ["/news", "Night Shift"], ["/news/issues", "Volumes"], [null, crumb]] })}
 ${body}`;

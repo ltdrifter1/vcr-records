@@ -5,73 +5,73 @@
       "id": "aries",
       "sign": "Aries",
       "dates": "mar 21 – apr 19",
-      "text": "Play the record you have been saving. Leave when the next one starts, not after you have explained it."
+      "text": "Get in for the record you came for. Leave on the next one, while your coat is still where you left it."
     },
     {
       "id": "taurus",
       "sign": "Taurus",
       "dates": "apr 20 – may 20",
-      "text": "Buy the one record. Be outside while the last track is still playing."
+      "text": "Pay the rent before you buy the 12-inch. The shop will still be there on Monday. The landlord will not wait for the B-side."
     },
     {
       "id": "gemini",
       "sign": "Gemini",
       "dates": "may 21 – jun 20",
-      "text": "Tell one person the name of the night, then stop explaining it. Home at the hour you named."
+      "text": "Send one message with the address and the hour. Stop adding people to the plan after midnight."
     },
     {
       "id": "cancer",
       "sign": "Cancer",
       "dates": "jun 21 – jul 22",
-      "text": "One record, the lights low, one person who already knows the words. The floor can be the room you are in."
+      "text": "Stay for the last warm room. Walk the friend who went quiet to the night bus, then go home yourself."
     },
     {
       "id": "leo",
       "sign": "Leo",
       "dates": "jul 23 – aug 22",
-      "text": "Ask for the record by name. Then let the room answer."
+      "text": "Ask for the white label by the name on the sticker. If the DJ does not have it, dance to the one they do have."
     },
     {
       "id": "virgo",
       "sign": "Virgo",
       "dates": "aug 23 – sep 22",
-      "text": "Fix the one thing wrong with the setup, then leave it alone. A second pass is how the night gets late."
+      "text": "Charge the headphones, pack the gloves, and leave the spare cable at home. The night is already long enough."
     },
     {
       "id": "libra",
       "sign": "Libra",
       "dates": "sep 23 – oct 22",
-      "text": "Name the hour you are leaving, and tell the person you came with. Do not keep a second plan."
+      "text": "Pick one room. Tell the person you came with the hour you are leaving. Do not keep a second club in reserve."
     },
     {
       "id": "scorpio",
       "sign": "Scorpio",
       "dates": "oct 23 – nov 21",
-      "text": "Play the track you would not play for the whole room. One person. No recap on the way home."
+      "text": "Play the track you have been hiding from the room. One person. No recap on the walk to the station."
     },
     {
       "id": "sagittarius",
       "sign": "Sagittarius",
       "dates": "nov 22 – dec 21",
-      "text": "The night is a room you have not been in. Put the address where you will see it, and go."
+      "text": "Your birthday sits on the solstice. Go to the room you have not tried. Put the last train time where you will see it."
     },
     {
       "id": "capricorn",
       "sign": "Capricorn",
       "dates": "dec 22 – jan 19",
-      "text": "Set the hour the night is over before you are in the room. The money for the record comes out first."
+      "text": "Set the hour the night ends before you pay in. January rent comes out of the same account as the door."
     },
     {
       "id": "aquarius",
       "sign": "Aquarius",
       "dates": "jan 20 – feb 18",
-      "text": "Pick the night and tell one person. The rest of the floor can hear it from them."
+      "text": "Bring the friend who never comes out in winter. Introduce them to one person, then let the record do the rest."
     },
     {
       "id": "pisces",
       "sign": "Pisces",
       "dates": "feb 19 – mar 20",
-      "text": "Eat before you go out. Leave at the hour you named. Sleep is the other half of the record."
+      "text": "Eat before you go. Leave when you said you would. Sleep is how the longest night ends."
     }
   ],
   "startHere": {
@@ -89,5 +89,5 @@
       "/news/cobalt-party-like-the-lease-is-ending"
     ]
   },
-  "coverCredit": "Assenmacher, CC BY-SA 3.0"
+  "coverCredit": "Nigel Thompson, CC BY-SA 2.0"
 }
