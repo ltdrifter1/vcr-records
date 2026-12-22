@@ -5,7 +5,7 @@
     {
       "id": "my-favorite-things",
       "catalogue": "CC078",
-      "title": "Raindrops on Roses / I've Got My Love To Keep Me Warm",
+      "title": "My Favorite Things / To Keep Me Warm",
       "artist": "Neighbourhood Spy",
       "year": 2026,
       "kind": "Album",
@@ -34,7 +34,7 @@
       "tracks": [
         {
           "id": "mft-01",
-          "title": "Raindrops on Roses",
+          "title": "My Favorite Things",
           "duration": 796,
           "bandcampTrackId": 523081763,
           "trackNum": 1,
@@ -42,7 +42,7 @@
         },
         {
           "id": "mft-02",
-          "title": "I've Got My Love To Keep Me Warm",
+          "title": "To Keep Me Warm",
           "duration": 241,
           "bandcampTrackId": 3365277763,
           "trackNum": 2,
@@ -53,7 +53,7 @@
       "artistId": "neighbourhood-spy",
       "released": "2026-12-18",
       "previewTrackId": "mft-01",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/raindrops-on-roses-ive-got-my-love-to-keep-me-warm",
+      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-to-keep-me-warm",
       "notes": [
         "Two tracks from Neighbourhood Spy. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
       ],
@@ -62,7 +62,7 @@
         "released": "December 18, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Raindrops on Roses / I've Got My Love To Keep Me Warm: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
+      "description": "My Favorite Things / To Keep Me Warm: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
     },
     {
       "id": "setting-sun",
