@@ -1,0 +1,323 @@
+/* Menus. Each screen draws itself and answers up/down/left/right/ok/back. g is the game (main.js). */
+
+import { C, fmt } from "./ui.js";
+import { GAP_NAMES, GOALS, TRICKS } from "./progress.js";
+import { FLIPS, GRABS, GRINDS, SPECIALS } from "./tricks.js";
+import { DECKS, KITS } from "./wardrobe.js";
+
+/* Already on the shop's own domain? Stay on this exact host, so the song can carry on in the site's player. */
+const here = typeof location === "undefined" ? "" : location.hostname;
+export const SHOP = /(^|\.)clubcopy\.shop$/.test(here) ? location.origin + "/" : "https://clubcopy.shop";
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+/* Vertical list with the 45 as a cursor. */
+function list(g, items, x, y, o = {}) {
+  const { ui } = g, step = o.step || 25, size = o.size || 21, w = o.w || 190;
+  items.forEach((it, i) => {
+    const on = i === g.sel, yy = y + i * step;
+    if (on) {
+      ui.rect(x - 4, yy - size * 0.86, w, step - 2, C.aquaD, 0.95);
+      ui.rect(x - 4, yy - size * 0.86, 3, step - 2, C.rust);
+      ui.disc(x + 11, yy - size * 0.36, 8, g.time * 6);
+    }
+    ui.text(it.label, x + (on ? 25 : 8), yy, { face: "big", size, col: on ? C.white : C.mist });
+    if (it.note) ui.text(it.note, x + w - 12, yy - 2, { size: 9, align: "right", col: on ? C.white : C.grey, shadow: 0 });
+    if (it.fresh) ui.tab("NEW", x + w - 12, yy - 14, { align: "right", size: 8 });
+    ui.hit((o.id || "li") + i, x - 4, yy - size * 0.86, w, step - 1, it.label + (it.note ? ", " + it.note : ""), it.fn || (() => { g.sel = i; g.go(it.act); }), { hover: () => g.hover(i) });
+  });
+}
+
+function head(g, title, sub) {
+  const { ui } = g;
+  ui.rect(0, 0, ui.W, ui.H, "#0c1010", 0.62);
+  ui.rect(0, 22, ui.W, 34, C.aquaD, 0.95); ui.rect(0, 56, ui.W, 2, C.rust);
+  ui.text(title, 24, 49, { face: "big", size: 28 });
+  if (sub) ui.text(sub, ui.W - 24, 44, { size: 10, align: "right", col: C.paper });
+}
+
+function foot(g, s, back = true) {
+  const { ui } = g, y = ui.H - 24;
+  const w = ui.keys(s, 24, y, { size: 10 });
+  if (back) ui.hit("back", 20, y - 14, Math.max(60, w), 22, "Back", () => g.back());
+}
+
+/* ------------------------------------------------------------------ */
+
+export const title = {
+  items(g) {
+    const d = g.progress.d;
+    return [
+      { label: "SKATE", note: "2 MINUTES", act: "run" },
+      { label: "FREE SKATE", act: "free" },
+      { label: "BOARDS + KIT", act: "boards", fresh: Object.keys(d.isNew).length > 0 },
+      { label: "TRICK BOOK", act: "book", note: g.progress.trickCount + "/" + TRICKS.length },
+      { label: "GOALS + SCORES", act: "goals", note: g.progress.goalCount + "/" + GOALS.length },
+      { label: "OPTIONS", act: "options" },
+    ];
+  },
+  count(g) { return this.items(g).length; },
+  draw(g) {
+    const { ui } = g, { W, H } = ui, pw = 236;
+    ui.panel(0, 0, pw, H, { a: 0.88, edge: false });
+    ui.rect(pw, 0, 2, H, C.rust); ui.rect(pw + 2, 0, 3, H, C.aquaD);
+    ui.logo("stacked", 22, 20, 176);
+    ui.text("SKATE CLUB", 21, 128, { face: "big", size: 37, col: C.aqua });
+    const c = ui.x;
+    c.save(); c.translate(140, 146); c.rotate(-0.07); ui.text("skate or die", 0, 0, { face: "pen", size: 16, col: C.rust, shadow: 1 }); c.restore();
+    list(g, this.items(g), 22, 182, { w: 204 });
+
+    ui.text("PACIFIC NORTHWEST", 22, H - 14, { size: 8, col: C.grey, shadow: 0 });
+    const lw = ui.width("CLUBCOPY.SHOP", "ui", 9);
+    ui.text("CLUBCOPY.SHOP", pw - 18 - lw, H - 14, { size: 9, col: C.aqua, shadow: 0 }); ui.rect(pw - 18 - lw, H - 12, lw, 1, C.aqua, 0.6);
+    ui.hit("shop", pw - 24 - lw, H - 27, lw + 12, 20, "Go to the Club Copy shop, clubcopy.shop", () => g.leave(), { href: SHOP });
+
+    if (g.mode === "demo" && Math.floor(g.time * 1.2) % 2) ui.tab("DEMO", W - 14, 14, { align: "right" });
+    const pb = g.progress.d.pb;
+    ui.text(pb ? "YOUR BEST" : "TO BEAT", W - 15, pb ? 44 : 44, { size: 9, align: "right", col: C.paper, out: C.ink, outW: 3 });
+    ui.text(fmt(pb || 4000), W - 14, 72, { face: "big", size: 28, align: "right", out: C.ink, outW: 5 });
+    if (!pb) ui.text("THE INTERN", W - 15, 86, { size: 9, align: "right", col: C.mist, out: C.ink, outW: 3 });
+    if (g.touch && !g.input.touched) ui.text("Best with a keyboard. Touch works too.", pw + 16, 23, { size: 9, col: C.paper, out: C.ink, outW: 3 });
+  },
+  ok(g) { g.go(this.items(g)[g.sel].act); },
+  back() {},
+};
+
+export const pause = {
+  items(g) { return [{ label: "KEEP SKATING", act: "resume" }, { label: "START OVER", act: "restart" }, { label: "OPTIONS", act: "options" }, { label: "QUIT TO MENU", act: "title" }].map((i) => (g.mode === "free" && i.act === "restart" ? { ...i, label: "BACK TO THE TOP" } : i)); },
+  count() { return 4; },
+  draw(g) {
+    const { ui } = g, { W, H } = ui;
+    ui.rect(0, 0, W, H, "#0c1010", 0.55);
+    const x = Math.round(W / 2 - 120), y = Math.round(H / 2 - 104);
+    ui.panel(x, y, 240, 196, { a: 0.94 });
+    ui.rect(x, y, 240, 32, C.aquaD);
+    ui.text("PAUSED", x + 14, y + 25, { face: "big", size: 24 });
+    ui.logo("oval", x + 158, y + 6, 72, C.paper);
+    list(g, this.items(g), x + 20, y + 62, { w: 208, id: "pa", step: 27 });
+    ui.keys("[ESC] resume  [R] start over", W / 2, y + 180, { align: "center", size: 9 });
+  },
+  ok(g) { g.go(this.items(g)[g.sel].act); },
+  back(g) { g.go("resume"); },
+};
+
+export const results = {
+  count() { return 2; },
+  draw(g) {
+    const { ui } = g, { W, H } = ui, r = g.result, t = g.screenT, st = r.stats;
+    ui.rect(0, 0, W, H, "#0c1010", 0.6);
+    const k = clamp((t - 0.15) / 0.9), shown = r.score * (1 - (1 - k) ** 3), done = k >= 1;
+    if (!done && Math.floor(t * 18) !== this.last) { this.last = Math.floor(t * 18); g.sfx.play("tick", 0.5, 0.8 + k * 0.6); }
+    if (done && !r.rung) { r.rung = true; g.sfx.play(r.pb ? "goal" : "bank"); if (r.pb) g.kick(); }
+
+    const L = Math.max(24, W / 2 - 296), RX = L + 312;
+    ui.tab("THE REAR LOT  2:00", L, 26, { bg: C.aquaD, size: 10 });
+    ui.text(fmt(shown), L - 2, 92, { face: "big", size: 54, col: r.pb && done ? C.gold : C.white, out: C.ink, outW: 7 });
+    if (done && r.pb) { ui.x.save(); ui.x.translate(L + 4, 118); ui.x.rotate(-0.05); ui.text(r.before ? "new personal best!" : "first one on the board!", 0, 0, { face: "pen", size: 19, col: C.rust, out: C.ink, outW: 4 }); ui.x.restore(); }
+    else if (done) ui.text(r.score ? fmt(r.before - r.score) + " off your best" : "Nothing landed. Hold a trick to the end, then land.", L, 112, { size: 11, col: C.paper });
+
+    const rows = [
+      ["BEST COMBO", fmt(st.bestCombo), st.bestCount ? st.bestCount + (st.bestCount === 1 ? " trick" : " tricks") : ""],
+      ["LONGEST GRIND", st.longestGrind.toFixed(1) + " m", ""],
+      ["TRICKS LANDED", "" + st.tricks, ""],
+      ["45s FOUND", st.records + " / 5", st.press ? "+ test pressing" : ""],
+      ["BAILS", "" + st.bails, st.bails ? "" : st.tricks ? "clean" : ""],
+    ];
+    rows.forEach(([a, b, c], i) => {
+      if (t < 0.35 + i * 0.09) return;
+      const y = 146 + i * 21;
+      ui.rect(L, y - 13, 268, 19, i % 2 ? C.ink : C.ink2, 0.85);
+      ui.text(a, L + 8, y + 1, { size: 10, col: C.mist, shadow: 0 });
+      ui.text(b, L + 176, y + 2, { face: "big", size: 15, align: "right", shadow: 1 });
+      if (c) ui.text(c, L + 184, y + 1, { size: 9, col: C.grey, shadow: 0 });
+    });
+    if (st.bestName && t > 0.9) ui.wrap(st.bestName.toUpperCase(), "ui", 8, 262).slice(0, 2).forEach((s, i) => ui.text(s, L, 259 + i * 11, { size: 8, col: C.mist }));
+
+    /* ladder around you */
+    const tab = g.progress.table(), me = tab.findIndex((e) => e.at === r.entry.at && !e.house);
+    const from = clamp((me < 0 ? tab.length : me) - 3, 0, Math.max(0, tab.length - 7));
+    const RW = Math.min(268, W - RX - 20);
+    ui.tab("THE BOARD", RX, 26, { size: 10 });
+    tab.slice(from, from + 7).forEach((e, i) => {
+      const y = 58 + i * 19, mine = from + i === me;
+      ui.rect(RX, y - 13, RW, 18, mine ? C.aquaD : i % 2 ? C.ink : C.ink2, mine ? 1 : 0.85);
+      if (mine) ui.rect(RX, y - 13, 3, 18, C.gold);
+      ui.text(from + i + 1 + ".", RX + 24, y, { size: 10, align: "right", col: mine ? C.white : C.grey, shadow: 0 });
+      ui.text(e.name, RX + 32, y, { size: 10, col: mine ? C.white : e.house ? C.mist : C.paper, shadow: 0 });
+      ui.text(fmt(e.score), RX + RW - 8, y + 1, { face: "big", size: 14, align: "right", col: mine ? C.gold : e.house ? C.mist : C.white, shadow: 1 });
+    });
+
+    /* what this run earned */
+    const earn = [...r.unlocks.map((u) => [u.type === "deck" ? "NEW BOARD" : "NEW KIT", u.item.name, C.gold]), ...r.goals.map((x) => ["GOAL", x.name, C.aqua])];
+    let y = 204;
+    if (earn.length) {
+      earn.slice(0, 4).forEach(([tag, name, col], i) => { if (t < 1.1 + i * 0.22) return; ui.rect(RX, y - 12, RW, 18, C.ink, 0.9); ui.rect(RX, y - 12, 3, 18, col); ui.text(tag, RX + 9, y + 1, { size: 9, col, shadow: 0 }); ui.text(name, RX + 78, y + 1, { size: 10, shadow: 0, max: RW - 84 }); y += 20; });
+      if (earn.length > 4 && t > 1.9) ui.text("and " + (earn.length - 4) + " more", RX + 9, y + 1, { size: 9, col: C.mist });
+    } else {
+      const next = GOALS.find((x) => !g.progress.d.goals[x.id]), rv = g.progress.nextRival(r.score);
+      const hint = rv && !rv.name.startsWith("YOUR") ? fmt(rv.score - r.score) + " more and you pass " + rv.name : "";
+      if (hint && t > 1) { ui.text(hint, RX, y, { size: 10, col: C.paper, max: RW }); y += 17; }
+      if (next && t > 1.1) ui.text("Next goal: " + next.name, RX, y, { size: 10, col: C.aqua, max: RW });
+    }
+
+    const by = H - 62, bw = 166;
+    [["RUN IT BACK", "R", "restart"], ["MENU", "ESC", "title"]].forEach(([label, k2, act], i) => {
+      const x = L + i * (bw + 10), on = g.sel === i, w = i ? 104 : bw;
+      ui.panel(x, by, w, 30, { col: on ? C.rust : C.ink2, a: 1 });
+      ui.text(label, x + 10, by + 22, { face: "big", size: 18, col: C.white });
+      ui.key(k2, x + w - (i ? 32 : 22), by + 8);
+      ui.hit("re" + i, x, by, w, 30, label, () => g.go(act), { hover: () => g.hover(i) });
+    });
+  },
+  ok(g) { if (g.screenT > 0.55) g.go(g.sel ? "title" : "restart"); },
+  back(g) { g.go("title"); },
+};
+
+/* ------------------------------------------------------------------ */
+
+export const boards = {
+  tab: 0,
+  lists: [DECKS, KITS],
+  enter(g) { this.tab = 0; g.sel = Math.max(0, DECKS.findIndex((d) => d.id === g.progress.d.deck)); this.look(g); },
+  count() { return this.lists[this.tab].length; },
+  item(g) { return this.lists[this.tab][g.sel]; },
+  type() { return this.tab ? "kit" : "deck"; },
+  look(g) {
+    const it = this.item(g), k = this.type() + ":" + it.id;
+    if (g.progress.d.isNew[k]) { delete g.progress.d.isNew[k]; g.progress.save(); }
+    g.showroom.show(this.type(), it, g.progress.owns(this.type(), it.id));
+  },
+  moved(g) { this.look(g); },
+  side(g) { this.tab ^= 1; const cur = g.progress.d[this.type()]; g.sel = Math.max(0, this.lists[this.tab].findIndex((d) => d.id === cur)); g.sfx.play("move"); this.look(g); },
+  draw(g) {
+    const { ui } = g, { W, H } = ui, d = g.progress.d, type = this.type(), items = this.lists[this.tab];
+    ui.rect(0, 22, W, 34, C.aquaD, 0.95); ui.rect(0, 56, W, 2, C.rust);
+    ["BOARDS", "KIT"].forEach((s, i) => { const on = this.tab === i, x = 24 + i * 124; ui.text(s, x, 49, { face: "big", size: on ? 28 : 20, col: on ? C.white : C.mist }); ui.hit("tab" + i, x - 6, 22, 116, 34, s, () => { if (this.tab !== i) this.side(g); }); });
+    ui.text(items.filter((k) => g.progress.owns(type, k.id)).length + " of " + items.length + " unlocked", W - 24, 44, { size: 10, align: "right", col: C.paper });
+    const step = this.tab ? 26 : 23;
+    items.forEach((it, i) => {
+      const y = 82 + i * step, on = i === g.sel, own = g.progress.owns(type, it.id), used = d[type] === it.id;
+      ui.rect(20, y - 14, 194, step - 3, on ? C.aquaD : C.ink, on ? 0.96 : 0.8);
+      if (on) ui.rect(20, y - 14, 3, step - 3, C.rust);
+      ui.text(it.name, 30, y + 1, { size: 11, col: own ? (on ? C.white : C.mist) : on ? "#a9bdb6" : C.grey, shadow: 0 });
+      if (!own) ui.lock(197, y - 7, on ? "#a9bdb6" : C.grey);
+      if (used) ui.tick(196, y - 7, C.gold); else if (d.isNew[type + ":" + it.id]) ui.tab("NEW", 208, y - 10, { align: "right", size: 8 });
+      ui.hit("b" + type + i, 20, y - 14, 194, step - 3, (own ? it.name : it.name + ", locked. " + it.hint) + (used ? ", in use" : ""), () => { const same = g.sel === i; g.sel = i; this.look(g); if (same || own) this.ok(g); else g.sfx.play("move"); });
+    });
+    const it = this.item(g), own = g.progress.owns(type, it.id), x = W - 24;
+    ui.text(it.name, x, H - 104, { face: "big", size: 26, align: "right", col: own ? C.white : C.mist, out: C.ink, outW: 5 });
+    ui.text(own ? it.note : it.hint, x, H - 88, { size: 10, align: "right", col: own ? C.paper : C.gold, out: C.ink, outW: 3 });
+    foot(g, own ? (d[type] === it.id ? "[ESC] back  [←][→] boards / kit" : "[ENTER] use this  [ESC] back  [←][→] boards / kit") : "[ESC] back  [←][→] boards / kit");
+  },
+  ok(g) {
+    const it = this.item(g), type = this.type();
+    if (!g.progress.owns(type, it.id)) { g.sfx.play("back"); return; }
+    if (g.progress.d[type] === it.id) { g.sfx.play("tick"); return; }
+    g.progress.d[type] = it.id; g.progress.save(); g.dress(); g.sfx.play("clack");
+  },
+  back(g) { g.go("title"); },
+};
+
+/* ------------------------------------------------------------------ */
+
+const DIR = { "": "", u: "↑", d: "↓", l: "←", r: "→", ul: "↑ ←", ur: "↑ →", dl: "↓ ←", dr: "↓ →" };
+const line = (table, act) => Object.entries(table).filter(([, t], i, all) => all.findIndex(([, q]) => q.name === t.name) === i).map(([k, t]) => ({ name: t.name, pts: t.pts, how: (DIR[k] ? DIR[k] + " " : "") + act }));
+const PAGES = [
+  { name: "FLIPS", how: "In the air: a direction and [J]. Tap [J] again mid-flip to double it.", rows: () => [...line(FLIPS, "J"), { name: "Double Kickflip", pts: 260, how: "J J" }, { name: "Triple Kickflip", pts: 480, how: "J J J" }, { name: "Double Heelflip", pts: 280, how: "→ J J" }, { name: "Triple Heelflip", pts: 500, how: "→ J J J" }, { name: "360 Shove-It", pts: 220, how: "↓ J J" }, { name: "540 Shove-It", pts: 400, how: "↓ J J J" }] },
+  { name: "GRABS", how: "In the air: a direction and hold [K]. Longer is worth more. Let go before you land.", rows: () => line(GRABS, "K") },
+  { name: "GRINDS", how: "Hold [SHIFT] near a rail or ledge, with a direction. Turn sideways first to slide.", rows: () => [...line(GRINDS.along, "Shift"), ...line(GRINDS.across, "sideways")] },
+  { name: "LINKS", how: "These keep a combo alive between tricks. Fill the meter for the specials.", rows: () => [{ name: "Manual", pts: 80, how: "hold J, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold J" }, { name: "Revert", pts: 100, how: "K off a ramp" }, ...line(SPECIALS, "J+K red"), { name: "Locked Groove", pts: 1200, how: "J+K on a rail, red" }] },
+  { name: "GAPS", gap: true, how: "Places to jump from and land on. Some take a rail.", rows: () => GAP_NAMES.map((n) => ({ name: n, how: "" })) },
+];
+const BOOK = PAGES.map((p) => ({ ...p, rows: p.rows() }));
+
+export const book = {
+  enter(g) { g.sel = 0; },
+  count() { return BOOK.length; },
+  horizontal: true,
+  draw(g) {
+    const { ui } = g, { W } = ui, p = BOOK[g.sel], d = g.progress.d;
+    head(g, "TRICK BOOK", `${g.progress.trickCount} of ${TRICKS.length} tricks, ${g.progress.gapCount} of ${GAP_NAMES.length} gaps`);
+    let x = 24;
+    BOOK.forEach((b, i) => { const on = i === g.sel, w = ui.width(b.name, "ui", 11) + 18; ui.rect(x, 68, w, 19, on ? C.rust : C.ink, on ? 1 : 0.85); ui.text(b.name, x + w / 2, 81, { size: 11, align: "center", col: on ? C.white : C.mist, shadow: 0 }); ui.hit("pg" + i, x, 68, w, 19, b.name, () => { g.sel = i; g.sfx.play("move"); }); x += w + 4; });
+    ui.keys(p.how, 24, 106, { size: 10, col: C.paper });
+    const cols = p.rows.length > 16 ? 3 : 2, per = Math.ceil(p.rows.length / cols), cw = Math.min(290, (W - 48) / cols);
+    p.rows.forEach((r, i) => {
+      const cx = 24 + Math.floor(i / per) * cw, y = 132 + (i % per) * 19, n = (p.gap ? d.gaps : d.tricks)[r.name];
+      ui.rect(cx, y - 13, cw - 6, 18, (i % per) % 2 ? C.ink : C.ink2, 0.88);
+      if (n) ui.rect(cx, y - 13, 3, 18, C.aqua);
+      ui.text(n || p.gap === undefined ? r.name : "- - -", cx + 9, y, { size: 10, col: n ? C.white : C.grey, shadow: 0, max: cw - 80 });
+      ui.how(r.how || (n ? "x" + n : ""), cx + cw - 13, y, n ? C.mist : C.grey);
+    });
+    foot(g, "[←][→] page  [ESC] back");
+  },
+  ok() {},
+  back(g) { g.go("title"); },
+};
+
+export const goals = {
+  enter(g) { g.sel = 0; },
+  count() { return 1; },
+  draw(g) {
+    const { ui } = g, { W } = ui, d = g.progress.d;
+    head(g, "GOALS + SCORES", `${g.progress.goalCount} of ${GOALS.length} done`);
+    const L = 24, w = Math.min(292, W / 2 - 30);
+    GOALS.forEach((q, i) => { const y = 84 + i * 18.5, on = d.goals[q.id]; ui.rect(L, y - 12, w, 17, i % 2 ? C.ink : C.ink2, 0.88); if (on) ui.tick(L + 8, y - 6, C.gold); else { ui.rect(L + 9, y - 6, 7, 7, C.grey, 0.5); } ui.text(q.name, L + 26, y + 1, { size: 10, col: on ? C.mist : C.white, shadow: 0 }); });
+    const R = W - 24 - w, rows = g.progress.table().slice(0, 10);
+    rows.forEach((e, i) => { const y = 84 + i * 18.5; ui.rect(R, y - 12, w, 17, !e.house ? C.aquaD : i % 2 ? C.ink : C.ink2, 0.9); ui.text(i + 1 + ".", R + 24, y + 1, { size: 10, align: "right", col: C.grey, shadow: 0 }); ui.text(e.name, R + 32, y + 1, { size: 10, col: e.house ? C.mist : C.white, shadow: 0 }); ui.text(fmt(e.score), R + w - 8, y + 2, { face: "big", size: 14, align: "right", col: e.house ? C.mist : C.gold }); });
+    ui.text("RUNS " + d.runs + "   BEST COMBO " + fmt(d.bestCombo) + "   LONGEST GRIND " + d.longestGrind.toFixed(1) + " m", R, 84 + 10 * 18.5 + 4, { size: 9, col: C.paper });
+    foot(g, "[ESC] back");
+  },
+  ok(g) { g.back(); },
+  back(g) { g.go("title"); },
+};
+
+const KEYS = [
+  ["[←][→] or [A][D]", "steer, spin, balance a grind"],
+  ["[↑][↓] or [W][S]", "push, brake, balance a manual"],
+  ["[SPACE]", "hold, then let go: ollie"],
+  ["[J] or [Z]", "flip. On the ground: hold to manual"],
+  ["[K] or [X]", "grab. Landing a ramp: revert"],
+  ["[SHIFT] or [L] [C]", "hold near a rail: grind or slide"],
+  ["[R]", "start over"],
+  ["[ESC] or [P]", "pause"],
+  ["[M] [N] [B]", "music, next track, effects"],
+];
+
+export const options = {
+  enter(g) { g.sel = 0; this.sure = false; },
+  items(g) {
+    const s = g.progress.d.set, pct = (v) => Math.round(v * 100) + "";
+    return [
+      { label: "MUSIC", val: pct(s.music), bar: s.music, adj: (v) => { s.music = clamp(Math.round((s.music + v * 0.1) * 10) / 10); g.music.setVolume(s.music); } },
+      { label: "EFFECTS", val: s.sfxOn ? pct(s.sfx) : "OFF", bar: s.sfxOn ? s.sfx : 0, adj: (v) => { s.sfx = clamp(Math.round((s.sfx + v * 0.1) * 10) / 10); s.sfxOn = s.sfx > 0; g.sfx.setVolume(s.sfx); g.sfx.setOn(s.sfxOn); } },
+      { label: "TV SCREEN", val: s.crt ? "ON" : "OFF", adj: () => { s.crt = !s.crt; g.look(); } },
+      { label: "CAMERA SHAKE", val: s.shake ? "ON" : "OFF", adj: () => { s.shake = !s.shake; g.look(); } },
+      { label: this.sure ? "SURE? PRESS AGAIN" : "ERASE PROGRESS", val: "", press: () => { if (this.sure) { g.progress.clear(); g.dress(); g.look(); this.sure = false; g.sfx.play("slam"); } else this.sure = true; } },
+    ];
+  },
+  count(g) { return this.items(g).length; },
+  moved() { this.sure = false; },
+  side(g, d) { const it = this.items(g)[g.sel]; if (it.adj) { it.adj(d); g.progress.save(); g.sfx.play("tick"); } },
+  draw(g) {
+    const { ui } = g, { W } = ui;
+    head(g, "OPTIONS", "Saved in this browser");
+    this.items(g).forEach((it, i) => {
+      const y = 92 + i * 27, on = i === g.sel, w = 214;
+      ui.rect(20, y - 17, w, 24, on ? C.aquaD : C.ink, on ? 0.96 : 0.85); if (on) ui.rect(20, y - 17, 3, 24, C.rust);
+      ui.text(it.label, 31, y, { size: 11, col: on ? C.white : C.mist, shadow: 0 });
+      if (it.bar !== undefined) for (let k = 0; k < 10; k++) ui.rect(136 + k * 6, y - 9, 4, 10, k < Math.round(it.bar * 10) ? (k > 7 ? C.rust : C.aqua) : "#3a4442");
+      if (it.val) ui.text(it.val, 20 + w - 9, y, { size: 10, align: "right", shadow: 0 });
+      if (it.bar !== undefined) { ui.hit("o-" + i, 20, y - 17, 146, 24, it.label + " down, now " + it.val, () => { g.sel = i; this.side(g, -1); }); ui.hit("o+" + i, 166, y - 17, w - 146, 24, it.label + " up, now " + it.val, () => { g.sel = i; this.side(g, 1); }); }
+      else ui.hit("o" + i, 20, y - 17, w, 24, it.label + " " + it.val, () => { g.sel = i; if (it.press) it.press(); else this.side(g, 1); });
+    });
+    const x = 246, w = Math.min(400, W - x - 20);
+    ui.panel(x, 72, w, 214, { a: 0.86 });
+    KEYS.forEach(([k, v], i) => { const y = 94 + i * 22; ui.keys(k, x + 10, y, { size: 9 }); ui.text(v, x + 112, y, { size: 10, col: C.paper, shadow: 0, max: w - 116 }); });
+    foot(g, "[←][→] change  [ESC] back");
+  },
+  ok(g) { const it = this.items(g)[g.sel]; if (it.press) it.press(); else this.side(g, 1); },
+  back(g) { g.go(g.from === "pause" ? "pause" : "title"); },
+};
+
+/* The run itself has no menu. */
+export const play = { back() {} };

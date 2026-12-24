@@ -1,0 +1,931 @@
+/* Skater physics. Fixed step, no DOM, no rendering: main.js feeds it input and listens to its events.
+   Arcade rules throughout. Speed belongs to the heading, rails are magnetic, landings forgive a lot. */
+
+import { Vector3 } from "../vendor/three.min.js";
+import { TUNE as T } from "./config.js";
+import { FLIPS, UPGRADES, GRABS, GRINDS, MANUALS, SPECIALS, RAIL_SPECIAL, REVERT, dirKey } from "./tricks.js";
+
+export const GROUND = 0, AIR = 1, GRIND = 2, BAIL = 3;
+
+const UP = new Vector3(0, 1, 0);
+const a = new Vector3(), b = new Vector3(), c = new Vector3(), d = new Vector3();
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const lerp = (x, y, t) => x + (y - x) * t;
+const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
+
+/* Signed angle from u to v about axis n. */
+function angleAbout(u, v, n) {
+  c.crossVectors(u, v);
+  return Math.atan2(c.dot(n), u.dot(v));
+}
+
+export class Skater {
+  constructor(park, emit, rng = Math.random) {
+    this.park = park;
+    this.col = park.col;
+    this.emit = emit;
+    this.rng = rng;
+    this.p = new Vector3();
+    this.v = new Vector3();
+    this.n = new Vector3(0, 1, 0); // surface normal on the ground, body up in the air
+    this.f = new Vector3(0, 0, 1); // heading
+    this.safeP = new Vector3();
+    this.safeF = new Vector3();
+    this.takeoff = new Vector3();
+    this.reset();
+  }
+
+  reset(spawn = this.park.spawn) {
+    this.p.copy(spawn.p);
+    this.f.copy(spawn.f);
+    this.n.copy(UP);
+    this.v.set(0, 0, 0);
+    this.safeP.copy(spawn.p);
+    this.safeF.copy(spawn.f);
+    this.state = GROUND;
+    this.speed = 5;
+    this.fakie = false;
+    this.turn = 0;
+    this.surf = null;
+    this.charging = false;
+    this.charge = 0;
+    this.manual = null;
+    this.grind = null;
+    this.vert = null;
+    this.flip = null;
+    this.grab = null;
+    this.spin = 0; // player-made rotation in this air
+    this.spinV = 0;
+    this.airT = 0;
+    this.groundT = 0;
+    this.popped = true;
+    this.linkT = 0;
+    this.fromVert = false;
+    this.revertT = 0;
+    this.grindBuf = 0;
+    this.railBlock = null;
+    this.railBlockT = 0;
+    this.bailT = 0;
+    this.stateT = 0;
+    this.grace = 0;
+    this.wallT = 0;
+    this.smooth = 0; // vertical pop hidden by the renderer
+    this.red = false;
+    this.pushing = false;
+    this.pushT = 0;
+    this.lastRail = null;
+    this.takeoffRail = null;
+    this.takeoff.copy(this.p);
+    this.railTravel = 0;
+    this.safeT = 0;
+    this.airPeak = 0;
+    this.freeze = false; // ignore input (run over)
+  }
+
+  get heading() { return this.f; }
+
+  step(dt, inp) {
+    if (this.freeze) inp = IDLE;
+    this.stateT += dt;
+    this.grindBuf = inp.grindP ? 0.28 : Math.max(0, this.grindBuf - dt);
+    this.railBlockT = Math.max(0, this.railBlockT - dt);
+    this.wallT = Math.max(0, this.wallT - dt);
+    this.grace = Math.max(0, this.grace - dt);
+    this.smooth *= Math.exp(-dt * 16);
+    if (this.state !== BAIL) {
+      if (inp.jumpP) { this.charging = true; this.charge = 0; }
+      if (this.charging) this.charge += dt;
+    }
+    switch (this.state) {
+      case GROUND: this.stepGround(dt, inp); break;
+      case AIR: this.stepAir(dt, inp); break;
+      case GRIND: this.stepGrind(dt, inp); break;
+      default: this.stepBail(dt, inp);
+    }
+    if (this.park.inside(this.p) || this.p.y < -1 || !(this.p.x > -40 && this.p.x < 40 && this.p.z > -60 && this.p.z < 50)) this.recover();
+  }
+
+  /* ---------------- ground ---------------- */
+
+  stepGround(dt, inp) {
+    this.groundT += dt;
+    const { n, f, p } = this;
+
+    if (this.linkT > 0) {
+      this.linkT -= dt;
+      if (inp.grabP && this.fromVert) this.revert();
+      if (this.linkT <= 0 && !this.manual) this.emit("bank");
+    }
+    if (this.revertT > 0) this.revertT = Math.max(0, this.revertT - dt);
+
+    /* Manual: hold the flip key. Pressed late in the air also counts. */
+    if (!this.manual && inp.flip && (inp.flipP || this.manualBuf) && n.y > 0.85 && this.speed > 2.5) this.startManual(inp);
+    this.manualBuf = false;
+    if (this.manual) this.stepManual(dt, inp);
+    if (this.state !== GROUND) return;
+
+    /* Steering */
+    this.turn += (inp.x - this.turn) * ease(T.turnEase, dt);
+    let rate = lerp(T.turnSlow, T.turnFast, clamp(this.speed / 12, 0, 1));
+    if (inp.y < 0 && !this.manual) rate *= 1.45;
+    if (this.manual) rate *= 0.8;
+    if (Math.abs(this.turn) > 0.001) f.applyAxisAngle(n, -this.turn * rate * dt);
+
+    /* Slopes: gravity along the heading, and a slow fall-line pull that makes carving arc back down. */
+    this.speed -= T.gravity * T.slopeGravity * f.y * dt;
+    if (n.y < 0.8) {
+      a.copy(UP).multiplyScalar(-1).addScaledVector(n, n.y); // downhill in plane
+      b.crossVectors(f, n); // right
+      f.applyAxisAngle(n, -a.dot(b) * T.gravity * 0.42 * dt / Math.max(this.speed, 3.5));
+    }
+
+    const boost = this.red ? T.redBoost : 1;
+    const flat = n.y > 0.9;
+    this.pushing = false;
+    if (this.manual) {
+      this.speed -= 0.35 * dt;
+    } else if (inp.y < 0 && !this.freeze) {
+      this.speed = Math.max(0, this.speed - T.brake * dt);
+    } else if (this.freeze) {
+      this.speed = Math.max(0, this.speed - 3.2 * dt);
+    } else if (flat) {
+      const sprint = inp.y > 0;
+      const goal = (sprint ? T.sprint : T.cruise) * boost;
+      if (this.speed < goal) {
+        this.speed += (sprint ? T.sprintAccel : T.pushAccel) * dt * (1.15 - 0.65 * (this.speed / goal));
+        this.pushing = !this.charging && this.speed < goal - 0.4;
+      } else this.speed -= (this.speed - goal) * T.overspeedDrag * dt;
+    }
+    this.pushT = this.pushing ? this.pushT + dt : 0;
+    if (this.speed < 0) {
+      f.negate();
+      this.speed = -this.speed;
+      this.fakie = !this.fakie;
+    }
+    this.speed = Math.min(this.speed, T.maxSpeed);
+
+    /* Grind from the ground: hold the key near a low rail and the board hops on. */
+    if ((inp.grind || this.grindBuf > 0) && this.speed > 2 && this.tryGrind(inp, true)) return;
+
+    if (this.charging && inp.jumpR) { this.ollie(); return; }
+    if (!inp.jump && this.charging) this.charging = false;
+
+    this.move(dt);
+    this.unstick(dt, inp);
+
+    if (this.state === GROUND && n.y > 0.92 && this.surf && !this.surf.ramp) {
+      this.safeT += dt;
+      if (this.safeT > 0.35) { this.safeT = 0; this.safeP.copy(p); this.safeF.copy(f); }
+    }
+  }
+
+  /* Wedged in a corner: after two seconds on the same spot, point back at the middle of the lot. */
+  unstick(dt, inp) {
+    const { p, f, n } = this;
+    if (!this.spot) this.spot = p.clone();
+    if (inp.y < 0 || this.freeze || p.distanceToSquared(this.spot) > 2.2) { this.spot.copy(p); this.spotT = 0; return; }
+    this.spotT = (this.spotT || 0) + dt;
+    if (this.spotT < 2) return;
+    this.spotT = 0;
+    a.set(-p.x, 0, -p.z).addScaledVector(n, p.x * n.x + p.z * n.z);
+    if (a.lengthSq() < 0.01) return;
+    f.copy(a.normalize());
+    this.speed = Math.max(this.speed, 4.5);
+  }
+
+  move(dt) {
+    const { p, n, f, col } = this;
+    const step = this.speed * dt;
+
+    /* Walls ahead */
+    let h = col.ray(p.x + n.x * 0.36, p.y + n.y * 0.36, p.z + n.z * 0.36, f.x, f.y, f.z, step + 0.42);
+    if (h && !h.surf.ramp && h.nx * n.x + h.ny * n.y + h.nz * n.z < T.wallAngle) {
+      this.hitWall(h.nx, h.ny, h.nz);
+      if (this.state !== GROUND) return;
+    }
+
+    b.copy(p).addScaledVector(f, this.speed * dt); // candidate
+    const probe = 0.62;
+    h = col.ray(b.x + n.x * probe, b.y + n.y * probe, b.z + n.z * probe, -n.x, -n.y, -n.z, probe + 0.3);
+    if (h) {
+      const same = h.nx * n.x + h.ny * n.y + h.nz * n.z;
+      const rise = probe - h.t;
+      const convex = h.nx * f.x + h.ny * f.y + h.nz * f.z > 0;
+      if (convex && same < T.launchAngle) return this.launch();
+      if (same > 0.95 && rise > T.stepUp) return this.hitWall(-f.x, 0, -f.z);
+      if (same > 0.95 && rise > 0.05) this.smooth -= rise;
+      this.stick(h);
+    } else if (n.y > 0.9) {
+      /* Kerbs: drop with the ground instead of becoming airborne for two frames. */
+      h = col.ray(b.x, b.y + 0.3, b.z, 0, -1, 0, 0.3 + T.stepUp + 0.03);
+      if (h && h.ny > 0.8) {
+        this.smooth += b.y - h.y;
+        this.stick(h);
+      } else return this.launch();
+    } else return this.launch();
+
+    /* Shoulder room */
+    a.crossVectors(f, n);
+    for (const s of [1, -1]) {
+      h = col.ray(p.x + n.x * 0.4, p.y + n.y * 0.4, p.z + n.z * 0.4, a.x * s, a.y * s, a.z * s, 0.34);
+      if (h && !h.surf.ramp) {
+        const push = 0.34 - h.t;
+        p.x += h.nx * push; p.z += h.nz * push;
+      }
+    }
+  }
+
+  stick(h) {
+    const { p, n, f } = this;
+    p.set(h.x, h.y, h.z);
+    n.set(h.nx, h.ny, h.nz);
+    f.addScaledVector(n, -f.dot(n));
+    if (f.lengthSq() < 1e-6) f.set(0, 0, 1).addScaledVector(n, -n.z);
+    f.normalize();
+    if (this.surf !== h.surf) {
+      const was = this.surf && this.surf.id;
+      this.surf = h.surf;
+      if (was !== h.surf.id) this.emit("surface", h.surf.id);
+    }
+  }
+
+  hitWall(nx, ny, nz) {
+    const { f, n } = this;
+    a.set(nx, ny, nz).addScaledVector(n, -(nx * n.x + ny * n.y + nz * n.z));
+    if (a.lengthSq() < 1e-6) return;
+    a.normalize();
+    const into = -f.dot(a);
+    if (into <= 0) return;
+    if (into > 0.72) {
+      if (this.speed > 3 && this.wallT <= 0) this.emit("bonk", this.speed);
+      f.addScaledVector(a, 2 * into).normalize();
+      this.speed = Math.max(1.6, this.speed * 0.38);
+      if (this.manual) { this.manual = null; this.emit("manualEnd"); this.emit("bank"); }
+    } else {
+      f.addScaledVector(a, into + 0.06).normalize();
+      this.speed *= 1 - into * 0.12;
+      if (this.wallT <= 0 && into > 0.3) this.emit("scrape");
+    }
+    this.wallT = 0.25;
+  }
+
+  ollie() {
+    const { v, f, n, surf } = this;
+    const k = clamp(this.charge / T.chargeTime, 0, 1);
+    const pop = lerp(T.popMin, T.popMax, k);
+    this.charging = false;
+    v.copy(f).multiplyScalar(this.speed);
+    const vertical = surf && surf.vert && n.y < 0.55;
+    if (vertical && f.y > 0.25) {
+      v.y += pop * T.vertPop;
+      this.leaveGround(surf.vert);
+    } else if (vertical) {
+      v.addScaledVector(n, pop * 0.7);
+      v.y += pop * 0.4;
+      this.leaveGround(null);
+    } else {
+      if (v.y < 0) v.y *= 0.35; // ollies off stairs and banks go up, not down
+      v.y += f.y > 0.2 ? pop * 0.8 : pop; // the ramp already did some of the work
+      this.leaveGround(null);
+    }
+    this.popped = true;
+    this.emit("ollie", k);
+  }
+
+  launch() {
+    const { v, f, surf } = this;
+    v.copy(f).multiplyScalar(this.speed);
+    const vert = surf && surf.vert && f.y > 0.3 && this.n.y < 0.5 ? surf.vert : null;
+    this.leaveGround(vert);
+    this.popped = false;
+  }
+
+  leaveGround(vert) {
+    this.state = AIR;
+    this.stateT = 0;
+    this.airT = 0;
+    this.airPeak = this.p.y;
+    this.manual = null;
+    this.spin = 0;
+    this.spinV = 0;
+    this.spun = false;
+    this.flip = null;
+    this.grab = null;
+    this.takeoff.copy(this.p);
+    this.takeoffRail = null;
+    this.railTravel = 0;
+    if (this.linkT > 0) { this.linkT = 0; this.emit("bank"); }
+    this.setVert(vert);
+    this.emit("air");
+  }
+
+  setVert(z) {
+    this.vert = z;
+    if (!z) return;
+    const { v, p, n, f } = this;
+    v.addScaledVector(z.n, -v.dot(z.n));
+    n.copy(z.n);
+    f.addScaledVector(n, -f.dot(n)).normalize();
+    this.vertOff = p.clone().sub(z.o).dot(z.n);
+  }
+
+  startManual(inp) {
+    const m = MANUALS[inp.y > 0 ? "u" : ""];
+    this.manual = { def: m, nose: m.name === "Nose Manual", bal: (this.rng() - 0.5) * 0.16, vel: 0, t: 0, sign: this.rng() < 0.5 ? -1 : 1 };
+    this.linkT = 0;
+    this.emit("trick", { name: m.name, pts: m.pts, kind: "manual", rate: m.rate });
+    this.emit("manualStart");
+  }
+
+  stepManual(dt, inp) {
+    const m = this.manual;
+    m.t += dt;
+    this.balance(m, inp.y, dt, 0.8);
+    this.emit("hold", dt);
+    if (Math.abs(m.bal) >= 1) return this.bail("manual");
+    if (!inp.flip || this.speed < 1.6) {
+      this.manual = null;
+      this.linkT = 0.12;
+      this.emit("manualEnd");
+    }
+  }
+
+  /* Inverted pendulum that starts asleep and wakes up. */
+  balance(m, input, dt, ease0) {
+    const wake = clamp((m.t - ease0) / 3.5, 0, 1.6);
+    const k = 1.4 + wake * 2.6;
+    m.vel += (m.bal * k + m.sign * (0.35 + wake * 0.5)) * dt;
+    m.vel += input * (4.6 + wake * 2.2) * dt;
+    m.vel *= Math.exp(-dt * 1.5);
+    m.bal = clamp(m.bal + m.vel * dt, -1, 1);
+    if (this.rng() < dt * 0.5) m.sign *= -1;
+  }
+
+  revert() {
+    this.fromVert = false;
+    this.fakie = !this.fakie;
+    this.revertT = 0.3;
+    this.linkT = T.linkWindow + 0.12;
+    this.speed *= 0.97;
+    this.emit("trick", { name: REVERT.name, pts: REVERT.pts, kind: "ground" });
+    this.emit("revert");
+  }
+
+  /* ---------------- air ---------------- */
+
+  stepAir(dt, inp) {
+    const { p, v, n, f } = this;
+    this.airT += dt;
+
+    if (this.charging && inp.jumpR && !this.popped && this.airT < T.coyote) {
+      v.y += lerp(T.popMin, T.popMax, clamp(this.charge / T.chargeTime, 0, 1)) * (this.vert ? T.vertPop : 0.9);
+      this.popped = true;
+      this.charging = false;
+      this.emit("ollie", 0.5);
+    }
+    if (!inp.jump) this.charging = false;
+
+    v.y -= T.gravity * dt;
+    this.airPeak = Math.max(this.airPeak, p.y);
+
+    /* Spin */
+    const special = this.flip && this.flip.def.body;
+    const max = this.vert ? T.spinRateVert : T.spinRate;
+    this.spinV += ((special ? 0 : -inp.x) * max - this.spinV) * ease(inp.x ? T.spinEase : T.spinEase * 1.5, dt);
+    if (Math.abs(this.spinV) > 0.02) {
+      const s = this.spinV * dt;
+      f.applyAxisAngle(n, s);
+      this.spin += s;
+      if (Math.abs(this.spin) > 0.6) this.spun = true;
+    }
+    this.assist(dt, inp);
+
+    /* Body comes upright out of kickers and bad exits */
+    if (!this.vert && n.y < 0.9999) {
+      a.copy(n);
+      n.lerp(UP, ease(6, dt)).normalize();
+      f.addScaledVector(n, -f.dot(n));
+      if (f.lengthSq() < 1e-4) f.copy(a).addScaledVector(n, -a.dot(n));
+      f.normalize();
+    }
+
+    this.stepTricks(dt, inp);
+
+    if ((inp.grind || this.grindBuf > 0) && this.airT > 0.05 && this.tryGrind(inp, false)) return;
+
+    if (this.vert) this.moveVert(dt);
+    else this.moveAir(dt);
+  }
+
+  /* With no spin input the board eases to the nearest rideable angle. */
+  assist(dt, inp) {
+    if (inp.x || this.airT < 0.1) return;
+    const { n, f, v } = this;
+    if (this.vert) {
+      a.set(0, -1, 0);
+      if (!this.spun) {
+        if (v.y > 3) return;
+        const t = angleAbout(f, a, n);
+        const rate = 4.6 * dt;
+        f.applyAxisAngle(n, clamp(t || rate, -rate, rate));
+        return;
+      }
+    } else {
+      a.set(v.x, 0, v.z);
+      if (a.lengthSq() < 1) return;
+      a.addScaledVector(n, -a.dot(n)).normalize();
+    }
+    let t = angleAbout(f, a, n);
+    if (t > Math.PI / 2) t -= Math.PI;
+    if (t < -Math.PI / 2) t += Math.PI;
+    f.applyAxisAngle(n, t * ease(T.assist, dt));
+  }
+
+  stepTricks(dt, inp) {
+    const key = dirKey(inp.x, inp.y);
+
+    if (this.flip) {
+      const fl = this.flip;
+      fl.t += dt;
+      if (inp.flipP && fl.def.up && fl.t > fl.def.time * 0.25) {
+        const up = UPGRADES[fl.def.up];
+        fl.def = up;
+        this.emit("upgrade", { name: up.name, pts: up.pts });
+        this.emit("flick");
+      }
+      if (fl.t >= fl.def.time) {
+        this.flip = null;
+        this.emit("catch");
+      }
+      return;
+    }
+    if (this.grab) {
+      const g = this.grab;
+      if (g.out > 0) {
+        g.out -= dt;
+        if (g.out <= 0) this.grab = null;
+      } else {
+        g.t += dt;
+        this.emit("hold", dt);
+        if (!inp.grab) g.out = 0.12;
+      }
+      return;
+    }
+    if (this.red && inp.flip && inp.grab && (inp.flipP || inp.grabP)) {
+      const s = SPECIALS[inp.y > 0 ? "u" : inp.y < 0 ? "d" : inp.x < 0 ? "l" : inp.x > 0 ? "r" : ""];
+      this.flip = { def: s, t: 0 };
+      this.emit("trick", { name: s.name, pts: s.pts, kind: "special" });
+      this.emit("flick");
+      return;
+    }
+    if (inp.flipP) {
+      /* Too low to flip: treat it as an early manual. */
+      if (this.timeToLand() < 0.2) return;
+      const t = FLIPS[key];
+      this.flip = { def: t, t: 0 };
+      this.emit("trick", { name: t.name, pts: t.pts, kind: "flip" });
+      this.emit("flick");
+    } else if (inp.grabP) {
+      const g = GRABS[key];
+      this.grab = { def: g, t: 0, out: 0 };
+      this.emit("trick", { name: g.name, pts: g.pts, kind: "grab", rate: g.rate });
+      this.emit("grab");
+    }
+  }
+
+  timeToLand() {
+    const { p, v } = this;
+    if (this.vert) {
+      const h = p.y - (this.vert.H - 0.4);
+      return (v.y + Math.sqrt(Math.max(0, v.y * v.y + 2 * T.gravity * h))) / T.gravity;
+    }
+    let t = 0, x = p.x, y = p.y, z = p.z, vy = v.y;
+    const dt = 0.05;
+    for (let i = 0; i < 6; i++) {
+      const nx = x + v.x * dt, ny = y + vy * dt - 0.5 * T.gravity * dt * dt, nz = z + v.z * dt;
+      if (vy < 0) {
+        a.set(nx - x, ny - y, nz - z);
+        const l = a.length();
+        a.divideScalar(l);
+        const h = this.col.ray(x, y + 0.05, z, a.x, a.y, a.z, l + 0.05);
+        if (h && (h.ny > 0.3 || h.surf.ramp)) return t + (h.t / l) * dt;
+      }
+      x = nx; y = ny; z = nz; vy -= T.gravity * dt; t += dt;
+    }
+    return 1;
+  }
+
+  moveAir(dt) {
+    const { p, v, col } = this;
+
+    /* Walls at waist height */
+    const vh = Math.hypot(v.x, v.z);
+    if (vh > 0.2) {
+      const dx = v.x / vh, dz = v.z / vh;
+      const h = col.ray(p.x, p.y + 0.55, p.z, dx, 0, dz, vh * dt + 0.36);
+      if (h && !h.surf.ramp && h.ny < 0.5) {
+        const into = v.x * h.nx + v.z * h.nz;
+        if (into < 0) {
+          a.set(v.x, 0, v.z).normalize();
+          v.x -= h.nx * into * 1.35;
+          v.z -= h.nz * into * 1.35;
+          if (-into > 4 && this.wallT <= 0) { this.emit("bonk", -into); this.wallT = 0.3; }
+          b.set(v.x, 0, v.z);
+          if (b.lengthSq() > 0.01) this.f.applyAxisAngle(UP, angleAbout(a, b.normalize(), UP));
+        }
+      }
+    }
+    /* Shins: clip a ledge you almost made and you get pulled up onto it. Anything taller is a wall. */
+    if (vh > 0.2) {
+      const dx = v.x / vh, dz = v.z / vh;
+      let h = col.ray(p.x, p.y + 0.08, p.z, dx, 0, dz, vh * dt + 0.2);
+      if (h && !h.surf.ramp && h.ny < 0.5) {
+        const hx = h.x, hz = h.z, nx = h.nx, nz = h.nz;
+        h = v.y < 2.5 ? col.ray(hx + dx * 0.12, p.y + 0.7, hz + dz * 0.12, 0, -1, 0, 0.7) : null;
+        if (h && h.ny > 0.7) {
+          this.smooth += p.y - h.y;
+          return this.land(h);
+        }
+        const into = v.x * nx + v.z * nz;
+        if (into < 0) { v.x -= nx * into; v.z -= nz * into; }
+      }
+    }
+    if (v.y > 0) {
+      const h = col.ray(p.x, p.y + 1, p.z, 0, 1, 0, v.y * dt + 0.7);
+      if (h) v.y = 0;
+    }
+
+    /* Feet. Start the sweep a little high so ledges you nearly cleared count as cleared. */
+    const LIFT = 0.36;
+    a.set(v.x * dt, v.y * dt - LIFT, v.z * dt);
+    const len = a.length();
+    a.divideScalar(len);
+    const h = v.y <= 1 || this.airT > 0.12 ? col.ray(p.x, p.y + LIFT, p.z, a.x, a.y, a.z, len) : null;
+    if (h && (h.ny > 0.35 || h.surf.ramp) && v.x * h.nx + v.y * h.ny + v.z * h.nz < 0.5) {
+      this.smooth += p.y - h.y;
+      this.land(h);
+      return;
+    }
+    p.addScaledVector(v, dt);
+  }
+
+  moveVert(dt) {
+    const { p, v, col, vert: z } = this;
+    p.addScaledVector(v, dt);
+    /* Stay a hand's width off the lip plane */
+    const off = a.copy(p).sub(z.o).dot(z.n);
+    this.vertOff += (0.14 - this.vertOff) * ease(8, dt);
+    p.addScaledVector(z.n, this.vertOff - off);
+
+    /* Side walls */
+    const along = v.dot(z.t);
+    if (Math.abs(along) > 0.3) {
+      const s = Math.sign(along);
+      const h = col.ray(p.x, p.y + 0.4, p.z, z.t.x * s, 0, z.t.z * s, Math.abs(along) * dt + 0.4);
+      if (h && !h.surf.ramp) v.addScaledVector(z.t, -along * 1.4);
+    }
+
+    if (v.y > 0 || p.y > z.H + 0.02) return;
+
+    /* Coming down below the lip: find whichever ramp is behind us. Crossing a gap to the next quarter works. */
+    const h = col.ray(p.x + z.n.x * 0.7, p.y, p.z + z.n.z * 0.7, -z.n.x, 0, -z.n.z, 1.5);
+    if (h && h.surf.ramp) {
+      if (h.surf.vert) this.vert = h.surf.vert;
+      this.fromVertAir = true;
+      this.land(h);
+      return;
+    }
+    /* Drifted off the end: turn it into an ordinary drop back into the park. */
+    v.addScaledVector(z.n, 2.6);
+    this.vert = null;
+    a.set(v.x, 0, v.z).normalize();
+    this.f.copy(a);
+    this.n.copy(UP);
+    this.spinV = 0;
+  }
+
+  settleAir() {
+    /* Report the spin once per air: on landing or on catching a rail. */
+    const deg = Math.floor((Math.abs(this.spin) * 180 / Math.PI + 42) / 180) * 180;
+    if (this.spun && deg >= 180) this.emit("spin", { deg, fakie: this.fakie });
+    this.spin = 0;
+    this.spun = false;
+  }
+
+  land(h) {
+    const { v, n, f } = this;
+    const wasVert = !!this.fromVertAir;
+    this.fromVertAir = false;
+    const impact = -(v.x * h.nx + v.y * h.ny + v.z * h.nz);
+    const body = n.clone();
+
+    a.set(h.nx, h.ny, h.nz);
+    b.copy(v).addScaledVector(a, -v.dot(a));
+    let speed = b.length();
+
+    /* Trick still going? */
+    let fail = null;
+    if (this.flip && this.flip.t < this.flip.def.time * 0.72) fail = "flip";
+    else if (this.grab && this.grab.out <= 0 && this.grab.t > 0.02) {
+      if (this.grab.t > 0.14) fail = "grab";
+    }
+
+    /* Angle between board and travel */
+    d.copy(f).addScaledVector(a, -f.dot(a));
+    if (d.lengthSq() < 1e-5) d.copy(b);
+    d.normalize();
+    let sketchy = false;
+    if (speed > 1.2) {
+      b.divideScalar(speed);
+      const ang = Math.abs(angleAbout(d, b, a));
+      const off = Math.min(ang, Math.PI - ang);
+      if (off > T.landSketchy) fail = fail || "angle";
+      else if (off > T.landClean) sketchy = true;
+      if (!fail && ang > Math.PI / 2) this.fakie = !this.fakie;
+      f.copy(b);
+    } else {
+      f.copy(d);
+      speed = Math.max(speed, 0.6);
+    }
+    this.p.set(h.x, h.y, h.z);
+    this.surf = h.surf;
+    n.copy(a);
+    f.addScaledVector(n, -f.dot(n)).normalize();
+    this.vert = null;
+    this.flip = null;
+    this.grab = null;
+
+    if (fail && this.grace <= 0) {
+      n.copy(UP);
+      return this.bail(fail);
+    }
+
+    /* Dropping into transition should feel like a reward */
+    this.speed = Math.min(T.maxSpeed, speed * (sketchy ? 0.75 : 1));
+    if (this.speed < 3 && h.ny > 0.9) this.speed = Math.max(this.speed, 2);
+    this.state = GROUND;
+    this.stateT = 0;
+    this.groundT = 0;
+    this.fromVert = wasVert;
+    this.manualBuf = true;
+    this.linkT = T.linkWindow;
+    this.settleAir();
+    this.emit("land", { impact, sketchy, air: this.airT, from: this.takeoff, fromRail: this.takeoffRail, body, vert: wasVert, height: this.airPeak - this.p.y });
+  }
+
+  /* ---------------- rails ---------------- */
+
+  tryGrind(inp, ground) {
+    const { p, v, f } = this;
+    if (!ground && v.y > 3.2 && !this.vert) return false;
+    if (this.vert && v.y > 1.5) return false;
+    if (this.flip && this.flip.t < this.flip.def.time * 0.55) return false;
+    const vx = ground ? f.x * this.speed : v.x, vz = ground ? f.z * this.speed : v.z;
+    const sp = Math.hypot(vx, vz);
+    const reach = ground ? T.grindReachGround : T.grindReach;
+    let best = null, bestScore = Infinity, bestS = 0;
+    for (const r of this.park.rails) {
+      if (this.railBlockT > 0 && r === this.railBlock) continue;
+      const ab = r.dir;
+      let s = (p.x - r.a.x) * ab.x + (p.y - r.a.y) * ab.y + (p.z - r.a.z) * ab.z;
+      if (s < -0.35 || s > r.len + 0.35) continue;
+      s = clamp(s, 0, r.len);
+      const x = r.a.x + ab.x * s, y = r.a.y + ab.y * s, z = r.a.z + ab.z * s;
+      const dh = Math.hypot(p.x - x, p.z - z), dy = y - p.y;
+      const wide = this.vert ? 0.6 : reach;
+      if (dh > wide || dy > T.grindUp || dy < -T.grindDown) continue;
+      if (ground && Math.abs(dy) < 0.05 && r.kind === "coping") continue;
+      if (ground && dy < -0.1 && !(this.surf && this.surf.vert)) continue;
+      if (ground) {
+        /* Only hop toward a rail that is ahead of or beside us, never behind */
+        const ahead = (x - p.x) * f.x + (z - p.z) * f.z;
+        if (ahead < -0.35) continue;
+      }
+      const along = vx * ab.x + vz * ab.z;
+      const dir = along >= 0 ? 1 : -1;
+      const left = dir > 0 ? r.len - s : s;
+      if (left < 0.35 && !(dir > 0 ? r.next : r.prev)) continue;
+      const align = sp > 0.5 ? Math.abs(along) / sp : 1;
+      const score = dh + Math.abs(dy) * 0.6 + (1 - align) * 0.35;
+      if (score < bestScore) { bestScore = score; best = r; bestS = s; }
+    }
+    if (!best) return false;
+    this.startGrind(best, bestS, vx, vz, sp, inp, ground);
+    return true;
+  }
+
+  startGrind(r, s, vx, vz, sp, inp, ground) {
+    const { p, n, f } = this;
+    const along = vx * r.dir.x + vz * r.dir.z;
+    let sign = along >= 0 ? 1 : -1;
+    if (Math.abs(along) < 0.12 * sp) {
+      /* Dead perpendicular: go the way with more rail left, nudged by steering */
+      a.crossVectors(f, n);
+      const steer = (a.x * r.dir.x + a.z * r.dir.z) * inp.x;
+      sign = Math.abs(steer) > 0.2 ? Math.sign(steer) : s < r.len / 2 ? 1 : -1;
+    }
+    /* Which way is the board pointing relative to the rail? */
+    d.copy(f); d.y = 0;
+    const flat = d.lengthSq() > 1e-4;
+    d.normalize();
+    a.set(r.dir.x, 0, r.dir.z).normalize();
+    const cross = flat ? Math.abs(d.dot(a)) < 0.66 : false;
+    const key = dirKey(inp.x, inp.y);
+    let def = (cross ? GRINDS.across : GRINDS.along)[key];
+    if (this.red && inp.flip && inp.grab) def = RAIL_SPECIAL;
+
+    const from = { p: this.takeoff.clone(), rail: this.takeoffRail };
+    const airborne = this.state === AIR;
+    const airT = this.airT;
+    if (airborne) {
+      this.settleAir();
+      if (this.flip) this.emit("catch");
+    } else {
+      this.linkT = 0;
+      if (this.manual) this.emit("manualEnd");
+      this.takeoff.copy(p);
+      this.railTravel = 0;
+    }
+    /* Board now rides the rail heading; remember whether it was facing back */
+    if (flat && !cross && d.dot(a) * sign < 0) this.fakie = !this.fakie;
+    if (cross) {
+      a.multiplyScalar(sign);
+      this.slideSide = angleAbout(a, d, UP) >= 0 ? 1 : -1;
+    }
+
+    const x = r.a.x + r.dir.x * s, y = r.a.y + r.dir.y * s, z = r.a.z + r.dir.z * s;
+    this.smooth += p.y - y;
+    this.sideSmooth = Math.hypot(p.x - x, p.z - z);
+    this.offX = p.x - x; this.offZ = p.z - z;
+    p.set(x, y, z);
+    this.state = GRIND;
+    this.stateT = 0;
+    this.vert = null;
+    this.flip = null;
+    this.grab = null;
+    this.manual = null;
+    n.copy(UP);
+    f.copy(r.dir).multiplyScalar(sign);
+    const speed = clamp(Math.max(Math.abs(along), sp * 0.72), T.grindMinSpeed, 14.5);
+    this.speed = speed;
+    this.grind = { rail: r, s, sign, def, cross, t: 0, bal: (this.rng() - 0.5) * 0.12, vel: 0, travel: 0 };
+    this.grind.m = { bal: this.grind.bal, vel: 0, t: 0, sign: this.rng() < 0.5 ? -1 : 1 };
+    this.emit("trick", { name: def.name, pts: def.pts, kind: def === RAIL_SPECIAL ? "special" : "grind", rate: def.rate });
+    this.emit("grindStart", { rail: r, from, airborne, airT, ground });
+  }
+
+  stepGrind(dt, inp) {
+    const g = this.grind;
+    const { p, f, v } = this;
+    g.t += dt;
+    g.m.t = g.t;
+    this.speed += -T.gravity * 0.36 * f.y * dt - T.grindFriction * dt;
+    this.speed = clamp(this.speed, 4.4, T.maxSpeed);
+    const ds = this.speed * dt;
+    g.s += ds * g.sign;
+    g.travel += ds;
+    this.railTravel += ds;
+    if (g.rail.name === "pipeline") g.pipe = (g.pipe || 0) + ds;
+    this.emit("hold", dt);
+    this.emit("grindMove", ds);
+
+    if (this.red && inp.flip && inp.grab && g.def !== RAIL_SPECIAL && (inp.flipP || inp.grabP)) {
+      g.def = RAIL_SPECIAL;
+      this.emit("trick", { name: g.def.name, pts: g.def.pts, kind: "special", rate: g.def.rate });
+    }
+
+    let r = g.rail;
+    while (g.s > r.len || g.s < 0) {
+      const next = g.sign > 0 ? r.next : r.prev;
+      if (!next || next.dir.dot(r.dir) < 0.5) {
+        p.copy(g.sign > 0 ? r.b : r.a);
+        return this.endGrind(inp, false);
+      }
+      g.s = g.sign > 0 ? g.s - r.len : next.len + g.s;
+      r = g.rail = next;
+      f.copy(r.dir).multiplyScalar(g.sign);
+    }
+    p.copy(r.a).addScaledVector(r.dir, g.s);
+
+    this.balance(g.m, inp.x, dt, 0.7);
+    if (Math.abs(g.m.bal) >= 1) return this.bail("grind");
+
+    if (this.charging && inp.jumpR) {
+      this.endGrind(inp, true);
+      return;
+    }
+    if (!inp.jump) this.charging = false;
+    v.copy(f).multiplyScalar(this.speed);
+  }
+
+  endGrind(inp, jumped) {
+    const g = this.grind;
+    const { v, f, n, p } = this;
+    const k = clamp(this.charge / T.chargeTime, 0, 1);
+    v.copy(f).multiplyScalar(this.speed);
+    if (jumped) {
+      v.y = Math.max(v.y * 0.3, 0) + lerp(T.popMin, T.popMax, k) * 0.94;
+      a.crossVectors(f, UP).normalize();
+      v.addScaledVector(a, inp.x * 2.6);
+    } else v.y = Math.max(v.y * 0.4, 0) + 1.7;
+    this.charging = false;
+    this.railBlock = g.rail;
+    this.railBlockT = jumped ? 0.42 : 0.3;
+    this.lastRail = g.rail;
+    this.grind = null;
+    this.state = AIR;
+    this.stateT = 0;
+    this.airT = 0;
+    this.airPeak = p.y;
+    this.popped = true;
+    this.spin = 0;
+    this.spinV = 0;
+    this.spun = false;
+    this.vert = null;
+    this.takeoff.copy(p);
+    this.takeoffRail = g.rail;
+    n.copy(UP);
+    f.set(v.x, 0, v.z).normalize();
+    this.emit("grindEnd", { rail: g.rail, travel: this.railTravel, pipe: g.pipe || 0, jumped });
+    if (jumped) this.emit("ollie", k);
+    this.emit("air");
+  }
+
+  /* ---------------- bails ---------------- */
+
+  bail(why) {
+    const { v, f } = this;
+    if (this.state !== AIR) v.copy(f).multiplyScalar(this.speed);
+    v.multiplyScalar(0.72);
+    v.y = Math.max(v.y, 0) + 1.4;
+    this.bailDir = f.clone();
+    this.state = BAIL;
+    this.stateT = 0;
+    this.bailT = 0;
+    this.manual = null;
+    this.grind = null;
+    this.flip = null;
+    this.grab = null;
+    this.vert = null;
+    this.charging = false;
+    this.linkT = 0;
+    this.bailBounce = 0;
+    this.n.copy(UP);
+    this.emit("bail", why);
+  }
+
+  stepBail(dt, inp) {
+    const { p, v, col } = this;
+    this.bailT += dt;
+    v.y -= T.gravity * dt;
+    const vh = Math.hypot(v.x, v.z);
+    if (vh > 0.1) {
+      const h = col.ray(p.x, p.y + 0.4, p.z, v.x / vh, 0, v.z / vh, vh * dt + 0.4);
+      if (h && h.ny < 0.5) {
+        const into = v.x * h.nx + v.z * h.nz;
+        if (into < 0) { v.x -= h.nx * into * 1.4; v.z -= h.nz * into * 1.4; }
+      }
+    }
+    const h = col.ray(p.x, p.y + 0.5, p.z, 0, -1, 0, 0.5 + Math.max(0, -v.y * dt) + 0.02);
+    if (h && v.y <= 0) {
+      p.y = h.y;
+      if (v.y < -3.4 && this.bailBounce < 2) { this.bailBounce++; this.emit("tumble", -v.y); v.y *= -0.24; }
+      else v.y = 0;
+      const drag = Math.exp(-dt * 3.4);
+      v.x *= drag; v.z *= drag;
+    }
+    p.addScaledVector(v, dt);
+    if (this.bailT > T.bailTime || (this.bailT > 0.5 && (inp.jumpP || inp.flipP))) this.recover();
+  }
+
+  recover() {
+    const { p, col } = this;
+    const h = col.ray(p.x, p.y + 0.6, p.z, 0, -1, 0, 1.4);
+    const ok = h && h.ny > 0.95 && !h.surf.ramp && !this.park.inside(p);
+    if (ok) { p.y = h.y; this.f.copy(this.bailDir || this.safeF); }
+    else { p.copy(this.safeP); this.f.copy(this.safeF); }
+    this.f.y = 0;
+    if (this.f.lengthSq() < 1e-4) this.f.set(0, 0, 1);
+    this.f.normalize();
+    this.n.copy(UP);
+    /* Do not get up facing a wall */
+    for (let i = 0; i < 4; i++) {
+      const w = col.ray(p.x, p.y + 0.5, p.z, this.f.x, 0, this.f.z, 2.2);
+      if (!w || w.surf.ramp) break;
+      this.f.applyAxisAngle(UP, Math.PI / 2);
+    }
+    this.v.set(0, 0, 0);
+    this.state = GROUND;
+    this.stateT = 0;
+    this.groundT = 0;
+    this.speed = 3.2;
+    this.fakie = false;
+    this.surf = null;
+    this.smooth = 0;
+    this.grace = 0.5;
+    this.flip = this.grab = this.manual = this.grind = this.vert = null;
+    this.emit("recover");
+  }
+}
+
+export const IDLE = { x: 0, y: 0, jump: false, flip: false, grab: false, grind: false, jumpP: false, jumpR: false, flipP: false, grabP: false, grindP: false };

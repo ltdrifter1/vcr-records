@@ -1,0 +1,97 @@
+/* The trick book. Direction keys are screen-relative: l, r, u, d and pairs.
+   flip: turns are [roll, pitch, yaw] in full rotations over `time` seconds. */
+
+export const FLIPS = {
+  "": { name: "Kickflip", pts: 100, time: 0.4, turns: [1, 0, 0], up: "Double Kickflip" },
+  r: { name: "Heelflip", pts: 110, time: 0.4, turns: [-1, 0, 0], up: "Double Heelflip" },
+  l: { name: "Varial Kickflip", pts: 160, time: 0.45, turns: [1, 0, 0.5] },
+  d: { name: "Pop Shove-It", pts: 100, time: 0.36, turns: [0, 0, 0.5], up: "360 Shove-It" },
+  u: { name: "Impossible", pts: 170, time: 0.46, turns: [0, 1, 0] },
+  dl: { name: "360 Flip", pts: 280, time: 0.52, turns: [1, 0, 1] },
+  dr: { name: "Laser Flip", pts: 320, time: 0.54, turns: [-1, 0, -1] },
+  ul: { name: "Hardflip", pts: 230, time: 0.48, turns: [1, 0.5, 0.5] },
+  ur: { name: "Inward Heelflip", pts: 220, time: 0.47, turns: [-1, 0, 0.5] },
+};
+
+/* Tap the flip key again mid-flip to double it. */
+export const UPGRADES = {
+  "Double Kickflip": { name: "Double Kickflip", pts: 260, time: 0.62, turns: [2, 0, 0], up: "Triple Kickflip" },
+  "Triple Kickflip": { name: "Triple Kickflip", pts: 480, time: 0.84, turns: [3, 0, 0] },
+  "Double Heelflip": { name: "Double Heelflip", pts: 280, time: 0.62, turns: [-2, 0, 0], up: "Triple Heelflip" },
+  "Triple Heelflip": { name: "Triple Heelflip", pts: 500, time: 0.84, turns: [-3, 0, 0] },
+  "360 Shove-It": { name: "360 Shove-It", pts: 220, time: 0.54, turns: [0, 0, 1], up: "540 Shove-It" },
+  "540 Shove-It": { name: "540 Shove-It", pts: 400, time: 0.72, turns: [0, 0, 1.5] },
+};
+
+export const GRABS = {
+  "": { name: "Indy", pts: 90, rate: 300, pose: "indy" },
+  l: { name: "Melon", pts: 100, rate: 310, pose: "melon" },
+  r: { name: "Stalefish", pts: 120, rate: 330, pose: "stalefish" },
+  u: { name: "Nosegrab", pts: 100, rate: 310, pose: "nosegrab" },
+  d: { name: "Tailgrab", pts: 100, rate: 310, pose: "tailgrab" },
+  ul: { name: "Method", pts: 150, rate: 380, pose: "method" },
+  ur: { name: "Airwalk", pts: 180, rate: 420, pose: "airwalk" },
+  dl: { name: "Benihana", pts: 170, rate: 400, pose: "benihana" },
+  dr: { name: "Roastbeef", pts: 140, rate: 360, pose: "roastbeef" },
+};
+
+/* along: board parallel to the rail. across: board sideways. */
+export const GRINDS = {
+  along: {
+    "": { name: "50-50", pts: 100, rate: 190, pose: "fifty" },
+    u: { name: "Nosegrind", pts: 150, rate: 230, pose: "nosegrind" },
+    d: { name: "5-0", pts: 130, rate: 220, pose: "fiveo" },
+    l: { name: "Smith Grind", pts: 160, rate: 240, pose: "smith" },
+    r: { name: "Feeble Grind", pts: 160, rate: 240, pose: "feeble" },
+    ul: { name: "Crooked Grind", pts: 180, rate: 260, pose: "crooked" },
+    ur: { name: "Overcrook", pts: 190, rate: 260, pose: "crooked" },
+    dl: { name: "Salad Grind", pts: 190, rate: 260, pose: "smith" },
+    dr: { name: "Willy Grind", pts: 190, rate: 260, pose: "feeble" },
+  },
+  across: {
+    "": { name: "Boardslide", pts: 120, rate: 210, pose: "boardslide" },
+    u: { name: "Noseslide", pts: 150, rate: 230, pose: "noseslide" },
+    d: { name: "Tailslide", pts: 170, rate: 240, pose: "tailslide" },
+    l: { name: "Lipslide", pts: 170, rate: 240, pose: "boardslide" },
+    r: { name: "Lipslide", pts: 170, rate: 240, pose: "boardslide" },
+  },
+};
+for (const k of ["ul", "ur"]) GRINDS.across[k] = { name: "Nosebluntslide", pts: 260, rate: 290, pose: "noseslide" };
+for (const k of ["dl", "dr"]) GRINDS.across[k] = { name: "Bluntslide", pts: 250, rate: 290, pose: "tailslide" };
+
+export const MANUALS = {
+  "": { name: "Manual", pts: 80, rate: 170 },
+  u: { name: "Nose Manual", pts: 110, rate: 200 },
+};
+
+/* Flip and grab together while the meter is IN THE RED. */
+export const SPECIALS = {
+  "": { name: "33 1/3", pts: 1400, time: 0.95, turns: [0, 0, 4], pose: "record" },
+  u: { name: "Needle Drop", pts: 1800, time: 1.0, turns: [0, 0, 0], body: 1, pose: "tuck" },
+  d: { name: "The Rewind", pts: 1800, time: 1.0, turns: [0, 0, 0], body: -1, pose: "tuck" },
+  l: { name: "Dubplate", pts: 1600, time: 0.95, turns: [3, 0, 1], pose: "record" },
+  r: { name: "Dubplate", pts: 1600, time: 0.95, turns: [3, 0, 1], pose: "record" },
+};
+export const RAIL_SPECIAL = { name: "Locked Groove", pts: 1200, rate: 700, pose: "groove" };
+
+export const REVERT = { name: "Revert", pts: 100 };
+
+export function dirKey(x, y) {
+  return (y > 0 ? "u" : y < 0 ? "d" : "") + (x < 0 ? "l" : x > 0 ? "r" : "");
+}
+
+/* Everything that can be found, for the trick book. */
+export function allTricks() {
+  const out = [];
+  const add = (group, name) => { if (!out.some((t) => t.name === name)) out.push({ group, name }); };
+  for (const t of Object.values(FLIPS)) add("FLIP", t.name);
+  for (const t of Object.values(UPGRADES)) add("FLIP", t.name);
+  for (const t of Object.values(GRABS)) add("GRAB", t.name);
+  for (const t of Object.values(GRINDS.along)) add("GRIND", t.name);
+  for (const t of Object.values(GRINDS.across)) add("GRIND", t.name);
+  for (const t of Object.values(MANUALS)) add("GROUND", t.name);
+  add("GROUND", REVERT.name);
+  for (const t of Object.values(SPECIALS)) add("SPECIAL", t.name);
+  add("SPECIAL", RAIL_SPECIAL.name);
+  return out;
+}

@@ -1,0 +1,72 @@
+/* Every number that decides how the game feels lives here. Units: metres, seconds, radians. */
+
+export const RUN_SECONDS = 120;
+export const STEP = 1 / 120;
+
+export const TUNE = {
+  gravity: 17,
+  slopeGravity: 0.46, // share of gravity felt while rolling, so ramps never kill a line
+
+  cruise: 9,
+  sprint: 12.2,
+  maxSpeed: 17,
+  redBoost: 1.08, // speed multiplier while IN THE RED
+  pushAccel: 7.5,
+  sprintAccel: 10,
+  brake: 15,
+  overspeedDrag: 0.3,
+
+  turnSlow: 3.5,
+  turnFast: 2.25,
+  turnEase: 15,
+
+  popMin: 4.9,
+  popMax: 7.3,
+  chargeTime: 0.38,
+  vertPop: 0.5,
+  coyote: 0.16,
+
+  spinRate: 7.6,
+  spinRateVert: 8.6,
+  spinEase: 11,
+  assist: 7,
+
+  stepUp: 0.31,
+  wallAngle: Math.cos((52 * Math.PI) / 180),
+  launchAngle: Math.cos((38 * Math.PI) / 180),
+
+  landClean: (56 * Math.PI) / 180,
+  landSketchy: (74 * Math.PI) / 180,
+
+  grindReach: 1.15,
+  grindReachGround: 1.35,
+  grindUp: 0.95, // how far above the feet a rail may be and still catch
+  grindDown: 0.85,
+  grindMinSpeed: 6.2,
+  grindFriction: 0.22,
+
+  linkWindow: 0.34, // after touchdown: time left to manual or revert before the combo banks
+
+  bailTime: 1.15,
+};
+
+export const SCORE_TIERS = [
+  [100000, "MASTERED LOUD"],
+  [50000, "TEST PRESSING"],
+  [25000, "DUBPLATE"],
+  [12000, "HEAVY ROTATION"],
+  [6000, "A-SIDE"],
+  [2500, "B-SIDE"],
+];
+
+/* House scores. Fictional pressing-plant departments to chase before you are chasing yourself. */
+export const HOUSE_SCORES = [
+  ["THE INTERN", 4000],
+  ["MAIL ROOM", 10000],
+  ["SHIPPING", 22000],
+  ["FRONT DESK", 45000],
+  ["QUALITY CONTROL", 80000],
+  ["NIGHT SHIFT", 140000],
+  ["THE LATHE ROOM", 250000],
+  ["LOCKED GROOVE", 500000],
+];
