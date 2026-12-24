@@ -116,7 +116,8 @@ export class Score {
         this.stats.longestGrind = Math.max(this.stats.longestGrind, d.travel);
         break;
       case "bank": this.bank(); break;
-      case "bail": this.bail(); break;
+      case "hop": if (this.combo) this.say("hop", d); break;
+      case "bail": this.bail(d); break;
       default:
     }
   }
@@ -154,7 +155,7 @@ export class Score {
     this.say("bank", { total, combo: c, tier: tier ? tier[1] : null, rank: tier ? SCORE_TIERS.indexOf(tier) : 9 });
   }
 
-  bail() {
+  bail(why) {
     const c = this.combo;
     this.combo = null;
     this.air = [];
@@ -162,7 +163,7 @@ export class Score {
     const lost = c ? Math.round(c.base) * c.mult : 0;
     this.meter = 0;
     if (this.red) { this.red = this.sk.red = false; this.say("red", false); }
-    this.say("lost", { lost, combo: c });
+    this.say("lost", { lost, combo: c, why });
   }
 
   /* 45s are worth points on their own, no combo needed. */

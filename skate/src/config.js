@@ -45,7 +45,16 @@ export const TUNE = {
   grindMinSpeed: 6.2,
   grindFriction: 0.22,
 
-  linkWindow: 0.34, // after touchdown: time left to manual or revert before the combo banks
+  linkWindow: 0.34, // after touchdown: time left to manual, revert or hop before the combo banks
+
+  /* No press is wasted: a trick pressed while the last one is still going, or just before take-off, waits its turn. */
+  trickBuffer: 0.3,
+  jumpBuffer: 0.17, // a jump let go this long before touchdown still happens
+  flipRush: 1.45, // most a late flip may hurry to be caught in time
+  /* Quick hop: jump within this long of touching down and the combo carries on. Each hop in a row narrows it. */
+  hopWindow: 0.3,
+  hopShrink: 0.8,
+  manualTired: 0.08, // how much further off balance each extra manual in a combo starts
 
   bailTime: 1.15,
 };

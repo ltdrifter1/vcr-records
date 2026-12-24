@@ -153,7 +153,7 @@ export const results = {
       earn.slice(0, 4).forEach(([tag, name, col], i) => { if (t < 1.1 + i * 0.22) return; ui.rect(RX, y - 12, RW, 18, C.ink, 0.9); ui.rect(RX, y - 12, 3, 18, col); ui.text(tag, RX + 9, y + 1, { size: 9, col, shadow: 0 }); ui.text(name, RX + 78, y + 1, { size: 10, shadow: 0, max: RW - 84 }); y += 20; });
       if (earn.length > 4 && t > 1.9) ui.text("and " + (earn.length - 4) + " more", RX + 9, y + 1, { size: 9, col: C.mist });
     } else {
-      const next = GOALS.find((x) => !g.progress.d.goals[x.id]), rv = g.progress.nextRival(r.score);
+      const next = g.progress.nextGoal(), rv = g.progress.nextRival(r.score);
       const hint = rv && !rv.name.startsWith("YOUR") ? fmt(rv.score - r.score) + " more and you pass " + rv.name : "";
       if (hint && t > 1) { ui.text(hint, RX, y, { size: 10, col: C.paper, max: RW }); y += 17; }
       if (next && t > 1.1) ui.text("Next goal: " + next.name, RX, y, { size: 10, col: C.aqua, max: RW });
@@ -225,7 +225,7 @@ const PAGES = [
   { name: "FLIPS", how: "In the air: a direction and [J]. Tap [J] again mid-flip to double it.", rows: () => [...line(FLIPS, "J"), { name: "Double Kickflip", pts: 260, how: "J J" }, { name: "Triple Kickflip", pts: 480, how: "J J J" }, { name: "Double Heelflip", pts: 280, how: "→ J J" }, { name: "Triple Heelflip", pts: 500, how: "→ J J J" }, { name: "360 Shove-It", pts: 220, how: "↓ J J" }, { name: "540 Shove-It", pts: 400, how: "↓ J J J" }] },
   { name: "GRABS", how: "In the air: a direction and hold [K]. Longer is worth more. Let go before you land.", rows: () => line(GRABS, "K") },
   { name: "GRINDS", how: "Hold [SHIFT] near a rail or ledge, with a direction. Turn sideways first to slide.", rows: () => [...line(GRINDS.along, "Shift"), ...line(GRINDS.across, "sideways")] },
-  { name: "LINKS", how: "These keep a combo alive between tricks. Fill the meter for the specials.", rows: () => [{ name: "Manual", pts: 80, how: "hold J, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold J" }, { name: "Revert", pts: 100, how: "K off a ramp" }, ...line(SPECIALS, "J+K red"), { name: "Locked Groove", pts: 1200, how: "J+K on a rail, red" }] },
+  { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold J, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold J" }, { name: "Revert", pts: 100, how: "K off a ramp" }, ...line(SPECIALS, "J+K red"), { name: "Locked Groove", pts: 1200, how: "J+K on a rail, red" }] },
   { name: "GAPS", gap: true, how: "Places to jump from and land on. Some take a rail.", rows: () => GAP_NAMES.map((n) => ({ name: n, how: "" })) },
 ];
 const BOOK = PAGES.map((p) => ({ ...p, rows: p.rows() }));
@@ -274,7 +274,7 @@ export const goals = {
 const KEYS = [
   ["[←][→] or [A][D]", "steer, spin, balance a grind"],
   ["[↑][↓] or [W][S]", "push, brake, balance a manual"],
-  ["[SPACE]", "hold, then let go: ollie"],
+  ["[SPACE]", "hold, let go: ollie. On landing: link"],
   ["[J] or [Z]", "flip. On the ground: hold to manual"],
   ["[K] or [X]", "grab. Landing a ramp: revert"],
   ["[SHIFT] or [L] [C]", "hold near a rail: grind or slide"],

@@ -1,7 +1,7 @@
 /* SHRED OR DIE, by Club Copy. Boot, loop, the rules of a run, and the wiring between everything else. */
 
 import { Vector3 } from "../vendor/three.min.js";
-import { RUN_SECONDS, STEP } from "./config.js";
+import { HOUSE_SCORES, RUN_SECONDS, STEP } from "./config.js";
 import { buildPark } from "./park.js";
 import { AIR, BAIL, GRIND, GROUND, IDLE, Skater } from "./skater.js";
 import { Console, pixelTexture } from "./ps1.js";
@@ -38,6 +38,7 @@ const LESSONS = [
   ["flip", "[J] in the air to flip the board", "[FLIP] in the air"],
   ["grind", "[SHIFT] hold near a rail or ledge to grind", "[GRIND] hold near a rail"],
   ["grab", "[K] hold in the air to grab, let go to land", "[GRAB] hold in the air, let go to land"],
+  ["hop", "[SPACE] let go right as you land: the combo carries on", "[OLLIE] let go right as you land: keeps the combo"],
   ["manual", "[J] hold on the ground: manual, keeps a combo alive", "[FLIP] hold on the ground to manual"],
 ];
 
@@ -206,7 +207,8 @@ class Game {
     const d = this.progress.d;
     this.sk.rng = Math.random;
     this.reset();
-    this.run = { score: 0, stats: this.score.stats, flags: { spin: 0, stairflip: false }, goals: [], unlocks: [] };
+    this.run = { score: 0, stats: this.score.stats, flags: { spin: 0, stairflip: false }, goals: [], unlocks: [], rank: 0, best: false };
+    this.aim = this.mode === "run" && d.runs ? this.progress.nextGoal() : null;
     this.clock = RUN_SECONDS;
     this.overT = 0;
     this.ending = 0;
@@ -346,8 +348,12 @@ class Game {
           }
           for (const k of ["trick", "gap"]) if (fresh[k].length) hud.push(`NEW ${k.toUpperCase()}${fresh[k].length > 1 ? "S" : ""}`, fresh[k].join(", "), k === "gap" ? C.gold : C.aqua);
         }
+        this.passed();
         this.checkGoals();
         break;
+      /* Each trick in a combo sounds one step higher, so you can hear how much is riding on it. */
+      case "trick": { const n = this.score.combo ? this.score.combo.mult : 0; if (n > 1) sfx.play("note", 0.5, 2 ** (SCALE[Math.min(n - 2, SCALE.length - 1)] / 12)); } break;
+      case "hop": hud.linked = 0.6; sfx.play("tick", 0.9, 1.5); this.taught("hop"); break;
       case "lost": hud.lost(d); sfx.play("lost", d.lost > 500 ? 1 : 0.5); break;
       case "gap":
         hud.call(d.name.toUpperCase(), "+" + d.pts, C.gold, 1.2);
@@ -362,9 +368,24 @@ class Game {
     }
   }
 
+  /* Names on the board go by while you skate, not only afterwards. */
+  passed() {
+    if (this.mode !== "run") return;
+    const r = this.run, s = this.score.score, pb = this.progress.d.pb, n = HOUSE_SCORES.filter(([, v]) => s >= v).length;
+    if (n > r.rank) { r.rank = n; this.hud.push("PASSED", HOUSE_SCORES[n - 1][0], C.rust); }
+    if (pb && s > pb && !r.best) { r.best = true; this.hud.call("NEW BEST", "and still going", C.gold, 1.8); this.sfx.play("goal"); }
+  }
+
   taught(k) { if (this.mode !== "demo") this.progress.d.taught[k] = 1; }
 
   lesson(dt) {
+    /* From the second run on, open with one goal. Lessons wait until it has gone. */
+    if (this.aim && this.playing) {
+      const s = RUN_SECONDS - this.clock;
+      this.hint = s > 0.4 && !this.run.goals.includes(this.aim) ? "THIS RUN:  " + this.aim.name.replace(/ in (a|one) run$/, "") : null;
+      if (s > 5) this.aim = null;
+      return;
+    }
     const t = this.progress.d.taught, next = this.playing ? LESSONS.find(([k]) => !t[k]) : null;
     if (!next) { this.hint = null; return; }
     if (this.lessonKey !== next[0]) { this.lessonKey = next[0]; this.lessonT = 0; }
@@ -383,6 +404,7 @@ class Game {
       this.sfx.play("vinyl", 1, 1 + i * 0.06);
       w.particles.emit(14, m.position, { vy: 2, spread: 2.4, g: 5, life: 0.6, size: 0.06, colours: CHIPS });
       this.hud.push(`45  ${this.score.stats.records} OF 5`, "+" + pts, C.aqua);
+      this.passed();
       if (this.score.stats.records === 5) this.hud.call("FULL SET", "all five 45s", C.gold, 1.6);
       this.checkGoals();
     });
@@ -391,6 +413,7 @@ class Game {
       this.score.pickup("press");
       this.sfx.play("vinyl"); this.sfx.play("goal");
       w.particles.emit(26, w.press.position, { vy: 2.4, spread: 3, g: 4, life: 0.9, size: 0.07, colours: [[0.95, 0.8, 0.4], [0.95, 0.93, 0.85]] });
+      this.passed();
       this.hud.call("TEST PRESSING", "+5,000", C.gold, 2);
       this.checkGoals();
     }
@@ -499,6 +522,7 @@ class Game {
   kick() { this.world.particles.emit(30, this.sk.p, { vy: 4, spread: 2.6, g: 5, life: 1.1, size: 0.05, colours: CHIPS }); }
 }
 
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // semitones up from the first linked trick
 const DUST = [[0.72, 0.72, 0.66], [0.62, 0.64, 0.6], [0.8, 0.79, 0.72]];
 const SPARKS = [[1, 0.86, 0.5], [1, 0.68, 0.3], [1, 0.95, 0.8]];
 const CHIPS = [[0.53, 0.69, 0.65], [0.79, 0.38, 0.25], [0.86, 0.84, 0.77], [0.85, 0.7, 0.36]];

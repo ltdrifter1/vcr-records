@@ -7,7 +7,7 @@
 | Keys | |
 |---|---|
 | Arrows or WASD | steer, spin, balance. Up pushes harder, down brakes |
-| Space | hold to crouch, let go to ollie |
+| Space | hold to crouch, let go to ollie. Let go right as you land and the combo carries on |
 | J or Z | flip trick in the air (with a direction). Tap again mid-flip to double it. Hold on the ground to manual |
 | K or X | grab in the air (hold). Right after landing a ramp: revert |
 | Shift, L or C | hold near a rail or ledge to grind. Sideways to it: slide |
@@ -18,7 +18,9 @@
 
 Standard gamepads work, and thumb controls appear after the first touch. L and C are there because tapping Shift five times on Windows opens the Sticky Keys prompt.
 
-Tricks add up, the number of tricks multiplies them, and nothing counts until you land. Manuals and reverts join separate jumps into one combo. Repeats are worth less.
+Tricks add up, the number of tricks multiplies them, and nothing counts until you land. A quick hop (jumping as you land), a manual or a revert joins separate jumps into one combo. Repeats are worth less.
+
+Hops in a row need tighter timing and manuals in a row start more off balance, until you touch a rail. That is what stops flat ground from being the best place to score, so keep it if you retune anything. A press that comes too early waits its turn: flips and grabs for 0.3 seconds, a jump before landing for 0.17. All of these are in `src/config.js`.
 
 ## Music
 

@@ -62,6 +62,7 @@ export class Sfx {
 
     const sq = (f, t) => (sin(TAU * f * t) > 0 ? 1 : -1), tri = (f, t) => (2 / Math.PI) * Math.asin(sin(TAU * f * t));
     this.tone("tick", 0.035, (t) => sq(740, t) * exp(-t * 90) * 0.35);
+    this.tone("note", 0.2, (t) => (tri(392, t) + tri(784, t) * 0.3) * exp(-t * 19) * 0.5);
     this.tone("move", 0.045, (t) => sq(300, t) * exp(-t * 70) * 0.4);
     this.tone("ok", 0.14, (t) => (t < 0.05 ? sq(392, t) : sq(587, t)) * exp(-t * 16) * 0.36);
     this.tone("back", 0.12, (t) => (t < 0.05 ? sq(330, t) : sq(247, t)) * exp(-t * 20) * 0.36);

@@ -5,6 +5,9 @@ import { C, clock, fmt } from "./ui.js";
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
+/* What went wrong, in words you can use next time. */
+const WHY = { flip: "too low for that flip", grab: "let go of the grab to land", angle: "landed sideways", grind: "lost your balance: steer against it", manual: "lost your balance: up and down against it" };
+
 export class Hud {
   constructor(ui) {
     this.ui = ui;
@@ -21,19 +24,23 @@ export class Hud {
     this.flash = null; // big centre call
     this.pop = 0;
     this.count = 0;
+    this.why = null;
+    this.linked = 0; // a quick hop just kept the combo going
   }
 
   push(tag, text, col) { this.feed.push({ tag, text, col, t: 0 }); if (this.feed.length > 4) this.feed.shift(); }
   call(text, sub, col = C.white, secs = 1.3) { this.flash = { text, sub, col, t: 0, secs }; }
 
   bank(d) { this.out = { ...d, t: 0, ok: true }; if (d.tier) this.flash = { text: d.tier, col: d.rank < 3 ? C.gold : C.aqua, t: 0, secs: 1.5, tier: true }; }
-  lost(d) { if (d.combo) this.out = { ...d, t: 0, ok: false }; }
+  lost(d) { this.why = WHY[d.why] ? { text: WHY[d.why], t: 0 } : null; if (d.combo) this.out = { ...d, t: 0, ok: false }; }
 
   update(dt) {
     for (const f of this.feed) f.t += dt;
     this.feed = this.feed.filter((f) => f.t < 3);
     if (this.out && (this.out.t += dt) > 1.35) this.out = null;
     if (this.flash && (this.flash.t += dt) > this.flash.secs) this.flash = null;
+    if (this.why && (this.why.t += dt) > 1.7) this.why = null;
+    this.linked = Math.max(0, this.linked - dt);
     this.bump = Math.max(0, this.bump - dt * 5);
     this.pop = Math.max(0, this.pop - dt * 7);
     this.toast = Math.max(0, this.toast - dt);
@@ -49,8 +56,10 @@ export class Hud {
     const rival = g.mode === "run" ? g.progress.nextRival(s.score) : null;
     if (rival) {
       const w = 118, k = clamp(s.score / rival.score);
-      ui.rect(14, 61, w, 5, C.ink, 0.8); ui.rect(15, 62, (w - 2) * k, 3, C.rust);
-      ui.text("NEXT  " + rival.name + "  " + fmt(rival.score), 14, 78, { size: 9, col: C.paper, out: C.ink, outW: 3 });
+      /* The gold part is what the combo in the air would add, if you land it. */
+      const k2 = clamp((s.score + s.pending) / rival.score), mine = rival.name === "YOUR BEST", win = k2 >= 1;
+      ui.rect(14, 61, w, 5, C.ink, 0.8); ui.rect(15 + (w - 2) * k, 62, (w - 2) * (k2 - k), 3, win && Math.floor(g.time * 9) % 2 ? C.white : C.gold); ui.rect(15, 62, (w - 2) * k, 3, C.rust);
+      ui.text(win ? (mine ? "LAND IT: NEW BEST" : "LAND IT: PASS " + rival.name) : "NEXT  " + rival.name + "  " + fmt(rival.score), 14, 78, { size: 9, col: win ? C.gold : C.paper, out: C.ink, outW: 3 });
     } else if (g.mode === "run") ui.text("TOP OF THE BOARD", 14, 66, { size: 9, col: C.gold, out: C.ink, outW: 3 });
 
     /* clock */
@@ -73,6 +82,7 @@ export class Hud {
     this.combo(g, W / 2, H - 77);
     this.balance(g);
     this.calls(g);
+    if (this.why) { const t = this.why.t, a = clamp(t * 9) * clamp((1.7 - t) * 4); ui.text(this.why.text, W / 2, H * 0.36, { face: "pen", size: 17, align: "center", col: C.paper, out: C.ink, outW: 5, alpha: a }); }
     if (g.hint && !this.out) { ui.panel(W / 2 - g.hintW / 2 - 10, H * 0.2 - 2, g.hintW + 20, 22, { a: 0.78 }); g.hintW = ui.keys(g.hint, W / 2, H * 0.2 + 13, { align: "center" }); }
     this.drawFeed(W - 14, g.input.touched ? 128 : 84);
   }
@@ -109,6 +119,10 @@ export class Hud {
       ui.text(base, x0, y, { face: "big", size: 24, out: C.ink, outW: 5 });
       ui.text(m, x0 + w1 + 9, y + this.pop, { face: "big", size, col: c.mult >= 8 ? C.gold : c.mult >= 4 ? C.rust : C.aqua, out: C.ink, outW: 5 });
       this.string(c.items, cx, y + 15, max, -1);
+      /* On the ground with a combo: this is how long you have to link it. Gold while a jump will do it. */
+      const sk = g.sk;
+      if (sk.state === 0 && !sk.manual && sk.linkT > 0) { const lw = 92 * clamp(sk.linkT / 0.34); ui.rect(cx - 47, y - 27, 94, 5, C.ink, 0.8); ui.rect(cx - lw / 2, y - 26, lw, 3, sk.canHop ? C.gold : C.grey); }
+      else if (this.linked > 0) ui.text("LINKED", cx, y - 22, { size: 10, align: "center", col: C.gold, out: C.ink, outW: 3, alpha: clamp(this.linked * 5) });
     } else if (this.out) {
       const o = this.out, t = o.t;
       if (o.ok) {
@@ -149,7 +163,7 @@ export class Hud {
 
   balance(g) {
     const { ui } = this, sk = g.sk, m = sk.manual || (sk.grind && sk.grind.m);
-    if (!m || m.t < 0.35) return;
+    if (!m || (m.t < 0.35 && Math.abs(m.bal) < 0.3)) return;
     const { W, H } = ui, c = ui.x, b = clamp(m.bal, -1, 1), hot = Math.abs(b) > 0.62;
     const flash = hot && Math.floor(g.time * 12) % 2;
     if (sk.manual) {

@@ -80,9 +80,16 @@ export class Skater {
     this.safeT = 0;
     this.airPeak = 0;
     this.freeze = false; // ignore input (run over)
+    this.want = null; // a flip or grab waiting its turn: { flip, key, t }
+    this.hop = 0; // time left on a jump let go just before touchdown
+    this.hops = 0; // quick hops and manuals since the combo began or last touched a rail
+    this.manuals = 0;
   }
 
   get heading() { return this.f; }
+
+  /* Would a jump right now carry the combo on? */
+  get canHop() { return this.linkT > 0 && this.groundT <= T.hopWindow * T.hopShrink ** this.hops; }
 
   step(dt, inp) {
     if (this.freeze) inp = IDLE;
@@ -92,7 +99,10 @@ export class Skater {
     this.wallT = Math.max(0, this.wallT - dt);
     this.grace = Math.max(0, this.grace - dt);
     this.smooth *= Math.exp(-dt * 16);
+    if (this.want && (this.want.t -= dt) <= 0 && (this.want.flip || !inp.grab)) this.want = null;
+    this.hop = Math.max(0, this.hop - dt);
     if (this.state !== BAIL) {
+      if ((inp.flipP || inp.grabP) && (this.state !== GROUND || this.charging)) this.want = { flip: inp.flipP, key: dirKey(inp.x, inp.y), t: T.trickBuffer };
       if (inp.jumpP) { this.charging = true; this.charge = 0; }
       if (this.charging) this.charge += dt;
     }
@@ -114,12 +124,12 @@ export class Skater {
     if (this.linkT > 0) {
       this.linkT -= dt;
       if (inp.grabP && this.fromVert) this.revert();
-      if (this.linkT <= 0 && !this.manual) this.emit("bank");
+      if (this.linkT <= 0 && !this.manual) { this.hops = this.manuals = 0; this.emit("bank"); }
     }
     if (this.revertT > 0) this.revertT = Math.max(0, this.revertT - dt);
 
     /* Manual: hold the flip key. Pressed late in the air also counts. */
-    if (!this.manual && inp.flip && (inp.flipP || this.manualBuf) && n.y > 0.85 && this.speed > 2.5) this.startManual(inp);
+    if (!this.manual && inp.flip && ((inp.flipP && !this.charging) || this.manualBuf) && n.y > 0.85 && this.speed > 2.5) this.startManual(inp);
     this.manualBuf = false;
     if (this.manual) this.stepManual(dt, inp);
     if (this.state !== GROUND) return;
@@ -167,7 +177,7 @@ export class Skater {
     /* Grind from the ground: hold the key near a low rail and the board hops on. */
     if ((inp.grind || this.grindBuf > 0) && this.speed > 2 && this.tryGrind(inp, true)) return;
 
-    if (this.charging && inp.jumpR) { this.ollie(); return; }
+    if ((this.charging && inp.jumpR) || (this.hop > 0 && n.y > 0.85)) { this.ollie(); return; }
     if (!inp.jump && this.charging) this.charging = false;
 
     this.move(dt);
@@ -260,7 +270,7 @@ export class Skater {
       if (this.speed > 3 && this.wallT <= 0) this.emit("bonk", this.speed);
       f.addScaledVector(a, 2 * into).normalize();
       this.speed = Math.max(1.6, this.speed * 0.38);
-      if (this.manual) { this.manual = null; this.emit("manualEnd"); this.emit("bank"); }
+      if (this.manual) { this.manual = null; this.emit("manualEnd"); this.hops = this.manuals = 0; this.emit("bank"); }
     } else {
       f.addScaledVector(a, into + 0.06).normalize();
       this.speed *= 1 - into * 0.12;
@@ -273,7 +283,10 @@ export class Skater {
     const { v, f, n, surf } = this;
     const k = clamp(this.charge / T.chargeTime, 0, 1);
     const pop = lerp(T.popMin, T.popMax, k);
+    const off = this.hop > 0 ? T.jumpBuffer - this.hop : this.groundT; // how far from touchdown the jump was let go, either side
+    this.hopped = this.linkT > 0 && n.y > 0.8 && off <= T.hopWindow * T.hopShrink ** this.hops;
     this.charging = false;
+    this.hop = 0;
     v.copy(f).multiplyScalar(this.speed);
     const vertical = surf && surf.vert && n.y < 0.55;
     if (vertical && f.y > 0.25) {
@@ -314,7 +327,11 @@ export class Skater {
     this.takeoff.copy(this.p);
     this.takeoffRail = null;
     this.railTravel = 0;
-    if (this.linkT > 0) { this.linkT = 0; this.emit("bank"); }
+    if (this.linkT > 0) {
+      this.linkT = 0;
+      if (this.hopped) { this.hops++; this.emit("hop", this.hops); } else { this.hops = this.manuals = 0; this.emit("bank"); }
+    }
+    this.hopped = false;
     this.setVert(vert);
     this.emit("air");
   }
@@ -331,8 +348,11 @@ export class Skater {
 
   startManual(inp) {
     const m = MANUALS[inp.y > 0 ? "u" : ""];
-    this.manual = { def: m, nose: m.name === "Nose Manual", bal: (this.rng() - 0.5) * 0.16, vel: 0, t: 0, sign: this.rng() < 0.5 ? -1 : 1 };
+    /* Every manual in a row starts further off balance, so flat ground runs out. Rails give you your legs back. */
+    const lean = (this.rng() - 0.5) * 0.16, sign = this.rng() < 0.5 ? -1 : 1, tired = this.manuals++, side = Math.sign(lean) || 1;
+    this.manual = { def: m, nose: m.name === "Nose Manual", bal: lean + side * tired * T.manualTired, vel: side * tired * T.manualTired * 2, t: 0, sign };
     this.linkT = 0;
+    this.want = null;
     this.emit("trick", { name: m.name, pts: m.pts, kind: "manual", rate: m.rate });
     this.emit("manualStart");
   }
@@ -383,6 +403,7 @@ export class Skater {
       this.charging = false;
       this.emit("ollie", 0.5);
     }
+    if (this.charging && inp.jumpR && this.popped) this.hop = T.jumpBuffer; // ollie() still has the charge
     if (!inp.jump) this.charging = false;
 
     v.y -= T.gravity * dt;
@@ -442,16 +463,20 @@ export class Skater {
   }
 
   stepTricks(dt, inp) {
-    const key = dirKey(inp.x, inp.y);
+    const w = this.want;
 
     if (this.flip) {
       const fl = this.flip;
-      fl.t += dt;
-      if (inp.flipP && fl.def.up && fl.t > fl.def.time * 0.25) {
-        const up = UPGRADES[fl.def.up];
-        fl.def = up;
-        this.emit("upgrade", { name: up.name, pts: up.pts });
-        this.emit("flick");
+      fl.t += dt * fl.rush;
+      if (w && w.flip && fl.def.up && fl.t > fl.def.time * 0.25) {
+        const up = UPGRADES[fl.def.up], rush = this.rush(up, fl.t);
+        this.want = null;
+        if (rush <= T.flipRush) { // no room for another turn: finish the one you have
+          fl.def = up;
+          fl.rush = Math.max(1, rush);
+          this.emit("upgrade", { name: up.name, pts: up.pts });
+          this.emit("flick");
+        }
       }
       if (fl.t >= fl.def.time) {
         this.flip = null;
@@ -467,31 +492,38 @@ export class Skater {
       } else {
         g.t += dt;
         this.emit("hold", dt);
-        if (!inp.grab) g.out = 0.12;
+        if (!inp.grab || (w && w.flip)) g.out = 0.12;
       }
       return;
     }
     if (this.red && inp.flip && inp.grab && (inp.flipP || inp.grabP)) {
       const s = SPECIALS[inp.y > 0 ? "u" : inp.y < 0 ? "d" : inp.x < 0 ? "l" : inp.x > 0 ? "r" : ""];
-      this.flip = { def: s, t: 0 };
+      this.want = null;
+      this.flip = { def: s, t: 0, rush: 1 };
       this.emit("trick", { name: s.name, pts: s.pts, kind: "special" });
       this.emit("flick");
       return;
     }
-    if (inp.flipP) {
-      /* Too low to flip: treat it as an early manual. */
-      if (this.timeToLand() < 0.2) return;
-      const t = FLIPS[key];
-      this.flip = { def: t, t: 0 };
+    if (!w) return;
+    if (w.flip) {
+      const t = FLIPS[w.key], rush = this.rush(t, 0);
+      /* Too low to flip: treat it as an early manual. One that had to wait its turn only goes if it can be landed. */
+      if (this.timeToLand() < 0.2 || (!inp.flipP && rush > T.flipRush)) return;
+      this.want = null;
+      this.flip = { def: t, t: 0, rush: clamp(rush, 1, T.flipRush) };
       this.emit("trick", { name: t.name, pts: t.pts, kind: "flip" });
       this.emit("flick");
-    } else if (inp.grabP) {
-      const g = GRABS[key];
+    } else if (inp.grabP || (inp.grab && this.timeToLand() > 0.25)) {
+      const g = GRABS[w.key];
+      this.want = null;
       this.grab = { def: g, t: 0, out: 0 };
       this.emit("trick", { name: g.name, pts: g.pts, kind: "grab", rate: g.rate });
       this.emit("grab");
     }
   }
+
+  /* How much faster than normal a flip has to turn to be caught before the ground arrives. */
+  rush(def, t) { return (def.time * 0.8 - t) / Math.max(0.01, this.timeToLand()); }
 
   timeToLand() {
     const { p, v } = this;
@@ -501,7 +533,7 @@ export class Skater {
     }
     let t = 0, x = p.x, y = p.y, z = p.z, vy = v.y;
     const dt = 0.05;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 10; i++) {
       const nx = x + v.x * dt, ny = y + vy * dt - 0.5 * T.gravity * dt * dt, nz = z + v.z * dt;
       if (vy < 0) {
         a.set(nx - x, ny - y, nz - z);
@@ -666,6 +698,7 @@ export class Skater {
     this.state = GROUND;
     this.stateT = 0;
     this.groundT = 0;
+    if (!this.charging) this.want = null;
     this.fromVert = wasVert;
     this.manualBuf = true;
     this.linkT = T.linkWindow;
@@ -760,6 +793,9 @@ export class Skater {
     p.set(x, y, z);
     this.state = GRIND;
     this.stateT = 0;
+    this.want = null;
+    this.hop = 0;
+    this.hops = this.manuals = 0;
     this.vert = null;
     this.flip = null;
     this.grab = null;
@@ -870,6 +906,9 @@ export class Skater {
     this.charging = false;
     this.linkT = 0;
     this.bailBounce = 0;
+    this.want = null;
+    this.hop = 0;
+    this.hops = this.manuals = 0;
     this.n.copy(UP);
     this.emit("bail", why);
   }

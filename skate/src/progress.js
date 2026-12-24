@@ -51,6 +51,9 @@ export class Progress {
 
   clear() { const set = this.d.set; this.d = FRESH(); this.d.set = set; this.checkUnlocks(); this.d.isNew = {}; this.save(); }
 
+  /* One thing to go for. Turns over between the first three left, so a hard one never blocks the way. */
+  nextGoal() { const left = GOALS.filter((g) => !this.d.goals[g.id]); return left.length ? left[this.d.runs % Math.min(3, left.length)] : null; }
+
   get goalCount() { return GOALS.filter((g) => this.d.goals[g.id]).length; }
   get trickCount() { return TRICKS.filter((t) => this.d.tricks[t.name]).length; }
   get gapCount() { return GAP_NAMES.filter((n) => this.d.gaps[n]).length; }
