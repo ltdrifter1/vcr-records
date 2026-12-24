@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc72";
-const CSS_VERSION = "cc72";
+const VERSION = "cc73";
+const CSS_VERSION = "cc73";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -430,7 +430,8 @@ function page(o) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Silom&display=swap" rel="stylesheet"/>
+  <link rel="preload" href="/fonts/ChicagoFLF.woff2" as="font" type="font/woff2" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
   ${THEME_BOOT}
   <link rel="stylesheet" href="/css/cc.css?v=${CSS_VERSION}"/>
   <link rel="stylesheet" href="/css/mac.css?v=${CSS_VERSION}"/>${(o.styles || []).map((href) => `\n  <link rel="stylesheet" href="${attr(href)}"/>`).join("")}
