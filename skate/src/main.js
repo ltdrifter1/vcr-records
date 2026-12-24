@@ -291,7 +291,7 @@ class Game {
   on(name, d) {
     const demo = this.mode === "demo", sk = this.sk, fx = this.world.particles, sfx = this.sfx, mute = demo;
     const say = (n, v, r) => { if (!mute) sfx.play(n, v, r); };
-    if (!demo) this.score.on(name, d);
+    this.score.on(name, d); // the demo keeps score too, unseen: a full meter changes how the rider moves
     const vary = 0.94 + Math.random() * 0.12;
     switch (name) {
       case "ollie":
@@ -332,6 +332,7 @@ class Game {
   }
 
   said(name, d) {
+    if (this.mode === "demo") return;
     const { hud, sfx, run } = this;
     switch (name) {
       case "bank":
@@ -424,7 +425,8 @@ class Game {
       if (this.playing) inp = input.sample();
       else if (this.mode === "demo") { inp = this.tape(); if (!inp) { this.demo(); this.fade = 0.25; inp = IDLE; } }
       sk.step(STEP, inp);
-      if (this.playing) { this.score.tick(STEP); this.tickRun(STEP); }
+      if (this.playing || this.mode === "demo") this.score.tick(STEP);
+      if (this.playing) this.tickRun(STEP);
     }
     if (this.playing) this.pickups();
     if (dt) this.lesson(dt);
