@@ -260,31 +260,60 @@
   var COMPASS_WORD = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
   var WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+  /* Theme. The stored choice is "day" or "night"; with nothing stored the mode is
+     Auto, which is Night while the sun is down in Cumberland (window.ccSunDown,
+     defined in the page head) and switches by itself at sunrise and sunset. */
+  function sunTheme() {
+    try { return window.ccSunDown && window.ccSunDown() ? "night" : "day"; } catch (e) { return "night"; }
+  }
+
+  function readMode() {
+    var m = document.documentElement.getAttribute("data-theme-mode");
+    return m === "day" || m === "night" ? m : "auto";
+  }
+
   function readTheme() {
     var t = document.documentElement.getAttribute("data-theme");
     if (t === "day" || t === "night") return t;
-    return "night";
+    return sunTheme();
   }
 
-  function applyTheme(theme, persist) {
-    if (theme !== "day" && theme !== "night") theme = "night";
-    document.documentElement.setAttribute("data-theme", theme);
+  function paintTheme(theme) {
+    var root = document.documentElement;
+    if (root.getAttribute("data-theme") !== theme) root.setAttribute("data-theme", theme);
     var color = document.querySelector('meta[name="theme-color"]');
-    if (color) color.setAttribute("content", theme === "day" ? "#c6c6c6" : "#808080");
-    document.querySelectorAll('[data-mac="theme"]').forEach(function (el) {
-      el.classList.toggle("is-checked", el.getAttribute("data-theme") === theme);
-    });
+    if (color) color.setAttribute("content", theme === "day" ? "#c6c6c6" : "#000000");
     var scheme = document.querySelector('meta[name="color-scheme"]');
-    if (scheme) scheme.setAttribute("content", "light");
+    if (scheme) scheme.setAttribute("content", theme === "day" ? "light" : "dark");
+    var mode = readMode();
+    document.querySelectorAll('[data-mac="theme"]').forEach(function (el) {
+      var on = el.getAttribute("data-theme") === mode;
+      el.classList.toggle("is-checked", on);
+      if (el.classList.contains("drawer-theme-btn")) el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     var btn = document.getElementById("themeToggle");
     if (btn) {
       var night = theme === "night";
       btn.setAttribute("aria-pressed", night ? "true" : "false");
       btn.setAttribute("aria-label", night ? "Switch to day" : "Switch to night");
     }
+  }
+
+  /* applyTheme("day" | "night" | "auto", persist) */
+  function applyTheme(mode, persist) {
+    if (mode !== "day" && mode !== "night") mode = "auto";
+    document.documentElement.setAttribute("data-theme-mode", mode);
     if (persist) {
-      try { localStorage.setItem("cc.theme", theme); } catch (e) {}
+      try {
+        if (mode === "auto") localStorage.removeItem("cc.theme");
+        else localStorage.setItem("cc.theme", mode);
+      } catch (e) {}
     }
+    paintTheme(mode === "auto" ? sunTheme() : mode);
+  }
+
+  function followSun() {
+    if (readMode() === "auto" && readTheme() !== sunTheme()) paintTheme(sunTheme());
   }
 
   function skyMarkup() {
@@ -969,7 +998,9 @@
   if (sky) {
     if (!sky.getAttribute("role")) sky.setAttribute("role", "region");
     sky.setAttribute("aria-label", "Cumberland weather and surf report");
-    applyTheme(readTheme(), false);
+    applyTheme(readMode(), false);
+    setInterval(followSun, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) followSun(); });
     var toggle = document.getElementById("themeToggle");
     if (toggle) {
       toggle.addEventListener("click", function () {
@@ -1132,6 +1163,16 @@
       e.preventDefault();
       macAction(item.getAttribute("data-mac"), item);
       closeMenus();
+    });
+  }
+  /* The phone drawer sits outside #nav, so its Day / Night / Auto buttons need their own listener. */
+  var macDrawer = document.getElementById("navDrawer");
+  if (macDrawer && !(nav && nav.contains(macDrawer))) {
+    macDrawer.addEventListener("click", function (e) {
+      var item = e.target.closest && e.target.closest("[data-mac]");
+      if (!item || item.disabled) return;
+      e.preventDefault();
+      macAction(item.getAttribute("data-mac"), item);
     });
   }
   var winClose = document.getElementById("winClose");

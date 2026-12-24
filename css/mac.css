@@ -42,6 +42,31 @@ html.mac {
   --signal: #000;
   --signal-ink: #fff;
   --tide: #2f5f9e;
+  /* Colour roles. This sheet uses these names in place of literal colours,
+     so After Hours (the night block near the end) can redefine them.
+     --bg, --ink, --rule and --line-2 above belong to the same set. */
+  --ink-soft: #222;
+  --ink-4: #444;
+  --ink-5: #555;
+  --fill: #000;        /* solid inverse fill: hover, selection, chips, drawn glyphs */
+  --on-fill: #fff;     /* text on a --fill ground */
+  --page: #fff;       /* window paper */
+  --page-2: #f4f4f4;
+  --page-3: #eee;
+  --bg-hi: #e8e8e8;
+  --hi: #fff;          /* raised bevel: highlight */
+  --lo: #404040;       /* raised bevel: shadow */
+  --lo-2: #808080;
+  --well-hi: #fff;     /* sunken well: the same bevel, lit from the other side */
+  --well-lo: #404040;
+  --well-lo-2: #808080;
+  --press: #000;       /* pressed-in edge */
+  --drop: #000;        /* hard drop shadow */
+  --hair: #ccc;        /* hairlines between rows */
+  --hair-2: #c8c8c8;
+  --hair-3: #eee;
+  --hair-4: #e4e4e4;
+  --lcd-ink: #10200c;  /* player display */
   --gutter: 16px;
   --sans: var(--body);
   --display: var(--ui);
@@ -77,7 +102,7 @@ html.mac:has(.sky) {
 }
 html.mac body {
   background: transparent;
-  color: #000;
+  color: var(--ink);
   font-family: var(--body);
   font-size: 15px;
   line-height: 1.55;
@@ -90,13 +115,13 @@ html.mac button,
 html.mac label,
 html.mac summary { cursor: default; }
 html.mac ::selection { background: #000; color: #fff; }
-html.mac :focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+html.mac :focus-visible { outline: 1px dotted var(--rule); outline-offset: 2px; }
 
 /* Menu bar -------------------------------------------------------------- */
 html.mac #nav,
 html.mac #sky,
 html.mac #navDrawer {
-  background-color: #ddd;
+  background-color: var(--bg);
   background-image: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -108,12 +133,12 @@ html.mac #nav {
   height: var(--chrome-h);
   padding-top: env(safe-area-inset-top, 0px);
   box-sizing: border-box;
-  border-bottom: 1px solid #000;
-  box-shadow: inset 0 1px 0 #fff, 0 8px 18px rgba(0, 0, 0, .12);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: inset 0 1px 0 var(--hi), 0 8px 18px rgba(0, 0, 0, .12);
   background-image: linear-gradient(#fbfbfb, #d7d7d7);
   background-size: 100% var(--menu-row);
   background-repeat: no-repeat;
-  background-color: #e8e8e8;
+  background-color: var(--bg-hi);
   z-index: 400;
 }
 html.mac #nav .nav-inner {
@@ -160,7 +185,7 @@ html.mac .menu-title {
   line-height: 1;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -173,7 +198,7 @@ html.mac .menu-title {
 html.mac .menu-title--app {
   text-shadow: .35px 0 0 currentColor, -.35px 0 0 currentColor;
 }
-html.mac .menu.is-open > .menu-title { background: #000; color: #fff; }
+html.mac .menu.is-open > .menu-title { background: var(--fill); color: var(--on-fill); }
 html.mac .menu-list {
   display: none;
   position: absolute;
@@ -182,9 +207,9 @@ html.mac .menu-list {
   min-width: 196px;
   margin: 0;
   padding: 2px 0;
-  background: #fff;
-  color: #000;
-  border: 1px solid #000;
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--rule);
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 16px 36px rgba(0, 0, 0, .22), 1px 1px 0 rgba(0, 0, 0, .4);
@@ -193,7 +218,7 @@ html.mac .menu-list {
 html.mac .menu.is-open > .menu-list,
 html.mac .menu:focus-within > .menu-list { display: block; }
 @media (hover: hover) and (pointer: fine) {
-  html.mac .menu:hover > .menu-title { background: #000; color: #fff; }
+  html.mac .menu:hover > .menu-title { background: var(--fill); color: var(--on-fill); }
   html.mac .menu:hover > .menu-list { display: block; }
 }
 html.mac .menu-list a,
@@ -207,7 +232,7 @@ html.mac .menu-item {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 13px;
   line-height: 1.25;
@@ -222,14 +247,14 @@ html.mac .menu-list a:hover,
 html.mac .menu-item:hover:not(:disabled),
 html.mac .menu-list a:focus-visible,
 html.mac .menu-item:focus-visible {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   text-decoration: none;
   outline: 0;
 }
 html.mac .menu-item:disabled,
 html.mac .menu-item:disabled:hover { color: #8a8a8a; background: transparent; }
-html.mac .menu-rule { height: 1px; margin: 3px 2px; background: #808080; box-shadow: 0 1px 0 #fff; }
+html.mac .menu-rule { height: 1px; margin: 3px 2px; background: #808080; box-shadow: 0 1px 0 var(--hi); }
 html.mac .menu-list a[aria-current="page"]::before,
 html.mac .menu-item.is-checked::before {
   content: "";
@@ -254,27 +279,27 @@ html.mac .nav-cart {
   font-size: 13px;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
   padding: 4px 10px;
   text-decoration: none;
 }
 html.mac #navAccount { grid-column: 3; grid-row: 1; }
 html.mac .nav-cart { grid-column: 4; grid-row: 1; margin-right: 8px; }
 html.mac #navAccount:hover,
-html.mac .nav-cart:hover { background: #000; color: #fff; text-decoration: none; }
+html.mac .nav-cart:hover { background: var(--fill); color: var(--on-fill); text-decoration: none; }
 html.mac .nav-cart-count {
   background: var(--tide);
-  color: #fff;
+  color: var(--on-fill);
   min-width: 16px;
   height: 16px;
   border-radius: 2px;
-  border: 1px solid #000;
+  border: 1px solid var(--rule);
   font-family: var(--ui);
   font-size: 10px;
   letter-spacing: 0;
 }
 html.mac #navAccount:hover .nav-cart-count,
-html.mac .nav-cart:hover .nav-cart-count { background: #fff; color: #000; }
+html.mac .nav-cart:hover .nav-cart-count { background: var(--page); color: var(--ink); }
 html.mac .nav-cart-word { display: inline !important; }
 html.mac .nav-cart::before { content: none !important; display: none !important; }
 html.mac #navHam {
@@ -300,7 +325,7 @@ html.mac #navHam span {
   display: block;
   width: 20px;
   height: 2.5px;
-  background: #000;
+  background: var(--fill);
   transition: transform .18s ease;
 }
 html.mac #navHam.on span:first-child { transform: translateY(4px) rotate(45deg); }
@@ -315,8 +340,8 @@ html.mac #navDrawer {
   max-height: calc(100svh - var(--chrome-h));
   overflow-y: auto;
   padding: 6px 0 18px;
-  background: #ddd;
-  border-bottom: 1px solid #000;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
   box-shadow: 0 18px 36px rgba(0, 0, 0, .22);
   -webkit-overflow-scrolling: touch;
 }
@@ -333,12 +358,12 @@ html.mac #navDrawer a {
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
   text-decoration: none;
 }
 html.mac #navDrawer a:last-child { border-bottom: 0; }
 html.mac #navDrawer a:active,
-html.mac #navDrawer a[aria-current="page"] { background: #000; color: #fff; }
+html.mac #navDrawer a[aria-current="page"] { background: var(--fill); color: var(--on-fill); }
 html.mac .nav-scrim {
   display: none;
   position: fixed;
@@ -363,9 +388,9 @@ html.mac #sky {
   gap: 12px;
   border: 0;
   border-top: 1px solid rgba(0, 0, 0, .18);
-  box-shadow: inset 0 1px 0 #fff;
-  background: linear-gradient(180deg, #f4f4f4, #e3e3e3);
-  color: #000;
+  box-shadow: inset 0 1px 0 var(--hi);
+  background: linear-gradient(180deg, var(--page-2), #e3e3e3);
+  color: var(--ink);
 }
 html.mac #sky .sky-live {
   display: flex;
@@ -380,7 +405,7 @@ html.mac #sky .sky-live {
   letter-spacing: .01em;
   line-height: 1.2;
   text-transform: none;
-  color: #222;
+  color: var(--ink-soft);
 }
 html.mac #sky .sky-live::-webkit-scrollbar { display: none; }
 html.mac #sky .sky-live > * {
@@ -388,7 +413,7 @@ html.mac #sky .sky-live > * {
   font-size: 13px;
   letter-spacing: .01em;
   text-transform: none;
-  color: #222;
+  color: var(--ink-soft);
 }
 html.mac #sky .sky-theme,
 html.mac #sky .sky-theme-lab {
@@ -396,7 +421,7 @@ html.mac #sky .sky-theme-lab {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
 }
 html.mac #sky .sky-wx-words { display: inline; }
 html.mac #sky .sky-surf:not([hidden]) {
@@ -410,7 +435,7 @@ html.mac #sky .sky-surf:not([hidden]) {
   overflow: visible;
   white-space: nowrap;
   background: none;
-  color: #222;
+  color: var(--ink-soft);
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -428,8 +453,8 @@ html.mac #sky .sky-surf-badge {
   align-items: center;
   gap: 5px;
   padding: 2px 7px 2px 6px;
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   font-family: var(--body);
   font-size: 11px;
   font-weight: 700;
@@ -450,23 +475,23 @@ html.mac .drawer-surf-pick {
   height: 20px;
   max-width: 11em;
   padding: 0 2px;
-  color: #000;
-  background: #fff;
-  border: 1px solid #000;
+  color: var(--ink);
+  background: var(--page);
+  border: 1px solid var(--rule);
   border-radius: 0;
   box-shadow: 1px 1px 0 #808080;
   text-transform: none;
   cursor: pointer;
 }
 html.mac .sky-surf-pick:hover,
-html.mac .drawer-surf-pick:hover { background: #000; color: #fff; }
+html.mac .drawer-surf-pick:hover { background: var(--fill); color: var(--on-fill); }
 html.mac .sky-surf-pick:focus-visible,
-html.mac .drawer-surf-pick:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+html.mac .drawer-surf-pick:focus-visible { outline: 2px solid var(--rule); outline-offset: 2px; }
 html.mac #sky .sky-surf-cast { display: inline-flex; align-items: center; }
 html.mac #sky .sky-surf-cast > * + *::before {
   content: "·";
   margin: 0 .6em;
-  color: #222;
+  color: var(--ink-soft);
   font-weight: 400;
 }
 html.mac #sky .sky-surf-now,
@@ -479,7 +504,7 @@ html.mac #sky .sky-surf-msg {
   color: inherit;
 }
 html.mac #sky .sky-surf-now { font-weight: 700; }
-html.mac #sky .sky-surf-msg { color: #555; }
+html.mac #sky .sky-surf-msg { color: var(--ink-5); }
 html.mac #sky .sky-surf-day.is-high { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 html.mac .sky-home { display: none; }
 html.mac .sky-home + *::before { content: none !important; margin: 0 !important; }
@@ -490,21 +515,21 @@ html.mac .sky-theme {
   padding: 0 8px;
   gap: 0;
   border-radius: 0;
-  background: #ddd;
+  background: var(--bg);
   border: 1px solid;
-  border-color: #fff #404040 #404040 #fff;
-  box-shadow: 0 0 0 1px #000;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 0 0 0 1px var(--rule);
 }
-html.mac .sky-theme:hover { background: #000; color: #fff; border-color: #000; }
+html.mac .sky-theme:hover { background: var(--fill); color: var(--on-fill); border-color: var(--rule); }
 html.mac .sky-theme:active {
   background: #ccc;
-  color: #000;
-  border-color: #404040 #fff #fff #404040;
-  box-shadow: inset 1px 1px 0 #808080, 0 0 0 1px #000;
+  color: var(--ink);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
+  box-shadow: inset 1px 1px 0 var(--lo-2), 0 0 0 1px var(--rule);
 }
 html.mac .sky-theme:hover .sky-theme-lab,
 html.mac .sky-theme:hover .sky-lab-day,
-html.mac .sky-theme:hover .sky-lab-night { color: #fff; }
+html.mac .sky-theme:hover .sky-lab-night { color: var(--on-fill); }
 
 /* Desktop icons --------------------------------------------------------- */
 html.mac .desk-icons {
@@ -524,7 +549,7 @@ html.mac .desk-icon {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  color: #000;
+  color: var(--ink);
   text-decoration: none;
   background: none;
   border: 0;
@@ -538,7 +563,7 @@ html.mac .desk-name {
   font-size: 11px;
   line-height: 1.15;
   text-align: center;
-  color: #000;
+  color: var(--ink);
   padding: 0 3px;
   max-width: 84px;
   text-shadow: 0 1px 0 rgba(255, 255, 255, .28);
@@ -547,8 +572,8 @@ html.mac .desk-icon:hover { text-decoration: none; }
 html.mac .desk-icon:hover .desk-name,
 html.mac .desk-icon[aria-current="page"] .desk-name,
 html.mac .desk-icon:focus-visible .desk-name {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   text-shadow: none;
 }
 html.mac .desk-icon--app { display: none; }
@@ -570,10 +595,10 @@ html.mac #win {
   background-image: var(--desk-grain);
   background-size: 220px 220px;
   background-blend-mode: soft-light;
-  border: 1px solid #000;
+  border: 1px solid var(--rule);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: inset 1px 1px 0 #fff, 0 16px 36px rgba(16, 18, 22, .32);
+  box-shadow: inset 1px 1px 0 var(--hi), 0 16px 36px rgba(16, 18, 22, .32);
 }
 html.mac-placed #win {
   left: var(--win-l);
@@ -608,8 +633,8 @@ html.mac .win-bar {
   align-items: center;
   justify-content: center;
   user-select: none;
-  background: repeating-linear-gradient(to bottom, #111 0 1px, #e8e8e8 1px 3px);
-  border-bottom: 1px solid #000;
+  background: repeating-linear-gradient(to bottom, #111 0 1px, var(--bg-hi) 1px 3px);
+  border-bottom: 1px solid var(--rule);
   box-shadow: inset 0 -2px 0 #8eadd0;
   cursor: default;
 }
@@ -622,14 +647,14 @@ html.mac .win-boxes {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #ddd;
+  background: var(--bg);
   padding: 0 6px 0 0;
 }
 html.mac .win-title {
   max-width: calc(100% - 120px);
   padding: 0 10px;
-  background: #ddd;
-  color: #000;
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 12px;
   line-height: 16px;
@@ -644,12 +669,12 @@ html.mac .win-box {
   width: 13px;
   height: 13px;
   padding: 0;
-  background: #ddd;
-  border: 1px solid #000;
+  background: var(--bg);
+  border: 1px solid var(--rule);
   border-radius: 0;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080;
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2);
 }
-html.mac .win-box:active { box-shadow: inset -1px -1px 0 #fff, inset 1px 1px 0 #808080; }
+html.mac .win-box:active { box-shadow: inset -1px -1px 0 var(--hi), inset 1px 1px 0 var(--lo-2); }
 html.mac .win-close:hover::before,
 html.mac .win-close:hover::after,
 html.mac .win-close:focus-visible::before,
@@ -660,7 +685,7 @@ html.mac .win-close:focus-visible::after {
   right: 2px;
   top: 5px;
   height: 1px;
-  background: #000;
+  background: var(--fill);
 }
 html.mac .win-close:hover::before,
 html.mac .win-close:focus-visible::before { transform: rotate(45deg); }
@@ -673,7 +698,7 @@ html.mac .win-shade::before {
   right: 2px;
   top: 3px;
   height: 2px;
-  background: #000;
+  background: var(--fill);
 }
 html.mac .win-zoom::before {
   content: "";
@@ -682,7 +707,7 @@ html.mac .win-zoom::before {
   top: 2px;
   width: 6px;
   height: 6px;
-  border: 1px solid #000;
+  border: 1px solid var(--rule);
 }
 html.mac .win-zoom::after {
   content: "";
@@ -691,28 +716,28 @@ html.mac .win-zoom::after {
   bottom: 1px;
   width: 5px;
   height: 5px;
-  background: #ddd;
-  border-top: 1px solid #000;
-  border-left: 1px solid #000;
+  background: var(--bg);
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
 }
 html.mac #winBody {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   margin: 0 4px 16px 4px;
-  background: #fff;
-  color: #000;
-  border: 1px solid #808080;
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--line-2);
   scrollbar-color: #c8c8c8 #eee;
   scrollbar-width: auto;
 }
 html.mac #winBody::-webkit-scrollbar { width: 16px; height: 16px; }
-html.mac #winBody::-webkit-scrollbar-track { background: #eee; }
+html.mac #winBody::-webkit-scrollbar-track { background: var(--page-3); }
 html.mac #winBody::-webkit-scrollbar-thumb {
-  background: #ddd;
+  background: var(--bg);
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #888;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 #888;
 }
 html.mac .win-grow {
   position: absolute;
@@ -723,9 +748,9 @@ html.mac .win-grow {
   z-index: 3;
   cursor: nwse-resize;
   background:
-    repeating-linear-gradient(135deg, #ddd 0 2px, #fff 2px 3px, #ddd 3px 5px, #000 5px 6px);
-  border-top: 1px solid #808080;
-  border-left: 1px solid #808080;
+    repeating-linear-gradient(135deg, var(--bg) 0 2px, var(--page) 2px 3px, var(--bg) 3px 5px, var(--fill) 5px 6px);
+  border-top: 1px solid var(--line-2);
+  border-left: 1px solid var(--line-2);
 }
 
 /* Document type --------------------------------------------------------- */
@@ -737,7 +762,7 @@ html.mac #win :is(h1, h2, h3, .page-title, .sec-title, .lead-title, .lead-artist
   letter-spacing: 0;
   line-height: 1.2;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
 }
 html.mac #win .page-title,
 html.mac #win .home-sec-title { font-size: 20px; margin: 0 0 8px; font-weight: 400; letter-spacing: 0; line-height: 1.15; font-stretch: 100%; font-variation-settings: normal; }
@@ -752,11 +777,11 @@ html.mac #win .sec-link {
   color: var(--tide);
 }
 html.mac #win .lead-artist,
-html.mac #win .lead-title { font-size: 22px; color: #000; }
+html.mac #win .lead-title { font-size: 22px; color: var(--ink); }
 html.mac #win .row-artist,
 html.mac #win .row--level .row-artist,
 html.mac #win .row--story .row-title,
-html.mac #win .row-title { font-size: 15px; color: #000; }
+html.mac #win .row-title { font-size: 15px; color: var(--ink); }
 html.mac #win .row--release {
   grid-template-columns: minmax(0, 1fr) 132px;
   align-items: center;
@@ -764,23 +789,23 @@ html.mac #win .row--release {
   padding: 14px 0;
 }
 html.mac #win .row--release .row-art { width: 132px; }
-html.mac #win .row--release .row-artist { font-size: 13px; color: #333; }
-html.mac #win .row--release .row-title { font-size: 20px; line-height: 1.15; color: #000; }
+html.mac #win .row--release .row-artist { font-size: 13px; color: var(--ink-3); }
+html.mac #win .row--release .row-title { font-size: 20px; line-height: 1.15; color: var(--ink); }
 html.mac #win .row--release .row-meta { margin-bottom: 3px; }
 html.mac #win .row--release .row-actions { margin-top: 8px; }
 html.mac #win .row--release .row-genre {
   display: inline-block;
   margin-right: .15em;
   padding: 0 6px;
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   line-height: 1.55;
 }
 html.mac #win .lead--release .lead-cat {
   display: inline-block;
   padding: 1px 7px 0;
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   line-height: 1.45;
 }
 html.mac #win .lead--release .lead-cat::after { content: none; margin: 0; }
@@ -831,7 +856,7 @@ html.mac #win .lane-label {
   letter-spacing: 0;
   text-transform: none;
   font-weight: 400;
-  color: #222;
+  color: var(--ink-soft);
 }
 html.mac #win .prose p,
 html.mac #win .prose li,
@@ -842,10 +867,10 @@ html.mac #win .join-dek {
   font-family: var(--body);
   font-size: 15px;
   line-height: 1.6;
-  color: #1a1a1a;
+  color: var(--ink-2);
   letter-spacing: 0;
 }
-html.mac #win a { color: #000; text-decoration: none; }
+html.mac #win a { color: var(--ink); text-decoration: none; }
 html.mac #win a:hover { text-decoration: underline; text-underline-offset: 2px; }
 html.mac #win .prose a,
 html.mac #win .page-lede a,
@@ -862,12 +887,12 @@ html.mac #win .zine-sheet,
 html.mac #win .zine-sheet--story,
 html.mac body.home #win .sec.sec--list {
   padding: 14px 16px;
-  border-top-color: #e4e4e4;
+  border-top-color: var(--hair-4);
 }
 html.mac #win .sec-head,
 html.mac #win .home-sec-head,
-html.mac #win .page-head { border-bottom: 1px solid #ccc; padding-bottom: 6px; margin-bottom: 8px; }
-html.mac #win .row { padding: 8px 0; gap: 10px 16px; border-bottom-color: #e4e4e4; }
+html.mac #win .page-head { border-bottom: 1px solid var(--hair); padding-bottom: 6px; margin-bottom: 8px; }
+html.mac #win .row { padding: 8px 0; gap: 10px 16px; border-bottom-color: var(--hair-4); }
 html.mac #win .row-art,
 html.mac #win .listen-sleeve,
 html.mac #win .sleeve-art,
@@ -876,10 +901,10 @@ html.mac #win .mix-art,
 html.mac #win .product-visual,
 html.mac #win .pdp-art,
 html.mac #win .artist-photo {
-  border: 1px solid #000;
+  border: 1px solid var(--rule);
   border-radius: 4px;
   overflow: hidden;
-  background: #fff;
+  background: var(--page);
   filter: none;
 }
 html.mac #win .row-art--photo img,
@@ -893,7 +918,7 @@ html.mac #win .row:hover .row-art img,
 html.mac #win .sleeve-card:hover .sleeve-art { transform: none; }
 html.mac #win .sleeve-card:hover { transform: none; }
 html.mac #win .row { transition: background .15s ease; }
-html.mac #win .row:hover { background: #f4f4f4; }
+html.mac #win .row:hover { background: var(--page-2); }
 
 /* Finder icon view — base metrics. The desktop home boxes are restated
    at the end of this file; phone and list view keep the rules below. */
@@ -909,12 +934,12 @@ html.mac #win .sleeve-genre {
   margin: 0;
   padding: 1px 8px 0;
   min-height: 20px;
-  background: #fff;
-  color: #000;
+  background: var(--page);
+  color: var(--ink);
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
   border-radius: 3px;
-  box-shadow: inset 1px 1px 0 #000, 0 0 0 1px #000;
+  box-shadow: inset 1px 1px 0 var(--press), 0 0 0 1px var(--rule);
   font-family: var(--ui);
   font-size: 12px;
   font-weight: 400;
@@ -939,8 +964,8 @@ html.mac #win .sleeve-title a {
   -webkit-line-clamp: 3;
 }
 html.mac #win .sleeve-card:hover .sleeve-title a {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   text-decoration: none;
 }
 html.mac #win .sleeve-by,
@@ -951,11 +976,11 @@ html.mac #win .sleeve-meta span {
   letter-spacing: 0;
   text-transform: none;
   text-align: left;
-  color: #222;
+  color: var(--ink-soft);
 }
-html.mac #win .sleeve-by { font-size: 13px; color: #222; }
+html.mac #win .sleeve-by { font-size: 13px; color: var(--ink-soft); }
 html.mac #win .sleeve-meta,
-html.mac #win .sleeve-meta span { font-size: 12px; color: #333; }
+html.mac #win .sleeve-meta span { font-size: 12px; color: var(--ink-3); }
 html.mac #win .sleeve-card { height: 100%; }
 html.mac #win .sleeve-foot {
   display: flex;
@@ -981,41 +1006,41 @@ html.mac #win .sleeve-buy {
   font-size: 13px;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
-  background: #ddd;
+  color: var(--ink);
+  background: var(--bg);
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
   border-radius: 4px;
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px var(--rule);
   text-decoration: none;
 }
-html.mac #win .sleeve-buy:hover { color: #000; text-decoration: none; }
+html.mac #win .sleeve-buy:hover { color: var(--ink); text-decoration: none; }
 html.mac #win .sleeve-buy:active {
-  border-color: #404040 #fff #fff #404040;
-  background: #c8c8c8;
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
+  background: var(--bg-3);
 }
 html.mac #win .sleeve-buy.is-added {
-  background: #000;
-  color: #fff;
-  border-color: #404040 #fff #fff #404040;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
 }
 html.mac #win .sleeve-key {
   width: 44px;
   height: 44px;
   right: 8px;
   bottom: 8px;
-  background: #ddd;
+  background: var(--bg);
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
-  box-shadow: 0 0 0 1px #000;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 0 0 0 1px var(--rule);
   border-radius: 4px;
 }
 html.mac #win .sleeve-key svg { width: 16px; height: 16px; }
-html.mac #win .sleeve-key:active { border-color: #404040 #fff #fff #404040; }
+html.mac #win .sleeve-key:active { border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo); }
 html.mac #win .sleeve-card.is-air .sleeve-art,
 html.mac #win .sleeve-card.is-air:hover .sleeve-art {
   outline: none;
-  box-shadow: 0 0 0 2px #000;
+  box-shadow: 0 0 0 2px var(--rule);
 }
 @media (min-width: 1200px) {
   html.mac #win .release-grid { gap: 28px 16px; }
@@ -1031,13 +1056,13 @@ html.mac-list #win .sleeve-card {
   gap: 8px;
   height: auto;
   padding: 3px 2px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--hair-3);
 }
-html.mac-list #win .sleeve-card:hover { background: #000; color: #fff; }
+html.mac-list #win .sleeve-card:hover { background: var(--fill); color: var(--on-fill); }
 html.mac-list #win .sleeve-card:hover .sleeve-title a,
 html.mac-list #win .sleeve-card:hover .sleeve-by,
 html.mac-list #win .sleeve-card:hover .sleeve-meta,
-html.mac-list #win .sleeve-card:hover .sleeve-meta span { background: transparent; color: #fff; }
+html.mac-list #win .sleeve-card:hover .sleeve-meta span { background: transparent; color: var(--on-fill); }
 html.mac-list #win .sleeve-face,
 html.mac-list #win .sleeve-art { width: 28px; height: 28px; flex: none; }
 html.mac-list #win .sleeve-copy {
@@ -1060,8 +1085,8 @@ html.mac-list #win .sleeve-genre {
 }
 html.mac-list #win .sleeve-card:hover .sleeve-genre,
 html.mac-list #win .sleeve-card.is-air .sleeve-genre {
-  background: #fff;
-  color: #000;
+  background: var(--page);
+  color: var(--ink);
 }
 html.mac-list #win .sleeve-foot {
   flex: 1;
@@ -1070,14 +1095,14 @@ html.mac-list #win .sleeve-foot {
   justify-content: flex-end;
   gap: 12px;
 }
-html.mac-list #win .sleeve-card.is-air { background: #000; color: #fff; }
+html.mac-list #win .sleeve-card.is-air { background: var(--fill); color: var(--on-fill); }
 html.mac-list #win .sleeve-card.is-air .sleeve-title a,
 html.mac-list #win .sleeve-card.is-air .sleeve-by,
 html.mac-list #win .sleeve-card.is-air .sleeve-meta,
 html.mac-list #win .sleeve-card.is-air .sleeve-meta span,
 html.mac-list #win .sleeve-card.is-air .sleeve-meta::before {
   background: transparent;
-  color: #fff;
+  color: var(--on-fill);
 }
 
 /* Lists ----------------------------------------------------------------- */
@@ -1086,7 +1111,7 @@ html.mac #win .cat-row {
   grid-template-columns: 72px minmax(0, 1fr) auto;
   gap: 10px 16px;
   padding: 10px 8px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--hair-3);
   align-items: center;
 }
 html.mac #win .cat-cover { width: 72px; }
@@ -1094,27 +1119,27 @@ html.mac #win .cat-title { font-family: var(--body); font-size: 16px; font-weigh
 html.mac #win .cat-line { gap: 4px 8px; }
 html.mac #win .cat-artist,
 html.mac #win .cat-tags,
-html.mac #win .cat-cue { font-size: 13px; letter-spacing: 0; text-transform: none; color: #333; }
+html.mac #win .cat-cue { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
 html.mac #win .cat-genre {
   font-family: var(--ui);
   font-size: 11px;
   letter-spacing: 0;
   text-transform: none;
-  color: #fff;
-  background: #000;
-  border: 1px solid #000;
+  color: var(--on-fill);
+  background: var(--fill);
+  border: 1px solid var(--rule);
   padding: 1px 6px 0;
   line-height: 1.45;
 }
-html.mac #win .cat-row.is-air .cat-title::before { color: #fff; }
+html.mac #win .cat-row.is-air .cat-title::before { color: var(--on-fill); }
 html.mac #win .cat-row:hover,
 html.mac #win .cat-row.is-air,
 html.mac #win .cat-row.is-now-playing,
 html.mac #win .hero-track.is-active,
 html.mac #win .track-row.is-active,
 html.mac #win .hero-track.is-playing {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
 }
 html.mac #win .cat-row:hover a,
 html.mac #win .cat-row:hover .cat-artist,
@@ -1129,19 +1154,19 @@ html.mac #win .hero-track.is-active .ht-title,
 html.mac #win .track-row.is-active,
 html.mac #win .track-row.is-active .track-title,
 html.mac #win .track-row.is-active .track-no,
-html.mac #win .track-row.is-active .track-dur { color: #fff; }
+html.mac #win .track-row.is-active .track-dur { color: var(--on-fill); }
 html.mac #win .cat-row:hover .cat-add,
-html.mac #win .cat-row.is-air .cat-add { color: #fff; }
+html.mac #win .cat-row.is-air .cat-add { color: var(--on-fill); }
 html.mac #win .cat-row:hover .cat-genre,
 html.mac #win .cat-row.is-air .cat-genre {
-  background: #fff;
-  color: #000;
+  background: var(--page);
+  color: var(--ink);
   border-color: #fff;
 }
 html.mac #win .hero-track,
 html.mac #win .track-row {
   padding: 4px 8px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--hair-3);
   font-size: 13px;
 }
 html.mac #win .hero-track.is-active::after,
@@ -1152,11 +1177,11 @@ html.mac #win .cat-list--covers { gap: 16px 12px; padding: 12px; }
 html.mac #win .cat-list.is-covers .cat-row:hover,
 html.mac #win .cat-list[data-view="covers"] .cat-row:hover {
   background: transparent;
-  color: #000;
+  color: var(--ink);
 }
 html.mac #win .cat-list.is-covers .cat-row:hover a,
-html.mac #win .cat-list.is-covers .cat-title { color: #000; text-align: left; font-family: var(--ui); font-size: 13px; }
-html.mac #win .cat-list.is-covers .cat-row:hover .cat-title a { background: #000; color: #fff; }
+html.mac #win .cat-list.is-covers .cat-title { color: var(--ink); text-align: left; font-family: var(--ui); font-size: 13px; }
+html.mac #win .cat-list.is-covers .cat-row:hover .cat-title a { background: var(--fill); color: var(--on-fill); }
 html.mac #win .cat-list.is-covers .cat-row,
 html.mac #win .cat-list[data-view="covers"] .cat-row,
 html.mac #win .cat-list--covers .cat-row {
@@ -1199,12 +1224,12 @@ html.mac .vcr-bumper__btn {
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
-  background: #ddd;
+  color: var(--ink);
+  background: var(--bg);
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
   border-radius: 4px;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 0 0 0 1px #000;
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2), 0 0 0 1px var(--rule);
   min-height: 22px;
   padding: 2px 12px;
 }
@@ -1212,7 +1237,7 @@ html.mac #win .btn:hover,
 html.mac #win .lib-view-btn:hover,
 html.mac #win .store-chip:hover,
 html.mac #win .pdp-opt:hover,
-html.mac #win .premium-preset:hover { background: #eee; color: #000; text-decoration: none; }
+html.mac #win .premium-preset:hover { background: var(--page-3); color: var(--ink); text-decoration: none; }
 html.mac #win .btn:active,
 html.mac #win .btn[aria-pressed="true"],
 html.mac #win .lib-view-btn.is-active,
@@ -1223,26 +1248,26 @@ html.mac #win .pdp-opt.is-active,
 html.mac #win .pdp-opt[aria-pressed="true"],
 html.mac #win .premium-preset[aria-pressed="true"],
 html.mac #win .seg button[aria-checked="true"] {
-  background: #ddd;
-  color: #000;
-  border-color: #404040 #fff #fff #404040;
-  box-shadow: inset 1px 1px 0 #808080, 0 0 0 1px #000;
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
+  box-shadow: inset 1px 1px 0 var(--lo-2), 0 0 0 1px var(--rule);
 }
 html.mac #win .btn-solid,
 html.mac #win .btn.btn-solid,
 html.mac #win .btn-dark {
-  background: #ddd;
-  color: #000;
-  border: 3px solid #000;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080;
+  background: var(--bg);
+  color: var(--ink);
+  border: 3px solid var(--rule);
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2);
 }
 html.mac #win .btn-solid:hover,
 html.mac #win .btn-solid:active,
 html.mac #win .btn.is-playing,
 html.mac #win .btn-solid.is-playing {
-  background: #000;
-  color: #fff;
-  border-color: #000;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--rule);
 }
 html.mac #win .store-filters .store-chip { margin-left: 6px; }
 html.mac #win .store-filters .store-chip:first-of-type { margin-left: 0; }
@@ -1251,7 +1276,7 @@ html.mac #win .store-label {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
 }
 html.mac #win .btn-text,
 html.mac #win .btn.btn-text {
@@ -1266,15 +1291,15 @@ html.mac #win .btn.btn-text {
 html.mac #win .key {
   width: 26px;
   height: 26px;
-  background: #ddd;
+  background: var(--bg);
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
   border-radius: 4px;
-  box-shadow: 0 0 0 1px #000;
-  color: #000;
+  box-shadow: 0 0 0 1px var(--rule);
+  color: var(--ink);
 }
 html.mac #win .key.is-playing,
-html.mac #win .key[aria-pressed="true"] { background: #000; color: #fff; border-color: #000; }
+html.mac #win .key[aria-pressed="true"] { background: var(--fill); color: var(--on-fill); border-color: var(--rule); }
 html.mac #win .seg {
   display: flex;
   flex-wrap: wrap;
@@ -1289,36 +1314,36 @@ html.mac #win .seg button {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
-  background: #ddd;
+  color: var(--ink);
+  background: var(--bg);
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
   border-radius: 4px;
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px var(--rule);
   padding: 2px 8px;
   min-height: 22px;
 }
-html.mac #win .seg button .n { color: #444; margin-left: 4px; }
-html.mac #win .seg button[aria-checked="true"] .n { color: #000; }
+html.mac #win .seg button .n { color: var(--ink-4); margin-left: 4px; }
+html.mac #win .seg button[aria-checked="true"] .n { color: var(--ink); }
 html.mac #win .seg[data-filter="genre"] button {
   border-radius: 0;
-  background: #d4d4d4;
+  background: var(--bg-2);
 }
 html.mac #win .seg[data-filter="artist"] button {
   font-family: var(--body);
-  background: #fff;
+  background: var(--page);
   border-radius: 2px;
-  border-color: #d5e2f2 #808080 #808080 #8eadd0;
-  box-shadow: inset 0 0 0 1px #f4f7fb, 0 0 0 1px #000;
+  border-color: #d5e2f2 var(--lo-2) var(--lo-2) #8eadd0;
+  box-shadow: inset 0 0 0 1px #f4f7fb, 0 0 0 1px var(--rule);
 }
 html.mac #win .seg[data-filter="artist"] button[aria-checked="true"] {
   background: #e7eef8;
-  color: #000;
-  border-color: #404040 #fff #fff #2f5f9e;
-  box-shadow: inset 1px 1px 0 #b7cbe4, 0 0 0 1px #000;
+  color: var(--ink);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) #2f5f9e;
+  box-shadow: inset 1px 1px 0 #b7cbe4, 0 0 0 1px var(--rule);
 }
 html.mac #win .seg[data-filter="artist"] button[aria-checked="true"] .n { color: #1a3f73; }
-html.mac #win .filters { border-bottom: 1px solid #ccc; padding-bottom: 8px; }
+html.mac #win .filters { border-bottom: 1px solid var(--hair); padding-bottom: 8px; }
 html.mac #win .lane .seg,
 html.mac #win .tape-filters .seg { display: none !important; }
 html.mac #win .lane-pick {
@@ -1333,10 +1358,10 @@ html.mac #win .lane-pick {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
   cursor: pointer;
-  background-color: #fff !important;
-  background-image: linear-gradient(45deg, transparent 50%, #000 50%), linear-gradient(135deg, #000 50%, transparent 50%) !important;
+  background-color: var(--page) !important;
+  background-image: linear-gradient(45deg, transparent 50%, var(--fill) 50%), linear-gradient(135deg, var(--fill) 50%, transparent 50%) !important;
   background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55% !important;
   background-size: 5px 5px !important;
   background-repeat: no-repeat !important;
@@ -1350,11 +1375,11 @@ html.mac #win .field select,
 html.mac .footer-form input,
 html.mac .credit-row input,
 html.mac .cart-lines input[type="number"] {
-  background: #fff !important;
-  color: #000;
-  border: 2px solid #808080 !important;
-  border-color: #404040 #fff #fff #404040 !important;
-  box-shadow: inset 1px 1px 0 #000 !important;
+  background: var(--page) !important;
+  color: var(--ink);
+  border: 2px solid var(--line-2) !important;
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo) !important;
+  box-shadow: inset 1px 1px 0 var(--press) !important;
   border-radius: 0 !important;
   padding: 4px 6px;
   font-family: var(--body);
@@ -1365,37 +1390,37 @@ html.mac #win .field label {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
 }
 html.mac #win input:focus,
 html.mac #win textarea:focus,
-html.mac #win select:focus { outline: 2px solid #000; outline-offset: 0; border-color: #808080 #fff #fff #808080; }
+html.mac #win select:focus { outline: 2px solid var(--rule); outline-offset: 0; border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2); }
 html.mac #win .panel,
 html.mac #win .member-card,
 html.mac .vcr-bumper__card {
-  background: #ddd;
-  color: #000;
-  border: 1px solid #000;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2);
   border-radius: 0;
 }
 html.mac #win .join-level-dot {
   width: 14px;
   height: 14px;
-  border: 1px solid #000;
+  border: 1px solid var(--rule);
   border-radius: 50%;
-  background: #fff;
-  box-shadow: inset 1px 1px 0 #808080;
+  background: var(--page);
+  box-shadow: inset 1px 1px 0 var(--lo-2);
 }
 html.mac #win .join-level[aria-checked="true"] .join-level-dot {
-  background: #000;
-  border-color: #000;
+  background: var(--fill);
+  border-color: var(--rule);
   box-shadow: none;
 }
 html.mac #win .join-level[aria-checked="true"] .join-level-dot::after {
   width: 4px;
   height: 4px;
-  background: #fff;
+  background: var(--page);
   border-radius: 50%;
 }
 /* Footer: Get Info title strip + two etched panels + Control Strip. */
@@ -1409,9 +1434,9 @@ html.mac #win .footer {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, .35), transparent 28%),
     var(--foot-bg);
-  color: #000;
-  border-top: 1px solid #000;
-  box-shadow: inset 0 1px 0 #fff;
+  color: var(--ink);
+  border-top: 1px solid var(--rule);
+  box-shadow: inset 0 1px 0 var(--hi);
   padding: 0 var(--foot-pad) calc(18px + env(safe-area-inset-bottom, 0px));
   font-size: 12px;
 }
@@ -1427,10 +1452,10 @@ html.mac #win .footer-row {
   min-width: 0;
   margin: 0;
   padding: 18px 14px 14px;
-  border: 1px solid #808080;
+  border: 1px solid var(--line-2);
   border-radius: 3px;
-  box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #fff;
-  background: linear-gradient(180deg, #e8e8e8, #d8d8d8);
+  box-shadow: inset 1px 1px 0 var(--hi), 1px 1px 0 var(--hi);
+  background: linear-gradient(180deg, var(--bg-hi), #d8d8d8);
 }
 html.mac #win .footer-label {
   position: absolute;
@@ -1444,10 +1469,10 @@ html.mac #win .footer-label {
   line-height: 15px;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
 }
 html.mac #win .footer-fact {
-  color: #1a1a1a;
+  color: var(--ink-2);
   max-width: none;
   margin: 0;
   font-size: 13px;
@@ -1476,7 +1501,7 @@ html.mac #win .footer-meta dd {
   margin: 0;
   font-size: 13px;
   line-height: 1.45;
-  color: #1a1a1a;
+  color: var(--ink-2);
 }
 
 html.mac #win .footer-row--mark {
@@ -1487,9 +1512,9 @@ html.mac #win .footer-row--mark {
   margin: 0 calc(var(--foot-pad) * -1);
   padding: 9px var(--foot-pad);
   border: 0;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--rule);
   border-radius: 0;
-  background: repeating-linear-gradient(to bottom, #b9b9b9 0 1px, #e8e8e8 1px 3px);
+  background: repeating-linear-gradient(to bottom, #b9b9b9 0 1px, var(--bg-hi) 1px 3px);
   box-shadow: inset 0 -2px 0 #8eadd0, inset 0 1px 0 rgba(255, 255, 255, .55);
 }
 html.mac #win .footer-wordmark {
@@ -1497,12 +1522,12 @@ html.mac #win .footer-wordmark {
   align-items: center;
   gap: 0;
   padding: 5px 10px;
-  background: linear-gradient(#f4f4f4, #d8d8d8);
-  border: 1px solid #000;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 2px 2px 0 rgba(0, 0, 0, .16);
+  background: linear-gradient(var(--page-2), #d8d8d8);
+  border: 1px solid var(--rule);
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2), 2px 2px 0 rgba(0, 0, 0, .16);
   font-size: 0;
   line-height: 0;
-  color: #000;
+  color: var(--ink);
   transition: background .12s ease, box-shadow .12s ease;
 }
 html.mac #win .footer-wordmark img {
@@ -1512,7 +1537,7 @@ html.mac #win .footer-wordmark img {
 }
 html.mac #win .footer-wordmark:hover {
   text-decoration: none;
-  background: #000;
+  background: var(--fill);
 }
 html.mac #win .footer-wordmark:hover img { filter: invert(1); }
 html.mac #win .footer-row--mark .footer-fact {
@@ -1523,11 +1548,11 @@ html.mac #win .footer-row--mark .footer-fact {
   margin: 0;
   padding: 4px 11px;
   max-width: none;
-  background: #fff;
+  background: var(--page);
   border: 1px solid;
-  border-color: #808080 #fff #fff #808080;
-  box-shadow: inset 1px 1px 0 #000;
-  color: #000;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
+  box-shadow: inset 1px 1px 0 var(--press);
+  color: var(--ink);
 }
 html.mac #win .footer-row--mark .footer-fact span { white-space: nowrap; }
 html.mac #win .footer-row--mark .footer-fact > span:has(+ span)::after {
@@ -1558,29 +1583,29 @@ html.mac #win .footer-form button {
   min-height: 32px;
   padding: 2px 16px;
   border-radius: 5px;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 0 0 0 1px #000, 0 0 0 3px var(--foot-bg), 0 0 0 5px #000;
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2), 0 0 0 1px var(--rule), 0 0 0 3px var(--foot-bg), 0 0 0 5px var(--rule);
   margin: 0 5px;
   transition: background .12s ease, color .12s ease;
 }
 html.mac #win .footer-form button:hover {
-  background: #000;
-  color: #fff;
-  border-color: #000;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--rule);
 }
 html.mac #win .footer-form button:active {
-  border-color: #404040 #fff #fff #404040;
-  box-shadow: inset 1px 1px 0 #808080, 0 0 0 1px #000, 0 0 0 3px var(--foot-bg), 0 0 0 5px #000;
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
+  box-shadow: inset 1px 1px 0 var(--lo-2), 0 0 0 1px var(--rule), 0 0 0 3px var(--foot-bg), 0 0 0 5px var(--rule);
 }
 
 html.mac #win .footer-links {
   display: flex;
   flex-wrap: wrap;
   gap: 1px;
-  background: #000;
-  border: 1px solid #000;
+  background: var(--fill);
+  border: 1px solid var(--rule);
   border-radius: 3px;
   overflow: hidden;
-  box-shadow: inset 1px 1px 0 #fff, 0 1px 0 rgba(0, 0, 0, .18);
+  box-shadow: inset 1px 1px 0 var(--hi), 0 1px 0 rgba(0, 0, 0, .18);
   font-family: var(--ui);
   font-size: 12px;
   letter-spacing: 0;
@@ -1593,23 +1618,23 @@ html.mac #win .footer-links a {
   justify-content: center;
   min-height: 34px;
   padding: 6px 8px;
-  background: linear-gradient(#f2f2f2, #d4d4d4);
-  box-shadow: inset 1px 1px 0 #fff, inset 0 -1px 0 #b0b0b0;
-  color: #000;
+  background: linear-gradient(#f2f2f2, var(--bg-2));
+  box-shadow: inset 1px 1px 0 var(--hi), inset 0 -1px 0 #b0b0b0;
+  color: var(--ink);
   text-align: center;
   white-space: nowrap;
   transition: background .12s ease, color .12s ease, box-shadow .12s ease;
 }
 html.mac #win .footer-links a:hover,
 html.mac #win .footer-links a:focus-visible {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   text-decoration: none;
   box-shadow: none;
 }
 html.mac #win .footer-links a[aria-current="page"] {
   background: linear-gradient(#4a7ab8, #2f5f9e);
-  color: #fff;
+  color: var(--on-fill);
   box-shadow: inset 1px 1px 0 #8eadd0;
 }
 
@@ -1666,22 +1691,22 @@ html.mac #win .footer-links a[aria-current="page"] {
 html.mac #win .fact-row,
 html.mac #win .mix-card,
 html.mac #win .cart-line,
-html.mac #win .cart-lines > * { border-color: #e4e4e4; }
+html.mac #win .cart-lines > * { border-color: var(--hair-4); }
 html.mac #win .lead,
 html.mac #win .lead-top,
 html.mac #win .lead-foot,
-html.mac #win .lead-player { border-color: #ccc; }
+html.mac #win .lead-player { border-color: var(--hair); }
 html.mac #win .lead { padding: 0; }
 html.mac #win .lead .listen-glyph {
   opacity: 1;
   transform: none;
   width: 36px;
   height: 36px;
-  background: #ddd;
+  background: var(--bg);
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
   border-radius: 4px;
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px var(--rule);
   outline: 0;
 }
 html.mac #win .is-error,
@@ -1708,12 +1733,12 @@ html.mac .vcr-player {
   background: #e6e6e6;
   background-image:
     linear-gradient(180deg, rgba(255, 255, 255, .72), transparent 22%),
-    linear-gradient(180deg, #f4f4f4 0%, #e4e4e4 48%, #d2d2d2 100%);
-  color: #000;
+    linear-gradient(180deg, var(--page-2) 0%, #e4e4e4 48%, #d2d2d2 100%);
+  color: var(--ink);
   border: 1px solid #111;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: inset 0 1px 0 #fff, 0 18px 40px rgba(0, 0, 0, .28);
+  box-shadow: inset 0 1px 0 var(--hi), 0 18px 40px rgba(0, 0, 0, .28);
   transform: translate(-50%, 130%);
   z-index: 500;
 }
@@ -1756,7 +1781,7 @@ html.mac .vcr-player__buy {
 }
 html.mac .vcr-player__buy:active,
 html.mac .vcr-player__ipod:active {
-  border-color: #404040 #fff #fff #404040;
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
   background: #d0d0d0;
 }
 html.mac .ipod__unit:focus,
@@ -1772,7 +1797,7 @@ html.mac .vcr-player__face {
 }
 html.mac .vcr-player__copy { min-width: 0; display: grid; gap: 1px; text-align: left; }
 html.mac .vcr-player__jewel,
-html.mac .vcr-player__art { width: 68px; height: 68px; border: 1px solid #10200c; }
+html.mac .vcr-player__art { width: 68px; height: 68px; border: 1px solid var(--lcd-ink); }
 html.mac .vcr-player__lcd {
   display: flex;
   flex-direction: column;
@@ -1786,7 +1811,7 @@ html.mac .vcr-player__lcd {
     linear-gradient(180deg, #d7e6f4 0%, #c5d7ea 40%, #b7cce3 100%);
   box-shadow: inset 0 0 0 1px #8aa0b6, inset 0 0 14px rgba(255, 255, 255, .45);
   text-align: center;
-  color: #10200c;
+  color: var(--lcd-ink);
 }
 html.mac .vcr-player__bug,
 html.mac .vcr-player__sub,
@@ -1799,7 +1824,7 @@ html.mac .vcr-player__times {
   font-family: var(--ui);
   letter-spacing: 0;
   text-transform: none;
-  color: #10200c;
+  color: var(--lcd-ink);
 }
 html.mac .vcr-player__bug {
   display: flex;
@@ -1870,12 +1895,12 @@ html.mac .vcr-player__led::before {
   height: 14px;
   border-radius: 0;
   background: none;
-  color: #10200c;
+  color: var(--lcd-ink);
   visibility: hidden;
 }
 html.mac .vcr-player.is-playing .vcr-player__led,
 html.mac .vcr-player.is-playing .vcr-player__led::before {
-  color: #10200c;
+  color: var(--lcd-ink);
   background: none;
   visibility: visible;
 }
@@ -1885,7 +1910,7 @@ html.mac .vcr-player.is-tap-resume .vcr-player__led {
   height: auto;
   overflow: visible;
   font-size: 11px;
-  color: #10200c;
+  color: var(--lcd-ink);
 }
 html.mac .vcr-player.is-signal .vcr-player__led::before,
 html.mac .vcr-player.is-tap-resume .vcr-player__led::before { content: none; display: none; }
@@ -1900,7 +1925,7 @@ html.mac .vcr-player__progress-wrap::before {
   content: "";
   display: block;
   height: 8px;
-  border: 1px solid #10200c;
+  border: 1px solid var(--lcd-ink);
   background: rgba(255, 255, 255, .55);
   box-sizing: border-box;
 }
@@ -1912,11 +1937,11 @@ html.mac .vcr-player__progress-wrap::after {
   height: 6px;
   width: var(--scrub, 0%);
   max-width: calc(100% - 2px);
-  background: #10200c;
+  background: var(--lcd-ink);
   pointer-events: none;
 }
 html.mac .vcr-player__progress-wrap:focus-within::before {
-  outline: 1px solid #10200c;
+  outline: 1px solid var(--lcd-ink);
   outline-offset: 2px;
 }
 html.mac .vcr-player__scrub {
@@ -1949,24 +1974,24 @@ html.mac .vcr-player__close {
   height: 13px;
   min-height: 0;
   padding: 0;
-  background: #ddd;
-  border: 1px solid #000;
+  background: var(--bg);
+  border: 1px solid var(--rule);
   border-radius: 0;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080;
-  color: #000;
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2);
+  color: var(--ink);
 }
 html.mac .vcr-player__close .vcr-ico { width: 9px; height: 9px; }
 html.mac .vcr-play-gate,
 html.mac .vcr-toast {
-  background: #ddd;
-  color: #000;
-  border: 2px solid #000;
-  box-shadow: 3px 3px 0 #000;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--rule);
+  box-shadow: 3px 3px 0 var(--drop);
   border-radius: 0;
   font-family: var(--ui);
   font-weight: 400;
 }
-html.mac .vcr-play-gate button { background: #ddd; color: #000; border: 2px solid #000; font-family: var(--ui); }
+html.mac .vcr-play-gate button { background: var(--bg); color: var(--ink); border: 2px solid var(--rule); font-family: var(--ui); }
 html.mac .vcr-bumper { background: rgba(0, 0, 0, .2); }
 html.mac .vcr-bumper__title { font-family: var(--ui); font-size: 16px; font-weight: 400; letter-spacing: 0; }
 html.mac .vcr-stage__bg { background: rgba(0, 0, 0, .25); }
@@ -1975,15 +2000,15 @@ html.mac .vcr-stage__sheet {
   position: relative;
   width: min(640px, calc(100vw - 28px));
   margin: 0;
-  background: #ddd;
-  color: #000;
-  border: 1px solid #000;
-  box-shadow: inset 1px 1px 0 #fff, 0 24px 48px rgba(0, 0, 0, .35);
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  box-shadow: inset 1px 1px 0 var(--hi), 0 24px 48px rgba(0, 0, 0, .35);
   border-radius: 10px;
   overflow: hidden;
 }
 html.mac .vcr-stage__title { font-family: var(--ui); font-weight: 400; letter-spacing: 0; font-size: 22px; }
-html.mac .vcr-stage__btn--play { background: #ddd; color: #000; border: 3px solid #000; }
+html.mac .vcr-stage__btn--play { background: var(--bg); color: var(--ink); border: 3px solid var(--rule); }
 
 html.mac #win .tapes-grid .mix-hit { align-items: center; text-align: center; }
 html.mac #win .tapes-grid .mix-title {
@@ -1995,7 +2020,7 @@ html.mac #win .tapes-grid .mix-title {
   text-align: center;
 }
 html.mac #win .tapes-grid .mix-card:hover .mix-title {
-  color: #000;
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -2003,7 +2028,7 @@ html.mac #win .tapes-grid .mix-talker {
   text-align: center;
   font-size: 12px;
   line-height: 1.35;
-  color: #444;
+  color: var(--ink-4);
 }
 html.mac #win .tapes-grid .tape-spec {
   justify-content: center;
@@ -2015,7 +2040,7 @@ html.mac #win .tapes-grid .tape-spec span {
   font-size: 11px;
   letter-spacing: 0;
   text-transform: none;
-  color: #333;
+  color: var(--ink-3);
 }
 html.mac #win .tapes-grid .mix-card { transition: transform .18s ease; }
 html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
@@ -2206,7 +2231,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   }
   html.mac body.home #win .sec.sec--tapes {
     padding: 22px 14px 32px;
-    border-top: 2px solid #000;
+    border-top: 2px solid var(--rule);
   }
 
   /* Section heads: Chicago title + link on one baseline, thick ink rule. */
@@ -2219,7 +2244,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     min-height: 40px;
     margin: 0 0 2px;
     padding: 2px 0 10px;
-    border-bottom: 2px solid #000;
+    border-bottom: 2px solid var(--rule);
     background: none;
   }
   html.mac body.home #win .home-sec-title,
@@ -2254,7 +2279,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     align-items: stretch;
     gap: 6px;
     padding: 12px 0 10px;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid var(--hair);
   }
   html.mac body.home #win .sec--list .lanes {
     display: grid;
@@ -2275,7 +2300,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     font-size: 11px;
     letter-spacing: 0;
     text-transform: none;
-    color: #222;
+    color: var(--ink-soft);
     line-height: 1.1;
   }
   html.mac body.home #win .sec--list .lane-pick {
@@ -2293,7 +2318,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   html.mac body.home #win .sec--list .filter-count {
     font-family: var(--ui);
     font-size: 12px;
-    color: #222;
+    color: var(--ink-soft);
   }
 
   /* Two-up sleeves with captions that read as Finder labels, not microcopy. */
@@ -2343,7 +2368,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   html.mac body.home #win .sleeve-meta span {
     font-size: 11px;
     line-height: 1.25;
-    color: #444;
+    color: var(--ink-4);
   }
   html.mac body.home #win .sleeve-title,
   html.mac body.home #win .sleeve-title a {
@@ -2360,12 +2385,12 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   }
   html.mac body.home #win .sleeve-by {
     font-size: 12px;
-    color: #222;
+    color: var(--ink-soft);
   }
   html.mac body.home #win .rows-more {
     margin-top: 20px;
     padding-top: 14px;
-    border-top: 1px solid #ccc;
+    border-top: 1px solid var(--hair);
     font-family: var(--ui);
     font-size: 14px;
   }
@@ -2382,7 +2407,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     align-items: end;
     gap: 6px 12px;
     padding: 12px 0 8px;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid var(--hair);
   }
   html.mac body.home #win .tape-filters .lane {
     display: grid;
@@ -2417,13 +2442,13 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     gap: 10px;
     margin: 0 0 2px;
     padding: 0 0 8px;
-    border-bottom: 1px solid #000;
+    border-bottom: 1px solid var(--rule);
     background: none;
   }
   html.mac body.home #win .mix-bin .sec-kicker {
     margin: 0;
     font-size: 11px;
-    color: #333;
+    color: var(--ink-3);
     white-space: nowrap;
   }
   html.mac body.home #win .mix-bin .sec-title {
@@ -2464,7 +2489,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     overflow: visible;
     font-size: 11px;
     line-height: 1.3;
-    color: #333;
+    color: var(--ink-3);
   }
   html.mac body.home #win .tapes-grid .tape-spec > span {
     flex: none;
@@ -2483,8 +2508,8 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   }
   html.mac body.home #win .tapes-grid .tape-genres > span {
     padding: 1px 0 0;
-    background: #000;
-    color: #fff;
+    background: var(--fill);
+    color: var(--on-fill);
     font-family: var(--ui);
     font-size: 12px;
     line-height: 1.45;
@@ -2493,7 +2518,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   html.mac body.home #win .tapes-grid .tape-genres > span:first-child { padding-left: 7px; }
   html.mac body.home #win .tapes-grid .tape-genres > span:last-child { padding-right: 7px; }
   html.mac body.home #win .tapes-grid .tape-genres > span:has(+ span)::after {
-    color: #fff;
+    color: var(--on-fill);
     margin: 0 .4em;
   }
   html.mac body.home #win .tapes-grid .tape-spec > span:has(+ .tape-genres)::after {
@@ -2545,7 +2570,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   }
 }
 @media print {
-  html.mac { background: #fff; background-image: none; }
+  html.mac { background: var(--page); background-image: none; }
   html.mac #nav,
   html.mac .desk-icons,
   html.mac .win-bar,
@@ -2588,7 +2613,7 @@ html.mac body.zine-front #win .zine-masthead .zine-plate {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #000;
+  color: var(--ink);
   box-shadow: none;
 }
 html.mac body.zine-front #win .zine-plate-rule { display: none; }
@@ -2605,32 +2630,32 @@ html.mac body.zine-front #win .zine-masthead .zine-home-title {
   font-size: clamp(48px, 7.6vw, 88px);
   line-height: 0.84;
   letter-spacing: 0;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.zine-front #win .zine-masthead .zine-logo,
 html.mac body.zine-front #win .zine-masthead .zine-logo:hover {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  color: #000;
+  color: var(--ink);
   text-decoration: none;
 }
 html.mac body.zine-front #win .zine-masthead .zine-logo-night {
   display: block;
-  color: #000;
+  color: var(--ink);
   line-height: 0.84;
 }
 html.mac body.zine-front #win .zine-masthead .zine-logo-shift {
   display: inline-block;
   margin-top: 3px;
   padding: 0 0.07em 0.03em;
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   line-height: 0.86;
 }
 html.mac body.zine-front #win .zine-masthead .zine-logo:hover .zine-logo-shift {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
 }
 html.mac body.zine-front #win .zine-masthead .zine-plate-num {
   grid-area: num;
@@ -2645,11 +2670,11 @@ html.mac body.zine-front #win .zine-masthead .zine-plate-num {
   align-items: center;
   justify-content: center;
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
   border-radius: 0;
   background: #d6d6d8;
-  box-shadow: 0 0 0 1px #000;
-  color: #000;
+  box-shadow: 0 0 0 1px var(--rule);
+  color: var(--ink);
   transform: none;
   font-family: var(--ui);
   font-size: 13px;
@@ -2663,7 +2688,7 @@ html.mac body.zine-front #win .zine-masthead .zine-plate-digit {
   font-weight: 400;
   letter-spacing: 0;
   text-transform: uppercase;
-  color: #000;
+  color: var(--ink);
   line-height: 1;
 }
 html.mac body.zine-front #win .zine-masthead .zine-plate-vol {
@@ -2683,14 +2708,14 @@ html.mac body.zine-front #win .zine-masthead .zine-plate-filed {
   font-size: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.zine-front #win .zine-masthead .zine-plate-beats {
   grid-area: beats;
   display: flex;
   margin: 12px -16px 0;
   min-height: 0;
-  background: #000;
+  background: var(--fill);
   border: 0;
 }
 html.mac body.zine-front #win .zine-masthead .zine-plate-beats > span {
@@ -2705,7 +2730,7 @@ html.mac body.zine-front #win .zine-masthead .zine-plate-beats > span {
   text-transform: uppercase;
   text-align: center;
   white-space: normal;
-  color: #fff;
+  color: var(--on-fill);
 }
 html.mac body.zine-front #win .zine-masthead .zine-plate-beats > span:first-child {
   border-left: 0;
@@ -2721,7 +2746,7 @@ html.mac body.zine-front #win .zine-cols {
   gap: 6px;
   background: #d5d5d5;
   border-top: 0;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--rule);
 }
 html.mac body.zine-front #win .zine-cols a,
 html.mac body.zine-front #win .zine-cols a:first-child {
@@ -2729,27 +2754,27 @@ html.mac body.zine-front #win .zine-cols a:first-child {
   align-items: center;
   min-height: 32px;
   padding: 4px 10px;
-  background: #ddd;
-  color: #000;
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 13px;
   line-height: 1;
   letter-spacing: 0;
   text-decoration: none;
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
-  box-shadow: 0 0 0 1px #000;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 0 0 0 1px var(--rule);
 }
 html.mac body.zine-front #win .zine-cols a:hover,
 html.mac body.zine-front #win .zine-cols a:focus-visible {
   background: #f6f6f6;
-  color: #000;
+  color: var(--ink);
   text-decoration: none;
 }
 html.mac body.zine-front #win .zine-cols a:first-child {
-  background: #000;
-  color: #fff;
-  border-color: #404040 #fff #fff #404040;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
 }
 
 html.mac body.zine-front #win .news-index-front { padding: 0 0 8px; background: transparent; }
@@ -2759,7 +2784,7 @@ html.mac body.zine-front #win .front-cover {
   position: relative;
   margin: 0;
   border: 0;
-  color: #000;
+  color: var(--ink);
   text-decoration: none;
 }
 html.mac body.zine-front #win .front-cover:hover,
@@ -2778,8 +2803,8 @@ html.mac body.zine-front #win .front-cover-art {
   background: #9a9b9e;
   border-radius: 0;
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
-  box-shadow: inset 1px 1px 0 #404040;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
+  box-shadow: inset 1px 1px 0 var(--lo);
 }
 html.mac body.zine-front #win .front-cover-art img,
 html.mac body.news-story #win .story-hero img {
@@ -2818,11 +2843,11 @@ html.mac body.zine-front #win .front-cover-stamp {
   margin: 24px 26px 0 0;
   padding: 4px 8px 3px;
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
   border-radius: 0;
   background: #d6d6d8;
-  color: #000;
-  box-shadow: 0 0 0 1px #000;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--rule);
   font-family: var(--ui);
   font-size: 12px;
   line-height: 1.15;
@@ -2849,7 +2874,7 @@ html.mac body.zine-front #win .front-cover-headline {
   margin: 12px 16px 0;
   padding: 1px 4px 2px;
   background: transparent;
-  color: #000;
+  color: var(--ink);
   box-shadow: none;
   font-family: var(--ui);
   font-weight: 400;
@@ -2861,8 +2886,8 @@ html.mac body.zine-front #win .front-cover-headline {
 }
 html.mac body.zine-front #win .front-cover:hover .front-cover-headline,
 html.mac body.zine-front #win .front-cover:focus-visible .front-cover-headline {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   box-shadow: none;
   text-decoration: none;
 }
@@ -2871,7 +2896,7 @@ html.mac body.zine-front #win .front-cover-dek {
   max-width: 64ch;
   margin: 0;
   padding: 14px 16px 0;
-  color: #1a1a1a;
+  color: var(--ink-2);
   font-family: var(--body);
   font-size: 16px;
   line-height: 1.45;
@@ -2883,7 +2908,7 @@ html.mac body.zine-front #win .front-cover--line .front-cover-line {
   max-width: 18ch;
   margin: 0;
   padding: 10px 16px 0;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-weight: 400;
   font-stretch: 100%;
@@ -2905,7 +2930,7 @@ html.mac body.zine-front #win .front-cover-foot {
 }
 html.mac body.zine-front #win .front-cover-meta,
 html.mac body.zine-front #win .front-cover-meta span {
-  color: #222;
+  color: var(--ink-soft);
   font-family: var(--ui);
   font-size: 12px;
   letter-spacing: 0;
@@ -2916,22 +2941,22 @@ html.mac body.zine-front #win .front-cover-read {
   align-items: center;
   min-height: 32px;
   padding: 4px 12px;
-  background: #ddd;
-  color: #000;
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
-  box-shadow: 0 0 0 1px #000;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 0 0 0 1px var(--rule);
 }
 html.mac body.zine-front #win .front-cover:hover .front-cover-read,
 html.mac body.zine-front #win .front-cover:focus-visible .front-cover-read {
-  background: #000;
-  color: #fff;
-  border-color: #404040 #fff #fff #404040;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
 }
 
 html.mac body.zine-front #win .front-contents,
@@ -2946,7 +2971,7 @@ html.mac body.zine-front #win .back-catalogue > h2 {
   margin: 0 0 8px;
   padding: 0;
   background: transparent;
-  color: #000;
+  color: var(--ink);
   border: 0;
   font-family: var(--ui);
   font-weight: 400;
@@ -2957,10 +2982,10 @@ html.mac body.zine-front #win .back-catalogue > h2 {
 }
 html.mac body.zine-front #win .front-grid {
   display: block;
-  background: #fff;
+  background: var(--page);
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
-  box-shadow: inset 1px 1px 0 #000;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
+  box-shadow: inset 1px 1px 0 var(--press);
 }
 html.mac body.zine-front #win .front-card {
   display: grid;
@@ -2973,16 +2998,16 @@ html.mac body.zine-front #win .front-card {
   margin: 0;
   padding: 10px 12px;
   border: 0;
-  border-bottom: 1px solid #c8c8c8;
+  border-bottom: 1px solid var(--hair-2);
   border-radius: 0;
-  color: #000;
+  color: var(--ink);
   text-decoration: none;
 }
 html.mac body.zine-front #win .front-card:last-child { border-bottom: 0; }
 html.mac body.zine-front #win .front-card:hover,
 html.mac body.zine-front #win .front-card:focus-visible {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   text-decoration: none;
 }
 html.mac body.zine-front #win .front-card:hover .row-title,
@@ -2993,7 +3018,7 @@ html.mac body.zine-front #win .front-card:focus-visible .row-title,
 html.mac body.zine-front #win .front-card:focus-visible .row-dek,
 html.mac body.zine-front #win .front-card:focus-visible .row-meta span,
 html.mac body.zine-front #win .front-card:focus-visible .row-no {
-  color: #fff;
+  color: var(--on-fill);
 }
 html.mac body.zine-front #win .front-card .row-art {
   grid-area: art;
@@ -3001,9 +3026,9 @@ html.mac body.zine-front #win .front-card .row-art {
   width: 96px;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 2px solid #000;
+  border: 2px solid var(--rule);
   border-radius: 0;
-  background: #ddd;
+  background: var(--bg);
 }
 html.mac body.zine-front #win .front-card .row-meta {
   grid-area: meta;
@@ -3018,11 +3043,11 @@ html.mac body.zine-front #win .front-card .row-no {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  color: #333;
+  color: var(--ink-3);
 }
 html.mac body.zine-front #win .front-card .row-no {
   font-size: 18px;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.zine-front #win .front-card .front-card-main {
   grid-area: main;
@@ -3039,22 +3064,22 @@ html.mac body.zine-front #win .front-list-title {
   font-size: clamp(22px, 2.4vw, 30px);
   line-height: 1;
   letter-spacing: 0;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.zine-front #win .front-card:hover .row-title,
 html.mac body.zine-front #win .front-list li a:hover .front-list-title {
-  color: #fff;
+  color: var(--on-fill);
   text-decoration: none;
 }
-html.mac body.zine-front #win .front-card .row-dek { margin: 0; font-size: 14px; line-height: 1.4; color: #222; }
+html.mac body.zine-front #win .front-card .row-dek { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
 html.mac body.zine-front #win .front-list {
   list-style: none;
   margin: 0;
-  background: #fff;
+  background: var(--page);
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
   border-top: 0;
-  box-shadow: inset 1px 0 0 #000, inset -1px -1px 0 #fff;
+  box-shadow: inset 1px 0 0 var(--press), inset -1px -1px 0 var(--hi);
 }
 html.mac body.zine-front #win .front-list li a {
   display: grid;
@@ -3067,15 +3092,15 @@ html.mac body.zine-front #win .front-list li a {
   align-items: start;
   margin: 0;
   padding: 10px 12px;
-  border-bottom: 1px solid #c8c8c8;
-  color: #000;
+  border-bottom: 1px solid var(--hair-2);
+  color: var(--ink);
   text-decoration: none;
 }
 html.mac body.zine-front #win .front-list li:last-child a { border-bottom: 0; }
 html.mac body.zine-front #win .front-list li a:hover,
 html.mac body.zine-front #win .front-list li a:focus-visible {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   text-decoration: none;
 }
 html.mac body.zine-front #win .front-list li a:hover .front-list-dek,
@@ -3083,20 +3108,20 @@ html.mac body.zine-front #win .front-list li a:hover .front-list-meta,
 html.mac body.zine-front #win .front-list li a:hover .front-list-no,
 html.mac body.zine-front #win .front-list li a:focus-visible .front-list-dek,
 html.mac body.zine-front #win .front-list li a:focus-visible .front-list-meta,
-html.mac body.zine-front #win .front-list li a:focus-visible .front-list-no { color: #fff; }
+html.mac body.zine-front #win .front-list li a:focus-visible .front-list-no { color: var(--on-fill); }
 html.mac body.zine-front #win .front-list-no {
   grid-area: no;
   font-family: var(--ui);
   font-size: 28px;
   line-height: 0.9;
   letter-spacing: 0;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.zine-front #win .front-list-title { grid-area: title; }
 html.mac body.zine-front #win .front-list-dek {
   grid-area: dek;
   max-width: none;
-  color: #222;
+  color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.4;
 }
@@ -3106,13 +3131,13 @@ html.mac body.zine-front #win .front-list-meta {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  color: #333;
+  color: var(--ink-3);
   white-space: normal;
 }
 
 html.mac body.zine-front #win .zine-stars-kicker {
   margin: 0 0 4px;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 12px;
   letter-spacing: 0;
@@ -3123,13 +3148,13 @@ html.mac body.zine-front #win .zine-stars-pin-bar {
   margin: 0 0 8px;
   padding: 0;
   background: transparent;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.zine-front #win .zine-stars-title {
   margin: 0;
   padding: 0;
   background: transparent;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-weight: 400;
   font-size: 18px;
@@ -3143,7 +3168,7 @@ html.mac body.zine-front #win .zine-stars-pin-chart {
   min-height: 28px;
   padding: 2px 10px;
   background: #d6d6d8;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 13px;
   font-weight: 400;
@@ -3151,13 +3176,13 @@ html.mac body.zine-front #win .zine-stars-pin-chart {
   text-decoration: none;
   white-space: nowrap;
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
-  box-shadow: 0 0 0 1px #000;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 0 0 0 1px var(--rule);
 }
 html.mac body.zine-front #win .zine-stars-pin-chart:hover {
-  background: #000;
-  color: #fff;
-  border-color: #404040 #fff #fff #404040;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
   text-decoration: none;
 }
 html.mac body.zine-front #win .zine-stars-pin-count { display: none; }
@@ -3166,10 +3191,10 @@ html.mac body.zine-front #win .zine-stars-pin-scroll {
   margin: 0;
   padding: 0;
   scroll-snap-type: none;
-  background: #fff;
+  background: var(--page);
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
-  box-shadow: inset 1px 1px 0 #000;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
+  box-shadow: inset 1px 1px 0 var(--press);
 }
 html.mac body.zine-front #win .zine-stars-pin-scroll ol {
   display: grid;
@@ -3189,18 +3214,18 @@ html.mac body.zine-front #win .zine-stars-pin-scroll a {
   margin: 0;
   padding: 12px;
   background: transparent;
-  color: #000;
+  color: var(--ink);
   border: 0;
-  border-right: 1px solid #000;
-  border-bottom: 1px solid #000;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
   border-radius: 0;
   box-shadow: none;
 }
 html.mac body.zine-front #win .zine-stars-pin-scroll a:hover,
 html.mac body.zine-front #win .zine-stars-pin-scroll a:focus-visible {
-  background: #000;
-  color: #fff;
-  border-color: #000;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--rule);
   text-decoration: none;
 }
 html.mac body.zine-front #win .zine-stars-pin-scroll .sign-name {
@@ -3213,12 +3238,12 @@ html.mac body.zine-front #win .zine-stars-pin-scroll .sign-name {
 html.mac body.zine-front #win .zine-stars-pin-scroll .sign-glyph {
   width: 22px;
   height: 22px;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.zine-front #win .zine-stars-pin-scroll a:hover .sign-glyph,
-html.mac body.zine-front #win .zine-stars-pin-scroll a:focus-visible .sign-glyph { color: #fff; }
+html.mac body.zine-front #win .zine-stars-pin-scroll a:focus-visible .sign-glyph { color: var(--on-fill); }
 html.mac body.zine-front #win .zine-stars-pin-scroll em {
-  color: #333;
+  color: var(--ink-3);
   font-family: var(--ui);
   font-size: 12px;
   font-style: normal;
@@ -3227,7 +3252,7 @@ html.mac body.zine-front #win .zine-stars-pin-scroll em {
 }
 html.mac body.zine-front #win .zine-stars-pin-scroll p {
   margin: 2px 0 0;
-  color: #222;
+  color: var(--ink-soft);
   font-family: var(--body);
   font-size: 13px;
   line-height: 1.35;
@@ -3235,20 +3260,20 @@ html.mac body.zine-front #win .zine-stars-pin-scroll p {
 html.mac body.zine-front #win .zine-stars-pin-scroll a:hover em,
 html.mac body.zine-front #win .zine-stars-pin-scroll a:hover p,
 html.mac body.zine-front #win .zine-stars-pin-scroll a:focus-visible em,
-html.mac body.zine-front #win .zine-stars-pin-scroll a:focus-visible p { color: #fff; }
+html.mac body.zine-front #win .zine-stars-pin-scroll a:focus-visible p { color: var(--on-fill); }
 
 html.mac body.zine-front #win .catalogue-list {
-  background: #fff;
+  background: var(--page);
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
-  box-shadow: inset 1px 1px 0 #000;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
+  box-shadow: inset 1px 1px 0 var(--press);
   padding: 0 12px;
 }
 html.mac body.zine-front #win .catalogue-list li {
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 8px 16px;
   padding: 8px 0;
-  border-bottom: 1px solid #c8c8c8;
+  border-bottom: 1px solid var(--hair-2);
 }
 html.mac body.zine-front #win .catalogue-list li:last-child { border-bottom: 0; }
 html.mac body.zine-front #win .catalogue-list li a {
@@ -3264,10 +3289,10 @@ html.mac body.zine-front #win .catalogue-list time {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  color: #333;
+  color: var(--ink-3);
 }
 html.mac body.zine-front #win .front-more {
-  border-bottom: 2px solid #000;
+  border-bottom: 2px solid var(--rule);
   font-family: var(--ui);
   font-size: 13px;
   letter-spacing: 0;
@@ -3279,7 +3304,7 @@ html.mac body.zine-front #win .issue-jump a {
   font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -3289,8 +3314,8 @@ html.mac body.zine-front #win .zine-letters {
   margin: 22px 16px 12px;
   padding: 0;
   background: #ffe56b;
-  border: 1px solid #000;
-  box-shadow: 2px 2px 0 #000;
+  border: 1px solid var(--rule);
+  box-shadow: 2px 2px 0 var(--drop);
   transform: none;
 }
 html.mac body.zine-front #win .zine-letters .join-grid {
@@ -3300,7 +3325,7 @@ html.mac body.zine-front #win .zine-letters .join-grid {
 }
 html.mac body.zine-front #win .zine-letters .sec-kicker {
   margin: 0 0 6px;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 12px;
   letter-spacing: 0.1em;
@@ -3310,7 +3335,7 @@ html.mac body.zine-front #win .zine-letters .sec-title {
   margin: 0 0 8px;
   padding: 0;
   background: transparent;
-  color: #000;
+  color: var(--ink);
   border: 0;
   font-family: var(--ui);
   font-weight: 400;
@@ -3319,32 +3344,32 @@ html.mac body.zine-front #win .zine-letters .sec-title {
   line-height: 0.92;
   text-transform: none;
 }
-html.mac body.zine-front #win .zine-letters .page-lede { margin: 0; color: #1a1a1a; }
+html.mac body.zine-front #win .zine-letters .page-lede { margin: 0; color: var(--ink-2); }
 html.mac body.zine-front #win .zine-letters .field label {
   font-family: var(--ui);
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.zine-front #win .zine-letters-form input,
 html.mac body.zine-front #win .zine-letters-form textarea {
-  background: #fff;
-  color: #000;
+  background: var(--page);
+  color: var(--ink);
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
   border-radius: 0;
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px var(--rule);
   font-family: var(--body);
   font-size: 14px;
 }
 html.mac body.zine-front #win .zine-letters .btn {
   min-height: 32px;
-  background: #ddd;
-  color: #000;
+  background: var(--bg);
+  color: var(--ink);
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
-  box-shadow: 0 0 0 1px #000;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 0 0 0 1px var(--rule);
   font-family: var(--ui);
   font-weight: 400;
   font-size: 14px;
@@ -3353,19 +3378,19 @@ html.mac body.zine-front #win .zine-letters .btn {
 }
 html.mac body.zine-front #win .zine-letters .btn:hover,
 html.mac body.zine-front #win .zine-letters .btn:focus-visible {
-  background: #000;
-  color: #fff;
-  border-color: #404040 #fff #fff #404040;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
 }
-html.mac body.zine-front #win .footer { border-top: 2px solid #000; }
+html.mac body.zine-front #win .footer { border-top: 2px solid var(--rule); }
 
 /* Story: same sheet, once you open a piece. */
 html.mac body.news-story #win .story-hero {
   position: relative;
   margin: 0 0 18px;
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
-  box-shadow: inset 1px 1px 0 #404040;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
+  box-shadow: inset 1px 1px 0 var(--lo);
   overflow: hidden;
   background: #c5c6c9;
 }
@@ -3394,7 +3419,7 @@ html.mac body.news-story #win .story-hero--signs::after,
 html.mac body.news-story #win .story-hero:not(:has(img))::after { content: none; }
 html.mac body.news-story #win .news-kicker,
 html.mac body.news-story #win .news-kicker span {
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 12px;
   letter-spacing: 0;
@@ -3403,7 +3428,7 @@ html.mac body.news-story #win .news-kicker span {
 html.mac body.news-story #win .zine-headline {
   max-width: 14ch;
   margin-bottom: 12px;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-weight: 400;
   font-stretch: 100%;
@@ -3413,7 +3438,7 @@ html.mac body.news-story #win .zine-headline {
   letter-spacing: 0;
 }
 html.mac body.news-story #win .zine-dek {
-  color: #1a1a1a;
+  color: var(--ink-2);
   font-family: var(--body);
   font-size: clamp(17px, 1.8vw, 22px);
   line-height: 1.35;
@@ -3422,26 +3447,26 @@ html.mac body.news-story #win .file-info {
   margin: 0 0 28px;
   padding: 12px 0;
   background: transparent;
-  color: #000;
-  border-top: 3px double #000;
-  border-bottom: 1px solid #000;
+  color: var(--ink);
+  border-top: 3px double var(--rule);
+  border-bottom: 1px solid var(--rule);
   box-shadow: none;
 }
 html.mac body.news-story #win .file-info dt {
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 html.mac body.news-story #win .file-info dd {
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 14px;
 }
 html.mac body.news-story #win .news-body p:first-of-type::first-letter {
   float: left;
   padding: 0.04em 0.08em 0 0;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-size: 3.1em;
   font-weight: 400;
@@ -3511,8 +3536,8 @@ html.mac body.zine-issue #win .issue-spread-figure {
   margin: 0 0 4px;
   background: #9a9b9e;
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
-  box-shadow: inset 1px 1px 0 #404040;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
+  box-shadow: inset 1px 1px 0 var(--lo);
 }
 html.mac body.zine-issue #win .issue-spread-figure img {
   display: block;
@@ -3522,7 +3547,7 @@ html.mac body.zine-issue #win .issue-spread-figure img {
 }
 html.mac body.zine-issue #win .issue-spread-figure figcaption,
 html.mac body.zine-issue #win .issue-spread-figure figcaption * {
-  color: #222;
+  color: var(--ink-soft);
   font-family: var(--ui);
   font-size: 12px;
   letter-spacing: 0;
@@ -3530,7 +3555,7 @@ html.mac body.zine-issue #win .issue-spread-figure figcaption * {
 }
 html.mac body.zine-issue #win .issue-spread-kicker,
 html.mac body.zine-issue #win .issue-spread-kicker * {
-  color: #222;
+  color: var(--ink-soft);
   font-family: var(--ui);
   font-size: 12px;
   letter-spacing: 0;
@@ -3539,7 +3564,7 @@ html.mac body.zine-issue #win .issue-spread-kicker * {
 html.mac body.zine-issue #win .issue-spread-title {
   max-width: 14ch;
   margin: 0;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-weight: 400;
   font-stretch: 100%;
@@ -3548,12 +3573,12 @@ html.mac body.zine-issue #win .issue-spread-title {
   line-height: 0.9;
   letter-spacing: 0;
 }
-html.mac body.zine-issue #win .issue-spread-title a { color: #000; text-decoration: none; }
-html.mac body.zine-issue #win .issue-spread-title a:hover { background: #000; color: #fff; text-decoration: none; }
+html.mac body.zine-issue #win .issue-spread-title a { color: var(--ink); text-decoration: none; }
+html.mac body.zine-issue #win .issue-spread-title a:hover { background: var(--fill); color: var(--on-fill); text-decoration: none; }
 html.mac body.zine-issue #win .issue-spread-line {
   max-width: 16ch;
   margin: 10px 0 0;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-weight: 400;
   font-stretch: 100%;
@@ -3565,7 +3590,7 @@ html.mac body.zine-issue #win .issue-spread-line {
 html.mac body.zine-issue #win .issue-spread-copy .issue-spread-dek {
   max-width: 62ch;
   margin: 12px 0 0;
-  color: #1a1a1a;
+  color: var(--ink-2);
   font-family: var(--body);
   font-size: 16px;
   font-weight: 400;
@@ -3577,7 +3602,7 @@ html.mac body.zine-issue #win .issue-colophon > h2 {
   margin: 0 0 8px;
   padding: 22px 0 0;
   border: 0;
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-weight: 400;
   font-size: 18px;
@@ -3586,24 +3611,24 @@ html.mac body.zine-issue #win .issue-colophon > h2 {
 }
 html.mac body.zine-issue #win .issue-spread-list {
   margin: 0;
-  background: #fff;
+  background: var(--page);
   border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
-  box-shadow: inset 1px 1px 0 #000;
+  border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
+  box-shadow: inset 1px 1px 0 var(--press);
 }
 html.mac body.zine-issue #win .issue-spread-list a {
   gap: 4px 14px;
   margin: 0;
   padding: 10px 12px;
-  border-bottom: 1px solid #c8c8c8;
-  color: #000;
+  border-bottom: 1px solid var(--hair-2);
+  color: var(--ink);
   text-decoration: none;
 }
 html.mac body.zine-issue #win .issue-spread-list li:last-child a { border-bottom: 0; }
 html.mac body.zine-issue #win .issue-spread-list a:hover,
 html.mac body.zine-issue #win .issue-spread-list a:focus-visible {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   text-decoration: none;
 }
 html.mac body.zine-issue #win .issue-spread-list a:hover .issue-spread-name,
@@ -3611,10 +3636,10 @@ html.mac body.zine-issue #win .issue-spread-list a:hover .issue-spread-dek,
 html.mac body.zine-issue #win .issue-spread-list a:hover .issue-spread-meta,
 html.mac body.zine-issue #win .issue-spread-list a:focus-visible .issue-spread-name,
 html.mac body.zine-issue #win .issue-spread-list a:focus-visible .issue-spread-dek,
-html.mac body.zine-issue #win .issue-spread-list a:focus-visible .issue-spread-meta { color: #fff; }
+html.mac body.zine-issue #win .issue-spread-list a:focus-visible .issue-spread-meta { color: var(--on-fill); }
 html.mac body.zine-issue #win .issue-spread-art {
-  border: 2px solid #000;
-  background: #ddd;
+  border: 2px solid var(--rule);
+  background: var(--bg);
 }
 html.mac body.zine-issue #win .issue-spread-art img {
   filter: grayscale(1) contrast(1.12);
@@ -3624,12 +3649,12 @@ html.mac body.zine-issue #win .issue-spread-art.is-plate img {
   object-position: left center;
 }
 html.mac body.zine-issue #win .issue-spread-art--folio {
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-weight: 400;
 }
 html.mac body.zine-issue #win .issue-spread-name {
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   font-weight: 400;
   font-stretch: 100%;
@@ -3639,31 +3664,31 @@ html.mac body.zine-issue #win .issue-spread-name {
   letter-spacing: 0;
 }
 html.mac body.zine-issue #win .issue-spread-list .issue-spread-dek {
-  color: #222;
+  color: var(--ink-soft);
   font-family: var(--body);
   font-size: 14px;
   line-height: 1.4;
 }
 html.mac body.zine-issue #win .issue-spread-meta,
 html.mac body.zine-issue #win .issue-spread-meta * {
-  color: #333;
+  color: var(--ink-3);
   font-family: var(--ui);
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
 }
 html.mac body.zine-issue #win .issue-colophon dt {
-  color: #000;
+  color: var(--ink);
   font-family: var(--ui);
   letter-spacing: 0;
   text-transform: none;
 }
 html.mac body.zine-issue #win .issue-colophon dd {
-  color: #1a1a1a;
+  color: var(--ink-2);
   font-family: var(--body);
   font-size: 14px;
 }
-html.mac body.zine-issue #win .issue-colophon a { color: #000; }
+html.mac body.zine-issue #win .issue-colophon a { color: var(--ink); }
 @media (max-width: 599px) {
   html.mac body.zine-issue #win .issue-spread-title { font-size: clamp(32px, 9vw, 44px); }
   html.mac body.zine-issue #win .issue-spread-list a { grid-template-columns: 84px minmax(0, 1fr); }
@@ -3681,17 +3706,17 @@ html.mac .drawer-now {
   padding: 8px 10px;
   font-family: var(--ui);
   font-size: 13px;
-  background: #000;
-  color: #fff;
-  border: 1px solid #000;
+  background: var(--fill);
+  color: var(--on-fill);
+  border: 1px solid var(--rule);
 }
 html.mac .drawer-icons {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px 8px;
   padding: 14px 12px 16px;
-  border-bottom: 1px solid #000;
-  background: linear-gradient(180deg, #ececec, #ddd);
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(180deg, #ececec, var(--bg));
 }
 html.mac .drawer-icon {
   display: flex;
@@ -3703,7 +3728,7 @@ html.mac .drawer-icon {
   border: 0;
   background: transparent;
   text-decoration: none;
-  color: #000;
+  color: var(--ink);
 }
 html.mac .drawer-glyph {
   width: 36px;
@@ -3724,8 +3749,8 @@ html.mac .drawer-name {
 }
 html.mac .drawer-icon:active .drawer-name,
 html.mac .drawer-icon[aria-current="page"] .drawer-name {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
 }
 html.mac .drawer-list {
   padding: 4px 0 8px;
@@ -3740,54 +3765,54 @@ html.mac .drawer-list a {
   font-family: var(--ui);
   font-size: 15px;
   line-height: 1.2;
-  color: #000;
+  color: var(--ink);
   text-decoration: none;
 }
 html.mac .drawer-list a:last-child { border-bottom: 0; }
 html.mac .drawer-list a:active,
 html.mac .drawer-list a[aria-current="page"] {
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
 }
 html.mac .drawer-controls {
   margin: 4px 8px 12px;
   padding: 10px 12px 12px;
-  border: 1px solid #000;
+  border: 1px solid var(--rule);
   border-radius: 4px;
-  background: #ddd;
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080;
+  background: var(--bg);
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2);
 }
 html.mac .drawer-controls-label {
   margin: 0 0 8px;
   font-family: var(--ui);
   font-size: 12px;
-  color: #222;
+  color: var(--ink-soft);
 }
 html.mac .drawer-theme {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 html.mac .drawer-theme-btn {
   min-height: 40px;
   font-family: var(--ui);
   font-size: 13px;
-  color: #000;
-  background: #ddd;
+  color: var(--ink);
+  background: var(--bg);
   border: 2px solid;
-  border-color: #fff #404040 #404040 #fff;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
   border-radius: 4px;
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px var(--rule);
 }
 html.mac .drawer-theme-btn.is-checked,
 html.mac .drawer-theme-btn[aria-pressed="true"] {
-  background: #000;
-  color: #fff;
-  border-color: #404040 #fff #fff #404040;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
 }
 html.mac .drawer-theme-btn:active {
-  border-color: #404040 #fff #fff #404040;
-  background: #c8c8c8;
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
+  background: var(--bg-3);
 }
 html.mac .drawer-wx {
   margin: 10px 0 0;
@@ -3795,15 +3820,15 @@ html.mac .drawer-wx {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
-  color: #333;
+  color: var(--ink-3);
 }
 html.mac .drawer-surf {
   margin: 8px 10px 2px;
   padding: 10px 10px 8px;
-  background: #fff;
-  color: #000;
-  border: 1px solid #000;
-  box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #808080;
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  box-shadow: inset 1px 1px 0 var(--hi), 1px 1px 0 #808080;
 }
 html.mac .drawer-surf[hidden] { display: none !important; }
 html.mac .drawer-surf-head {
@@ -3819,8 +3844,8 @@ html.mac .drawer-surf-place .sky-surf-badge {
   align-items: center;
   gap: 5px;
   padding: 3px 8px 3px 6px;
-  background: #000;
-  color: #fff;
+  background: var(--fill);
+  color: var(--on-fill);
   font-family: var(--body);
   font-size: 12px;
   font-weight: 700;
@@ -3829,14 +3854,14 @@ html.mac .drawer-surf-place .sky-surf-badge {
 }
 html.mac .drawer-surf-pick { flex: 0 1 auto; min-width: 0; height: 24px; font-size: 14px; }
 html.mac .drawer-surf-body { display: block; }
-html.mac .drawer-surf .sky-surf-msg { display: block; padding: 8px 0; font-family: var(--body); font-size: 13px; color: #555; }
+html.mac .drawer-surf .sky-surf-msg { display: block; padding: 8px 0; font-family: var(--body); font-size: 13px; color: var(--ink-5); }
 html.mac .drawer-surf-foot {
   display: block;
   margin: 8px 0 0;
   font-family: var(--body);
   font-size: 12px;
   font-weight: 500;
-  color: #333;
+  color: var(--ink-3);
 }
 html.mac .drawer-surf-row {
   display: flex;
@@ -3851,7 +3876,7 @@ html.mac .drawer-surf .sky-surf-cell {
   min-width: 0;
   padding: 7px 8px 6px;
   background: #f3f3f3;
-  border: 1px solid #ccc;
+  border: 1px solid var(--hair);
 }
 html.mac .drawer-surf .sky-surf-cell--now { flex: 1.4 1 0; }
 html.mac .drawer-surf .sky-surf-k {
@@ -3860,14 +3885,14 @@ html.mac .drawer-surf .sky-surf-k {
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
-  color: #555;
+  color: var(--ink-5);
   line-height: 1;
 }
 html.mac .drawer-surf .sky-surf-v {
   font-family: var(--body);
   font-size: 16px;
   font-weight: 700;
-  color: #000;
+  color: var(--ink);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -3875,16 +3900,16 @@ html.mac .drawer-surf .sky-surf-note {
   font-family: var(--body);
   font-size: 12px;
   font-weight: 500;
-  color: #333;
+  color: var(--ink-3);
   line-height: 1.2;
 }
 html.mac .drawer-surf .sky-surf-cell.is-high {
-  background: #000;
-  border-color: #000;
+  background: var(--fill);
+  border-color: var(--rule);
 }
 html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-k,
 html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-v,
-html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-note { color: #fff; }
+html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-note { color: var(--on-fill); }
 html.mac #navDrawer > a { display: none; } /* legacy flat links if any remain */
 html.mac #navDrawer > [data-ipod-open] { display: none !important; } /* era: playlist lives on the desk, not the Apple menu */
 
@@ -3901,9 +3926,9 @@ html.mac .home-find {
   font-size: 12px;
 }
 html.mac .home-find.is-open {
-  background: #000;
-  color: #fff;
-  border-color: #404040 #fff #fff #404040;
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
 }
 html.mac .home-filters[hidden] { display: none !important; }
 
@@ -3959,26 +3984,26 @@ html.mac .home-filters[hidden] { display: none !important; }
     height: 46px;
     margin-right: 6px;
     border: 2px solid;
-    border-color: #fff #404040 #404040 #fff;
+    border-color: var(--hi) var(--lo) var(--lo) var(--hi);
     border-radius: 4px;
-    box-shadow: 0 0 0 1px #000;
-    background: #ddd;
+    box-shadow: 0 0 0 1px var(--rule);
+    background: var(--bg);
     gap: 4px;
   }
   html.mac #navHam span {
     width: 16px;
     height: 2px;
-    background: #000;
+    background: var(--fill);
   }
   html.mac #navHam:active {
-    border-color: #404040 #fff #fff #404040;
-    background: #c8c8c8;
+    border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
+    background: var(--bg-3);
   }
   html.mac #navHam.on {
-    background: #000;
-    border-color: #404040 #fff #fff #404040;
+    background: var(--fill);
+    border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
   }
-  html.mac #navHam.on span { background: #fff; }
+  html.mac #navHam.on span { background: var(--page); }
   html.mac .nav-cart {
     min-width: 48px;
     min-height: 46px;
@@ -3998,11 +4023,11 @@ html.mac .home-filters[hidden] { display: none !important; }
     max-width: none;
     max-height: none;
     border-radius: 7px;
-    border: 1px solid #000;
-    border-left: 1px solid #000;
-    border-right: 1px solid #000;
-    border-bottom: 1px solid #000;
-    box-shadow: inset 1px 1px 0 #fff, 0 10px 28px rgba(0, 0, 0, .28);
+    border: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: inset 1px 1px 0 var(--hi), 0 10px 28px rgba(0, 0, 0, .28);
   }
   html.mac .win-bar {
     display: flex !important;
@@ -4029,8 +4054,8 @@ html.mac .home-filters[hidden] { display: none !important; }
     top: var(--chrome-h);
     max-height: calc(100svh - var(--chrome-h) - 8px);
     padding: 0 0 calc(12px + env(safe-area-inset-bottom, 0px));
-    background: #ddd;
-    border-bottom: 1px solid #000;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
     box-shadow: 0 18px 40px rgba(0, 0, 0, .3);
   }
   html.mac #navDrawer.on { display: block; }
@@ -4057,7 +4082,7 @@ html.mac .home-filters[hidden] { display: none !important; }
     min-height: 36px;
     margin: 0 0 4px;
     padding: 2px 0 8px;
-    border-bottom: 2px solid #000;
+    border-bottom: 2px solid var(--rule);
     background: none;
   }
   html.mac body.home #win .home-sec-title {
@@ -4071,7 +4096,7 @@ html.mac .home-filters[hidden] { display: none !important; }
     font-family: var(--ui);
     font-size: 13px;
     font-weight: 400;
-    color: #000;
+    color: var(--ink);
     text-decoration: none;
   }
   html.mac body.home #win .home-find {
@@ -4081,7 +4106,7 @@ html.mac .home-filters[hidden] { display: none !important; }
   }
   html.mac body.home #win .home-filters {
     padding: 8px 0 4px;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid var(--hair);
     margin-bottom: 2px;
   }
   html.mac body.home #win .home-filters .filters {
@@ -4104,7 +4129,7 @@ html.mac .home-filters[hidden] { display: none !important; }
     min-height: 0;
     margin: 0 0 2px;
     padding: 0 0 6px;
-    border-bottom: 2px solid #000;
+    border-bottom: 2px solid var(--rule);
   }
   html.mac body.home #win .home-sec-title {
     position: static;
@@ -4144,9 +4169,9 @@ html.mac .home-filters[hidden] { display: none !important; }
   }
   html.mac body.home #win .sleeve-art {
     border-radius: 2px;
-    border: 1px solid #000;
+    border: 1px solid var(--rule);
     box-shadow:
-      3px 3px 0 #000,
+      3px 3px 0 var(--drop),
       inset 0 1px 0 rgba(255, 255, 255, .45);
   }
   /* Labels stay in the card flow. The price chip is pulled onto the cover. */
@@ -4178,7 +4203,7 @@ html.mac .home-filters[hidden] { display: none !important; }
     font-family: var(--body);
     font-size: 11px;
     line-height: 1.2;
-    color: #222;
+    color: var(--ink-soft);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -4201,12 +4226,12 @@ html.mac .home-filters[hidden] { display: none !important; }
     top: auto;
     left: auto;
     padding: 1px 8px 0;
-    background: #fff;
-    color: #000;
+    background: var(--page);
+    color: var(--ink);
     border: 2px solid;
-    border-color: #808080 #fff #fff #808080;
+    border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
     border-radius: 3px;
-    box-shadow: inset 1px 1px 0 #000, 0 0 0 1px #000;
+    box-shadow: inset 1px 1px 0 var(--press), 0 0 0 1px var(--rule);
     font-family: var(--ui);
     font-size: 12px;
     font-weight: 400;
@@ -4219,14 +4244,14 @@ html.mac .home-filters[hidden] { display: none !important; }
     clip-path: none;
   }
   html.mac body.home #win .sleeve-card.is-air .sleeve-title a {
-    background: #000;
-    color: #fff;
+    background: var(--fill);
+    color: var(--on-fill);
     text-shadow: none;
   }
   html.mac body.home #win .sleeve-card.is-air .sleeve-art {
     box-shadow:
-      3px 3px 0 #000,
-      0 0 0 2px #000,
+      3px 3px 0 var(--drop),
+      0 0 0 2px var(--rule),
       inset 0 1px 0 rgba(255, 255, 255, .45);
   }
   html.mac body.home #win .sleeve-foot {
@@ -4256,19 +4281,19 @@ html.mac .home-filters[hidden] { display: none !important; }
     font-family: var(--ui);
     font-size: 11px;
     line-height: 1.15;
-    color: #fff;
-    background: #000;
+    color: var(--on-fill);
+    background: var(--fill);
     border: 1px solid #fff;
     border-radius: 0;
-    box-shadow: 1px 1px 0 #000;
+    box-shadow: 1px 1px 0 var(--drop);
   }
   html.mac body.home #win .sleeve-buy::after { inset: -8px -6px; }
   html.mac body.home #win .sleeve-buy:active,
   html.mac body.home #win .sleeve-buy.is-added {
-    color: #000;
-    background: #fff;
-    border-color: #000;
-    box-shadow: 1px 1px 0 #000;
+    color: var(--ink);
+    background: var(--page);
+    border-color: var(--rule);
+    box-shadow: 1px 1px 0 var(--drop);
   }
   html.mac body.home #win .rows-more {
     text-align: center;
@@ -4277,18 +4302,18 @@ html.mac .home-filters[hidden] { display: none !important; }
     padding-top: 0;
   }
   html.mac body.home #win .rows-more a {
-    color: #000;
+    color: var(--ink);
     text-decoration: none;
-    background: #ddd;
+    background: var(--bg);
     border: 2px solid;
-    border-color: #fff #404040 #404040 #fff;
+    border-color: var(--hi) var(--lo) var(--lo) var(--hi);
     border-radius: 4px;
-    box-shadow: 0 0 0 1px #000;
+    box-shadow: 0 0 0 1px var(--rule);
     padding: 0 16px;
   }
   html.mac body.home #win .rows-more a:active {
-    border-color: #404040 #fff #fff #404040;
-    background: #c8c8c8;
+    border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
+    background: var(--bg-3);
   }
 
   /* Platinum play key. The drawn control stays small so the cover
@@ -4304,10 +4329,10 @@ html.mac .home-filters[hidden] { display: none !important; }
     bottom: auto;
     margin: 0 4px 4px 0;
     border-radius: 3px;
-    background: #ddd;
+    background: var(--bg);
     border: 2px solid;
-    border-color: #fff #404040 #404040 #fff;
-    box-shadow: 0 0 0 1px #000;
+    border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+    box-shadow: 0 0 0 1px var(--rule);
   }
   html.mac body.home #win .sleeve-key::after {
     content: "";
@@ -4317,9 +4342,9 @@ html.mac .home-filters[hidden] { display: none !important; }
   html.mac body.home #win .sleeve-key svg { width: 12px; height: 12px; }
   html.mac body.home #win .sleeve-key:active,
   html.mac body.home #win .sleeve-key.is-playing {
-    background: #000;
-    color: #fff;
-    border-color: #404040 #fff #fff #404040;
+    background: var(--fill);
+    color: var(--on-fill);
+    border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
   }
 
   html.mac body.home #win .sec.sec--tapes {
@@ -4469,7 +4494,7 @@ html.mac .home-filters[hidden] { display: none !important; }
 @media (max-width: 860px) and (hover: none) {
   html.mac body.home #win .sleeve-card:hover:not(.is-air) .sleeve-title a {
     background: transparent;
-    color: #000;
+    color: var(--ink);
   }
 }
 
@@ -4521,19 +4546,19 @@ html.mac body.about #win .about-words h1 {
   line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.about #win .about-words p {
   margin: 0;
   font-family: var(--body);
   font-size: 13px;
   line-height: 1.45;
-  color: #000;
+  color: var(--ink);
 }
 html.mac body.about #win .about-words .about-fine {
   margin-top: 14px;
   font-size: 11px;
-  color: #333;
+  color: var(--ink-3);
 }
 @media (max-width: 420px) {
   html.mac body.about #win .about-box {
@@ -4553,15 +4578,15 @@ html.mac body.about #win .about-words .about-fine {
     container-type: inline-size;
     container-name: arrivals;
     padding: 12px 14px 16px;
-    background: #fff;
+    background: var(--page);
   }
   html.mac:not(.mac-list) body.home #win .home-sec-head {
     align-items: center;
     min-height: 28px;
     margin: 0;
     padding: 1px 2px 8px;
-    border-bottom: 1px solid #808080;
-    box-shadow: 0 1px 0 #fff;
+    border-bottom: 1px solid var(--line-2);
+    box-shadow: 0 1px 0 var(--hi);
     background: none;
   }
   html.mac:not(.mac-list) body.home #win .home-sec-title {
@@ -4584,32 +4609,32 @@ html.mac body.about #win .about-words .about-fine {
     min-width: 0;
     gap: 0;
     padding: 7px 7px 6px;
-    background: #ddd;
+    background: var(--bg);
     border: 2px solid;
-    border-color: #fff #404040 #404040 #fff;
+    border-color: var(--hi) var(--lo) var(--lo) var(--hi);
     border-radius: 6px;
-    box-shadow: 0 0 0 1px #000;
+    box-shadow: 0 0 0 1px var(--rule);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-card:hover {
     background: #e6e6e6;
   }
   html.mac:not(.mac-list) body.home #win .sleeve-card.is-air {
     background: #d2d2d2;
-    box-shadow: 0 0 0 2px #000;
+    box-shadow: 0 0 0 2px var(--rule);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-face {
     background: #cfcfcf;
     padding: 3px;
     border: 1px solid;
-    border-color: #808080 #fff #fff #808080;
+    border-color: var(--well-lo-2) var(--well-hi) var(--well-hi) var(--well-lo-2);
     border-radius: 2px;
-    box-shadow: inset 1px 1px 0 #404040;
+    box-shadow: inset 1px 1px 0 var(--lo);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-art {
-    border: 1px solid #000;
+    border: 1px solid var(--rule);
     border-radius: 0;
     box-shadow: none;
-    background: #fff;
+    background: var(--page);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-card.is-air .sleeve-art,
   html.mac:not(.mac-list) body.home #win .sleeve-card.is-air:hover .sleeve-art {
@@ -4632,11 +4657,11 @@ html.mac body.about #win .about-words .about-fine {
     right: 6px;
     bottom: 6px;
     border-radius: 3px;
-    background: #ddd;
-    color: #000;
+    background: var(--bg);
+    color: var(--ink);
     border: 2px solid;
-    border-color: #fff #404040 #404040 #fff;
-    box-shadow: 0 0 0 1px #000;
+    border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+    box-shadow: 0 0 0 1px var(--rule);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-key::after {
     content: "";
@@ -4648,16 +4673,16 @@ html.mac body.about #win .about-words .about-fine {
     height: 10px;
   }
   html.mac:not(.mac-list) body.home #win .sleeve-key:hover {
-    background: #eee;
-    color: #000;
+    background: var(--page-3);
+    color: var(--ink);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-key:active,
   html.mac:not(.mac-list) body.home #win .sleeve-key.is-playing,
   html.mac:not(.mac-list) body.home #win .sleeve-key[aria-pressed="true"] {
     transform: none;
-    background: #000;
-    color: #fff;
-    border-color: #404040 #fff #fff #404040;
+    background: var(--fill);
+    color: var(--on-fill);
+    border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-copy {
     flex: 1 1 auto;
@@ -4700,8 +4725,8 @@ html.mac body.about #win .about-words .about-fine {
   }
   html.mac:not(.mac-list) body.home #win .sleeve-card:hover .sleeve-title a,
   html.mac:not(.mac-list) body.home #win .sleeve-card.is-air .sleeve-title a {
-    background: #000;
-    color: #fff;
+    background: var(--fill);
+    color: var(--on-fill);
     text-decoration: none;
   }
   html.mac:not(.mac-list) body.home #win .sleeve-by {
@@ -4718,7 +4743,7 @@ html.mac body.about #win .about-words .about-fine {
     line-height: 1.3;
     letter-spacing: 0;
     text-transform: none;
-    color: #222;
+    color: var(--ink-soft);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-foot {
     grid-column: 2;
@@ -4749,26 +4774,26 @@ html.mac body.about #win .about-words .about-fine {
     letter-spacing: 0;
     text-transform: none;
     white-space: nowrap;
-    color: #000;
-    background: #ddd;
+    color: var(--ink);
+    background: var(--bg);
     border: 2px solid;
-    border-color: #fff #404040 #404040 #fff;
+    border-color: var(--hi) var(--lo) var(--lo) var(--hi);
     border-radius: 4px;
-    box-shadow: 0 0 0 1px #000;
+    box-shadow: 0 0 0 1px var(--rule);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-buy:hover {
-    background: #eee;
-    color: #000;
+    background: var(--page-3);
+    color: var(--ink);
     text-decoration: none;
   }
   html.mac:not(.mac-list) body.home #win .sleeve-buy:active {
-    background: #c8c8c8;
-    border-color: #404040 #fff #fff #404040;
+    background: var(--bg-3);
+    border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
   }
   html.mac:not(.mac-list) body.home #win .sleeve-buy.is-added {
-    background: #000;
-    color: #fff;
-    border-color: #404040 #fff #fff #404040;
+    background: var(--fill);
+    color: var(--on-fill);
+    border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
   }
   html.mac:not(.mac-list) body.home #win .rows-more {
     display: flex;
@@ -4788,21 +4813,21 @@ html.mac body.about #win .about-words .about-fine {
     letter-spacing: 0;
     text-transform: none;
     text-decoration: none;
-    color: #000;
-    background: #ddd;
+    color: var(--ink);
+    background: var(--bg);
     border: 2px solid;
-    border-color: #fff #404040 #404040 #fff;
+    border-color: var(--hi) var(--lo) var(--lo) var(--hi);
     border-radius: 4px;
-    box-shadow: 0 0 0 1px #000;
+    box-shadow: 0 0 0 1px var(--rule);
   }
   html.mac:not(.mac-list) body.home #win .rows-more a:hover {
-    background: #eee;
-    color: #000;
+    background: var(--page-3);
+    color: var(--ink);
     text-decoration: none;
   }
   html.mac:not(.mac-list) body.home #win .rows-more a:active {
-    background: #c8c8c8;
-    border-color: #404040 #fff #fff #404040;
+    background: var(--bg-3);
+    border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
   }
 }
 @container arrivals (max-width: 640px) {
@@ -4816,3 +4841,174 @@ html.mac body.about #win .about-words .about-fine {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* After Hours -------------------------------------------------------------
+   Night is the same Mac with the display inverted to one bit: black paper,
+   white rules, no bevels. One colour, --signal, marks state: what is
+   playing, what is selected, where you are, what has focus.
+   Everything above this line is Day and is not changed by this block.
+   The theme is chosen in the page head (scripts/site/lib.js) and in
+   js/site.js: Day, Night, or Auto, which follows the sun in Cumberland. */
+html.mac[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #000;
+  --bg-2: #121212;
+  --bg-3: #4a4a4a;
+  --bg-hi: #000;
+  --page: #000;
+  --page-2: #000;
+  --page-3: #1e1e1e;
+  --ink: #fff;
+  --ink-2: #f2f2f2;
+  --ink-soft: #ececec;
+  --ink-3: #cfcfcf;
+  --ink-4: #bdbdbd;
+  --ink-5: #a9a9a9;
+  --line: #333;
+  --line-2: #777;
+  --rule: #fff;
+  --hair: #3d3d3d;
+  --hair-2: #3d3d3d;
+  --hair-3: #2a2a2a;
+  --hair-4: #2a2a2a;
+  --fill: #fff;
+  --on-fill: #000;
+  --signal: #ff4a1c;
+  --signal-ink: #000;
+  --tide: #fff;
+  --hi: transparent;
+  --lo: transparent;
+  --lo-2: transparent;
+  --press: transparent;
+  --well-hi: rgba(255, 255, 255, .34);
+  --well-lo: rgba(255, 255, 255, .34);
+  --well-lo-2: rgba(255, 255, 255, .34);
+  --drop: #fff;
+  --lcd-ink: var(--signal);
+  background-color: #000;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><path fill='%23fff' fill-opacity='.22' d='M0 0h1v1H0zM2 2h1v1H2z'/></svg>");
+  background-repeat: repeat;
+  background-size: 4px 4px;
+  background-blend-mode: normal;
+}
+/* State takes the signal colour: inside anything playing, selected or
+   current, the inverse fill becomes --signal. Hover stays plain white. */
+html.mac[data-theme="night"] :is(.is-air, .is-playing, .is-now-playing, .is-active, .is-checked, .is-added, [aria-current="page"], [aria-pressed="true"], [aria-checked="true"]):not(.vcr-player, .vcr-stage, .sky-theme) {
+  --fill: var(--signal);
+  --on-fill: var(--signal-ink);
+}
+html.mac[data-theme="night"] ::selection { background: #ff4a1c; color: #000; }
+html.mac[data-theme="night"] :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+/* Chrome */
+html.mac[data-theme="night"] #nav { background-image: none; box-shadow: none; }
+html.mac[data-theme="night"] #nav .nav-logo img { filter: invert(1); }
+html.mac[data-theme="night"] .menu-list,
+html.mac[data-theme="night"] #navDrawer { box-shadow: none; }
+html.mac[data-theme="night"] .menu-rule { background: var(--line-2); }
+html.mac[data-theme="night"] #navDrawer a,
+html.mac[data-theme="night"] .drawer-list a { border-bottom-color: var(--hair); }
+html.mac[data-theme="night"] .nav-scrim { background: rgba(0, 0, 0, .7); }
+html.mac[data-theme="night"] .nav-cart-count { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); }
+html.mac[data-theme="night"] #sky { background: #000; border-top-color: var(--hair); }
+html.mac[data-theme="night"] .sky-surf-pick,
+html.mac[data-theme="night"] .drawer-surf-pick { box-shadow: none; }
+html.mac[data-theme="night"] .sky-theme:active { background: var(--bg-3); }
+html.mac[data-theme="night"] .desk-name { text-shadow: none; }
+html.mac[data-theme="night"] :is(.desk-glyph, .drawer-glyph, .about-glyph) svg [stroke="#000"] { stroke: #fff; }
+html.mac[data-theme="night"] :is(.desk-glyph, .drawer-glyph, .about-glyph) svg [fill]:not([fill="none"]) { fill: #000; }
+html.mac[data-theme="night"] :is(.desk-glyph, .drawer-glyph, .about-glyph) svg [fill]:not([stroke]) { fill: #fff; }
+html.mac[data-theme="night"] .drawer-icons { background: #000; }
+html.mac[data-theme="night"] .drawer-surf { box-shadow: 0 0 0 1px var(--hair); }
+html.mac[data-theme="night"] .drawer-surf .sky-surf-cell { background: #000; }
+
+/* Window */
+html.mac[data-theme="night"] #win {
+  background-color: #000;
+  background-image: none;
+  box-shadow: none;
+}
+html.mac[data-theme="night"] .win-bar {
+  background: repeating-linear-gradient(to bottom, #fff 0 1px, #000 1px 3px);
+  box-shadow: none;
+}
+html.mac[data-theme="night"] #winBody { scrollbar-color: #777 #000; }
+html.mac[data-theme="night"] #winBody::-webkit-scrollbar-thumb { background: #777; box-shadow: none; }
+
+/* Controls: pressed and chosen controls fill with the signal colour */
+html.mac[data-theme="night"] #win :is(.btn, .lib-view-btn, .store-chip, .pdp-opt, .premium-preset, .seg button):hover { background: var(--fill); color: var(--on-fill); }
+html.mac[data-theme="night"] #win :is(.btn, .lib-view-btn, .store-chip, .pdp-opt, .premium-preset):is([aria-pressed="true"], .is-active),
+html.mac[data-theme="night"] #win .seg button[aria-checked="true"],
+html.mac[data-theme="night"] #win .seg[data-filter="artist"] button[aria-checked="true"] {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--signal);
+}
+html.mac[data-theme="night"] #win .seg button[aria-checked="true"] .n,
+html.mac[data-theme="night"] #win .seg[data-filter="artist"] button[aria-checked="true"] .n { color: var(--signal-ink); }
+html.mac[data-theme="night"] #win .seg[data-filter="artist"] button {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+html.mac[data-theme="night"] #win :is(input, textarea, select):focus { outline-color: var(--signal); }
+html.mac[data-theme="night"] #win :is(.is-error, .pdp-error, .join-status.is-error) { color: var(--signal); }
+html.mac[data-theme="night"] #win :is(.prose, .page-lede, .footer-fact, .bio) a:visited { color: var(--ink-4); }
+
+/* Footer */
+html.mac[data-theme="night"] #win .footer { --foot-bg: #000; background: #000; }
+html.mac[data-theme="night"] #win .footer-row,
+html.mac[data-theme="night"] #win .footer-wordmark,
+html.mac[data-theme="night"] #win .footer-links a { background: #000; box-shadow: none; }
+html.mac[data-theme="night"] #win .footer-row--mark {
+  background: repeating-linear-gradient(to bottom, #555 0 1px, #000 1px 3px);
+  box-shadow: none;
+}
+html.mac[data-theme="night"] #win .footer-links { box-shadow: none; }
+html.mac[data-theme="night"] #win .footer-links a[aria-current="page"] { background: var(--signal); color: var(--signal-ink); box-shadow: none; }
+html.mac[data-theme="night"] #win .footer-wordmark img { filter: invert(1); }
+html.mac[data-theme="night"] #win .footer-wordmark:hover img { filter: none; }
+
+/* Player */
+html.mac[data-theme="night"] .vcr-player {
+  background: #000;
+  border-color: var(--rule);
+  box-shadow: none;
+}
+html.mac[data-theme="night"] :is(.vcr-player__buy, .vcr-player__ipod):active { background: var(--bg-3); }
+html.mac[data-theme="night"] .vcr-player__lcd {
+  background: #000;
+  border-color: var(--signal);
+  box-shadow: none;
+}
+html.mac[data-theme="night"] .vcr-player__bug { border-bottom-color: rgba(255, 74, 28, .5); }
+html.mac[data-theme="night"] .vcr-player__progress-wrap::before { background: #000; }
+html.mac[data-theme="night"] .vcr-stage__sheet { box-shadow: 0 0 0 1px var(--rule); }
+
+/* Catalogue cards */
+html.mac[data-theme="night"] body.home #winBody { background-color: #000; background-image: none; }
+html.mac[data-theme="night"] body.home #win .sleeve-art { box-shadow: none; }
+html.mac[data-theme="night"] body.home #win .sleeve-title a { text-shadow: none; }
+html.mac[data-theme="night"]:not(.mac-list) body.home #win .sleeve-face { background: #000; }
+html.mac[data-theme="night"]:not(.mac-list) body.home #win .sleeve-card:hover { background: var(--page-3); }
+html.mac[data-theme="night"]:not(.mac-list) body.home #win .sleeve-card.is-air { background: #000; box-shadow: 0 0 0 2px var(--signal); }
+
+/* Night Shift pages (the paste-up itself is in zine-collage.css) */
+html.mac[data-theme="night"] :is(body.zine-front, body.zine-issue, body.news-story) #winBody { background-color: #000; }
+html.mac[data-theme="night"] body.zine-front #win :is(.page-head, .front-cover-art, .front-cover-stamp, .zine-stars-pin-chart, .zine-letters, .zine-masthead .zine-plate-num),
+html.mac[data-theme="night"] body.news-story #win :is(.story-hero, .story-hero figcaption),
+html.mac[data-theme="night"] body.zine-issue #win .issue-spread-figure { background: #000; }
+html.mac[data-theme="night"] body.zine-front #win .zine-cols { background: #000; box-shadow: inset 0 1px 0 var(--hair), inset 0 -1px 0 var(--hair); }
+html.mac[data-theme="night"] body.zine-front #win .zine-cols a:is(:hover, :focus-visible) { background: var(--fill); color: var(--on-fill); }
+html.mac[data-theme="night"] body.zine-front #win .zine-cols a:first-child { background: var(--signal); color: var(--signal-ink); box-shadow: none; border-color: var(--signal); }
+html.mac[data-theme="night"] #win .footer-meta dt { color: var(--ink-4); }
+html.mac[data-theme="night"] #win :is(.cat-price-club, .price-member) { color: var(--ink-3); }
+html.mac[data-theme="night"] #win :is(.mix-art, .row-art, .lead-art, .sleeve-art, .cat-art) { background-color: #0d0d0d; }
+html.mac[data-theme="night"] .tape-sleeve--blank { background: #111; }
+html.mac[data-theme="night"] #win .member-card-mark { filter: invert(1); }
+/* List rows: everything on a filled row takes the fill's own ink. */
+html.mac[data-theme="night"] #win .cat-row:is(:hover, .is-air, .is-now-playing) :is(.cat-artist, .cat-cue, .cat-tags, .cat-price-amt, .cat-price-club, .cat-format-note, .cat-add) { color: var(--on-fill); }
+html.mac[data-theme="night"] #win .cat-list:is(.is-covers, [data-view="covers"]) .cat-row:hover :is(.cat-artist, .cat-cue, .cat-tags, .cat-id, .cat-price-amt, .cat-price-club, .cat-format-note, .cat-add) { color: var(--ink); }
+/* Hover fills win over the black paper set above. */
+html.mac[data-theme="night"] #win .footer-links a:is(:hover, :focus-visible) { background: var(--fill); color: var(--on-fill); }
+html.mac[data-theme="night"] body.zine-front #win .zine-stars-pin-chart:is(:hover, :focus-visible) { background: var(--fill); color: var(--on-fill); }
