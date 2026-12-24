@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc73";
-const CSS_VERSION = "cc73";
+const VERSION = "cc74";
+const CSS_VERSION = "cc74";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -138,16 +138,30 @@ const NAV = [
   ["/merch", "Shop"],
 ];
 
+/* Theme: Day, Night, or Auto (no stored choice). Auto is Night while the sun is
+   below the horizon in Cumberland (49.6186 N, 125.0285 W). ccSunDown is the
+   Astronomical Almanac's low-precision solar position; it agrees with published
+   sunrise and sunset to within a minute. js/site.js reuses it to switch live. */
 const THEME_BOOT = `<script>
+    window.ccSunDown = function (ms) {
+      var r = Math.PI / 180, n = (ms == null ? Date.now() : ms) / 864e5 - 10957.5;
+      var g = (357.528 + 0.9856003 * n) * r, l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * r;
+      var e = 23.439 * r, d = Math.asin(Math.sin(e) * Math.sin(l)), a = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l));
+      var h = (280.46061837 + 360.98564736629 * n - 125.0285) * r - a, p = 49.6186 * r;
+      return Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(h) < -0.01454;
+    };
     (function () {
+      var mode = null;
+      try { mode = localStorage.getItem("cc.theme"); } catch (e) {}
+      if (mode !== "day" && mode !== "night") mode = "auto";
+      var t = mode === "auto" ? (window.ccSunDown() ? "night" : "day") : mode;
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.setAttribute("data-theme-mode", mode);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", t === "day" ? "#c6c6c6" : "#000000");
+      var s = document.querySelector('meta[name="color-scheme"]');
+      if (s) s.setAttribute("content", t === "day" ? "light" : "dark");
       try {
-        var t = localStorage.getItem("cc.theme");
-        if (t !== "day" && t !== "night") t = "night";
-        document.documentElement.setAttribute("data-theme", t);
-        var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute("content", t === "day" ? "#c6c6c6" : "#808080");
-        var s = document.querySelector('meta[name="color-scheme"]');
-        if (s) s.setAttribute("content", "light");
         if (localStorage.getItem("cc.macView") === "list") document.documentElement.classList.add("mac-list");
         var w = JSON.parse(sessionStorage.getItem("cc.macWin2") || "null");
         if (w && typeof w === "object") {
@@ -255,7 +269,8 @@ function navHtml(current) {
           <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="list">by List</button>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
-          <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="night">Night</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="night">Night</button>
+          <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
         </div>
       </div>
       <div class="menu menu--special">
@@ -303,7 +318,8 @@ function drawerHtml(current) {
     <p class="drawer-controls-label">Appearance</p>
     <div class="drawer-theme" role="group" aria-label="Colour mode">
       <button type="button" class="drawer-theme-btn" data-mac="theme" data-theme="day">Day</button>
-      <button type="button" class="drawer-theme-btn is-checked" data-mac="theme" data-theme="night">Night</button>
+      <button type="button" class="drawer-theme-btn" data-mac="theme" data-theme="night">Night</button>
+      <button type="button" class="drawer-theme-btn is-checked" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
     </div>
     <p class="drawer-wx mono" data-drawer-wx>Cumberland</p>
   </div>
@@ -415,7 +431,7 @@ function page(o) {
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>${esc(title)}</title>
   <meta name="description" content="${attr(o.description || "Club Copy is an independent record label from the Pacific Northwest. House, jungle and instrumental hip-hop on digital, cassette and CD.")}"/>
-  <meta name="theme-color" content="#808080"/>
+  <meta name="theme-color" content="#c6c6c6"/>
   <meta name="color-scheme" content="light"/>
   <link rel="canonical" href="${canonical}"/>
   ${o.noindex ? '<meta name="robots" content="noindex"/>' : ""}
