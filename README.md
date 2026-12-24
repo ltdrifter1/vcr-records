@@ -49,6 +49,29 @@ The "Video feed" on `/videos` comes from the public RSS feed of the LT Drifta Yo
 
 See `docs/stripe-integration-plan.md` for the full plan.
 
+## WHITEOUT
+
+`whiteout.html` is a standalone arcade snowboarding game (`/whiteout`). It is not built by
+`scripts/build-site.js` and nothing in the nav links to it; it shares only the catalogue and the
+stream endpoint with the rest of the site.
+
+- **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
+  `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;
+  `rider.js` the rider model; `fx.js` the low-res render target, tape shader, snow and the slide;
+  `sfx.js` synthesised effects (Web Audio); `music.js` the soundtrack; `ui.js` the HUD, menus and saved scores.
+- **three.js:** r170, vendored unmodified at `js/vendor/three.module.min.js` from the npm package
+  `three@0.170.0` (`build/three.module.min.js`, MIT, licence beside it).
+  SHA-256 `08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7`.
+- **Music:** shuffled from `data/catalog.json`, weighted toward drum & bass, through the same
+  `/api/bandcamp-stream` path the site player uses, falling back to `previews/` files. The music
+  `<audio>` element is never routed through Web Audio. On `localhost` there is no API, so only the
+  tracks that have a file in `previews/` play. `clubcopy.shop` serves these pages without `/api`
+  (the endpoint answers 404 there), so on any host other than `www.clubcopy.ca` the game falls back
+  to the endpoint on `https://www.clubcopy.ca`.
+- **Saved data:** `localStorage` key `cc.whiteout.v1` (best score, top five runs, volumes).
+- **Debug:** `?seed=N` fixes the mountain; `?bot` lets the autopilot ride.
+- Fonts are documented in `fonts/README.md`.
+
 ## Develop
 
 ```bash
