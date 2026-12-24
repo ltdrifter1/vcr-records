@@ -1,6 +1,17 @@
 /* Club Copy — Mac OS 8 platinum on a System 7 desktop.
-   Chicago-style UI (Silom), Geneva-style reading (Noto Sans),
+   Chicago-style UI (ChicagoFLF), Geneva-style reading (Noto Sans),
    striped windows, beveled controls, Finder lists. */
+
+/* The UI face is self-hosted: Silom only ships with macOS, so without this
+   every other device falls back to a plain system sans. Source and licence
+   notes are in /fonts/README.md. */
+@font-face {
+  font-family: "ChicagoFLF";
+  src: url("/fonts/ChicagoFLF.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 html.mac {
   --desk: #7a7d82;
@@ -10,7 +21,7 @@ html.mac {
   --desk-spot: rgba(255, 255, 255, .14);
   --desk-glow: rgba(255, 255, 255, .16);
   --desk-shade: rgba(22, 24, 28, .12);
-  --ui: "Silom", Chicago, Charcoal, Geneva, "Lucida Grande", Verdana, sans-serif;
+  --ui: "ChicagoFLF", "Silom", Chicago, Charcoal, Geneva, "Lucida Grande", Verdana, sans-serif;
   --body: "Noto Sans", Geneva, Verdana, "Lucida Grande", "Trebuchet MS", sans-serif;
   --menu-row: 44px;
   --report-h: 40px;
