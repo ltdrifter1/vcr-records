@@ -20,7 +20,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Silom&display=swap" rel="stylesheet"/>
+  <link rel="preload" href="/fonts/ChicagoFLF.woff2" as="font" type="font/woff2" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
   <script>
     (function () {
       try {
@@ -53,8 +54,8 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc72"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc72"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc73"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc73"/>
   <link rel="preload" as="image" href="/snowday-cover.webp" fetchpriority="high"/>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicAlbum","name":"Snowday","byArtist":{"@type":"MusicGroup","name":"DW","url":"https://www.clubcopy.ca/artists/dw"},"albumReleaseType":"AlbumRelease","datePublished":"2026-12-18","image":"https://www.clubcopy.ca/snowday-cover.webp","recordLabel":{"@type":"Organization","name":"Club Copy"},"catalogNumber":"CC077","numTracks":5,"track":[{"@type":"MusicRecording","name":"Skating","position":1,"duration":"PT3M11S"},{"@type":"MusicRecording","name":"Snowday","position":2,"duration":"PT4M10S"},{"@type":"MusicRecording","name":"Greensleeves","position":3,"duration":"PT3M57S"},{"@type":"MusicRecording","name":"Time Is","position":4,"duration":"PT3M20S"},{"@type":"MusicRecording","name":"The Christmas Song","position":5,"duration":"PT3M47S"}],"offers":[{"@type":"Offer","price":"4.5","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"Snowday: Digital"}},{"@type":"Offer","price":"12","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"Snowday: Cassette"}},{"@type":"Offer","price":"15","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"Snowday: CD"}}]}</script>
 </head>
@@ -298,12 +299,12 @@
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>
-<script src="/js/site.js?v=cc72"></script>
-<script src="/js/cart.js?v=cc72"></script>
-<script src="/js/member.js?v=cc72"></script>
-<script src="/js/player.js?v=cc72"></script>
-<script src="/js/cc.js?v=cc72"></script>
-<script src="/js/release-bind.js?v=cc72"></script>
+<script src="/js/site.js?v=cc73"></script>
+<script src="/js/cart.js?v=cc73"></script>
+<script src="/js/member.js?v=cc73"></script>
+<script src="/js/player.js?v=cc73"></script>
+<script src="/js/cc.js?v=cc73"></script>
+<script src="/js/release-bind.js?v=cc73"></script>
 <script>VCRReleaseBind({"releaseId":"snowday","previewTrackId":"sdy-01","tracks":[{"id":"sdy-01","title":"Skating"},{"id":"sdy-02","title":"Snowday"},{"id":"sdy-03","title":"Greensleeves"},{"id":"sdy-04","title":"Time Is"},{"id":"sdy-05","title":"The Christmas Song"}]});
 (function(){var F={"cassette":{"sku":"cs-snowday","name":"Snowday: Cassette","price":12,"image":"/snowday-cover.webp"},"cd":{"sku":"cd-snowday","name":"Snowday: CD","price":15,"image":"/snowday-cover.webp"},"digital":{"sku":"dg-snowday","name":"Snowday: Digital (Album)","price":4.5,"image":"/snowday-cover.webp"}};var t=null;function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("click",function(){var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");bind("buyCdBtn","cd");})();</script>
 </body>
