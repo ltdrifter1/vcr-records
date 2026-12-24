@@ -24,7 +24,7 @@ Tricks add up, the number of tricks multiplies them, and nothing counts until yo
 
 `src/music.js` reads `/data/catalog.json`, the same file the shop is built from, so new releases join the shuffle on the next deploy. For each track it tries:
 
-1. `/api/bandcamp-stream?r=RELEASE&t=TRACK&pipe=1`, the stream the site player uses. Needs `bandcampTrackId`.
+1. `/api/bandcamp-stream?r=RELEASE&t=TRACK&pipe=1`, the stream the site player uses. Needs `bandcampTrackId`. The Vercel deployment (www.clubcopy.ca) has this endpoint. clubcopy.shop is a static copy without `/api`, so there the game asks www.clubcopy.ca for the stream (`streamBase` in `src/music.js`). Drop that once clubcopy.shop has its own `/api`.
 2. the track's local `preview`, if it has one.
 
 A track that fails both is skipped. If nothing answers the strip says NO SIGNAL, and M tries again. Browsers block sound until the visitor presses something, so playback is attempted on load and otherwise starts on the first key, click or tap.

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = (f) => import(path.join(ROOT, "skate/src", f));
-const [{ buildPark, GAPS }, { Skater, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music }] =
+const [{ buildPark, GAPS }, { Skater, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music, streamBase }] =
   await Promise.all(["park.js", "skater.js", "score.js", "progress.js", "demo.js", "tape.js", "wardrobe.js", "config.js", "music.js"].map(src));
 
 const park = buildPark();
@@ -130,6 +130,8 @@ for (let seed = 1; seed <= 16; seed++) {
 {
   globalThis.Audio = class { constructor() { this.volume = 1; } addEventListener() {} load() {} play() { return Promise.resolve(); } pause() {} };
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "data/catalog.json"), "utf8"));
+  for (const h of ["clubcopy.shop", "www.clubcopy.shop", "abc.vcr-records.pages.dev"]) assert.strictEqual(streamBase(h), "https://www.clubcopy.ca", h + " has no /api of its own");
+  for (const h of ["www.clubcopy.ca", "clubcopy.ca", "localhost", "notclubcopy.shop", ""]) assert.strictEqual(streamBase(h), "", h);
   const m = new Music({});
   m.load(catalog);
   const every = catalog.releases.flatMap((r) => r.tracks.map((t) => [r, t]));

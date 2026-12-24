@@ -3,6 +3,9 @@
 
 const FADE = 2.4;
 const HANDOFF = "vcr-player-v1"; // the site player's resume slot
+/* clubcopy.shop is a static copy of the site with no /api on it, so there the streams come from the domain that has one. */
+const HOST = typeof location === "undefined" ? "" : location.hostname;
+export const streamBase = (host) => (/(^|\.)(clubcopy\.shop|pages\.dev)$/.test(host) ? "https://www.clubcopy.ca" : "");
 
 export class Music {
   constructor({ volume = 0.8, last = "", onChange = () => {}, onTrack = () => {}, rnd = Math.random } = {}) {
@@ -44,7 +47,7 @@ export class Music {
     for (const r of catalog.releases) for (const t of r.tracks) {
       const local = typeof t.preview === "string" && /^\/?previews\//.test(t.preview) ? "/" + t.preview.replace(/^\//, "") : null;
       const urls = [];
-      if (t.bandcampTrackId || t.bandcampTrack) urls.push(`/api/bandcamp-stream?r=${encodeURIComponent(r.id)}&t=${encodeURIComponent(t.id)}&pipe=1`);
+      if (t.bandcampTrackId || t.bandcampTrack) urls.push(`${streamBase(HOST)}/api/bandcamp-stream?r=${encodeURIComponent(r.id)}&t=${encodeURIComponent(t.id)}&pipe=1`);
       if (local) urls.push(local);
       if (!urls.length) continue;
       this.tracks.push({ id: t.id, title: t.title, artist: t.artist || r.artist, release: r, n: r.tracks.indexOf(t) + 1, duration: t.duration || 0, urls, cover: "/" + String(r.coverThumb || r.cover).replace(/^\//, ""), page: r.page });
