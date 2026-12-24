@@ -160,7 +160,9 @@ html.mac body.news-listing #win .zine-cols a {
 }
 html.mac body.news-listing #win .zine-cols a:nth-child(3n + 1) { background: var(--yellow); transform: rotate(-1deg); }
 html.mac body.news-listing #win .zine-cols a:nth-child(3n + 2) { background: var(--pink); transform: rotate(1deg); }
-html.mac body.news-listing #win .zine-cols a:first-child { text-decoration: none; }
+/* The first tab is a scrap like the rest: marker ink, not the white that the
+   Mac sheet gives its selected tab (that white sat on the yellow scrap). */
+html.mac body.news-listing #win .zine-cols a:first-child { color: var(--z-ink); text-decoration: none; }
 
 /* Cover: a photocopy, crooked, taped at the top and the corner. */
 html.mac body.news-listing #win .front-cover-art {

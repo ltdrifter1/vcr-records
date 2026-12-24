@@ -1142,10 +1142,7 @@ html.mac #win .hero-track.is-playing {
   color: var(--on-fill);
 }
 html.mac #win .cat-row:hover a,
-html.mac #win .cat-row:hover .cat-artist,
 html.mac #win .cat-row:hover .cat-id,
-html.mac #win .cat-row:hover .cat-tags,
-html.mac #win .cat-row:hover .cat-cue,
 html.mac #win .cat-row.is-air a,
 html.mac #win .cat-row.is-now-playing a,
 html.mac #win .hero-track.is-active,
@@ -1155,8 +1152,12 @@ html.mac #win .track-row.is-active,
 html.mac #win .track-row.is-active .track-title,
 html.mac #win .track-row.is-active .track-no,
 html.mac #win .track-row.is-active .track-dur { color: var(--on-fill); }
-html.mac #win .cat-row:hover .cat-add,
-html.mac #win .cat-row.is-air .cat-add { color: var(--on-fill); }
+/* A filled row (hovered, sounding, or the current release at rest): every
+   line on it takes the fill's ink, the price lines and the buy key included. */
+html.mac #win .cat-row:is(:hover, .is-air, .is-now-playing) :is(.cat-artist, .cat-tags, .cat-cue, .cat-add, .cat-price-amt, .cat-price-club, .cat-format-note) { color: var(--on-fill); }
+/* Day: until library.js redraws the rows, a free release's key is a .btn with
+   its own grey face, so it keeps its ink on a filled row. */
+html.mac:not([data-theme="night"]) #win .cat-row:is(:hover, .is-air, .is-now-playing) .cat-add.btn { color: var(--ink); }
 html.mac #win .cat-row:hover .cat-genre,
 html.mac #win .cat-row.is-air .cat-genre {
   background: var(--page);
@@ -1182,6 +1183,12 @@ html.mac #win .cat-list[data-view="covers"] .cat-row:hover {
 html.mac #win .cat-list.is-covers .cat-row:hover a,
 html.mac #win .cat-list.is-covers .cat-title { color: var(--ink); text-align: left; font-family: var(--ui); font-size: 13px; }
 html.mac #win .cat-list.is-covers .cat-row:hover .cat-title a { background: var(--fill); color: var(--on-fill); }
+/* Sleeve view: a hovered card is not filled, so its lines go back to page ink. */
+html.mac #win .cat-list:is(.is-covers, [data-view="covers"]) .cat-row:hover :is(.cat-artist, .cat-id, .cat-tags, .cat-cue, .cat-add, .cat-price-amt, .cat-price-club, .cat-format-note) { color: var(--ink); }
+/* Sleeve view, Day: the current card stays filled until it is hovered, so its
+   title takes the fill's ink at rest and On Air takes page ink on hover. */
+html.mac:not([data-theme="night"]) #win .cat-list:is(.is-covers, [data-view="covers"]) .cat-row:is(.is-air, .is-now-playing):not(:hover) .cat-title { color: var(--on-fill); }
+html.mac:not([data-theme="night"]) #win .cat-list:is(.is-covers, [data-view="covers"]) .cat-row.is-air:hover .cat-title::before { color: var(--ink); }
 html.mac #win .cat-list.is-covers .cat-row,
 html.mac #win .cat-list[data-view="covers"] .cat-row,
 html.mac #win .cat-list--covers .cat-row {
