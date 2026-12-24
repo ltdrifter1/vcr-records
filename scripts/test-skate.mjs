@@ -1,4 +1,4 @@
-/* Skate Club, headless: physics, scoring, saves and the music list. Run: node scripts/test-skate.mjs (Node 22+). */
+/* Shred or Die, headless: physics, scoring, saves and the music list. Run: node scripts/test-skate.mjs (Node 22+). */
 
 import assert from "node:assert";
 import fs from "node:fs";

@@ -1,4 +1,4 @@
-/* CLUB COPY SKATE CLUB. Boot, loop, the rules of a run, and the wiring between everything else. */
+/* SHRED OR DIE, by Club Copy. Boot, loop, the rules of a run, and the wiring between everything else. */
 
 import { Vector3 } from "../vendor/three.min.js";
 import { RUN_SECONDS, STEP } from "./config.js";

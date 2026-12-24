@@ -325,9 +325,9 @@ export async function buildTextures(sleeves) {
     wear(x, w, h, r, 0.21);
   }, { clamp: true });
 
-  /* Posters: the skate club flyer, then real sleeves. */
+  /* Posters: the game flyer, then real sleeves. */
   const paste = (name, fn) => make(name, 64, 90, 24, (x, r, w, h) => { x.imageSmoothingEnabled = true; fn(x, r, w, h); x.fillStyle = "rgba(255,255,255,.10)"; for (let i = 0; i < 4; i++) x.fillRect(0, (r() * h) | 0, w, 1); x.fillStyle = "rgba(40,46,44,.25)"; x.fillRect(0, h - 3, w, 3); wear(x, w, h, r, 0.2); }, { clamp: true });
-  paste("poster0", (x, r, w, h) => { x.fillStyle = "#cfcbb9"; x.fillRect(0, 0, w, h); x.fillStyle = "#24292a"; x.fillRect(4, 26, 56, 38); x.drawImage(stamp(mark, 50, 26, "#cfcbb9"), 7, 32); x.fillStyle = "#24292a"; x.font = "italic 21px Changa"; x.fillText("SKATE", 4, 21); x.fillText("CLUB", 4, 82); x.fillStyle = "#a4553f"; x.fillRect(46, 70, 14, 14); });
+  paste("poster0", (x, r, w, h) => { x.fillStyle = "#cfcbb9"; x.fillRect(0, 0, w, h); x.fillStyle = "#24292a"; x.fillRect(4, 26, 56, 38); x.drawImage(stamp(mark, 50, 26, "#cfcbb9"), 7, 32); x.fillStyle = "#24292a"; x.font = "italic 20px Changa"; x.fillText("SHRED", 3, 21); x.fillStyle = "#a4553f"; x.font = "italic 18px Changa"; x.fillText("OR DIE", 4, 81); });
   const sleeve = (name, img, bg, ink, line) => paste(name, (x, r, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); if (img) x.drawImage(img, 3, 3, 58, 58); else x.drawImage(stamp(mark, 54, 28, ink), 5, 18); x.fillStyle = ink; x.font = '700 9px "Chakra"'; x.fillText(line, 4, 73); x.drawImage(stamp(oval, 40, 11, ink), 4, 77); });
   sleeve("poster1", sleeves.spy, "#d0ccbb", "#24292a", "OUT NOW");
   sleeve("poster2", sleeves.champion, "#2b302f", "#cfcbb9", "12 INCH");

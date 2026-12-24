@@ -1,6 +1,6 @@
-# Skate Club
+# Shred or Die
 
-`/skate`: a two-minute score attack in one lot behind the pressing plant, with the whole catalogue on shuffle. Plain ES modules, no build step, no backend, no analytics. `scripts/build-site.js` does not touch this folder and nothing on the site links to it unless you add the link.
+`/skate`: a two-minute score attack in one lot behind the pressing plant, with the whole catalogue on shuffle. Plain ES modules, no build step, no backend, no analytics. `scripts/build-site.js` does not touch this folder. The After Hours menu links here (`navHtml` in `scripts/site/lib.js`).
 
 ## Play
 

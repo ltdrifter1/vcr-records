@@ -61,9 +61,9 @@ export const title = {
     ui.panel(0, 0, pw, H, { a: 0.88, edge: false });
     ui.rect(pw, 0, 2, H, C.rust); ui.rect(pw + 2, 0, 3, H, C.aquaD);
     ui.logo("stacked", 22, 20, 176);
-    ui.text("SKATE CLUB", 21, 128, { face: "big", size: 37, col: C.aqua });
+    ui.text("SHRED", 20, 140, { face: "big", size: 47, col: C.aqua });
     const c = ui.x;
-    c.save(); c.translate(140, 146); c.rotate(-0.07); ui.text("skate or die", 0, 0, { face: "pen", size: 16, col: C.rust, shadow: 1 }); c.restore();
+    c.save(); c.translate(159, 142); c.rotate(-0.09); ui.text("or die", 0, 0, { face: "pen", size: 24, col: C.rust, shadow: 1 }); c.restore();
     list(g, this.items(g), 22, 182, { w: 204 });
 
     ui.text("PACIFIC NORTHWEST", 22, H - 14, { size: 8, col: C.grey, shadow: 0 });
