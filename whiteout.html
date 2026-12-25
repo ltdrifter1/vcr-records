@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>WHITEOUT · Club Copy</title>
+  <meta name="description" content="WHITEOUT: a downhill arcade snowboarding game from Club Copy. One endless mountain, a slide on your tail, and a soundtrack shuffled from the label's catalogue."/>
+  <meta name="theme-color" content="#8a959b"/>
+  <link rel="canonical" href="https://www.clubcopy.ca/whiteout"/>
+  <meta property="og:site_name" content="Club Copy"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="WHITEOUT · Club Copy"/>
+  <meta property="og:description" content="A downhill arcade snowboarding game. Drop in, ride hard, beat your score, go again."/>
+  <meta property="og:url" content="https://www.clubcopy.ca/whiteout"/>
+  <meta property="og:image" content="https://www.clubcopy.ca/hero-vhs.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" href="/apple-touch-icon.png"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="modulepreload" href="/js/vendor/three.module.min.js"/>
+  <link rel="stylesheet" href="/css/whiteout.css?v=1"/>
+</head>
+<body class="wo">
+<canvas id="view" aria-label="WHITEOUT: the mountain"></canvas>
+
+<div id="ui" data-screen="boot">
+  <!-- camcorder on-screen display -->
+  <div class="osd osd-mode" aria-hidden="true"><span id="osdMode">PLAY</span><i class="osd-tri"></i></div>
+  <div class="osd osd-date" id="osdDate" aria-hidden="true"></div>
+
+  <!-- in-run display -->
+  <div id="hud" aria-live="off">
+    <div class="h-score">
+      <div class="lbl">SCORE</div>
+      <div class="num" id="hScore">0</div>
+      <div class="combo" id="hCombo"><span id="hMult">x1</span><span class="bar"><i id="hComboBar"></i></span></div>
+    </div>
+    <div class="h-meta">
+      <div class="num sm" id="hDist">0 M</div>
+      <div class="rec"><i></i><span id="hTime">0:00</span></div>
+    </div>
+    <div class="h-speed">
+      <div class="num" id="hSpeed">0</div>
+      <div class="lbl">KM/H</div>
+      <div class="bar wide"><i id="hSpeedBar"></i></div>
+    </div>
+    <div class="h-slide" id="hSlide">
+      <div class="lbl">SLIDE</div>
+      <div class="gauge"><i id="hGap"></i><b></b></div>
+      <div class="lbl" id="hGapN">200 M</div>
+    </div>
+    <div class="zone" id="hZone"></div>
+    <div class="pot" id="hPot"></div>
+    <div class="pops" id="hPops"></div>
+    <div class="toasts" id="hToasts"></div>
+    <div class="warn" id="hWarn">SLIDE CLOSING</div>
+  </div>
+
+  <!-- title -->
+  <section id="title" class="screen" aria-label="Title">
+    <a class="brand" href="/" aria-label="Club Copy home"><canvas id="brandLogo" width="96" height="45"></canvas></a>
+    <h1 class="logo" aria-label="WHITEOUT"><span data-t="WHITEOUT">WHITEOUT</span></h1>
+    <p class="tag">DOWNHILL ARCADE SNOWBOARDING</p>
+    <div class="menu">
+      <button type="button" class="btn btn-go" id="btnStart"><span>START RIDING</span></button>
+      <p class="best">PERSONAL BEST <b id="tBest">0</b></p>
+      <ul class="keys" aria-label="Controls">
+        <li><kbd>A</kbd><kbd>D</kbd>STEER</li>
+        <li><kbd>SPACE</kbd>JUMP</li>
+        <li><kbd>Z</kbd>GRAB</li>
+        <li><kbd>X</kbd>SPIN</li>
+        <li><kbd>SHIFT</kbd>TUCK</li>
+        <li><kbd>R</kbd>RESTART</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- run over -->
+  <section id="over" class="screen" aria-label="Run over">
+    <p class="presents" id="oHead">BURIED</p>
+    <p class="final" id="oScore">0</p>
+    <p class="newbest" id="oNew">NEW PERSONAL BEST</p>
+    <p class="best" id="oBestRow">PERSONAL BEST <b id="oBest">0</b></p>
+    <dl class="stats">
+      <div><dt>BIGGEST COMBO</dt><dd id="oCombo">0</dd></div>
+      <div><dt>DISTANCE</dt><dd id="oDist">0 M</dd></div>
+      <div><dt>BEST TRICK</dt><dd id="oTrick">-</dd></div>
+    </dl>
+    <button type="button" class="btn btn-go" id="btnRetry"><span>RETRY</span></button>
+    <ol class="table" id="oTable" aria-label="Your top runs"></ol>
+  </section>
+
+  <!-- pause -->
+  <section id="pause" class="screen" aria-label="Paused">
+    <p class="logo sm"><span data-t="PAUSED">PAUSED</span></p>
+    <div class="menu">
+      <button type="button" class="btn btn-go" id="btnResume"><span>KEEP RIDING</span></button>
+      <ul class="keys" aria-label="More controls">
+        <li><kbd>ESC</kbd>RESUME</li>
+        <li><kbd>R</kbd>RESTART</li>
+        <li><kbd>S</kbd>BRAKE</li>
+        <li><kbd>W</kbd><kbd>S</kbd>+<kbd>X</kbd>FLIP</li>
+        <li><kbd>M</kbd>MUSIC</li>
+        <li><kbd>N</kbd>SKIP</li>
+      </ul>
+      <p class="hint">LET GO OF A GRAB BEFORE YOU LAND.</p>
+    </div>
+  </section>
+
+  <!-- soundtrack -->
+  <aside id="deck" class="deck" aria-label="Soundtrack">
+    <div class="dk-line"><div class="dk-title" id="dkTitle"><span>PRESS ANY KEY</span></div></div>
+    <div class="dk-artist" id="dkArtist">FOR SOUND</div>
+    <div class="dk-ctl">
+      <button type="button" class="btn sm" id="dkPlay" aria-label="Play or pause music">PLAY</button>
+      <button type="button" class="btn sm" id="dkSkip" aria-label="Skip track">SKIP</button>
+      <i class="dk-led" id="dkLed"></i>
+    </div>
+    <label class="dk-vol"><span>MUSIC</span><input type="range" id="dkMusic" min="0" max="10" step="1" value="6" aria-label="Music volume"/></label>
+    <label class="dk-vol"><span>EFFECTS</span><input type="range" id="dkSfx" min="0" max="10" step="1" value="7" aria-label="Effects volume"/></label>
+  </aside>
+
+  <div class="tape" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="boot" id="boot"><span>LOADING TAPE</span></div>
+  <div class="nogl" id="nogl" hidden>
+    <p class="logo sm"><span data-t="WHITEOUT">WHITEOUT</span></p>
+    <p>THIS GAME NEEDS WEBGL AND A KEYBOARD.<br/>TRY A DESKTOP BROWSER.</p>
+    <p><a href="/">BACK TO CLUB COPY</a></p>
+  </div>
+</div>
+<noscript><p style="font:16px monospace;color:#eee;position:fixed;inset:0;display:grid;place-items:center;background:#58656b">WHITEOUT needs JavaScript.</p></noscript>
+<script type="module" src="/js/whiteout/main.js?v=1"></script>
+</body>
+</html>

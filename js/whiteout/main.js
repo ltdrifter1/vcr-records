@@ -1,0 +1,801 @@
+/* WHITEOUT — a downhill arcade snowboarding game for Club Copy.
+   One endless mountain. Tricks bank on a clean landing, the chain climbs
+   while you keep moving, and a slide follows you down: it gets faster the
+   longer you last, so every run ends, and the only question is the score. */
+import * as THREE from "../vendor/three.module.min.js";
+import { World, OB, ZONE_NAMES, PAL, SLOPE } from "./world.js";
+import { Rider, GRABS } from "./rider.js";
+import { Tape, Backdrop, Snowfall, Spray, Trail, Slide } from "./fx.js";
+import { Sfx } from "./sfx.js";
+import { Music } from "./music.js";
+import { UI, Store, fmt } from "./ui.js";
+
+const PI = Math.PI, TAU = PI * 2;
+const GRAV = 21; // floaty on purpose
+const JUMP_V = 7.2;
+const G_SLOPE = 15;
+const V_CRUISE = 23; // m/s riding straight, untucked, at the top of the mountain
+const KD = (G_SLOPE * SLOPE - 0.4) / (V_CRUISE * V_CRUISE);
+const TUCK_DRAG = 0.62;
+const STICK = 3.2; // how hard the snow holds the board down over small bumps
+const SPIN_V = 7.6, FLIP_V = 6.8;
+const COMBO_T = 3.6;
+const MAX_GAP = 200;
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const angDiff = (a, b) => { let d = a - b; while (d > PI) d -= TAU; while (d < -PI) d += TAU; return d; };
+const approach = (v, target, step) => (v < target ? Math.min(target, v + step) : Math.max(target, v - step));
+
+const KEYMAP = {
+  KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down",
+  Space: "jump", KeyZ: "grab", KeyX: "spin", ShiftLeft: "tuck", ShiftRight: "tuck",
+};
+
+const CAM_SWING = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5];
+
+class Game {
+  constructor() {
+    this.store = new Store();
+    this.ui = new UI(this.store);
+    const canvas = document.getElementById("view");
+    try {
+      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+    } catch (e) {
+      this.ui.noGL();
+      return;
+    }
+    const r = this.renderer;
+    r.setClearColor(PAL.fog, 1);
+
+    this.scene = new THREE.Scene();
+    this.scene.fog = new THREE.Fog(PAL.fog.clone(), 70, 300);
+    this.fogBase = PAL.fog.clone();
+    this.fogWhite = new THREE.Color(0xe6ebec);
+    this.camera = new THREE.PerspectiveCamera(66, 16 / 9, 0.5, 2400);
+    this.scene.add(new THREE.HemisphereLight(0xe3eaee, 0x7d8d90, 2.75));
+    const sun = new THREE.DirectionalLight(0xfff0d8, 1.9);
+    sun.position.set(-0.7, 1, 0.45);
+    this.scene.add(sun);
+
+    this.backdrop = new Backdrop(this.scene);
+    this.world = new World(this.scene);
+    this.trail = new Trail(this.scene);
+    this.rider = new Rider(this.scene);
+    this.spray = new Spray(this.scene);
+    this.snow = new Snowfall(this.scene);
+    this.slide = new Slide(this.scene);
+    this.tape = new Tape(r);
+
+    this.sfx = new Sfx();
+    this.sfx.vol = this.store.data.sfx / 10;
+    this.music = new Music();
+    this.music.setVolume(this.store.data.music / 10);
+    this.music.on((m) => this.ui.music(m));
+    this.ui.music(this.music);
+
+    this.keys = {};
+    this.pressed = {};
+    this.t = 0;
+    this.cam = { yaw: 0, y: 0, fov: 66, airB: 0, side: 1, shake: 0, fish: 0.1, push: 0, swing: 0, lift: 0 };
+    this._near = [];
+    this._nearCam = [];
+    this._near2 = [];
+    this.paused = false;
+    this.params = new URLSearchParams(location.search);
+    this.botRun = this.params.has("bot");
+
+    this._bind();
+    this._resize();
+    this.toTitle();
+    this.last = performance.now();
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => { this.ui.screen("title"); });
+    requestAnimationFrame((n) => this._frame(n));
+  }
+
+  /* --- input ----------------------------------------------------------------- */
+  _bind() {
+    const ui = this.ui.el;
+    window.addEventListener("resize", () => this._resize());
+    window.addEventListener("keydown", (e) => this._keydown(e));
+    window.addEventListener("keyup", (e) => { const k = KEYMAP[e.code]; if (k) this.keys[k] = false; });
+    window.addEventListener("blur", () => { this.keys = {}; });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && this.state === "run") this.pause(true); });
+    window.addEventListener("pointerdown", () => this._gesture(), { passive: true });
+    ui.btnStart.addEventListener("click", () => this.startRun());
+    ui.btnRetry.addEventListener("click", () => this.startRun());
+    ui.btnResume.addEventListener("click", () => this.pause(false));
+    ui.dkPlay.addEventListener("click", () => { this._gesture(); if (!this._fresh()) this.music.toggle(); this.sfx.ui(); });
+    ui.dkSkip.addEventListener("click", () => { this._gesture(); if (!this._fresh()) this.music.skip(); this.sfx.ui(); });
+    ui.dkMusic.addEventListener("input", () => { const v = +ui.dkMusic.value; this.store.data.music = v; this.store.save(); this.music.setVolume(v / 10); });
+    ui.dkSfx.addEventListener("input", () => { const v = +ui.dkSfx.value; this.store.data.sfx = v; this.store.save(); this.sfx.setVolume(v / 10); this.sfx.blip(4); });
+  }
+  /* First touch of any key or button: browsers only allow sound after it. */
+  _gesture() {
+    this.sfx.unlock();
+    if (!this.music.want) { this.music.start(); this._musicAt = performance.now(); }
+  }
+  /* True when this same press is what just started the music. */
+  _fresh() { return performance.now() - (this._musicAt || -1e9) < 600; }
+  _keydown(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const inField = e.target && e.target.tagName === "INPUT";
+    this._gesture();
+    const k = KEYMAP[e.code];
+    if (k) {
+      if (inField && this.state !== "run" && e.code.startsWith("Arrow")) return; // let the volume sliders work
+      e.preventDefault();
+      if (!e.repeat) { this.keys[k] = true; this.pressed[k] = true; }
+    }
+    if (e.repeat) return;
+    switch (e.code) {
+      case "KeyR": this.startRun(); break;
+      case "Enter": case "NumpadEnter":
+        if (e.target && e.target.tagName === "BUTTON") break; // the button's own click handles it
+        if (this.paused) this.pause(false);
+        else if (this.state === "title" || (this.state === "over" && this.overT > 0.6)) this.startRun();
+        break;
+      case "Space":
+        if (this.paused) this.pause(false);
+        else if (this.state === "title" || (this.state === "over" && this.overT > 0.6)) this.startRun();
+        break;
+      case "Escape": case "KeyP":
+        if (this.state === "run") this.pause(!this.paused);
+        break;
+      case "KeyM": if (!this._fresh()) this.music.toggle(); break;
+      case "KeyN": if (!this._fresh()) this.music.skip(); break;
+    }
+  }
+  _resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.renderer.setPixelRatio(dpr);
+    this.renderer.setSize(w, h, false);
+    const px = this.tape.resize(Math.round(w * dpr), Math.round(h * dpr));
+    this.ui.setPx(px / dpr);
+    // point sprites are sized against the canvas, but drawn into the small target
+    const k = this.tape.rt.height / h;
+    this.spray.points.material.size = 0.3 * k;
+    this.snow.points.material.size = 1.5 / dpr;
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  /* --- run lifecycle ------------------------------------------------------- */
+  _newRider() {
+    return {
+      x: 0, d: 0, y: 0, th: 0, ph: 0, v: 8, vy: 0, vyS: -2.4, grounded: true, air: 0, alt: 0, steer: 0, tuck: false, slope: -SLOPE,
+      spin: 0, flip: 0, spinDir: 1, flipDir: 1, rot: null, grab: false, grabType: "indy", grabT: 0, grabs: {}, tickN: 0,
+      crash: 0, invuln: 0, squash: 0, sw: false, preload: 0, jumpBuf: 0, didJump: false,
+    };
+  }
+  _newRun() {
+    return { score: 0, chain: 0, comboT: 0, comboTotal: 0, bestCombo: 0, bestTrick: null, time: 0, avD: -130, topV: 0, crashes: 0, lastSec: -1, warned: false };
+  }
+  _spawn(seed) {
+    this.world.reset(seed);
+    this.world.update(0, 99);
+    this.st = this._newRider();
+    this.st.y = this.world.heightAt(0, 0);
+    this.run = this._newRun();
+    this.cam.y = this.st.y; this.cam.yaw = 0; this.cam.airB = 0;
+    this.trail.clear();
+    this.spray.clear();
+    this.ui.clearHud();
+    this.paused = false;
+    this.pressed = {};
+  }
+  toTitle() {
+    this.state = "title";
+    this.attract = true;
+    this._spawn((Math.random() * 2147483647) | 0);
+    this.st.invuln = 1e9;
+    this.st.d = 30; this.st.y = this.world.heightAt(0, 30);
+    this.slide.mesh.visible = false;
+    if (this.ui.screenName !== "boot") this.ui.screen("title");
+  }
+  startRun() {
+    if (!this.renderer) return;
+    this._gesture();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    this.state = "run";
+    this.attract = false;
+    const seed = this.params.has("seed") ? +this.params.get("seed") : (Math.random() * 2147483647) | 0;
+    this._spawn(seed);
+    this.slide.mesh.visible = true;
+    this.rider.show(true);
+    this.ui.screen("hud");
+    this.ui.ticker();
+    this.ui.pop("DROP IN", "", "", "perfect");
+    this.ui.flash(0.5, 260);
+    this.sfx.start();
+  }
+  pause(on) {
+    if (this.state !== "run") return;
+    this.paused = on;
+    this.keys = {};
+    this.ui.screen(on ? "pause" : "hud");
+    this.sfx.ui();
+  }
+  buried() {
+    const run = this.run, st = this.st;
+    if (this.state !== "run") return;
+    this._endChain(false);
+    this.state = "over";
+    this.overT = 0;
+    this.result = {
+      score: Math.round(run.score), combo: Math.round(run.bestCombo), dist: Math.max(0, st.d), time: run.time,
+      trick: run.bestTrick, topKmh: run.topV * 3.6,
+    };
+    this.rec = this.store.record(this.result);
+    this.sfx.buried();
+    this.ui.flash(1, 1100);
+    this.ui.clearHud();
+    this.rider.show(false);
+    this.cam.shake = 1;
+    clearTimeout(this._overTimer);
+    this._overTimer = setTimeout(() => {
+      if (this.state !== "over") return;
+      this.ui.over(this.result, this.rec);
+      if (this.rec.isBest) this.sfx.best();
+    }, 600);
+  }
+
+  /* --- scoring ------------------------------------------------------------- */
+  _award(label, pts, o = {}) {
+    if (this.attract) return 0;
+    const run = this.run;
+    const mult = Math.min(25, run.chain + 1);
+    const banked = Math.round(pts * mult);
+    run.score += banked;
+    run.comboTotal += banked;
+    run.chain += 1;
+    run.comboT = COMBO_T;
+    if (o.trick && (!run.bestTrick || banked > run.bestTrick.pts)) run.bestTrick = { name: label, pts: banked };
+    if (o.small) {
+      this.ui.toast(label, "+" + fmt(banked));
+      this.sfx.blip(run.chain);
+    } else {
+      const note = [o.quality, mult > 1 ? fmt(pts) + " X" + mult : ""].filter(Boolean).join("  ");
+      this.ui.pop(label, fmt(banked), note, (o.kind || "") + (banked >= 5000 ? " big" : ""));
+      this.sfx.bank(mult, banked >= 3000);
+    }
+    return banked;
+  }
+  _endChain(lost) {
+    const run = this.run;
+    if (run.comboTotal > run.bestCombo) run.bestCombo = run.comboTotal;
+    if (!lost && run.chain >= 3) this.ui.toast("COMBO X" + run.chain, fmt(run.comboTotal));
+    run.chain = 0; run.comboT = 0; run.comboTotal = 0;
+  }
+  /* What the current air is worth so far. */
+  _airWorth(st, final) {
+    const names = [];
+    let pts = 0;
+    const nFlip = Math.round(Math.abs(st.flip) / TAU), nSpin = Math.round(Math.abs(st.spin) / PI);
+    if (nFlip) {
+      names.push((["", "DOUBLE ", "TRIPLE "][nFlip - 1] ?? nFlip + "X ") + (st.flip > 0 ? "FRONTFLIP" : "BACKFLIP"));
+      pts += 350 * nFlip * (nFlip + 1);
+    }
+    if (nSpin) { names.push(String(nSpin * 180)); pts += 50 * nSpin * (nSpin + 1); }
+    for (const k in st.grabs) { names.push(GRABS[k].name); pts += GRABS[k].pts + 380 * st.grabs[k]; }
+    if (st.grab && !final && !(st.grabType in st.grabs)) { names.push(GRABS[st.grabType].name); pts += GRABS[st.grabType].pts + 380 * st.grabT; }
+    else if (st.grab && !final) pts += 380 * st.grabT;
+    let airPts = 0;
+    if (st.air >= 0.9) airPts = Math.round((90 * st.air * st.air) / 10) * 10;
+    return { names, pts: Math.round(pts / 10) * 10, airPts, nFlip, nSpin };
+  }
+
+  /* --- physics --------------------------------------------------------------- */
+  _step(h) {
+    const st = this.st, W = this.world, run = this.run, K = this.keys, P = this.pressed;
+    if (!this.attract) {
+      run.time += h;
+      // the slide: slow at first, faster the longer you last
+      if (run.time > 2.5) run.avD += V_CRUISE * W.speedScale(Math.max(0, run.avD)) * (0.8 + 0.0034 * run.time) * h;
+      if (st.d - run.avD > MAX_GAP) run.avD = st.d - MAX_GAP;
+      if (st.d - run.avD < 1.5) return this.buried();
+    }
+    if (st.crash > 0) return this._stepCrash(h);
+    st.invuln = Math.max(0, st.invuln - h);
+    st.squash = Math.max(0, st.squash - h * 3.2);
+    if (P.jump) st.jumpBuf = 0.13;
+    st.jumpBuf -= h;
+
+    const raw = (K.right ? 1 : 0) - (K.left ? 1 : 0);
+    st.steer += (raw - st.steer) * Math.min(1, h * (raw === 0 ? 9 : 13));
+    const m = W.speedScale(st.d);
+    const d0 = st.d;
+
+    if (st.grounded) {
+      st.tuck = !!K.tuck;
+      const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
+      const gx = (W.heightAt(st.x + 1.2, st.d) - W.heightAt(st.x - 1.2, st.d)) / 2.4;
+      const ga = (W.heightAt(st.x + sn * 1.2, st.d + cs * 1.2) - W.heightAt(st.x - sn * 1.2, st.d - cs * 1.2)) / 2.4;
+      st.slope = ga;
+      const vf = Math.min(1, st.v / (V_CRUISE * m));
+      const rate = (2.5 - 0.85 * vf) * (st.tuck ? 0.55 : 1);
+      st.th += st.steer * rate * h;
+      st.th += clamp(-gx * 1.7, -1.3, 1.3) * h; // banks turn you back downhill
+      st.th -= st.th * 0.45 * h * (1 - Math.abs(st.steer)); // and the fall line pulls gently
+      st.th = clamp(st.th, -1.28, 1.28);
+      st.ph += angDiff(st.th, st.ph) * Math.min(1, h * 11);
+
+      let acc = G_SLOPE * m * -ga - (KD / m) * st.v * st.v * (st.tuck ? TUCK_DRAG : 1) - 0.4 - 1.1 * Math.abs(st.steer) * rate * (st.v / 20);
+      if (st.v < 10) acc += 10 - st.v;
+      if (K.down && st.v > 7) acc -= 12;
+      st.v = Math.max(4.5, st.v + acc * h);
+
+      const nx = st.x + sn * st.v * h, nd = st.d + cs * st.v * h;
+      const gh = W.heightAt(nx, nd);
+      const vyG = (gh - st.y) / h;
+      if (st.jumpBuf > 0) {
+        st.jumpBuf = 0;
+        st.vy = Math.max(st.vyS, Math.min(vyG, st.vyS + 6), -12) + JUMP_V;
+        st.y = Math.max(gh, st.y + st.vy * h);
+        this._takeoff(true);
+      } else if (st.vyS - GRAV * h - vyG > STICK) {
+        st.vy = st.vyS - GRAV * h;
+        st.y = Math.max(gh, st.y + st.vy * h);
+        this._takeoff(false);
+      } else {
+        st.y = gh;
+        st.vyS += (vyG - st.vyS) * 0.45;
+      }
+      st.x = nx; st.d = nd;
+      st.alt = st.y - gh;
+    } else {
+      st.air += h;
+      st.tuck = false;
+      // a late press right off the lip still counts
+      if (st.jumpBuf > 0 && !st.didJump && st.air < 0.12) { st.vy += JUMP_V * 0.9; st.didJump = true; st.jumpBuf = 0; this.sfx.jump(); }
+      st.vy -= GRAV * h;
+      if (!K.spin) st.ph += st.steer * 0.5 * h;
+      st.th = st.ph;
+      const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
+      st.x += sn * st.v * h; st.d += cs * st.v * h; st.y += st.vy * h;
+      this._tricks(h);
+      const gh = W.heightAt(st.x, st.d);
+      st.alt = st.y - gh;
+      if (st.y <= gh) this._land(gh);
+    }
+    if (st.crash > 0) return;
+    if (this.attract) return;
+
+    // distance pays, speed pays double
+    const fast = st.v > 0.93 * V_CRUISE * m;
+    run.score += (st.d - d0) * (fast ? 2 : 1);
+    if (st.v > run.topV) run.topV = st.v;
+    if (st.grounded && run.chain > 0) {
+      run.comboT -= h;
+      if (run.comboT <= 0) this._endChain(false);
+    }
+    this._collide();
+    this._zones();
+  }
+
+  _takeoff(jumped) {
+    const st = this.st;
+    st.grounded = false;
+    st.air = 0;
+    st.didJump = jumped;
+    st.grabs = {};
+    st.spin = 0; st.flip = 0; st.rot = null; st.rotUsed = false; st.tickN = 0;
+    this.cam.side = st.steer < -0.2 ? -1 : st.steer > 0.2 ? 1 : -this.cam.side;
+    if (jumped) this.sfx.jump();
+  }
+
+  _tricks(h) {
+    const st = this.st, K = this.keys, P = this.pressed;
+    // a real air, not a bump: tricks only arm once you are clearly off the snow
+    const armed = st.alt > 0.9 || (st.didJump && st.air > 0.1);
+    // spins and flips
+    if (armed && K.spin && !st.rot && (P.spin || !st.rotUsed)) {
+      st.rotUsed = true;
+      if (K.up || K.down) { st.rot = "flip"; st.flipDir = K.up ? 1 : -1; }
+      else { st.rot = "spin"; if (K.left) st.spinDir = -1; else if (K.right) st.spinDir = 1; }
+    }
+    if (!K.spin) st.rotUsed = false;
+    if (K.spin && st.rot === "spin") st.spin += st.spinDir * SPIN_V * h;
+    else if (K.spin && st.rot === "flip") st.flip += st.flipDir * FLIP_V * h;
+    else {
+      // let go and the rotation settles to the nearest clean one
+      st.rot = null;
+      st.spin = approach(st.spin, Math.round(st.spin / PI) * PI, SPIN_V * 0.75 * h);
+      st.flip = approach(st.flip, Math.round(st.flip / TAU) * TAU, FLIP_V * 0.75 * h);
+    }
+    const n = Math.round(Math.abs(st.spin) / PI) + Math.round(Math.abs(st.flip) / TAU) * 2;
+    if (n !== st.tickN) { if (n > st.tickN) this.sfx.tick(n); st.tickN = n; }
+    // grabs
+    if (armed && K.grab && !st.grab) {
+      st.grab = true; st.grabT = 0;
+      st.grabType = K.up ? "nose" : K.down ? "tail" : K.left ? "method" : K.right ? "stale" : "indy";
+      this.sfx.grab();
+    }
+    if (st.grab) {
+      st.grabT += h;
+      if (!K.grab) {
+        if (st.grabT >= 0.18) st.grabs[st.grabType] = (st.grabs[st.grabType] || 0) + st.grabT;
+        st.grab = false;
+      }
+    }
+  }
+
+  _land(gh) {
+    const st = this.st, W = this.world;
+    const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
+    const ga = (W.heightAt(st.x + sn * 1.2, st.d + cs * 1.2) - W.heightAt(st.x - sn * 1.2, st.d - cs * 1.2)) / 2.4;
+    const impact = Math.max(0, -(st.vy - ga * st.v));
+    const spinOff = Math.abs(st.spin - Math.round(st.spin / PI) * PI);
+    const flipOff = Math.abs(st.flip - Math.round(st.flip / TAU) * TAU);
+    const worth = this._airWorth(st, true);
+    const heldGrab = st.grab;
+    const spinning = st.rot !== null && this.keys.spin;
+    const air = st.air;
+
+    st.y = gh; st.grounded = true; st.vyS = ga * st.v; st.alt = 0; st.slope = ga;
+    st.grab = false; st.rot = null;
+    if (worth.nSpin % 2) st.sw = !st.sw;
+    st.spin = 0; st.flip = 0;
+    st.squash = Math.min(1, 0.35 + impact / 16);
+    this.spray.emit(st.x, gh, -st.d, sn * st.v * 0.3, 2.5, -cs * st.v * 0.3, Math.min(40, 6 + impact * 2) | 0, 6, 0.7);
+
+    if (this.attract) { this.sfx.land(Math.min(1, impact / 18)); return; }
+    let bail = "";
+    if (air < 0.3) bail = "";
+    else if (heldGrab) bail = "LET GO BEFORE YOU LAND";
+    else if (flipOff > 0.8) bail = "LANDED UPSIDE DOWN";
+    else if (spinOff > 0.95) bail = "CAME DOWN SIDEWAYS";
+    if (bail) return this._crash(bail, worth.pts + worth.airPts);
+
+    this.cam.shake = Math.max(this.cam.shake, Math.min(0.6, impact / 30));
+    const tricked = worth.names.length > 0;
+    if (!tricked && !worth.airPts) { if (impact > 2.5) this.sfx.land(Math.min(1, impact / 22) * 0.6); return; }
+
+    const sketchy = spinOff > 0.5 || flipOff > 0.45;
+    const clean = !sketchy && !spinning && spinOff < 0.25 && flipOff < 0.25;
+    const perfect = clean && tricked && spinOff < 0.08 && flipOff < 0.08 && ga < -0.2;
+    let q = 1, quality = "", kind = "";
+    if (sketchy) { q = 0.6; quality = "SKETCHY"; st.v *= 0.8; }
+    else if (perfect) { q = 1.5; quality = "PERFECT"; kind = "perfect"; st.v += 2.4; }
+    else if (clean && tricked) { q = 1.25; quality = "CLEAN"; st.v += 1.2; }
+    let label = worth.names.join(" ");
+    let pts = worth.pts;
+    if (worth.airPts) {
+      pts += worth.airPts;
+      if (!tricked) label = (air >= 3.2 ? "MONSTER AIR" : air >= 2.4 ? "HUGE AIR" : air >= 1.6 ? "BIG AIR" : "AIR") + " " + air.toFixed(1) + "S";
+      else if (air >= 2.4) label = "HUGE " + label;
+      else if (air >= 1.6) label = "BIG " + label;
+    }
+    pts = Math.round((pts * q) / 10) * 10;
+    this.sfx.land(Math.min(1, impact / 20));
+    const banked = this._award(label, pts, { quality, kind, trick: tricked });
+    if (perfect || banked >= 4000) this.ui.flash(0.35, 220);
+  }
+
+  _crash(why, lost) {
+    const st = this.st, run = this.run;
+    if (st.crash > 0 || st.invuln > 0 || this.attract) return;
+    st.crash = 1.2;
+    st.v *= 0.4;
+    st.grab = false; st.rot = null; st.tuck = false;
+    run.crashes += 1;
+    const pot = Math.round(lost || 0);
+    this._endChain(true);
+    this.ui.pop("BAIL", pot > 0 ? "-" + fmt(pot) : "", why, "bail");
+    this.ui.pot("", 0);
+    this.sfx.crash();
+    if (pot > 0) this.sfx.lost();
+    this.cam.shake = 1;
+    this.spray.emit(st.x, st.y + 0.4, -st.d, 0, 4, 0, 46, 9, 0.9);
+  }
+  _stepCrash(h) {
+    const st = this.st, W = this.world;
+    st.crash -= h;
+    st.steer *= 1 - Math.min(1, h * 8);
+    const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
+    st.v = Math.max(0, st.v - (st.grounded ? 16 : 3) * h);
+    st.x += sn * st.v * h; st.d += cs * st.v * h;
+    const gh = W.heightAt(st.x, st.d);
+    if (!st.grounded) {
+      st.vy -= GRAV * h; st.y += st.vy * h;
+      if (st.y <= gh) { st.y = gh; st.grounded = true; this.sfx.land(0.8); }
+    } else st.y = gh;
+    st.alt = st.y - gh;
+    if (st.crash <= 0 && st.grounded) this._recover();
+    else if (st.crash <= 0) st.crash = 0.05;
+  }
+  /* Back on the board, pointed downhill, clear of whatever you hit. */
+  _recover() {
+    const st = this.st, W = this.world;
+    st.crash = 0;
+    let u = st.x - W.base(st.d);
+    // in the cut through the trees there is no room to step aside: get up further down it
+    const inCut = W.cutActive(st.d) && Math.abs(u) < 5 && Math.abs(u - W.mainOff(st.d)) > W.hwAt(st.d);
+    const line = inCut ? 0 : W.lineAt(st.d);
+    if (inCut) u = clamp(u, -1.6, 1.6);
+    else { const e = W.edge(u, st.d); if (e > -2.5) u += Math.sign(line - u) * (e + 3); }
+    for (let tries = 0; tries < 6; tries++) {
+      let blocked = false;
+      const x = W.base(st.d) + u;
+      for (const a of W.near(st.d, this._near)) {
+        for (const o of a) {
+          if (o.t === OB.CABINKICK) continue;
+          const reach = (o.t === OB.LOG ? o.len / 2 : o.t === OB.CABIN ? o.hx : o.r) + 1.6;
+          if (Math.abs(o.d - st.d) < (o.t === OB.CABIN ? o.hd + 1.5 : 2.5) && Math.abs(o.x - x) < reach) blocked = true;
+        }
+      }
+      if (!blocked) break;
+      if (inCut) st.d += 3; else u += (Math.sign(line - u) || 1) * 2.6;
+    }
+    st.x = W.base(st.d) + u;
+    st.y = W.heightAt(st.x, st.d);
+    st.th = st.ph = clamp((W.base(st.d + 20) + (inCut ? 0 : W.lineAt(st.d + 20)) - st.x) / 30, -0.5, 0.5);
+    st.v = 10; st.vy = 0; st.vyS = -3; st.grounded = true;
+    st.spin = 0; st.flip = 0; st.grabs = {};
+    st.invuln = 1.7;
+  }
+
+  _collide() {
+    const st = this.st, W = this.world;
+    const u = st.x - W.base(st.d);
+    if (W.edge(u, st.d) > 34) return this._crash("LOST IN THE TREES", 0);
+    const live = st.invuln <= 0;
+    const lists = W.near(st.d, this._near);
+    for (let li = 0; li < lists.length; li++) {
+      const a = lists[li];
+      for (let i = 0; i < a.length; i++) {
+        const o = a[i];
+        if (o.flag & 4) continue;
+        const dd = o.d - st.d;
+        if (dd < -2.2) {
+          // behind us now: pay out what it earned
+          o.flag |= 4;
+          if (!live || st.v < 11) continue;
+          if (o.flag & 2) {
+            if (o.t === OB.LOG) this._award("LOG HOP", 200, { small: true });
+            else if (o.t === OB.ROCK) this._award("ROCK HOP", 250, { small: true });
+            else if (o.t === OB.CABIN) this._award("CABIN CLEARED", 900, { trick: true });
+            else if (o.t === OB.CABINKICK) this._award("ROOF DROP", 250, { small: true });
+          } else if (o.flag & 1) this._award(o.t === OB.CABIN ? "WALL SHAVE" : "NEAR MISS", 100, { small: true });
+          continue;
+        }
+        if (dd > 7) continue;
+        const dx = o.x - st.x;
+        const h = st.y - o.y;
+        if (o.t === OB.TREE) {
+          const r2 = dx * dx + dd * dd;
+          if (h < o.h) {
+            const rr = o.r + 0.28;
+            if (r2 < rr * rr) { if (live) return this._crash("TREE", this._pot()); continue; }
+            if (r2 < (o.r + 2.0) * (o.r + 2.0)) { if (!(o.flag & 1)) { o.flag |= 1; if (live) this.sfx.whoosh(); } }
+          }
+        } else if (o.t === OB.ROCK) {
+          const r2 = dx * dx + dd * dd, rr = o.r + 0.2;
+          if (r2 < rr * rr) { if (h < o.h) { if (live) return this._crash("ROCK", this._pot()); } else o.flag |= 2; }
+          else if (r2 < (o.r + 1.8) * (o.r + 1.8) && h < o.h + 0.5) { if (!(o.flag & 1)) { o.flag |= 1; if (live) this.sfx.whoosh(); } }
+        } else if (o.t === OB.LOG) {
+          if (Math.abs(dd) < 0.62 && Math.abs(dx) < o.len / 2) { if (h < o.h) { if (live) return this._crash("LOG", this._pot()); } else o.flag |= 2; }
+        } else if (o.t === OB.CABIN) {
+          const ax = Math.abs(dx), ad = Math.abs(dd);
+          if (ax < o.hx + 0.3 && ad < o.hd + 0.3) { if (h < o.h) { if (live) return this._crash("CABIN", this._pot()); } else o.flag |= 2; }
+          else if (ax < o.hx + 2.0 && ad < o.hd + 0.6 && h < o.h) o.flag |= 1;
+        } else if (o.t === OB.CABINKICK) {
+          if (Math.abs(dx) < 3.4 && Math.abs(dd) < 1.5 && !st.grounded) o.flag |= 2;
+        }
+      }
+    }
+  }
+  _pot() {
+    const st = this.st;
+    if (st.grounded) return 0;
+    const w = this._airWorth(st, false);
+    return w.pts + w.airPts;
+  }
+  _zones() {
+    const st = this.st, W = this.world, run = this.run;
+    const s = W.secAt(st.d);
+    if (s.i !== run.lastSec) {
+      run.lastSec = s.i;
+      if (s.type !== "start") this.ui.zone(ZONE_NAMES[s.type]);
+    }
+    if (s.type === "split" && !s.cutDone && st.d > s.d0 + (s.d1 - s.d0) * 0.55) {
+      s.cutDone = true;
+      if (Math.abs(st.x - W.base(st.d)) < 4.6) this._award("SHORTCUT", 1000, { quality: "THROUGH THE TREES" });
+    }
+    const gap = st.d - run.avD;
+    if (gap < 60 && !run.warned) { run.warned = true; this.sfx.warn(); }
+    else if (gap > 90) run.warned = false;
+  }
+
+  /* --- autopilot: rides the title screen (and ?bot runs) -------------------- */
+  _bot() {
+    const st = this.st, W = this.world, K = this.keys;
+    const look = 14 + st.v * 0.7;
+    const td = st.d + look;
+    let tx = W.base(td) + W.lineAt(td);
+    let push = 0, hop = false;
+    for (const a of W.near(st.d + look * 0.5, this._near2)) {
+      for (const o of a) {
+        if (o.t === OB.CABINKICK) continue;
+        const dd = o.d - st.d;
+        if (dd < 1 || dd > look + 8) continue;
+        const px = st.x + (tx - st.x) * Math.min(1, dd / look);
+        const gap = o.x - px;
+        const need = (o.t === OB.LOG ? o.len / 2 : o.t === OB.CABIN ? o.hx + 0.5 : o.r) + 2.3;
+        if (Math.abs(gap) < need) {
+          if (o.t === OB.LOG && o.len > 6) { if (dd < st.v * 0.2) hop = true; continue; }
+          push += (gap > 0 ? -1 : 1) * (need - Math.abs(gap)) * (1.3 - dd / (look + 8)) * 1.8;
+        }
+      }
+    }
+    tx += push;
+    const err = Math.atan2(tx - st.x, look) - st.th;
+    K.left = err < -0.05; K.right = err > 0.05;
+    K.tuck = !this.attract && Math.abs(err) < 0.12 && st.grounded;
+    if (hop && st.grounded) this.pressed.jump = true;
+    if (!st.grounded) {
+      const descending = st.vy < -3 && st.alt < 3.2;
+      K.spin = st.air > 0.15 && st.alt > 1.8 && !descending && Math.abs(st.spin) < TAU - 0.9;
+      K.grab = st.air > 0.3 && st.alt > 2.6 && !descending;
+      if (K.spin) { K.left = false; K.right = false; }
+    } else { K.spin = false; K.grab = false; }
+  }
+
+  /* --- per-frame presentation ------------------------------------------------ */
+  _camera(dt) {
+    const st = this.st, W = this.world, c = this.cam, cam = this.camera;
+    const m = W.speedScale(st.d);
+    const sf = Math.min(1.35, st.v / (V_CRUISE * m));
+    const course = Math.atan2(W.base(st.d + 16) + W.mainOff(st.d + 16) - W.base(st.d - 2) - W.mainOff(st.d - 2), 18);
+    let yawT = st.ph * 0.5 + course * 0.3;
+    if (this.attract) yawT += Math.sin(this.t * 0.21) * 1.15;
+    if (this.state === "over") yawT = c.yaw + 0.5;
+    c.yaw += (yawT - c.yaw) * Math.min(1, dt * (this.state === "over" ? 0.5 : 3.2));
+    const big = !st.grounded && st.alt > 1.4 && st.air > 0.22 && st.crash <= 0;
+    c.airB += ((big ? 1 : 0) - c.airB) * Math.min(1, dt * (big ? 4.5 : 7));
+    c.y += (st.y - c.y) * Math.min(1, dt * (st.grounded ? 11 : 4));
+    const far = this.attract ? 3 : this.state === "over" ? 6 : 0;
+    const dist = (6.3 + far + 1.9 * sf - 2.0 * c.airB) * (1 - 0.35 * c.lift);
+    const hgt = 2.8 + far * 0.45 + 0.5 * sf - 1.3 * c.airB;
+    const orbit = c.yaw + c.side * c.airB * 0.75;
+    // keep trunks and cabin walls out of the sight line: swing round whatever is in the way
+    const lists = W.near(st.d - dist * 0.5, this._nearCam);
+    const blockedAt = (ang) => {
+      const ax = st.x - Math.sin(ang) * dist, ad = st.d - Math.cos(ang) * dist;
+      const sx = st.x - ax, sd = st.d - ad, sl = sx * sx + sd * sd;
+      for (let li = 0; li < lists.length; li++) {
+        const a = lists[li];
+        for (let i = 0; i < a.length; i++) {
+          const o = a[i];
+          if (o.t !== OB.TREE && o.t !== OB.CABIN) continue;
+          const ox = o.x - ax, od = o.d - ad;
+          if (ox > 14 || ox < -14 || od > 14 || od < -14) continue;
+          const R = o.t === OB.TREE ? 1.25 * o.s : 3.6, Rc = o.t === OB.TREE ? 2.1 * o.s : 4.6;
+          if (ox * ox + od * od < Rc * Rc) return true; // lens in the branches
+          const k = clamp((ox * sx + od * sd) / sl, 0, 0.86);
+          const px = ox - sx * k, pd = od - sd * k;
+          if (px * px + pd * pd < R * R) return true;
+        }
+      }
+      return false;
+    };
+    let boxed = false;
+    if (blockedAt(orbit + c.swing)) {
+      boxed = true;
+      for (let i = 0; i < CAM_SWING.length; i++) if (!blockedAt(orbit + CAM_SWING[i])) { c.swing = CAM_SWING[i]; boxed = false; break; }
+    } else if (c.swing && !blockedAt(orbit)) c.swing = 0;
+    c.push += (c.swing - c.push) * Math.min(1, dt * 7);
+    // nowhere clear to stand: crane up over the trees instead
+    c.lift += ((boxed ? 1 : 0) - c.lift) * Math.min(1, dt * (boxed ? 6 : 2.5));
+    const oc = orbit + c.push;
+    const cx = st.x - Math.sin(oc) * dist, cd = st.d - Math.cos(oc) * dist;
+    let cy = c.y + hgt + c.lift * 6;
+    const floor = W.heightAt(cx, cd) + 1.2;
+    if (cy < floor) cy = floor;
+    const ahead = 9 * (1 - 0.85 * c.airB) * (1 - 0.8 * c.lift);
+    const tx = st.x + Math.sin(c.yaw) * ahead, td = st.d + Math.cos(c.yaw) * ahead;
+    const ty = c.y + 1.1 - SLOPE * ahead * 0.9 + (st.y - c.y) * c.airB;
+
+    const danger = this._danger();
+    c.shake = Math.max(0, c.shake - dt * 2.6);
+    const sh = c.shake * 0.5 + danger * danger * 0.22;
+    const shx = (Math.random() - 0.5) * sh, shy = (Math.random() - 0.5) * sh;
+    cam.position.set(cx + shx, cy + shy, -cd);
+    cam.lookAt(tx, ty, -td);
+    cam.rotateZ(-st.steer * 0.045 * (st.grounded ? 1 : 0.3) + (Math.random() - 0.5) * sh * 0.05);
+    const fovT = 64 + 17 * Math.min(1.2, sf) + (st.tuck ? 6 : 0) + 15 * c.airB + (this.attract ? 4 : 0);
+    c.fov += (fovT - c.fov) * Math.min(1, dt * 5);
+    if (Math.abs(cam.fov - c.fov) > 0.05) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
+    const fishT = 0.08 + 0.05 * sf + 0.3 * c.airB + (st.crash > 0 ? 0.25 : 0) + (this.attract ? 0.1 : 0);
+    c.fish += (fishT - c.fish) * Math.min(1, dt * 6);
+  }
+  _danger() {
+    if (this.attract) return 0;
+    if (this.state === "over") return 1;
+    return clamp(1 - (this.st.d - this.run.avD) / 110, 0, 1);
+  }
+
+  _frame(now) {
+    requestAnimationFrame((n) => this._frame(n));
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000));
+    this.last = now;
+    if (this.paused) { this.tape.render(this.scene, this.camera, this.t); return; }
+    this.t += dt;
+    const st = this.st, W = this.world, run = this.run;
+
+    if (this.state === "run" || this.state === "title") {
+      if (this.attract || this.botRun) this._bot();
+      const n = Math.max(1, Math.ceil(dt / (1 / 120)));
+      const h = dt / n;
+      for (let i = 0; i < n && (this.state === "run" || this.state === "title"); i++) {
+        this._step(h);
+        this.pressed = {};
+      }
+    } else if (this.state === "over") {
+      this.overT += dt;
+      run.avD += 26 * dt * Math.max(0, 1 - this.overT * 0.6);
+    }
+    this.pressed = {};
+    W.update(st.d, 1);
+
+    // rider, shadow, snow thrown off the edge
+    const groundY = W.heightAt(st.x, st.d);
+    this.rider.pose(st, dt, groundY, Math.atan(st.slope));
+    const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
+    if (st.grounded && st.crash <= 0 && st.v > 8) {
+      const carve = Math.abs(st.steer);
+      if (carve > 0.3 || this.keys.down) {
+        const side = -Math.sign(st.steer || 1);
+        this.spray.emit(st.x - sn * 0.5, st.y, -st.d + cs * 0.5, cs * side * 4 + sn * st.v * 0.35, 1.6 + carve * 1.6, sn * side * 4 - cs * st.v * 0.35, (carve * 3 + (this.keys.down ? 3 : 0)) | 0, 2.6, 0.55);
+      }
+    }
+    // powder boiling past you when the slide is on your tail
+    const dz = this._danger();
+    if (dz > 0.3 && this.state === "run") {
+      const n = (dz * 5) | 0;
+      for (let i = 0; i < n; i++) {
+        const ox = (Math.random() - 0.5) * 18, back = 2 + Math.random() * 9;
+        this.spray.emit(st.x - sn * back + cs * ox, st.y + Math.random() * 3.5, -st.d + cs * back + sn * ox, sn * (st.v + 16), 1, -cs * (st.v + 16), 1, 3, 0.7);
+      }
+    }
+    this.spray.update(dt);
+    this.trail.add(st.x, groundY, -st.d, sn, -cs, st.grounded && st.crash <= 0, 0.1 + Math.abs(st.steer) * 0.12);
+    this._camera(dt);
+    this.snow.update(dt, this.camera, 3);
+    this.backdrop.follow(this.camera, this.camera.position.y - 120);
+
+    // the slide closes in: fog whitens and tightens, the tape bleaches
+    const danger = this._danger();
+    const fog = this.scene.fog;
+    fog.color.copy(this.fogBase).lerp(this.fogWhite, danger * 0.8);
+    fog.near = 70 - 50 * danger; fog.far = 300 - 150 * danger;
+    this.renderer.setClearColor(fog.color, 1);
+    if (!this.attract) this.slide.update(this.t, W, run.avD);
+    const u = this.tape.u;
+    u.uFish.value = this.cam.fish;
+    u.uChroma.value = 0.7 + 1.6 * this.cam.airB + this.cam.shake * 2.5 + danger * 0.8;
+    u.uNoise.value = 1 + danger * 1.6 + this.cam.shake * 2;
+    const whiteT = this.state === "over" ? 0.62 : danger * danger * 0.3;
+    u.uWhite.value += (whiteT - u.uWhite.value) * Math.min(1, dt * 3);
+
+    // sound beds
+    const m = W.speedScale(st.d);
+    const active = this.state === "run" || this.state === "title";
+    this.sfx.drive(clamp(st.v / (V_CRUISE * m * 1.3), 0, 1), st.crash > 0 ? 0 : Math.abs(st.steer), st.grounded, this.state === "run" ? clamp(1 - (st.d - run.avD) / 130, 0, 1) : this.state === "over" ? 0.5 : 0, active && !this.attract);
+
+    if (this.state === "run") {
+      this.ui.hud({
+        score: run.score, dist: Math.max(0, st.d), time: run.time, kmh: st.v * 3.6, speedFrac: st.v / (V_CRUISE * m * 1.27),
+        chain: run.chain, comboT: st.grounded ? run.comboT / COMBO_T : 1, gap: st.d - run.avD,
+      });
+      if (!st.grounded && st.crash <= 0 && st.air > 0.2) {
+        const w = this._airWorth(st, false);
+        this.ui.pot(w.names.join(" + "), w.names.length ? w.pts + w.airPts : 0);
+      } else this.ui.pot("", 0);
+    }
+    this.tape.render(this.scene, this.camera, this.t);
+  }
+}
+
+window.__wo = new Game();
