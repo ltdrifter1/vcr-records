@@ -301,7 +301,7 @@ async function post(items, extra) {
   assert.strictEqual(jadoreDisc.form["line_items[0][price_data][unit_amount]"], "1500");
   assert.strictEqual(jadoreDisc.form["line_items[0][price_data][product_data][name]"], "j'adore: CD");
 
-  const club = await post([{ sku: "cd-snowday", qty: 1 }], {
+  const club = await post([{ sku: "cd-setting-sun", qty: 1 }], {
     body: { email: "member@example.com" },
     customer: { email: "member@example.com", metadata: { club_level: "club" } },
   });
