@@ -29,7 +29,7 @@ html.mac {
   --chrome-h: calc(var(--menu-h) + var(--report-h));
   --sky-h: var(--report-h);
   --nav-h: var(--chrome-h);
-  --dock-h: 228px;
+  --dock-h: 223px;
   --bg: #dddddd;
   --bg-2: #d4d4d4;
   --bg-3: #c8c8c8;
@@ -66,7 +66,6 @@ html.mac {
   --hair-2: #c8c8c8;
   --hair-3: #eee;
   --hair-4: #e4e4e4;
-  --lcd-ink: #10200c;  /* player display */
   --gutter: 16px;
   --sans: var(--body);
   --display: var(--ui);
@@ -1214,9 +1213,6 @@ html.mac #win .store-chip,
 html.mac #win .pdp-opt,
 html.mac #win .premium-preset,
 html.mac .footer-form button,
-html.mac .vcr-player__buy,
-html.mac .vcr-player__ipod,
-html.mac .vcr-player__btn,
 html.mac .vcr-stage__btn,
 html.mac .vcr-bumper__btn {
   font-family: var(--ui);
@@ -1713,243 +1709,305 @@ html.mac #win .is-error,
 html.mac #win .pdp-error,
 html.mac #win .join-status.is-error { color: #800000; }
 
-/* iPod dock — silver body, blue backlight, Now Playing on the screen. */
+/* Player dock ------------------------------------------------------------
+   A landscape iPod: screen on the left, click wheel on the right. The
+   screen is a one-bit Mac window (pinstriped title bar, close box, dithered
+   cover, System 7 default button), because the first iPods borrowed
+   Chicago from the Mac. The hardware is described by the --pod-* roles, so
+   night only has to swap the shell and leave the backlight on.
+   Markup and behaviour are in js/player.js. */
 html.mac .vcr-player {
+  --pod-pad: 14px;
+  --pod-wheel: 164px;
+  --pod-shell: linear-gradient(180deg, #ffffff 0%, #f8f8f8 46%, #ebebec 100%);
+  --pod-rim: 0 0 0 1px #8b8e93, 0 0 0 2px #f4f5f6, 0 0 0 3px #a4a7ac, 0 0 0 4px #54575c;
+  --pod-shade: inset 0 1px 0 #fff, inset 0 -3px 6px rgba(0, 0, 0, .06);
+  --pod-ring: linear-gradient(180deg, #c3c6cb 0%, #cfd2d6 55%, #d9dbde 100%);
+  --pod-ring-edge: 0 0 0 1px rgba(0, 0, 0, .2), 0 1px 0 1px #fff, inset 0 1px 2px rgba(0, 0, 0, .16);
+  --pod-print: #55585e;
+  --pod-print-on: #000;
+  --pod-press: rgba(0, 0, 0, .1);
+  --pod-center: linear-gradient(180deg, #ececed 0%, #fafafa 60%, #ffffff 100%);
+  --pod-center-on: #dfe0e2;
+  --pod-focus: #2f74cf;
+  --lcd-ink: #12161c;
+  --lcd-off: linear-gradient(180deg, #cfd6c9 0%, #c5cdc0 100%);
+  --lcd-on: linear-gradient(180deg, #f1f7ff 0%, #d6e6fa 55%, #bfd6f3 100%);
+  --lcd-paper: #dde5e2;
+  --lcd-glow: none;
+  --signal: var(--lcd-ink);
   position: fixed;
   left: 50%;
   right: auto;
-  bottom: 14px;
-  width: min(460px, calc(100vw - 24px));
-  height: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "lcd"
-    "controls"
-    "buy";
-  gap: 8px;
-  align-items: stretch;
-  padding: 20px 12px 12px;
-  background: #e6e6e6;
-  background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, .72), transparent 22%),
-    linear-gradient(180deg, var(--page-2) 0%, #e4e4e4 48%, #d2d2d2 100%);
-  color: var(--ink);
-  border: 1px solid #111;
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: inset 0 1px 0 var(--hi), 0 18px 40px rgba(0, 0, 0, .28);
-  transform: translate(-50%, 130%);
+  bottom: 18px;
   z-index: 500;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pod-wheel);
+  align-items: center;
+  gap: 16px;
+  width: min(484px, calc(100vw - 24px));
+  height: auto;
+  padding: var(--pod-pad) 18px var(--pod-pad) var(--pod-pad);
+  background: var(--pod-shell);
+  color: var(--lcd-ink);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--pod-shade), var(--pod-rim), 0 18px 34px -6px rgba(0, 0, 0, .42);
+  font-family: var(--ui);
+  transform: translate(-50%, 140%);
 }
+html.mac .vcr-player::before { content: none; }
 html.mac .vcr-player.is-visible { transform: translate(-50%, 0); }
 html.mac body.vcr-dock-away .vcr-player.is-visible,
 html.mac body.vcr-stage-open .vcr-player.is-visible,
 html.mac body.vcr-ipod-open .vcr-player.is-visible { transform: translate(-50%, 140%); }
-html.mac .vcr-player__controls {
-  grid-area: controls;
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-}
-html.mac .vcr-player__controls [data-act="prev"],
-html.mac .vcr-player__controls [data-act="next"],
-html.mac .vcr-player__close { display: grid; }
-html.mac .vcr-player__btn {
-  width: 52px;
-  height: 34px;
-  min-height: 0;
-  border-radius: 9px;
-}
-html.mac .vcr-player__btn--play {
-  width: 64px;
-  height: 38px;
-  border-radius: 11px;
-}
-html.mac .vcr-player__actions {
-  grid-area: buy;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: relative;
-  z-index: 1;
-}
-html.mac .vcr-player__ipod { flex: none; }
-html.mac .vcr-player__buy {
-  flex: 1;
-  text-align: center;
-}
-html.mac .vcr-player__buy:active,
-html.mac .vcr-player__ipod:active {
-  border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo);
-  background: #d0d0d0;
-}
-html.mac .ipod__unit:focus,
-html.mac .ipod__unit:focus-visible { outline: none; }
-html.mac .vcr-player::before { content: none; display: none; }
-html.mac .vcr-player__face {
-  display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  margin: 7px 0 2px;
-  text-align: left;
-}
-html.mac .vcr-player__copy { min-width: 0; display: grid; gap: 1px; text-align: left; }
-html.mac .vcr-player__jewel,
-html.mac .vcr-player__art { width: 68px; height: 68px; border: 1px solid var(--lcd-ink); }
+html.mac .vcr-player :focus-visible { outline: 2px solid var(--pod-focus); outline-offset: 2px; }
+
+/* Screen. The backlight is a layer of its own so it can fade up. */
 html.mac .vcr-player__lcd {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 0;
-  padding: 7px 10px 8px;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  border: 3px solid #17181a;
+  border-radius: 7px;
+  background: var(--lcd-off);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8), var(--lcd-glow);
+}
+html.mac .vcr-player__lcd::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: 4px;
-  border: 3px solid #1c1c1c;
-  background:
-    repeating-linear-gradient(to bottom, rgba(16, 32, 12, .045) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #d7e6f4 0%, #c5d7ea 40%, #b7cce3 100%);
-  box-shadow: inset 0 0 0 1px #8aa0b6, inset 0 0 14px rgba(255, 255, 255, .45);
-  text-align: center;
-  color: var(--lcd-ink);
+  background: var(--lcd-on);
+  opacity: 0;
+  transition: opacity .5s ease-out;
 }
-html.mac .vcr-player__bug,
-html.mac .vcr-player__sub,
-html.mac .vcr-player__upnext,
-html.mac .vcr-player__title,
-html.mac .vcr-player__by,
-html.mac .vcr-player__pos,
-html.mac .vcr-player__err,
-html.mac .vcr-player__times {
-  font-family: var(--ui);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--lcd-ink);
+html.mac .vcr-player.is-lit .vcr-player__lcd::before { opacity: 1; transition-duration: .12s; }
+html.mac .vcr-player__lcd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow: inset 0 2px 4px rgba(10, 16, 24, .34), inset 2px 0 3px rgba(10, 16, 24, .12);
 }
-html.mac .vcr-player__bug {
+html.mac .vcr-player__stage-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  opacity: 1;
+  background: none;
+  cursor: pointer;
+}
+html.mac .vcr-player__stage-hit:focus-visible { outline-offset: -3px; }
+
+/* Title bar */
+html.mac .vcr-player__bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  min-height: 16px;
-  padding-bottom: 3px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid rgba(16, 32, 12, .5);
-  font-size: 11px;
-  text-align: left;
+  gap: 6px;
+  height: 20px;
+  padding: 0 7px;
+  border-bottom: 1px solid var(--lcd-ink);
 }
-html.mac .vcr-player__bug [data-lcd-meta] {
-  flex: 1;
-  min-width: 0;
-  text-align: right;
+html.mac .vcr-player__pin {
+  flex: 1 1 0;
+  min-width: 6px;
+  height: 11px;
+  background: repeating-linear-gradient(to bottom, var(--lcd-ink) 0 1px, transparent 1px 2px);
 }
-html.mac .vcr-player__title {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.15;
-  text-align: left;
+html.mac .vcr-player__close {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--lcd-ink);
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
 }
-html.mac .vcr-player__by,
-html.mac .vcr-player__sub,
-html.mac .vcr-player__upnext {
-  font-size: 12px;
-  line-height: 1.2;
-  text-align: left;
-}
-html.mac .vcr-player__pos {
-  margin-top: 2px;
-  font-size: 11px;
-  line-height: 1.2;
-  text-align: left;
-  opacity: .72;
-}
-html.mac .vcr-player__by:empty,
-html.mac .vcr-player__sub:empty,
-html.mac .vcr-player__pos:empty { display: none; }
-html.mac .vcr-player__err {
-  text-align: left;
-  white-space: normal;
-}
+/* The box is 11px; the target reaches out past the corner of the screen,
+   about 44px across, and stops short of the cover. */
+html.mac .vcr-player__close::before { content: ""; position: absolute; inset: -18px -14px -10px -20px; }
+html.mac .vcr-player__close:hover { background: linear-gradient(var(--lcd-ink), var(--lcd-ink)) 50% / 5px 5px no-repeat; }
+html.mac .vcr-player__close:active { background: var(--lcd-ink); background-size: auto; }
 html.mac .vcr-player__led {
-  order: -1;
   flex: none;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  overflow: hidden;
-  gap: 0;
-  font-size: 0;
-  line-height: 14px;
-  color: transparent;
-  background: none;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--lcd-ink);
 }
 html.mac .vcr-player__led::before {
-  content: "▶";
-  font-family: "Noto Sans", Verdana, sans-serif;
-  font-size: 11px;
-  line-height: 14px;
-  width: 14px;
-  height: 14px;
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 9px;
   border-radius: 0;
-  background: none;
-  color: var(--lcd-ink);
-  visibility: hidden;
+  background: linear-gradient(90deg, var(--lcd-ink) 0 3px, transparent 3px 5px, var(--lcd-ink) 5px 8px);
 }
-html.mac .vcr-player.is-playing .vcr-player__led,
+html.mac .vcr-player.is-playing .vcr-player__led { color: var(--lcd-ink); }
 html.mac .vcr-player.is-playing .vcr-player__led::before {
-  color: var(--lcd-ink);
+  background: var(--lcd-ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+html.mac .vcr-player.is-signal .vcr-player__led::before { content: none; }
+html.mac .vcr-player__battery {
+  position: relative;
+  flex: none;
+  width: 17px;
+  height: 9px;
+  margin-right: 2px;
+  border: 1px solid var(--lcd-ink);
+  background: repeating-linear-gradient(90deg, var(--lcd-ink) 0 3px, transparent 3px 4px) 1px 1px / 11px 5px no-repeat;
+}
+html.mac .vcr-player__battery::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 2px;
+  width: 2px;
+  height: 3px;
+  background: var(--lcd-ink);
+}
+
+/* Cover and lines */
+html.mac .vcr-player__face {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin: 8px 9px 0;
+}
+html.mac .vcr-player__jewel {
+  position: relative;
+  z-index: 0;
+  width: 70px;
+  height: 70px;
   background: none;
-  visibility: visible;
+  border: 1px solid var(--lcd-ink);
 }
-html.mac .vcr-player.is-signal .vcr-player__led,
-html.mac .vcr-player.is-tap-resume .vcr-player__led {
-  width: auto;
-  height: auto;
-  overflow: visible;
-  font-size: 11px;
+html.mac .vcr-player__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.25);
+  mix-blend-mode: multiply;
+}
+html.mac .vcr-player__dither {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+html.mac .vcr-player__jewel.is-dithered .vcr-player__art { opacity: 0; }
+html.mac .vcr-player__jewel.is-dithered .vcr-player__dither { opacity: 1; }
+html.mac .vcr-player__copy { display: grid; gap: 4px; min-width: 0; }
+html.mac .vcr-player :is(.vcr-player__title, .vcr-player__by, .vcr-player__sub, .vcr-player__foot, .vcr-player__err) {
+  margin: 0;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
   color: var(--lcd-ink);
 }
-html.mac .vcr-player.is-signal .vcr-player__led::before,
-html.mac .vcr-player.is-tap-resume .vcr-player__led::before { content: none; display: none; }
+html.mac .vcr-player :is(.vcr-player__title, .vcr-player__by, .vcr-player__sub) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.mac .vcr-player .vcr-player__title { font-size: 15px; }
+html.mac .vcr-player :is(.vcr-player__by, .vcr-player__sub):empty { display: none; }
+html.mac .vcr-player__foot { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+html.mac .vcr-player__foot[hidden] { display: none; }
+html.mac .vcr-player :is(.vcr-player__pos, .vcr-player__meta) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
+html.mac .vcr-player__pos { flex: none; }
+html.mac .vcr-player__pos:empty { display: none; }
+html.mac .vcr-player .vcr-player__err { position: relative; z-index: 2; white-space: normal; }
+html.mac .vcr-player__err :is(a, button) {
+  display: inline-block;
+  padding: 7px 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.mac .vcr-player.is-playing .is-long { text-overflow: clip; }
+  html.mac .vcr-player.is-playing .is-long > span {
+    display: inline-block;
+    animation: lcd-run var(--run-t, 6s) linear infinite alternate;
+  }
+}
+@keyframes lcd-run {
+  0%, 22% { transform: none; }
+  78%, 100% { transform: translateX(var(--run, 0)); }
+}
+
+/* Progress. While the wheel turns, a diamond marks the place. */
 html.mac .vcr-player .vcr-player__progress-wrap {
   position: relative;
-  display: block;
+  z-index: 2;
   height: auto;
+  margin: 9px 9px 0;
   overflow: visible;
-  margin-top: 8px;
 }
 html.mac .vcr-player__progress-wrap::before {
   content: "";
   display: block;
-  height: 8px;
+  height: 9px;
   border: 1px solid var(--lcd-ink);
-  background: rgba(255, 255, 255, .55);
-  box-sizing: border-box;
+  background: linear-gradient(var(--lcd-ink), var(--lcd-ink)) 1px 1px / calc(var(--scrub, 0%) - 2px) 5px no-repeat;
 }
-html.mac .vcr-player__progress-wrap::after {
-  content: "";
+html.mac .vcr-player__progress-wrap:focus-within::before { outline: 2px solid var(--pod-focus); outline-offset: 1px; }
+html.mac .vcr-player__head {
   position: absolute;
-  left: 1px;
-  top: 1px;
-  height: 6px;
-  width: var(--scrub, 0%);
-  max-width: calc(100% - 2px);
+  left: clamp(4px, var(--scrub, 0%), calc(100% - 4px));
+  top: 0;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
   background: var(--lcd-ink);
+  box-shadow: 0 0 0 2px var(--lcd-paper);
+  transform: rotate(45deg);
+  opacity: 0;
   pointer-events: none;
 }
-html.mac .vcr-player__progress-wrap:focus-within::before {
-  outline: 1px solid var(--lcd-ink);
-  outline-offset: 2px;
+html.mac .vcr-player.is-scrubbing .vcr-player__head,
+html.mac .vcr-player__scrub:is(:active, :focus-visible) + .vcr-player__head { opacity: 1; }
+@media (hover: hover) {
+  html.mac .vcr-player__scrub:hover + .vcr-player__head { opacity: 1; }
 }
 html.mac .vcr-player__scrub {
   position: absolute;
   left: 0;
-  top: -4px;
+  right: auto;
+  top: -7px;
   width: 100%;
-  height: 18px;
+  height: 24px;
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -1957,30 +2015,162 @@ html.mac .vcr-player__scrub {
 html.mac .vcr-player__times {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 3px;
-  font-size: 11px;
-  line-height: 1.2;
+  margin-top: 4px;
+  font-family: var(--ui);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--lcd-ink);
   font-variant-numeric: tabular-nums;
 }
-html.mac .vcr-player__times [data-cur] { text-align: left; }
-html.mac .vcr-player__times [data-dur] { text-align: right; }
-html.mac .vcr-player__close {
-  position: absolute;
-  top: 4px;
-  right: 8px;
-  left: auto;
-  width: 13px;
-  height: 13px;
-  min-height: 0;
-  padding: 0;
-  background: var(--bg);
-  border: 1px solid var(--rule);
-  border-radius: 0;
-  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2);
-  color: var(--ink);
+
+/* Buy: the System 7 default button, heavy ring and all. */
+html.mac .vcr-player__buy {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: calc(100% - 26px);
+  min-height: 26px;
+  margin: 10px 13px 12px;
+  padding: 0 10px;
+  border: 1px solid var(--lcd-ink);
+  border-radius: 7px;
+  background: none;
+  font-family: var(--ui);
+  font-size: 12px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--lcd-ink);
+  cursor: pointer;
 }
-html.mac .vcr-player__close .vcr-ico { width: 9px; height: 9px; }
+html.mac .vcr-player__buy::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 3px solid var(--lcd-ink);
+  border-radius: 11px;
+  pointer-events: none;
+}
+html.mac .vcr-player__buy:active { background: var(--lcd-ink); color: var(--lcd-paper); }
+@media (hover: hover) {
+  html.mac .vcr-player__buy:hover { background: var(--lcd-ink); color: var(--lcd-paper); }
+}
+html.mac .vcr-player .vcr-player__buy:focus-visible { outline: 0; }
+html.mac .vcr-player__buy:focus-visible::before { border-color: var(--pod-focus); }
+html.mac .vcr-player__buy[hidden] { display: none; }
+html.mac .vcr-player__lcd:has(.vcr-player__buy[hidden]) { padding-bottom: 9px; }
+
+/* Click wheel */
+html.mac .vcr-player__wheel {
+  container-type: inline-size;
+  position: relative;
+  width: var(--pod-wheel);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pod-ring);
+  box-shadow: var(--pod-ring-edge);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .09s ease-out;
+}
+/* The ring rocks toward the side being pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  html.mac .vcr-player__wheel[data-press="menu"] { transform: perspective(460px) rotateX(5deg); }
+  html.mac .vcr-player__wheel[data-press="play"] { transform: perspective(460px) rotateX(-5deg); }
+  html.mac .vcr-player__wheel[data-press="prev"] { transform: perspective(460px) rotateY(-5deg); }
+  html.mac .vcr-player__wheel[data-press="next"] { transform: perspective(460px) rotateY(5deg); }
+}
+html.mac .vcr-player__key {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--pod-print);
+  cursor: pointer;
+}
+html.mac .vcr-player__key--menu { clip-path: polygon(0 0, 100% 0, 50% 50%); }
+html.mac .vcr-player__key--next { clip-path: polygon(100% 0, 100% 100%, 50% 50%); }
+html.mac .vcr-player__key--play { clip-path: polygon(100% 100%, 0 100%, 50% 50%); }
+html.mac .vcr-player__key--prev { clip-path: polygon(0 100%, 0 0, 50% 50%); }
+html.mac .vcr-player__key span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  line-height: 1;
+}
+html.mac .vcr-player__key svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+html.mac .vcr-player__key--menu span {
+  top: 10.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: max(10px, 7.4cqi);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-indent: .08em;
+}
+html.mac .vcr-player__key--prev span,
+html.mac .vcr-player__key--next span { top: 50%; width: 11.5cqi; height: 6.7cqi; transform: translateY(-50%); }
+html.mac .vcr-player__key--prev span { left: 9.5%; }
+html.mac .vcr-player__key--next span { right: 9.5%; }
+html.mac .vcr-player__key--play span { bottom: 10.5%; left: 50%; width: 11cqi; height: 7cqi; transform: translateX(-50%); }
+@media (hover: hover) {
+  html.mac .vcr-player__key:hover { color: var(--pod-print-on); }
+}
+html.mac .vcr-player__wheel:not(.is-turning) .vcr-player__key:active { color: var(--pod-print-on); background: var(--pod-press); }
+/* The quarter is clipped, so focus is drawn round the glyph instead. */
+html.mac .vcr-player .vcr-player__key:focus-visible { outline: 0; color: var(--pod-print-on); }
+html.mac .vcr-player__key:focus-visible span { outline: 2px solid var(--pod-focus); outline-offset: 3px; }
+html.mac .vcr-player__center {
+  position: absolute;
+  inset: 31.5%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pod-center);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 1px 2px 1px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .5);
+  cursor: pointer;
+}
+html.mac .vcr-player__center:active { background: var(--pod-center-on); }
+
+/* Phones: the same object, edge to edge under the thumbs. */
+@media (max-width: 860px) {
+  html.mac .vcr-player {
+    --pod-pad: 10px;
+    --pod-wheel: clamp(108px, 33.5vw, 150px);
+    gap: 11px;
+    width: min(440px, calc(100vw - 20px));
+    padding-right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: 20px;
+  }
+  html.mac .vcr-player__face { grid-template-columns: 54px minmax(0, 1fr); gap: 8px; margin: 7px 8px 0; }
+  html.mac .vcr-player__jewel { width: 54px; height: 54px; }
+  html.mac .vcr-player__copy { gap: 2px; }
+  html.mac .vcr-player .vcr-player__title { font-size: 13px; }
+  html.mac .vcr-player :is(.vcr-player__by, .vcr-player__sub, .vcr-player__foot, .vcr-player__err) { font-size: 11px; }
+  html.mac .vcr-player .vcr-player__progress-wrap { margin: 8px 8px 0; }
+  html.mac .vcr-player__times { font-size: 11px; }
+  html.mac .vcr-player__buy { width: calc(100% - 24px); min-height: 32px; margin: 10px 12px 11px; }
+}
+@media (max-width: 359px) {
+  html.mac .vcr-player__battery { display: none; }
+  html.mac .vcr-player__face { grid-template-columns: 44px minmax(0, 1fr); gap: 7px; }
+  html.mac .vcr-player__jewel { width: 44px; height: 44px; }
+}
+
+html.mac .ipod__unit:focus,
+html.mac .ipod__unit:focus-visible { outline: none; }
 html.mac .vcr-play-gate,
 html.mac .vcr-toast {
   background: var(--bg);
@@ -2199,19 +2389,6 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     padding-left: 16px;
     padding-right: 16px;
   }
-
-  html.mac .vcr-player {
-    width: min(240px, calc(100vw - 88px));
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    padding: 18px 10px 10px;
-    border-radius: 20px;
-  }
-  html.mac .vcr-player__face { grid-template-columns: 58px minmax(0, 1fr); gap: 8px; }
-  html.mac .vcr-player__jewel,
-  html.mac .vcr-player__art { width: 58px; height: 58px; }
-  html.mac .vcr-player__lcd { padding: 6px 8px 7px; }
-  html.mac .vcr-player__title { font-size: 15px; }
-  html.mac .vcr-player__buy { display: block; }
 
   /* Home phone — denser chrome, side-by-side filters, Finder grid that
      actually fits a hand. Releases first, mixtapes second, no banners. */
@@ -4410,69 +4587,8 @@ html.mac .home-filters[hidden] { display: none !important; }
   html.mac #win .cat-list--covers .cat-side { justify-content: space-between; }
   html.mac #win .lead--release .lead-cat { font-size: 12px; }
 
-  /* Phone dock — same screen, slightly tighter. */
-  html.mac {
-    --dock-h: 236px;
-  }
-  html.mac .vcr-player {
-    gap: 6px;
-    width: min(240px, calc(100vw - 88px));
-    max-width: 240px;
-    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-    padding: 22px 10px 10px;
-    border-radius: 18px;
-  }
-  html.mac .vcr-player::before { display: none; }
-  html.mac .vcr-player__face { grid-template-columns: 54px minmax(0, 1fr); gap: 8px; margin-top: 5px; }
-  html.mac .vcr-player__jewel,
-  html.mac .vcr-player__art {
-    width: 54px;
-    height: 54px;
-  }
-  html.mac .vcr-player__lcd {
-    padding: 5px 8px 6px;
-  }
-  html.mac .vcr-player__title { font-size: 14px; }
-  html.mac .vcr-player__bug,
-  html.mac .vcr-player__by,
-  html.mac .vcr-player__sub,
-  html.mac .vcr-player__upnext { font-size: 11px; }
-  html.mac .vcr-player .vcr-player__progress-wrap { display: block; margin-top: 6px; }
-  html.mac .vcr-player__eq { display: none; }
-  html.mac .vcr-player__controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-  }
-  html.mac .vcr-player__btn {
-    width: 48px;
-    height: 34px;
-  }
-  html.mac .vcr-player__btn--play {
-    width: 58px;
-    height: 36px;
-  }
-  html.mac .vcr-player__actions {
-    position: static;
-    grid-area: buy;
-    display: flex;
-    gap: 8px;
-  }
-  html.mac .vcr-player__buy {
-    display: block;
-    flex: 1;
-    min-height: 34px;
-    font-size: 13px;
-  }
-  html.mac .vcr-player__close {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 22px;
-    height: 22px;
-    opacity: .7;
-  }
+  /* Until js/player.js measures the dock. */
+  html.mac { --dock-h: 205px; }
 }
 
 /* A short landscape phone can't hold two rows. Four across, one row. */
@@ -4884,7 +5000,6 @@ html.mac[data-theme="night"] {
   --well-lo: rgba(255, 255, 255, .34);
   --well-lo-2: rgba(255, 255, 255, .34);
   --drop: #fff;
-  --lcd-ink: var(--signal);
   background-color: #000;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><path fill='%23fff' fill-opacity='.22' d='M0 0h1v1H0zM2 2h1v1H2z'/></svg>");
   background-repeat: repeat;
@@ -4969,20 +5084,70 @@ html.mac[data-theme="night"] #win .footer-links a[aria-current="page"] { backgro
 html.mac[data-theme="night"] #win .footer-wordmark img { filter: invert(1); }
 html.mac[data-theme="night"] #win .footer-wordmark:hover img { filter: none; }
 
-/* Player */
+/* Player: the black iPod, with the backlight left on. No signal colour in
+   here; the light is the state. */
 html.mac[data-theme="night"] .vcr-player {
-  background: #000;
-  border-color: var(--rule);
-  box-shadow: none;
+  --pod-shell: linear-gradient(180deg, #2a2b2e 0%, #17181a 30%, #0c0d0e 100%);
+  --pod-rim: 0 0 0 1px #000, 0 0 0 2px #d3d6da, 0 0 0 3px #7c8086, 0 0 0 4px #000;
+  --pod-shade: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 -3px 6px rgba(0, 0, 0, .5);
+  --pod-ring: linear-gradient(180deg, #303236 0%, #393b40 55%, #43464b 100%);
+  --pod-ring-edge: 0 0 0 1px #000, 0 1px 0 1px rgba(255, 255, 255, .14), inset 0 1px 2px rgba(0, 0, 0, .5);
+  --pod-print: #dfe2e6;
+  --pod-print-on: #fff;
+  --pod-press: rgba(255, 255, 255, .1);
+  --pod-center: linear-gradient(180deg, #0c0d0e 0%, #17181a 60%, #222326 100%);
+  --pod-center-on: #000;
+  --pod-focus: #7db4ff;
+  --lcd-ink: #0e1624;
+  --lcd-paper: #e6f0fd;
+  --lcd-glow: 0 0 22px rgba(158, 200, 255, .34);
+  --signal: var(--lcd-ink);
 }
-html.mac[data-theme="night"] :is(.vcr-player__buy, .vcr-player__ipod):active { background: var(--bg-3); }
-html.mac[data-theme="night"] .vcr-player__lcd {
-  background: #000;
-  border-color: var(--signal);
-  box-shadow: none;
+html.mac[data-theme="night"] .vcr-player__lcd { border-color: #000; box-shadow: 0 1px 0 rgba(255, 255, 255, .16), var(--lcd-glow); }
+html.mac[data-theme="night"] .vcr-player__lcd::before { opacity: 1; }
+html.mac[data-theme="night"] .vcr-player__lcd :focus-visible { --pod-focus: #2f74cf; }
+html.mac[data-theme="night"] .vcr-player :focus-visible { outline-color: var(--pod-focus); }
+/* The big one behind MENU is the same black iPod. */
+html.mac[data-theme="night"] .ipod__unit {
+  background: linear-gradient(180deg, #26272a 0%, #151618 34%, #0b0c0d 100%);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, .16),
+    inset 0 -4px 10px rgba(0, 0, 0, .5),
+    0 0 0 1px #000,
+    0 0 0 3px #b9bdc2,
+    0 0 0 4px #5b5f65,
+    0 50px 90px -24px #000,
+    0 20px 34px rgba(0, 0, 0, .5);
 }
-html.mac[data-theme="night"] .vcr-player__bug { border-bottom-color: rgba(255, 74, 28, .5); }
-html.mac[data-theme="night"] .vcr-player__progress-wrap::before { background: #000; }
+html.mac[data-theme="night"] .ipod__unit::before { background: linear-gradient(118deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 34%); }
+html.mac[data-theme="night"] .ipod__screen {
+  border-color: #000;
+  box-shadow: 0 0 0 1px #000, 0 1px 0 1px rgba(255, 255, 255, .16), 0 0 70px rgba(158, 200, 255, .22);
+}
+html.mac[data-theme="night"] .ipod__wheel {
+  background: linear-gradient(180deg, #303236 0%, #393b40 55%, #43464b 100%);
+  box-shadow: 0 0 0 1px #000, 0 1px 0 1px rgba(255, 255, 255, .14), inset 0 1px 2px rgba(0, 0, 0, .5);
+}
+html.mac[data-theme="night"] .ipod__ring { background: #0c0d0e; box-shadow: none; }
+html.mac[data-theme="night"] .ipod__center {
+  background: linear-gradient(180deg, #0c0d0e 0%, #17181a 60%, #222326 100%);
+  box-shadow: 0 0 0 1px #000, inset 0 -1px 0 rgba(255, 255, 255, .08);
+}
+html.mac[data-theme="night"] .ipod__center:active { background: #000; }
+html.mac[data-theme="night"] .ipod__mark { color: #dfe2e6; }
+html.mac[data-theme="night"] .ipod__wheel[data-press="menu"] .ipod__mark--menu,
+html.mac[data-theme="night"] .ipod__wheel[data-press="prev"] .ipod__mark--prev,
+html.mac[data-theme="night"] .ipod__wheel[data-press="next"] .ipod__mark--next,
+html.mac[data-theme="night"] .ipod__wheel[data-press="play"] .ipod__mark--play { color: #8f949b; }
+html.mac[data-theme="night"] .ipod :focus-visible { outline-color: #7db4ff; }
+html.mac[data-theme="night"] .ipod__unit:focus-visible { outline: none; }
+/* Held upright or sideways, a phone is the iPod, so its whole face is black. */
+@media (max-width: 599px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) {
+  html.mac[data-theme="night"] .ipod { background: #0b0c0d; }
+  html.mac[data-theme="night"] .ipod__unit { box-shadow: none; }
+  html.mac[data-theme="night"] .ipod__close { color: #a9adb3; }
+  html.mac[data-theme="night"] .ipod__close:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+}
 html.mac[data-theme="night"] .vcr-stage__sheet { box-shadow: 0 0 0 1px var(--rule); }
 
 /* Catalogue cards */

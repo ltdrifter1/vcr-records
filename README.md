@@ -30,7 +30,15 @@ Page scripts keep their DOM contracts: `js/player.js` (dock, Now Playing, stream
 - **Club Credit ledger:** email-keyed balance. Premium webhook grants **$25**; cart can apply credit at Checkout via one-time Stripe coupon; webhook debits on success. Storage: Upstash/Vercel KV if configured, else Stripe Customer metadata + balance transactions.
 - **Physical** (vinyl, cassette, merch): bag → Stripe Checkout. Ships **Canada & US** only ($8 / $14 CAD).
 - **Digital**: sold on-site (email delivery after Checkout).
-- On-site listening plays Bandcamp `mp3-128` streams through the Club Copy player (`/api/bandcamp-stream` 302s to the live file; `/api/preview` returns the same URL as JSON). Local `previews/` files are a fallback only. Unwired or dead cues surface an error in the player. The player never routes the audio element through Web Audio, piped streams included: `MediaElementSource` hands playback to an `AudioContext`, which iOS mutes on the silent switch and which plays silence once the element falls back to a cross-origin bcbits URL. The dock's level meter reads `data/peaks/<trackId>.json` at the playhead instead.
+- On-site listening plays Bandcamp `mp3-128` streams through the Club Copy player (`/api/bandcamp-stream` 302s to the live file; `/api/preview` returns the same URL as JSON). Local `previews/` files are a fallback only. Unwired or dead cues surface an error in the player. The player never routes the audio element through Web Audio, piped streams included: `MediaElementSource` hands playback to an `AudioContext`, which iOS mutes on the silent switch and which plays silence once the element falls back to a cross-origin bcbits URL. Anything that follows the level of the music reads `data/peaks/<trackId>.json` at the playhead instead.
+
+### Player
+
+The dock (`js/player.js`, styled in `css/mac.css` under "Player dock") is an iPod on its side with a one-bit Mac screen. Day is the white iPod, night (`data-theme="night"`) the black one with its backlight on; the hardware colours are the `--pod-*` and `--lcd-*` properties. There is no signal orange in it.
+
+- Wheel: MENU opens the full-screen iPod, ⏮ ⏭ and ▶❙❙ do what they say, the centre also plays and pauses, and turning the ring seeks 3 seconds a notch. Clicks follow Settings → Clicker on the iPod.
+- Screen: tap it for Now Playing on the full-screen iPod. The close box is top left. Lines too long for the screen scroll while music plays, unless reduced motion is on.
+- Covers are dithered to one bit in the browser. A cover served from another host can't be read back, so it is shown greyed instead.
 
 ### Mix genre tags
 
