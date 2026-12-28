@@ -1,4 +1,4 @@
-/* Offline-style vertex light, done at load: sky visibility, one soft sun, three strip lights in the bay. */
+/* Offline-style vertex light, done the first time a square of the map is needed: sky visibility, one soft sun, three strip lights in the bay. */
 
 import { BufferAttribute, BufferGeometry, Mesh } from "../vendor/three.min.js";
 import { U } from "./ps1.js";
@@ -51,7 +51,7 @@ function light(col, sun, x, y, z, nx, ny, nz) {
   if (s > 0 && col.ray(x, y, z, sun.x, sun.y, sun.z, 40, true)) s = 0;
   s = Math.max(0, s);
   let r = sky * 0.86 + s * 0.42 + 0.06, g = sky * 0.9 + s * 0.4 + 0.07, b = sky * 0.89 + s * 0.34 + 0.075;
-  if (z < -31) {
+  if (z < -31 && z > -47 && x > -28 && x < 28) {
     for (const [lx, ly, lz] of LAMPS) {
       const dx = lx - x, dy = ly - y, dz = lz - z, d = Math.hypot(dx, dy, dz);
       const k = Math.max(0.12, (dx * nx + dy * ny + dz * nz) / d) * 1.5 / (1 + d * d * 0.07);

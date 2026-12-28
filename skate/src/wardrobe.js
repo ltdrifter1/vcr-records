@@ -2,6 +2,8 @@
 
 import { canvas, coat, crush, loadImage, rng, speck, stamp } from "./textures.js";
 import { CELL } from "./rig.js";
+import { ISLE, chart } from "./chart.js";
+import { SPOTS } from "./places.js";
 
 /* how: unlock rule read by progress.js. No rule = yours from the start. */
 export const DECKS = [
@@ -14,7 +16,8 @@ export const DECKS = [
   { id: "tape", name: "MOST GUTTER", note: "Neighbourhood Spy, CC074", release: "most-gutter", how: { goals: 7 }, hint: "Complete 7 goals" },
   { id: "love", name: "YOU ARE (LOVE)", note: "Riscape, CC004", release: "you-are-love", how: { score: 60000 }, hint: "Score 60,000 in a run" },
   { id: "wax", name: "LOCKED GROOVE", note: "180 gram", how: { combo: 25000 }, hint: "Bank a 25,000 combo" },
-  { id: "press", name: "TEST PRESSING", note: "One of one", how: { goals: 12 }, hint: "Complete all 12 goals" },
+  { id: "press", name: "TEST PRESSING", note: "One of one", how: { goals: 12 }, hint: "Complete 12 goals" },
+  { id: "isle", name: "THE ISLAND", note: "Tip to tail, to scale", how: { spots: SPOTS.length }, hint: "Stamp all " + SPOTS.length + " places on the map" },
 ];
 
 /* hat: beanie | cap | bucket. with: extras the rig puts on (sleeves, hood, phones, chain, back = cap on backwards).
@@ -139,6 +142,12 @@ export async function paintDeck(deck, logos, coverOf) {
       coat(x, W, H, ["#c9a64b", "#d9b965", "#e6cd86"], r, { contrast: 1 });
       up(logos.stacked, 120, 54, "#2b2a22", 32, 112); x.fillStyle = "#2b2a22"; x.save(); x.translate(40, 246); x.rotate(-PI2); x.font = '700 15px "Chakra"'; x.fillText("1 / 1", 0, 0); x.restore();
       break;
+    case "isle": { // the real map, cropped to the Island, which happens to be board shaped
+      const k = 244 / (ISLE[3] - ISLE[1]), m = chart(k, 2.4), [ox, oz] = m.at(ISLE);
+      x.drawImage(m.c, -ox + (W - (ISLE[2] - ISLE[0]) * k) / 2, -oz + 6);
+      up(logos.oval, 40, 11, "#efecdf", 55, 40);
+      break;
+    }
     default:
       coat(x, W, H, ["#6d948c", "#7ea39a", "#8fb0a7"], r, { contrast: 1 });
       x.fillStyle = "#d8d4c3"; x.fillRect(0, 60, W, 136); x.fillStyle = "#23292b"; x.fillRect(0, 64, W, 128);

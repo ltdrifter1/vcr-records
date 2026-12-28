@@ -1,6 +1,6 @@
 # Shred or Die
 
-`/skate`: a two-minute score attack in one lot behind the pressing plant, with the whole catalogue on shuffle. Plain ES modules, no build step, no backend, no analytics. `scripts/build-site.js` does not touch this folder. The After Hours menu links here (`navHtml` in `scripts/site/lib.js`).
+`/skate`: a skate game set in a small, fast Vancouver, with the whole catalogue on shuffle. Two minutes on the clock, or free skate with no clock. You start at the downtown skate plaza and can roll to North Van, onto the ferry and from one end of the Island to the other without a loading screen. Plain ES modules, no build step, no backend, no analytics. `scripts/build-site.js` does not touch this folder. The After Hours menu links here (`navHtml` in `scripts/site/lib.js`).
 
 ## Play
 
@@ -12,6 +12,7 @@
 | K or X | grab in the air (hold). Right after landing a ramp: revert |
 | Shift, L or C | hold near a rail or ledge to grind. Sideways to it: slide |
 | J + K | special, when the meter is in the red |
+| Tab or G | the map. In free skate you can jump to anywhere you have been |
 | R | start over, any time |
 | Esc or P | pause |
 | M, N, B | music on/off, next track, sound effects on/off |
@@ -21,6 +22,19 @@ Standard gamepads work, and thumb controls appear after the first touch. L and C
 Tricks add up, the number of tricks multiplies them, and nothing counts until you land. A quick hop (jumping as you land), a manual or a revert joins separate jumps into one combo. Repeats are worth less.
 
 Hops in a row need tighter timing and manuals in a row start more off balance, until you touch a rail. That is what stops flat ground from being the best place to score, so keep it if you retune anything. A press that comes too early waits its turn: flips and grabs for 0.3 seconds, a jump before landing for 0.17. All of these are in `src/config.js`.
+
+## The map
+
+An arcade map, not a survey: about 1.6 km by 1.1 km, everything in roughly the right direction from everything else, with the distances squeezed so that a straight push from the plaza to the boat takes about a minute. North is −z, east is +x, one unit is a metre, and the Rear Lot (the original level) sits at the origin.
+
+- `src/places.js` is the plan: coastlines, roads, the 31 named places with their boxes and start points, and the ferry berths. The ground, the map screen, the minimap and the tests all read it.
+- `src/city.js`, `northshore.js` and `island.js` build what stands on it, out of `props.js` (cars, ledges, buildings, trees) and `shapes.js` (roads that climb, coastlines, bowls).
+- `src/map.js` puts it all together and lists the gaps outside the lot.
+- The first visit to a place stamps it on the map (1,000 points; 250 when you pass through again in a later run). Fall in the sea and you are put back where you last had solid ground.
+- The ferry never really moves. `src/ferry.js` slides the world past the deck, then moves you and the boat to the other berth in one step, so you can skate the car deck while she sails. The clock stops for the first crossing of a run.
+- The world is lit and drawn in 64 metre squares, nearest first, so nothing has to load.
+
+Add a place: a row in `SPOTS`, a sign for it in `textures-city.js`, and something to skate. The boat carries no company's name or colours on purpose, and the shop signs are made up.
 
 ## Music
 
@@ -41,10 +55,13 @@ Like the site player, music runs on plain `<audio>` elements (two, for the cross
 | `src/config.js` | every number that decides how it feels, and the house scores |
 | `src/tricks.js` | the trick tables |
 | `src/skater.js` | physics at a fixed 120 steps a second. No DOM, runs in Node |
-| `src/park.js`, `builder.js`, `collision.js` | the lot: geometry, rails, gaps, ray casts |
+| `src/places.js`, `map.js`, `city.js`, `northshore.js`, `island.js`, `ferry.js` | the map, see above |
+| `src/park.js` | the Rear Lot |
+| `src/builder.js`, `shapes.js`, `props.js`, `collision.js` | the kit everything is built from, and ray casts against it |
+| `src/chart.js` | map screen and minimap |
 | `src/score.js`, `progress.js` | combos and the meter; saves, goals, unlocks |
 | `src/ps1.js`, `bake.js` | vertex snapping, part-affine textures, 15-bit dither, CRT pass, baked light |
-| `src/textures.js`, `world.js` | every texture is painted in code or taken from a sleeve |
+| `src/textures.js`, `textures-city.js`, `world.js` | every texture is painted in code or taken from a sleeve |
 | `src/rig.js`, `wardrobe.js`, `showroom.js` | the rider, decks and kits, the viewer |
 | `src/camera.js`, `input.js`, `touch.js` | what they say |
 | `src/ui.js`, `hud.js`, `screens.js` | interface, drawn on one canvas that goes through the CRT. Each control also has a real button or link over it |
@@ -57,7 +74,7 @@ How the rider moves is all in `src/rig.js` and never touches the physics, so pos
 
 Add a kit: a row in `KITS` in `src/wardrobe.js`. `hat` is beanie, cap or bucket; `with` adds sleeves, hood, phones, chain or back (cap on backwards); `cloth` is work, denim, cord or cargo.
 
-Add a board: a row in `DECKS` in `src/wardrobe.js` and a case in `paintDeck`. Add a gap: a row in `GAPS` in `src/park.js`.
+Add a board: a row in `DECKS` in `src/wardrobe.js` and a case in `paintDeck`. Add a gap: a row in `GAPS` in `src/map.js`.
 
 ## Test
 
@@ -65,7 +82,7 @@ Add a board: a row in `DECKS` in `src/wardrobe.js` and a case in `paintDeck`. Ad
 node scripts/test-skate.mjs
 ```
 
-Replays the demo, mashes buttons for 24 minutes of game time, checks named gaps, scoring, saves, and that every track and file the game asks for exists. If you change physics on purpose the demo will drift off its line and the test says so.
+Replays the demo, drives every road both ways, sails there and back, starts at all 31 places, mashes buttons all over the map, checks named gaps, scoring, saves, and that every track and file the game asks for exists. If you change physics on purpose the demo will drift off its line and the test says so.
 
 ## Rebuild three.js
 

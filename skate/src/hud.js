@@ -6,7 +6,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /* What went wrong, in words you can use next time. */
-const WHY = { flip: "too low for that flip", grab: "let go of the grab to land", angle: "landed sideways", grind: "lost your balance: steer against it", manual: "lost your balance: up and down against it" };
+const WHY = { flip: "too low for that flip", grab: "let go of the grab to land", angle: "landed sideways", grind: "lost your balance: steer against it", manual: "lost your balance: up and down against it", splash: "the ocean is not a landing", lost: "that was not a road" };
 
 export class Hud {
   constructor(ui) {
@@ -25,6 +25,7 @@ export class Hud {
     this.pop = 0;
     this.count = 0;
     this.why = null;
+    this.card = null; // the name of where you just arrived
     this.linked = 0; // a quick hop just kept the combo going
   }
 
@@ -40,6 +41,7 @@ export class Hud {
     if (this.out && (this.out.t += dt) > 1.35) this.out = null;
     if (this.flash && (this.flash.t += dt) > this.flash.secs) this.flash = null;
     if (this.why && (this.why.t += dt) > 1.7) this.why = null;
+    if (this.card && (this.card.t += dt) > 3) this.card = null;
     this.linked = Math.max(0, this.linked - dt);
     this.bump = Math.max(0, this.bump - dt * 5);
     this.pop = Math.max(0, this.pop - dt * 7);
@@ -66,11 +68,11 @@ export class Hud {
     if (g.mode === "run") {
       const low = g.clock <= 10 && g.clock > 0, beat = low ? 1 - (g.clock % 1) : 0;
       const over = g.clock <= 0;
-      ui.text(over ? "LAST TRICK" : clock(g.clock), W - 14, over ? 38 : 47, { face: "big", size: over ? 22 : 36 + (low ? (1 - beat) * 7 : 0), align: "right", col: low || over ? C.rust : C.white, out: C.ink, outW: 5 });
+      ui.text(over ? "LAST TRICK" : clock(g.clock), W - 14, over ? 38 : 47, { face: "big", size: over ? 22 : 36 + (low && !g.free ? (1 - beat) * 7 : 0), align: "right", col: g.free ? (Math.floor(g.time * 2) % 2 ? C.aqua : C.mist) : low || over ? C.rust : C.white, out: C.ink, outW: 5 });
       if (g.progress.d.pb) ui.text("BEST  " + fmt(g.progress.d.pb), W - 15, 62, { size: 9, align: "right", col: C.paper, out: C.ink, outW: 3 });
     } else if (g.mode === "free") {
       ui.tab("FREE SKATE", W - 14, 13, { align: "right", bg: C.green, col: C.ink });
-      ui.text("no clock. [R] back to the top".replace(/[[\]]/g, ""), W - 14, 40, { size: 9, align: "right", col: C.paper, out: C.ink, outW: 3 });
+      ui.text(g.here ? "R: back to " + g.here.n.toLowerCase().replace(/^the /, "") : "no clock", W - 14, 40, { size: 9, align: "right", col: C.paper, out: C.ink, outW: 3 });
     }
 
     /* records found this run */
@@ -78,13 +80,37 @@ export class Hud {
     if (st.records || st.press) for (let i = 0; i < 5; i++) { if (i < st.records) ui.disc(20 + i * 15, 92, 6, g.time * 3 + i, [C.aqua, C.gold, C.rust, C.green, C.paper][i]); else { ui.x.globalAlpha = 0.35; ui.disc(20 + i * 15, 92, 6, 0, C.grey); ui.x.globalAlpha = 1; } }
     if (st.press) ui.disc(98, 92, 7, g.time * 3, C.gold);
 
+    const small = g.input.touched, my = st.records || st.press ? 106 : 90;
+    g.chart.mini(g, 16, my, small ? 58 : 76);
+    ui.hit("mini", 14, my - 2, small ? 62 : 80, small ? 62 : 80, "Open the map", () => g.command("map"));
     this.vu(g, 14, H - 62, dt);
+    /* Hills are for numbers. */
+    const kmh = g.sk.speed * 3.6;
+    if (g.sk.state !== 3 && kmh > 65) { const hot = kmh > 74; ui.text(Math.round(kmh) + "", 96, H - 34, { face: "big", size: hot ? 24 : 20, col: hot ? C.gold : C.white, out: C.ink, outW: 5 }); ui.text("KM/H", 98, H - 24, { size: 8, col: C.paper, out: C.ink, outW: 3 }); }
     this.combo(g, W / 2, H - 77);
     this.balance(g);
     this.calls(g);
     if (this.why) { const t = this.why.t, a = clamp(t * 9) * clamp((1.7 - t) * 4); ui.text(this.why.text, W / 2, H * 0.36, { face: "pen", size: 17, align: "center", col: C.paper, out: C.ink, outW: 5, alpha: a }); }
-    if (g.hint && !this.out) { ui.panel(W / 2 - g.hintW / 2 - 10, H * 0.2 - 2, g.hintW + 20, 22, { a: 0.78 }); g.hintW = ui.keys(g.hint, W / 2, H * 0.2 + 13, { align: "center" }); }
+    this.place(g, W / 2);
+    if (g.hint && !this.out && !this.card) { ui.panel(W / 2 - g.hintW / 2 - 10, H * 0.2 - 2, g.hintW + 20, 22, { a: 0.78 }); g.hintW = ui.keys(g.hint, W / 2, H * 0.2 + 13, { align: "center" }); }
     this.drawFeed(W - 14, g.input.touched ? 128 : 84);
+  }
+
+  /* You are here: drops in at the top, gets stamped if it is new, and goes. */
+  place(g, cx) {
+    const { ui } = this, k = this.card;
+    if (!k) return;
+    const w = Math.max(ui.width(k.n, "big", 22), ui.width(k.s, "ui", 9)) + 30, a = clamp(k.t * 7), y = 12 - 54 * (1 - a * (2 - a)) - 54 * clamp((k.t - 2.75) * 4), x = Math.round(cx - w / 2);
+    ui.panel(x, y, w, 38, { a: 0.9 }); ui.rect(x, y, 4, 38, k.no ? C.gold : C.aqua);
+    ui.text(k.n, cx + 2, y + 21, { face: "big", size: 22, align: "center" });
+    ui.text(k.s, cx + 2, y + 32, { size: 9, align: "center", col: C.mist, shadow: 0 });
+    if (k.no && k.t > 0.3) {
+      const q = clamp((k.t - 0.3) * 9), c = ui.x;
+      c.save(); c.translate(x + w - 4, y + 38); c.rotate(-0.12); c.scale(2.4 - q * 1.4, 2.4 - q * 1.4); c.globalAlpha = q;
+      const t = "NEW  " + k.no + " / 31", tw = ui.width(t, "ui", 9) + 10; c.fillStyle = C.rust; c.fillRect(-tw / 2, -7, tw, 14); c.strokeStyle = C.paper; c.lineWidth = 1; c.strokeRect(-tw / 2 + 1.5, -5.5, tw - 3, 11);
+      ui.text(t, 0, 3.5, { size: 9, align: "center", shadow: 0 }); c.restore(); c.globalAlpha = 1;
+    }
+    if (k.pts) ui.text("+" + fmt(k.pts), x + 2, y + 50, { size: 11, col: C.gold, out: C.ink, outW: 3 });
   }
 
   /* The special meter is a VU meter. In the red is where you want to be. */

@@ -1,4 +1,4 @@
-/* Shred or Die, headless: physics, scoring, saves and the music list. Run: node scripts/test-skate.mjs (Node 22+). */
+/* Shred or Die, headless: the map, physics, scoring, saves and the music list. Run: node scripts/test-skate.mjs (Node 22+). */
 
 import assert from "node:assert";
 import fs from "node:fs";
@@ -7,18 +7,19 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = (f) => import(path.join(ROOT, "skate/src", f));
-const [{ buildPark, GAPS }, { Skater, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music, streamBase }, { siteHome }, { Rig }] =
-  await Promise.all(["park.js", "skater.js", "score.js", "progress.js", "demo.js", "tape.js", "wardrobe.js", "config.js", "music.js", "screens.js", "rig.js"].map(src));
+const [{ buildPark, spawnAt, GAPS }, { Skater, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music, streamBase }, { siteHome }, { Rig }, { FERRY, ROADS, SPOTS, WORLD }, { Ferry }, { curve }] =
+  await Promise.all(["map.js", "skater.js", "score.js", "progress.js", "demo.js", "tape.js", "wardrobe.js", "config.js", "music.js", "screens.js", "rig.js", "places.js", "ferry.js", "shapes.js"].map(src));
 
 const park = buildPark();
 const STEP = 1 / 120;
 const L = 1, U = 4, J = 16, F = 32, G = 64, S = 128;
 
-function rig(seed = 7) {
+function rig(seed = 7, at = park.lot) {
   const seen = [], says = [];
   let sc = null;
   const sk = new Skater(park, (n, d) => { sc.on(n, d); if (n !== "hold" && n !== "grindMove") seen.push([n, d]); }, seeded(seed));
   sc = new Score(sk, (n, d) => says.push([n, d]));
+  sk.reset(at);
   return { sk, sc, seen, says };
 }
 
@@ -32,23 +33,119 @@ const place = (r, p, f, speed) => { r.sk.p.set(...p); r.sk.f.set(...f).normalize
 
 /* ---- the title-screen recording still lands every trick ---- */
 {
-  const r = rig(DEMO.seed), next = playTape(DEMO.runs);
+  const r = rig(DEMO.seed, park.spawn), next = playTape(DEMO.runs);
   for (let i = next(); i; i = next()) { r.sk.step(STEP, i); r.sc.tick(STEP); }
   assert.strictEqual(r.sc.stats.bails, 0, "demo bails: physics changed, record it again");
   assert.strictEqual(r.sc.score, DEMO.score);
 }
 
-/* ---- two minutes of mashing, many times over ---- */
-for (let seed = 1; seed <= 16; seed++) {
-  const { sk, sc } = rig(seed), r = seeded(seed * 77), o = {};
-  let m = 0, was = 0, next = 0;
-  for (let i = 0; i < 120 * 90; i++) {
-    if (i >= next) { next = i + 12 + r() * 84; m = 0; for (let b = 0; b < 8; b++) if (r() < [0.22, 0.22, 0.4, 0.08, 0.4, 0.3, 0.15, 0.4][b]) m |= 1 << b; }
-    fromMask(m, was, o, (v) => { was = v; });
-    sk.step(STEP, o); sc.tick(STEP);
-    assert.ok(Number.isFinite(sk.p.x + sk.p.y + sk.p.z + sk.speed + sc.score + sc.meter), `seed ${seed}: not a number at step ${i}`);
-    assert.ok(sk.p.y > -1 && sk.p.y < 20 && Math.abs(sk.p.x) < 40 && sk.p.z > -60 && sk.p.z < 50, `seed ${seed}: left the lot`);
+/* ---- mashing, all over the map ---- */
+{
+  const [x0, z0, x1, z1] = WORLD, starts = [park.lot, park.lot, park.lot, park.lot, ...SPOTS.map(spawnAt)];
+  starts.forEach((at, seed) => {
+    const { sk, sc } = rig(seed + 1, at), boat = new Ferry(park.gates), r = seeded(seed * 77 + 5), o = {}, lot = seed < 4;
+    let m = 0, was = 0, next = 0;
+    if (at.p.x < -950) boat.reset("b");
+    for (let i = 0; i < 120 * 45; i++) {
+      if (i >= next) { next = i + 12 + r() * 84; m = 0; for (let b = 0; b < 8; b++) if (r() < [0.22, 0.22, 0.4, 0.08, 0.4, 0.3, 0.15, 0.4][b]) m |= 1 << b; }
+      fromMask(m, was, o, (v) => { was = v; });
+      sk.step(STEP, o); sc.tick(STEP); boat.step(STEP, sk);
+      const p = sk.p, who = `start ${seed}, step ${i}, at ${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}`;
+      assert.ok(Number.isFinite(p.x + p.y + p.z + sk.speed + sc.score + sc.meter), who + ": not a number");
+      assert.ok(p.y > -4.5 && p.y < 90 && p.x > x0 && p.z > z0 && p.x < x1 && p.z < z1, who + ": left the map");
+      if (lot && i < 120 * 5) assert.ok(p.y > -1, who + ": fell through the lot");
+    }
+  });
+}
+
+/* ---- the map ---- */
+{
+  const HURT = new Set(["bail", "splash", "lost", "recover"]);
+  /* Steers at each point in turn, holding the push. */
+  const ride = (r, path, { near = 7, max = 90, boat = null } = {}) => {
+    const o = fromMask(0, 0, {}, () => {}), from = r.seen.length;
+    let i = 0, t = 0;
+    for (; i < path.length && t < max; t += STEP) {
+      const { p, f } = r.sk, dx = path[i][0] - p.x, dz = path[i][1] - p.z;
+      if (Math.hypot(dx, dz) < near) { i++; continue; }
+      const e = Math.atan2(f.z * dx - f.x * dz, f.x * dx + f.z * dz);
+      o.x = Math.abs(e) < 0.03 ? 0 : Math.max(-1, Math.min(1, -e * 3)); o.y = Math.abs(e) < 0.7 ? 1 : 0;
+      r.sk.step(STEP, o);
+      if (boat) boat.step(STEP, r.sk);
+    }
+    const hurt = r.seen.slice(from).filter(([n]) => HURT.has(n)).map(([n]) => n);
+    return { ok: i >= path.length && !hurt.length, t, why: `stopped at point ${i} of ${path.length}, ${r.sk.p.toArray().map((v) => v.toFixed(1))} ${hurt}` };
+  };
+
+  /* everywhere you can start is solid ground, in the open, inside the place it claims to be, and calm for a moment */
+  assert.strictEqual(new Set(SPOTS.map((s) => s.id)).size, SPOTS.length);
+  for (const s of SPOTS) {
+    const at = spawnAt(s), h = park.col.ray(at.p.x, at.p.y + 1, at.p.z, 0, -1, 0, 3);
+    assert.ok(h && Math.abs(h.y - at.p.y) < 0.1, s.id + " starts on the ground");
+    assert.ok(!park.inside(at.p), s.id + " starts outside");
+    assert.strictEqual(park.spotAt(at.p)?.id, s.id);
+    const r = drive(rig(5, at), [[60, 0]]);
+    assert.ok(!r.seen.some(([n]) => HURT.has(n) || n === "bonk"), s.id + " starts with room to roll");
   }
+
+  /* every road, both ways, with the push held down */
+  for (const q of ROADS) for (const back of [false, true]) {
+    let pts = q.up ? curve(q.p, 6) : q.p.flatMap((a, k) => { const c = q.p[k + 1]; if (!c) return [a]; const n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 10); return Array.from({ length: n }, (_, j) => [a[0] + ((c[0] - a[0]) * j) / n, a[1] + ((c[1] - a[1]) * j) / n]); });
+    if (back) pts = pts.slice().reverse();
+    const [a, c] = pts, l = Math.hypot(c[0] - a[0], c[1] - a[1]), fx = (c[0] - a[0]) / l, fz = (c[1] - a[1]) / l, x = a[0] + fx * 2, z = a[1] + fz * 2;
+    const h = park.col.ray(x, (q.up ? a[2] : 40) + 3, z, 0, -1, 0, 60);
+    assert.ok(h, q.n + " has ground");
+    const go = ride(rig(5, spawnAt({ go: [x, h.y, z, fx, fz] })), pts.slice(1));
+    assert.ok(go.ok, `${q.n}${back ? ", backwards" : ""}: ${go.why}`);
+  }
+
+  /* a building stops you with its wall. The rescue for people stuck inside one must never beat it to that. */
+  for (const [name, x, z, w, d] of [["stadium", -244, 39, 38, 11], ["dome", -224, 80, 11, 11], ["bastion", -1112, -192, 4, 4]]) {
+    let hits = 0;
+    for (let a = 0; a < 6.28; a += 0.13) {
+      const px = x + Math.cos(a) * (w + 6), pz = z + Math.sin(a) * (d + 6), h = park.col.ray(px, 6, pz, 0, -1, 0, 9);
+      if (!h || park.inside({ x: px, y: h.y, z: pz })) continue;
+      const r = drive(rig(5, spawnAt({ go: [px, h.y, pz, -Math.cos(a), -Math.sin(a)] })), [[200, U]]);
+      if (r.seen.some(([n]) => n === "bonk")) hits++;
+      assert.ok(!r.seen.some(([n]) => n === "recover") || r.seen.some(([n]) => n === "splash" || n === "lost" || n === "bail"), name + ": the wall is where it looks, from " + a.toFixed(2));
+    }
+    assert.ok(hits > 5, name + " can be ridden into");
+  }
+
+  /* plaza to the boat in about a minute, over, up the Island, and home again */
+  const boat = new Ferry(park.gates), r = rig(5, park.spawn);
+  const leg = (name, path, o) => { const go = ride(r, path, { boat, ...o }); assert.ok(go.ok, name + ": " + go.why); return go.t; };
+  const sail = (side) => {
+    const o = fromMask(0, 0, {}, () => {}); o.x = 0.3;
+    let t = 0;
+    for (; boat.side !== side && t < 30; t += STEP) { r.sk.step(STEP, o); boat.step(STEP, r.sk); }
+    assert.ok(boat.side === side && t < 20, "the boat gets to side " + side);
+    assert.ok(boat.aboard(r.sk.p), "and you are still on it");
+    return t;
+  };
+  let t = leg("plaza to Stanley Park", [[-150, 20], [-196, 38], [-196, -30], [-205, -44], [-300, -44], [-404, -44], [-412, -20], [-420, 20], [-440, 19], [-462, 14], [-490, -14]]);
+  t += leg("Lions Gate", [[-494, -56], [-494, -100], [-494, -150], [-494, -200], [-496, -240]]);
+  t += leg("to Horseshoe Bay", [[-512, -251], [-540, -254], [-576, -270], [-612, -262], [-650, -242], [-690, -234], [-756, -234]]);
+  assert.ok(t < 70, "plaza to the boat takes " + t.toFixed(0) + " seconds");
+  leg("aboard", [[-790, -234]]);
+  sail("b");
+  leg("ashore at Nanaimo", [[-1072, FERRY.b[1]], [-1096, -219], [-1150, -219], [-1164, -240], [-1164, -262]]);
+  t = leg("north to Cumberland", [[-1166, -300], [-1168, -345], [-1168, -388], [-1172, -412], [-1200, -415], [-1256, -415]]);
+  t += leg("up the mountain and down", [[-1262, -415], [-1294, -424], [-1326, -450], [-1334, -490], [-1316, -526], [-1302, -546], [-1290, -558], [-1280, -562], [-1252, -574], [-1222, -566], [-1192, -572], [-1160, -574], [-1140, -572]]);
+  t += leg("Cape Scott", [[-1160, -608], [-1190, -634], [-1206, -650], [-1212, -660]]);
+  assert.strictEqual(park.spotAt(r.sk.p)?.id, "scott");
+  leg("south to Victoria", [[-1206, -650], [-1190, -634], [-1160, -608], [-1138, -572], [-1132, -545], [-1132, -515], [-1140, -480], [-1158, -440], [-1166, -392], [-1168, -345], [-1166, -300], [-1164, -262], [-1164, -180], [-1166, -110], [-1168, -50], [-1172, 2], [-1180, 56], [-1196, 112], [-1186, 168], [-1190, 226], [-1174, 280], [-1166, 318], [-1161, 350]]);
+  assert.strictEqual(park.spotAt(r.sk.p)?.id, "victoria");
+  r.sk.reset(spawnAt(SPOTS.find((s) => s.id === "nanaimo")));
+  leg("back aboard", [[-1130, -219], [-1090, -219], [-1050, FERRY.b[1]]]);
+  sail("a");
+  leg("home to Horseshoe Bay", [[-756, -234], [-690, -234]]);
+
+  /* step off a wharf and you are back on dry land with nothing banked from the fall */
+  const w = place(rig(5), [-600, 0.5, -60], [1, 0, 0], 8);
+  drive(w, [[400, 0]]);
+  assert.ok(w.seen.some(([n]) => n === "splash"), "the sea is wet");
+  assert.ok(w.sk.p.y > -0.3 && w.sc.stats.bails === 1, "and you get out of it");
 }
 
 /* ---- named lines ---- */
@@ -70,7 +167,7 @@ for (let seed = 1; seed <= 16; seed++) {
   const body = new Rig(null, null), bits = Object.values(body.parts);
   const sound = (why) => { for (const m of [...bits, body.board, body.root, body.bodyRoot]) assert.ok(m.matrix.elements.every((v) => Number.isFinite(v) && Math.abs(v) < 500), why); };
   for (const k of KITS) { body.fit(k); assert.strictEqual(["beanie", "cap", "bucket"].filter((h) => body.parts[h].visible).length, 1, k.id + " wears one hat"); }
-  const r = rig(DEMO.seed), step = playTape(DEMO.runs);
+  const r = rig(DEMO.seed, park.spawn), step = playTape(DEMO.runs);
   for (let i = 0, o; (o = step()); i++) {
     const n = r.seen.length;
     r.sk.step(STEP, o); r.sc.tick(STEP);
@@ -184,6 +281,9 @@ for (let seed = 1; seed <= 16; seed++) {
   for (const g of GOALS) all.d.goals[g.id] = 1;
   for (const t of TRICKS) all.learn(t.name);
   Object.assign(all.d, { pb: 1e6, bestCombo: 1e6, runs: 99 });
+  all.checkUnlocks();
+  assert.ok(!all.owns("deck", "isle"), "the Island board takes the whole map");
+  for (const s of SPOTS) all.d.spots[s.id] = 1;
   all.checkUnlocks();
   assert.strictEqual(all.nextGoal(), null);
   for (const k of DECKS) assert.ok(all.owns("deck", k.id), k.id + " can be unlocked");

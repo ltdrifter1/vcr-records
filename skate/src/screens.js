@@ -2,6 +2,8 @@
 
 import { C, fmt } from "./ui.js";
 import { GAP_NAMES, GOALS, TRICKS } from "./progress.js";
+import { SPOTS } from "./places.js";
+import { pin, you } from "./chart.js";
 import { FLIPS, GRABS, GRINDS, SPECIALS } from "./tricks.js";
 import { DECKS, KITS } from "./wardrobe.js";
 
@@ -49,7 +51,8 @@ export const title = {
     const d = g.progress.d;
     return [
       { label: "SKATE", note: "2 MINUTES", act: "run" },
-      { label: "FREE SKATE", act: "free" },
+      { label: "FREE SKATE", note: "NO CLOCK", act: "free" },
+      { label: "THE MAP", act: "map", note: g.progress.spotCount + "/" + SPOTS.length },
       { label: "BOARDS + KIT", act: "boards", fresh: Object.keys(d.isNew).length > 0 },
       { label: "TRICK BOOK", act: "book", note: g.progress.trickCount + "/" + TRICKS.length },
       { label: "GOALS + SCORES", act: "goals", note: g.progress.goalCount + "/" + GOALS.length },
@@ -65,9 +68,9 @@ export const title = {
     ui.text("SHRED", 20, 140, { face: "big", size: 47, col: C.aqua });
     const c = ui.x;
     c.save(); c.translate(159, 142); c.rotate(-0.09); ui.text("or die", 0, 0, { face: "pen", size: 24, col: C.rust, shadow: 1 }); c.restore();
-    list(g, this.items(g), 22, 182, { w: 204 });
+    list(g, this.items(g), 22, 181, { w: 204, step: 22, size: 19 });
 
-    ui.text("PACIFIC NORTHWEST", 22, H - 14, { size: 8, col: C.grey, shadow: 0 });
+    ui.text("VANCOUVER, B.C.", 22, H - 14, { size: 8, col: C.grey, shadow: 0 });
     const lw = ui.width("CLUBCOPY.CA", "ui", 9);
     ui.text("CLUBCOPY.CA", pw - 18 - lw, H - 14, { size: 9, col: C.aqua, shadow: 0 }); ui.rect(pw - 18 - lw, H - 12, lw, 1, C.aqua, 0.6);
     ui.hit("shop", pw - 24 - lw, H - 27, lw + 12, 20, "Go to the Club Copy shop, clubcopy.ca", () => g.leave(), { href: HOME });
@@ -84,18 +87,18 @@ export const title = {
 };
 
 export const pause = {
-  items(g) { return [{ label: "KEEP SKATING", act: "resume" }, { label: "START OVER", act: "restart" }, { label: "OPTIONS", act: "options" }, { label: "QUIT TO MENU", act: "title" }].map((i) => (g.mode === "free" && i.act === "restart" ? { ...i, label: "BACK TO THE TOP" } : i)); },
-  count() { return 4; },
+  items(g) { return [{ label: "KEEP SKATING", act: "resume" }, { label: "THE MAP", act: "map" }, { label: "START OVER", act: "restart" }, { label: "OPTIONS", act: "options" }, { label: "QUIT TO MENU", act: "title" }].map((i) => (g.mode === "free" && i.act === "restart" ? { ...i, label: "BACK TO", note: g.here ? g.here.n : "" } : i)); },
+  count() { return 5; },
   draw(g) {
     const { ui } = g, { W, H } = ui;
     ui.rect(0, 0, W, H, "#0c1010", 0.55);
-    const x = Math.round(W / 2 - 120), y = Math.round(H / 2 - 104);
-    ui.panel(x, y, 240, 196, { a: 0.94 });
+    const x = Math.round(W / 2 - 120), y = Math.round(H / 2 - 116);
+    ui.panel(x, y, 240, 222, { a: 0.94 });
     ui.rect(x, y, 240, 32, C.aquaD);
     ui.text("PAUSED", x + 14, y + 25, { face: "big", size: 24 });
     ui.logo("oval", x + 158, y + 6, 72, C.paper);
     list(g, this.items(g), x + 20, y + 62, { w: 208, id: "pa", step: 27 });
-    ui.keys("[ESC] resume  [R] start over", W / 2, y + 180, { align: "center", size: 9 });
+    ui.keys("[ESC] resume  [R] start over", W / 2, y + 206, { align: "center", size: 9 });
   },
   ok(g) { g.go(this.items(g)[g.sel].act); },
   back(g) { g.go("resume"); },
@@ -111,7 +114,7 @@ export const results = {
     if (done && !r.rung) { r.rung = true; g.sfx.play(r.pb ? "goal" : "bank"); if (r.pb) g.kick(); }
 
     const L = Math.max(24, W / 2 - 296), RX = L + 312;
-    ui.tab("THE REAR LOT  2:00", L, 26, { bg: C.aquaD, size: 10 });
+    ui.tab("VANCOUVER  2:00", L, 26, { bg: C.aquaD, size: 10 });
     ui.text(fmt(shown), L - 2, 92, { face: "big", size: 54, col: r.pb && done ? C.gold : C.white, out: C.ink, outW: 7 });
     if (done && r.pb) { ui.x.save(); ui.x.translate(L + 4, 118); ui.x.rotate(-0.05); ui.text(r.before ? "new personal best!" : "first one on the board!", 0, 0, { face: "pen", size: 19, col: C.rust, out: C.ink, outW: 4 }); ui.x.restore(); }
     else if (done) ui.text(r.score ? fmt(r.before - r.score) + " off your best" : "Nothing landed. Hold a trick to the end, then land.", L, 112, { size: 11, col: C.paper });
@@ -121,17 +124,18 @@ export const results = {
       ["LONGEST GRIND", st.longestGrind.toFixed(1) + " m", ""],
       ["TRICKS LANDED", "" + st.tricks, ""],
       ["45s FOUND", st.records + " / 5", st.press ? "+ test pressing" : ""],
+      ["PLACES", Object.keys(st.spots).length + "", st.ferry ? "and a boat ride" : g.progress.spotCount + " of 31 all told"],
       ["BAILS", "" + st.bails, st.bails ? "" : st.tricks ? "clean" : ""],
     ];
     rows.forEach(([a, b, c], i) => {
       if (t < 0.35 + i * 0.09) return;
-      const y = 146 + i * 21;
-      ui.rect(L, y - 13, 268, 19, i % 2 ? C.ink : C.ink2, 0.85);
+      const y = 144 + i * 19;
+      ui.rect(L, y - 13, 268, 18, i % 2 ? C.ink : C.ink2, 0.85);
       ui.text(a, L + 8, y + 1, { size: 10, col: C.mist, shadow: 0 });
       ui.text(b, L + 176, y + 2, { face: "big", size: 15, align: "right", shadow: 1 });
       if (c) ui.text(c, L + 184, y + 1, { size: 9, col: C.grey, shadow: 0 });
     });
-    if (st.bestName && t > 0.9) ui.wrap(st.bestName.toUpperCase(), "ui", 8, 262).slice(0, 2).forEach((s, i) => ui.text(s, L, 259 + i * 11, { size: 8, col: C.mist }));
+    if (st.bestName && t > 0.9) ui.wrap(st.bestName.toUpperCase(), "ui", 8, 262).slice(0, 2).forEach((s, i) => ui.text(s, L, 261 + i * 11, { size: 8, col: C.mist }));
 
     /* ladder around you */
     const tab = g.progress.table(), me = tab.findIndex((e) => e.at === r.entry.at && !e.house);
@@ -256,20 +260,71 @@ export const book = {
 };
 
 export const goals = {
+  horizontal: true,
   enter(g) { g.sel = 0; },
-  count() { return 1; },
+  count() { return 2; },
   draw(g) {
     const { ui } = g, { W } = ui, d = g.progress.d;
-    head(g, "GOALS + SCORES", `${g.progress.goalCount} of ${GOALS.length} done`);
-    const L = 24, w = Math.min(292, W / 2 - 30);
-    GOALS.forEach((q, i) => { const y = 84 + i * 18.5, on = d.goals[q.id]; ui.rect(L, y - 12, w, 17, i % 2 ? C.ink : C.ink2, 0.88); if (on) ui.tick(L + 8, y - 6, C.gold); else { ui.rect(L + 9, y - 6, 7, 7, C.grey, 0.5); } ui.text(q.name, L + 26, y + 1, { size: 10, col: on ? C.mist : C.white, shadow: 0 }); });
-    const R = W - 24 - w, rows = g.progress.table().slice(0, 10);
-    rows.forEach((e, i) => { const y = 84 + i * 18.5; ui.rect(R, y - 12, w, 17, !e.house ? C.aquaD : i % 2 ? C.ink : C.ink2, 0.9); ui.text(i + 1 + ".", R + 24, y + 1, { size: 10, align: "right", col: C.grey, shadow: 0 }); ui.text(e.name, R + 32, y + 1, { size: 10, col: e.house ? C.mist : C.white, shadow: 0 }); ui.text(fmt(e.score), R + w - 8, y + 2, { face: "big", size: 14, align: "right", col: e.house ? C.mist : C.gold }); });
-    ui.text("RUNS " + d.runs + "   BEST COMBO " + fmt(d.bestCombo) + "   LONGEST GRIND " + d.longestGrind.toFixed(1) + " m", R, 84 + 10 * 18.5 + 4, { size: 9, col: C.paper });
-    foot(g, "[ESC] back");
+    ui.rect(0, 0, ui.W, ui.H, "#0c1010", 0.62);
+    ui.rect(0, 22, W, 34, C.aquaD, 0.95); ui.rect(0, 56, W, 2, C.rust);
+    ["GOALS", "SCORES"].forEach((s, i) => { const on = g.sel === i, x = 24 + i * 112; ui.text(s, x, 49, { face: "big", size: on ? 28 : 20, col: on ? C.white : C.mist }); ui.hit("gt" + i, x - 6, 22, 108, 34, s, () => { if (!on) { g.sel = i; g.sfx.play("move"); } }); });
+    const row = (x, y, w, i, col) => ui.rect(x, y - 13, w, 19, col || (i % 2 ? C.ink : C.ink2), 0.9), w = Math.min(292, W / 2 - 30);
+    if (!g.sel) {
+      ui.text(`${g.progress.goalCount} of ${GOALS.length} done`, W - 24, 44, { size: 10, align: "right", col: C.paper });
+      const half = Math.ceil(GOALS.length / 2);
+      GOALS.forEach((q, i) => { const x = i < half ? 24 : W - 24 - w, y = 88 + (i % half) * 21, on = d.goals[q.id]; row(x, y, w, i % half); if (on) ui.tick(x + 8, y - 6, C.gold); else ui.rect(x + 9, y - 6, 7, 7, C.grey, 0.5); ui.text(q.name, x + 26, y + 1, { size: 10, col: on ? C.mist : C.white, shadow: 0, max: w - 32 }); });
+    } else {
+      const L = 24, R = W - 24 - w;
+      g.progress.table().slice(0, 10).forEach((e, i) => { const y = 88 + i * 20; row(L, y, w, i, e.house ? null : C.aquaD); ui.text(i + 1 + ".", L + 24, y + 1, { size: 10, align: "right", col: C.grey, shadow: 0 }); ui.text(e.name, L + 32, y + 1, { size: 10, col: e.house ? C.mist : C.white, shadow: 0 }); ui.text(fmt(e.score), L + w - 8, y + 2, { face: "big", size: 14, align: "right", col: e.house ? C.mist : C.gold }); });
+      [["RUNS", fmt(d.runs)], ["BEST SCORE", fmt(d.pb)], ["BEST COMBO", fmt(d.bestCombo)], ["LONGEST GRIND", d.longestGrind.toFixed(1) + " m"], ["PLACES", g.progress.spotCount + " / " + SPOTS.length], ["TRICKS", g.progress.trickCount + " / " + TRICKS.length], ["GAPS", g.progress.gapCount + " / " + GAP_NAMES.length]]
+        .forEach(([a, b], i) => { const y = 88 + i * 20; row(R, y, w, i); ui.text(a, R + 9, y + 1, { size: 10, col: C.mist, shadow: 0 }); ui.text(b, R + w - 8, y + 2, { face: "big", size: 15, align: "right", shadow: 1 }); });
+    }
+    foot(g, "[←][→] goals / scores  [ESC] back");
   },
   ok(g) { g.back(); },
   back(g) { g.go("title"); },
+};
+
+/* The whole coast. Free skate can start from anywhere you have already been. */
+export const map = {
+  enter(g) { g.sel = Math.max(0, SPOTS.indexOf(g.here)); },
+  count() { return SPOTS.length; },
+  can(g, s) { return g.mode !== "run" && (!!g.progress.d.spots[s.id] || s === SPOTS[0]); },
+  dir(g, a) {
+    const s = SPOTS[g.sel], [dx, dz] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[a] || [0, 0];
+    let best = -1, bd = Infinity;
+    SPOTS.forEach((q, i) => { const x = q.go[0] - s.go[0], z = q.go[2] - s.go[2], f = x * dx + z * dz, side = Math.abs(x * dz) + Math.abs(z * dx); if (i !== g.sel && f > 2 && side < f * 3 && f + side * 2 < bd) { bd = f + side * 2; best = i; } });
+    if (best >= 0) { g.sel = best; g.sfx.play("move"); }
+  },
+  draw(g) {
+    const { ui } = g, { W, H } = ui, c = ui.x, d = g.progress.d, X = 20, Y = 68, w = Math.min(Math.round((H - 112) * 1.427), W - 190);
+    head(g, "THE MAP", `${g.progress.spotCount} of ${SPOTS.length} places`);
+    const { h, at } = g.chart.whole(ui, X, Y, w);
+    for (const [t, x, z, s, al] of [["VANCOUVER", 70, 285, 10], ["NORTH VAN", 120, -440, 8], ["VANCOUVER ISLAND", -1030, 60, 9], ["STRAIT OF GEORGIA", -640, 180, 8, 0.6]]) { const [a, b] = at(x, z); ui.text(t, a, b, { size: s, align: t === "VANCOUVER ISLAND" ? "left" : "center", col: C.paper, out: C.ink, outW: 3, alpha: al || 1 }); }
+    /* Pins are small for a thumb, so anywhere on the map picks the nearest. */
+    const choose = (i) => { if (g.sel === i) this.ok(g); else { g.sel = i; g.sfx.play("move"); } };
+    ui.hit("chart", X, Y, w, h, "", (e) => {
+      const r = e.currentTarget.getBoundingClientRect(), px = X + ((e.clientX - r.left) / r.width) * w, py = Y + ((e.clientY - r.top) / r.height) * h;
+      let near = -1, bd = 36;
+      SPOTS.forEach((s, i) => { const [a, b] = at(s.go[0], s.go[2]), q = Math.hypot(a - px, b - py); if (q < bd) { bd = q; near = i; } });
+      if (near >= 0 && near !== g.sel) choose(near);
+    }, { mute: true });
+    SPOTS.forEach((s, i) => { const [a, b] = at(s.go[0], s.go[2]), on = i === g.sel; pin(c, a, b, on ? 4.5 : 3, d.spots[s.id], on ? C.white : C.gold); if (on) { c.strokeStyle = C.rust; c.lineWidth = 2; c.beginPath(); c.arc(a, b, 7.5 + Math.sin(g.time * 6), 0, 7); c.stroke(); } ui.hit("sp" + i, a - 7, b - 7, 14, 14, s.n + (d.spots[s.id] ? "" : ", not found yet"), () => choose(i), { hover: () => g.hover(i) }); });
+    if (g.mode !== "demo") { const o = g.world.land.position, [a, b] = at(g.draw.x - o.x, g.draw.z - o.z); you(c, a, b, g.sk.f, 6); }
+
+    const s = SPOTS[g.sel], x = X + w + 14, cw = W - x - 16, been = d.spots[s.id], can = this.can(g, s);
+    ui.panel(x, Y - 2, cw, h + 4, { a: 0.9 }); ui.rect(x, Y - 2, 3, h + 4, been ? C.gold : C.grey);
+    let y = Y + 22;
+    for (const t of ui.wrap(s.n, "big", 20, cw - 20)) { ui.text(t, x + 12, y, { face: "big", size: 20, col: been ? C.white : C.mist }); y += 19; }
+    for (const t of ui.wrap(s.s, "ui", 10, cw - 20)) { ui.text(t, x + 12, y - 4, { size: 10, col: C.mist, shadow: 0 }); y += 13; }
+    ui.tab(been ? "STAMPED" : "NOT FOUND YET", x + 12, y + 2, { bg: been ? C.aquaD : "#48534f", size: 9 });
+    y = H - 128;
+    for (const t of ui.wrap(can ? (g.mode === "free" ? "Go there now." : "Free skate from here.") : g.mode === "run" ? (been || s === SPOTS[0] ? "The clock is on. You can jump here in free skate." : "The clock is on. Skate there once and free skate can start from here.") : "Skate there once and you can start from here.", "ui", 10, cw - 20)) { ui.text(t, x + 12, y, { size: 10, col: C.paper, shadow: 0 }); y += 13; }
+    if (can) { ui.panel(x + 10, H - 104, cw - 20, 28, { col: C.rust, a: 1 }); ui.text("SKATE HERE", x + cw / 2, H - 84, { face: "big", size: 17, align: "center" }); ui.hit("go", x + 10, H - 104, cw - 20, 28, "Skate at " + s.n, () => this.ok(g)); }
+    foot(g, (can ? "[ENTER] skate here  " : "") + "[←][→][↑][↓] look around  [ESC] back");
+  },
+  ok(g) { const s = SPOTS[g.sel]; if (!this.can(g, s)) { g.sfx.play("back"); return; } g.go("free", s); },
+  back(g) { g.up(); },
 };
 
 const KEYS = [
@@ -280,6 +335,7 @@ const KEYS = [
   ["[K] or [X]", "grab. Landing a ramp: revert"],
   ["[SHIFT] or [L] [C]", "hold near a rail: grind or slide"],
   ["[R]", "start over"],
+  ["[TAB] or [G]", "the map"],
   ["[ESC] or [P]", "pause"],
   ["[M] [N] [B]", "music, next track, effects"],
 ];
@@ -312,12 +368,12 @@ export const options = {
       else ui.hit("o" + i, 20, y - 17, w, 24, it.label + " " + it.val, () => { g.sel = i; if (it.press) it.press(); else this.side(g, 1); });
     });
     const x = 246, w = Math.min(400, W - x - 20);
-    ui.panel(x, 72, w, 214, { a: 0.86 });
-    KEYS.forEach(([k, v], i) => { const y = 94 + i * 22; ui.keys(k, x + 10, y, { size: 9 }); ui.text(v, x + 112, y, { size: 10, col: C.paper, shadow: 0, max: w - 116 }); });
+    ui.panel(x, 72, w, 220, { a: 0.86 });
+    KEYS.forEach(([k, v], i) => { const y = 92 + i * 20.5; ui.keys(k, x + 10, y, { size: 9 }); ui.text(v, x + 112, y, { size: 10, col: C.paper, shadow: 0, max: w - 116 }); });
     foot(g, "[←][→] change  [ESC] back");
   },
   ok(g) { const it = this.items(g)[g.sel]; if (it.press) it.press(); else this.side(g, 1); },
-  back(g) { g.go(g.from === "pause" ? "pause" : "title"); },
+  back(g) { g.up(); },
 };
 
 /* The run itself has no menu. */

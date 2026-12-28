@@ -1,14 +1,22 @@
-/* Builds the visible lot from the park data and owns everything in it that moves but is not the skater. */
+/* Everything you can see that is not the skater. The map arrives in 64 metre squares: each is lit the first time it comes
+   near, a few milliseconds a frame, and drawn only while it is near. While the ferry sails, `land` is what moves. */
 
-import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Mesh, Scene, Vector3 } from "../vendor/three.min.js";
+import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Mesh, Scene, Vector3 } from "../vendor/three.min.js";
+import { CHUNK } from "./builder.js";
 import { bakeGroup, toMesh } from "./bake.js";
-import { material, pixelTexture } from "./ps1.js";
-import { canvas, skyCanvas, treeCanvas } from "./textures.js";
+import { SHIFT } from "./ferry.js";
+import { U, material, pixelTexture } from "./ps1.js";
+import { canvas } from "./textures.js";
+import { panorama, seaCanvas } from "./textures-city.js";
 
-const DECALS = new Set(["paint", "stencil", "stain", "manhole", "shadow"]);
+const DECALS = new Set(["paint", "stencil", "stain", "manhole", "shadow", "laneY", "noSkate"]);
 const BLEND = new Set(["stain", "shadow"]);
-const CUT = new Set(["paint", "stencil", "manhole", "fence", "weed", "mural", "poster0", "poster1", "poster2", "poster3", "poster4"]);
-const DOUBLE = new Set(["fence", "weed", "lamp"]);
+const CUT = new Set(["paint", "stencil", "manhole", "fence", "weed", "mural", "poster0", "poster1", "poster2", "poster3", "poster4", "laneY", "lattice", "railWhite", "trestle", "conifer0", "conifer1", "conifer2", "maple", "cherry", "palm", "fern", "logEnd", "clock"]);
+const DOUBLE = new Set(["fence", "weed", "lamp", "conifer0", "conifer1", "conifer2", "maple", "cherry", "palm", "fern", "trestle", "railWhite", "foam"]);
+const STILL = new Set(["mural", "sign", "signs", "clock", "bigQ", "clubShop", "mural1"]); // no texture swim on anything you read
+const SMALL = new Set(["metal", "lamp", "gold", "laneY", "paint", "shadow", "weed", "hedge", "signBack", "logEnd", "lantern", "railYellow", "railRed", "ironGreen", "carGlass", "carTop", "carSide", "plank", "hazard", "guard"]);
+const UNDER = { rock: 4, forest: 4, asphalt: 3, tarmac: 3, grass: 2, sand: 2, pavers: 2, sidewalk: 1, slab: 1 }; // bottom of the pile first
+const SEE = 205, NEARBY = 105; // metres: how far squares are drawn, and how far their small stuff is
 
 export function geometry(pos, uv, col, idx, nrm) {
   const g = new BufferGeometry();
@@ -30,16 +38,21 @@ export class World {
     this.tex = tex;
     this.scene = new Scene();
     this.scene.matrixWorldAutoUpdate = true;
+    this.land = new Group();
+    this.land.matrixAutoUpdate = false;
+    this.scene.add(this.land);
     this.level = 0;
-
-    for (const [name, g] of park.groups) {
-      const map = tex[name];
-      if (!map) throw new Error("Missing texture: " + name);
-      const m = material(map, { cut: CUT.has(name), blend: BLEND.has(name), decal: DECALS.has(name) || name.startsWith("poster") || name === "mural", double: DOUBLE.has(name), warp: name === "mural" || name === "sign" ? 0 : 0.45 });
-      const mesh = toMesh(g, bakeGroup(park.col, g), m);
-      mesh.renderOrder = BLEND.has(name) ? 3 : DECALS.has(name) ? 1 : 0;
-      this.scene.add(mesh);
+    this.mats = {};
+    this.layers = {};
+    this.squares = [];
+    U.uFogR.value.set(46, 196);
+    for (const [key, groups] of park.chunks) {
+      if (/^-?\d/.test(key)) { const [x, z] = key.split(",").map(Number); this.squares.push({ x: (x + 0.5) * CHUNK, z: (z + 0.5) * CHUNK, todo: [...groups], group: new Group(), small: [], d: 0 }); continue; }
+      const g = (this.layers[key] = new Group());
+      for (const [name, q] of groups) g.add(this.mesh(name, q, key === "far"));
+      (key === "far" ? this.land : this.scene).add(g);
     }
+    for (const s of this.squares) { s.group.visible = s.group.matrixAutoUpdate = false; this.land.add(s.group); }
 
     this.backdrop();
     this.speakers();
@@ -48,53 +61,67 @@ export class World {
     this.particles = new Particles(this.scene);
   }
 
+  mat(name, far) {
+    const k = far ? name + "*" : name;
+    if (this.mats[k]) return this.mats[k];
+    const map = this.tex[name];
+    if (!map) throw new Error("Missing texture: " + name);
+    return (this.mats[k] = material(map, { cut: CUT.has(name), blend: BLEND.has(name), decal: DECALS.has(name) || name.startsWith("poster") || name === "mural", double: DOUBLE.has(name), warp: STILL.has(name) || far || name.startsWith("conifer") ? 0 : name === "road" ? 0.2 : 0.38, far, under: UNDER[name] }));
+  }
+
+  mesh(name, g, far) {
+    const m = toMesh(g, bakeGroup(this.park.col, g), this.mat(name, far));
+    m.renderOrder = BLEND.has(name) ? 3 : DECALS.has(name) ? 1 : 0;
+    m.frustumCulled = !far;
+    return m;
+  }
+
+  /* Light one material of the nearest square that still needs it. False when there is nothing left in range. */
+  light(x, z, reach) {
+    let best = null;
+    for (const s of this.squares) if (s.todo.length && s.d < reach && (!best || s.d < best.d)) best = s;
+    if (!best) return false;
+    const [name, g] = best.todo.pop(), m = this.mesh(name, g);
+    best.group.add(m);
+    if (SMALL.has(name)) best.small.push(m);
+    return true;
+  }
+
+  /* Decide what is near. `rush` lights everything within that many metres before returning: used when you jump somewhere. */
+  stream(cam, rush = 0) {
+    const x = cam.x - this.land.position.x, z = cam.z - this.land.position.z;
+    for (const s of this.squares) {
+      s.d = Math.hypot(Math.max(0, Math.abs(s.x - x) - CHUNK / 2), Math.max(0, Math.abs(s.z - z) - CHUNK / 2));
+      s.group.visible = s.d < SEE;
+      const close = s.d < NEARBY;
+      if (s.close !== close || s.small.length !== s.n) { s.close = close; s.n = s.small.length; for (const m of s.small) m.visible = close; }
+    }
+    if (rush) { while (this.light(x, z, rush)); return; }
+    const end = performance.now() + 3;
+    while (this.light(x, z, SEE + 24) && performance.now() < end);
+  }
+
   backdrop() {
-    const N = 24, R = 150, pos = [], uv = [], col = [], idx = [];
+    const N = 32, R = 150, pos = [], uv = [], col = [], idx = [];
     for (let i = 0; i <= N; i++) {
       const a = (i / N) * Math.PI * 2;
-      pos.push(Math.sin(a) * R, -14, Math.cos(a) * R, Math.sin(a) * R, 92, Math.cos(a) * R);
-      uv.push((i / N) * 2, 0, (i / N) * 2, 1);
+      pos.push(Math.sin(a) * R, -9, Math.cos(a) * R, Math.sin(a) * R, 88, Math.cos(a) * R);
+      uv.push(i / N, 0, i / N, 1);
       col.push(1, 1, 1, 1, 1, 1);
       if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); }
     }
-    const sky = new Mesh(geometry(pos, uv, col, idx), material(pixelTexture(skyCanvas()), { nofog: true, warp: 0, double: true, depthWrite: false }));
+    const sky = new Mesh(geometry(pos, uv, col, idx), material(pixelTexture(panorama()), { nofog: true, warp: 0, double: true, depthWrite: false, depthTest: false }));
     sky.renderOrder = -10;
-    sky.frustumCulled = false;
-    this.sky = sky;
-    this.scene.add(sky);
-    const lid = new Mesh(geometry([-R, 91, -R, R, 91, -R, R, 91, R, -R, 91, R], [0, 0, 1, 0, 1, 1, 0, 1], new Array(12).fill(1), [0, 1, 2, 0, 2, 3]), material(pixelTexture(solid("#98aca8")), { nofog: true, warp: 0, double: true, depthWrite: false }));
+    const lid = new Mesh(geometry([-R, 87, -R, R, 87, -R, R, 87, R, -R, 87, R], [0, 0, 1, 0, 1, 1, 0, 1], new Array(12).fill(1), [0, 1, 2, 0, 2, 3]), material(pixelTexture(solid("#98aca8")), { nofog: true, warp: 0, double: true, depthWrite: false, depthTest: false }));
     lid.renderOrder = -11;
-    this.lid = lid;
-    this.scene.add(lid);
+    this.sky = [sky, lid];
 
-    /* Gravel past the fence, a neighbour's shed either side, and conifers. */
-    const gp = [], gu = [], gc = [], gi = [];
-    const slab = (x0, z0, x1, z1) => { const b = gp.length / 3; gp.push(x0, -0.05, z1, x1, -0.05, z1, x1, -0.05, z0, x0, -0.05, z0); gu.push(x0 / 6, z1 / 6, x1 / 6, z1 / 6, x1 / 6, z0 / 6, x0 / 6, z0 / 6); for (let i = 0; i < 4; i++) gc.push(0.78, 0.84, 0.76); gi.push(b, b + 1, b + 2, b, b + 2, b + 3); };
-    for (let z = -60; z < 70; z += 13) for (let k = 0; k < 4; k++) { slab(27 + k * 14, z, 41 + k * 14, z + 13); slab(-41 - k * 14, z, -27 - k * 14, z + 13); }
-    this.scene.add(new Mesh(geometry(gp, gu, gc, gi), material(this.tex.asphalt, {})));
-
-    const trees = [0, 1, 2].map((i) => material(pixelTexture(treeCanvas(40 + i), { clamp: true }), { cut: true, double: true, warp: 0 }));
-    const quads = [[], [], []];
-    let s = 7;
-    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 64; i++) {
-      const side = i % 2 ? 1 : -1, h = 8 + rnd() * 8;
-      quads[i % 3].push([side * (32 + rnd() * 22), -36 + rnd() * 86, h, side]);
-    }
-    for (let i = 0; i < 26; i++) quads[i % 3].push([-34 + i * 2.8 + rnd() * 2, 40 + rnd() * 12, 11 + rnd() * 8, 0]);
-    quads.forEach((list, k) => {
-      const p = [], u = [], c = [], ix = [];
-      for (const [x, z, h, side] of list) {
-        const w = h * 0.5, b = p.length / 3;
-        if (side) p.push(x, -0.2, z - w / 2, x, -0.2, z + w / 2, x, h, z + w / 2, x, h, z - w / 2);
-        else p.push(x - w / 2, -0.2, z, x + w / 2, -0.2, z, x + w / 2, h, z, x - w / 2, h, z);
-        u.push(0, 0, 1, 0, 1, 1, 0, 1);
-        const v = 0.8 + rnd() * 0.25;
-        for (let i = 0; i < 4; i++) c.push(v, v, v);
-        ix.push(b, b + 1, b + 2, b, b + 2, b + 3);
-      }
-      this.scene.add(new Mesh(geometry(p, u, c, ix), trees[k]));
-    });
+    /* One sheet of water, wherever you are. It is moved in whole tiles so the pattern stays put. */
+    const S = 24, n = 20, wp = [], wu = [], wc = [], wi = [];
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { wp.push((i - n / 2) * S, 0, (j - n / 2) * S); wu.push(i * 2, j * 2); wc.push(0.96, 1, 1); if (i < n && j < n) { const k = j * (n + 1) + i; wi.push(k, k + n + 1, k + n + 2, k, k + n + 2, k + 1); } }
+    this.seaMat = material(pixelTexture(seaCanvas(), { mips: true }), { warp: 0, scroll: true });
+    this.sea = new Mesh(geometry(wp, wu, wc, wi), this.seaMat);
+    for (const m of [...this.sky, this.sea]) { m.frustumCulled = false; this.scene.add(m); }
   }
 
   speakers() {
@@ -103,7 +130,7 @@ export class World {
       const q = new Mesh(quadGeo(1.3, 1.3, 0.92), m);
       q.position.set(s.x, s.y, s.z - 0.03);
       q.rotation.y = Math.PI;
-      this.scene.add(q);
+      this.land.add(q);
       return q;
     });
   }
@@ -124,13 +151,13 @@ export class World {
       const m = mk(disc(labels[i], "#1d2120", "#3c4341"), 0.95);
       m.position.copy(p);
       m.userData.y = p.y;
-      this.scene.add(m);
+      this.land.add(m);
       return m;
     });
     this.press = mk(disc("#d9b65c", "#e6e2d0", "#b9b5a4"), 1.35);
     this.press.position.copy(this.park.testPressing);
     this.press.userData.y = this.park.testPressing.y;
-    this.scene.add(this.press);
+    this.land.add(this.press);
   }
 
   shadow() {
@@ -160,9 +187,23 @@ export class World {
     return height;
   }
 
+  /* Where the ferry is, and how much of the crossing has gone under it. */
+  sail(ferry) {
+    const o = this.land.position;
+    if (o.x !== ferry.off.x || o.z !== ferry.off.z) { o.set(ferry.off.x, 0, ferry.off.z); this.land.updateMatrix(); this.land.updateMatrixWorld(true); }
+    const b = ferry.side === "b";
+    for (const k of ["boat", "gatee", "gatew"]) this.layers[k].position.set(b ? SHIFT.x : 0, 0, b ? SHIFT.z : 0);
+    this.layers.gatee.visible = b || !ferry.isOpen;
+    this.layers.gatew.visible = !b || !ferry.isOpen;
+  }
+
   update(dt, time, camera, level) {
-    this.sky.position.set(camera.position.x, 0, camera.position.z);
-    this.lid.position.set(camera.position.x, 0, camera.position.z);
+    const c = camera.position, o = this.land.position;
+    for (const m of this.sky) m.position.set(c.x, c.y - 2, c.z);
+    const T = 12, x = c.x - o.x, z = c.z - o.z;
+    this.sea.position.set(Math.round(x / T) * T + o.x, -2.6 + Math.sin(time * 0.7) * 0.05, Math.round(z / T) * T + o.z);
+    this.seaMat.uniforms.uOffset.value.set((time * 0.012) % 1, (Math.sin(time * 0.23) * 0.04 + time * 0.007) % 1);
+    this.stream(c);
     this.level += (level - this.level) * Math.min(1, dt * 22);
     this.cones.forEach((c, i) => {
       const k = 1 + this.level * (i < 3 ? 0.13 : 0.08) * (0.8 + 0.2 * Math.sin(time * 41 + i));

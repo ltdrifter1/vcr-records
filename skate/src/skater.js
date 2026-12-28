@@ -84,6 +84,8 @@ export class Skater {
     this.hop = 0; // time left on a jump let go just before touchdown
     this.hops = 0; // quick hops and manuals since the combo began or last touched a rail
     this.manuals = 0;
+    this.fast = false; // last rolled on a road: hills may take you past the usual top speed
+    this.offT = 0; // time spent somewhere you are not meant to be, like a roof or a cliff
   }
 
   get heading() { return this.f; }
@@ -112,7 +114,8 @@ export class Skater {
       case GRIND: this.stepGrind(dt, inp); break;
       default: this.stepBail(dt, inp);
     }
-    if (this.park.inside(this.p) || this.p.y < -1 || !(this.p.x > -40 && this.p.x < 40 && this.p.z > -60 && this.p.z < 50)) this.recover();
+    if (this.offT > 0.45 || this.park.lost(this.p)) this.lose();
+    else if (this.park.inside(this.p)) this.recover();
   }
 
   /* ---------------- ground ---------------- */
@@ -149,7 +152,7 @@ export class Skater {
       f.applyAxisAngle(n, -a.dot(b) * T.gravity * 0.42 * dt / Math.max(this.speed, 3.5));
     }
 
-    const boost = this.red ? T.redBoost : 1;
+    const boost = (this.red ? T.redBoost : 1) * ((this.surf && this.surf.pace) || 1);
     const flat = n.y > 0.9;
     this.pushing = false;
     if (this.manual) {
@@ -172,7 +175,7 @@ export class Skater {
       this.speed = -this.speed;
       this.fakie = !this.fakie;
     }
-    this.speed = Math.min(this.speed, T.maxSpeed);
+    if (this.speed > T.maxSpeed) this.speed = this.fast ? Math.min(this.speed, T.roadSpeed) : Math.max(T.maxSpeed, this.speed - 14 * dt);
 
     /* Grind from the ground: hold the key near a low rail and the board hops on. */
     if ((inp.grind || this.grindBuf > 0) && this.speed > 2 && this.tryGrind(inp, true)) return;
@@ -183,13 +186,14 @@ export class Skater {
     this.move(dt);
     this.unstick(dt, inp);
 
-    if (this.state === GROUND && n.y > 0.92 && this.surf && !this.surf.ramp) {
+    this.offT = this.state === GROUND && this.surf && this.surf.out ? this.offT + dt : 0;
+    if (this.state === GROUND && n.y > 0.92 && this.surf && !this.surf.ramp && !this.surf.out && !this.surf.wild) {
       this.safeT += dt;
       if (this.safeT > 0.35) { this.safeT = 0; this.safeP.copy(p); this.safeF.copy(f); }
     }
   }
 
-  /* Wedged in a corner: after two seconds on the same spot, point back at the middle of the lot. */
+  /* Wedged in a corner: after two seconds on the same spot, point back at the middle of the lot, or at open ground. */
   unstick(dt, inp) {
     const { p, f, n } = this;
     if (!this.spot) this.spot = p.clone();
@@ -197,7 +201,7 @@ export class Skater {
     this.spotT = (this.spotT || 0) + dt;
     if (this.spotT < 2) return;
     this.spotT = 0;
-    a.set(-p.x, 0, -p.z).addScaledVector(n, p.x * n.x + p.z * n.z);
+    this.park.open(p, a).addScaledVector(n, -a.dot(n));
     if (a.lengthSq() < 0.01) return;
     f.copy(a.normalize());
     this.speed = Math.max(this.speed, 4.5);
@@ -221,7 +225,7 @@ export class Skater {
       const same = h.nx * n.x + h.ny * n.y + h.nz * n.z;
       const rise = probe - h.t;
       const convex = h.nx * f.x + h.ny * f.y + h.nz * f.z > 0;
-      if (convex && same < T.launchAngle) return this.launch();
+      if (convex && (same < T.launchAngle || (this.fast && same < T.crestAngle && this.speed > T.crestSpeed))) return this.launch();
       if (same > 0.95 && rise > T.stepUp) return this.hitWall(-f.x, 0, -f.z);
       if (same > 0.95 && rise > 0.05) this.smooth -= rise;
       this.stick(h);
@@ -252,6 +256,7 @@ export class Skater {
     f.addScaledVector(n, -f.dot(n));
     if (f.lengthSq() < 1e-6) f.set(0, 0, 1).addScaledVector(n, -n.z);
     f.normalize();
+    this.fast = !!h.surf.road;
     if (this.surf !== h.surf) {
       const was = this.surf && this.surf.id;
       this.surf = h.surf;
@@ -693,7 +698,8 @@ export class Skater {
     }
 
     /* Dropping into transition should feel like a reward */
-    this.speed = Math.min(T.maxSpeed, speed * (sketchy ? 0.75 : 1));
+    this.fast = !!h.surf.road;
+    this.speed = Math.min(this.fast ? T.roadSpeed : T.maxSpeed, speed * (sketchy ? 0.75 : 1));
     if (this.speed < 3 && h.ny > 0.9) this.speed = Math.max(this.speed, 2);
     this.state = GROUND;
     this.stateT = 0;
@@ -717,7 +723,7 @@ export class Skater {
     const sp = Math.hypot(vx, vz);
     const reach = ground ? T.grindReachGround : T.grindReach;
     let best = null, bestScore = Infinity, bestS = 0;
-    for (const r of this.park.rails) {
+    for (const r of this.park.near(p)) {
       if (this.railBlockT > 0 && r === this.railBlock) continue;
       const ab = r.dir;
       let s = (p.x - r.a.x) * ab.x + (p.y - r.a.y) * ab.y + (p.z - r.a.z) * ab.z;
@@ -802,7 +808,7 @@ export class Skater {
     this.manual = null;
     n.copy(UP);
     f.copy(r.dir).multiplyScalar(sign);
-    const speed = clamp(Math.max(Math.abs(along), sp * 0.72), T.grindMinSpeed, 14.5);
+    const speed = clamp(Math.max(Math.abs(along), sp * 0.72), T.grindMinSpeed, this.fast ? 19 : 14.5);
     this.speed = speed;
     this.grind = { rail: r, s, sign, def, cross, t: 0, bal: (this.rng() - 0.5) * 0.12, vel: 0, travel: 0 };
     this.grind.m = { bal: this.grind.bal, vel: 0, t: 0, sign: this.rng() < 0.5 ? -1 : 1 };
@@ -816,7 +822,7 @@ export class Skater {
     g.t += dt;
     g.m.t = g.t;
     this.speed += -T.gravity * 0.36 * f.y * dt - T.grindFriction * dt;
-    this.speed = clamp(this.speed, 4.4, T.maxSpeed);
+    this.speed = clamp(this.speed, 4.4, this.fast ? T.roadSpeed : T.maxSpeed);
     const ds = this.speed * dt;
     g.s += ds * g.sign;
     g.travel += ds;
@@ -937,10 +943,36 @@ export class Skater {
     if (this.bailT > T.bailTime || (this.bailT > 0.5 && (inp.jumpP || inp.flipP))) this.recover();
   }
 
-  recover() {
+  /* In the inlet, down a cliff or on somebody's roof: back to the last good ground, facing the way that has more of it. */
+  lose() {
+    this.offT = 0;
+    this.emit(this.p.y < -2 ? "splash" : "lost");
+    this.recover(true);
+    const { p, f, col } = this;
+    let best = -1;
+    for (let i = 0; i < 8; i++) {
+      a.copy(this.safeF).applyAxisAngle(UP, (i * Math.PI) / 4);
+      let far = 0;
+      while (far < 5) { const h = col.ray(p.x + a.x * (far + 1) * 2, p.y + 1, p.z + a.z * (far + 1) * 2, 0, -1, 0, 2); if (!h || h.surf.out || h.ny < 0.8) break; far++; }
+      const w = col.ray(p.x, p.y + 0.5, p.z, a.x, 0, a.z, 10), room = Math.min(far * 2, w ? w.t : 10) - i * 0.01;
+      if (room > best) { best = room; f.copy(a); }
+    }
+  }
+
+  /* The boat has moved the whole world on: same deck, other berth. */
+  shift(dx, dz) {
+    for (const q of [this.p, this.safeP, this.takeoff]) { q.x += dx; q.z += dz; }
+    if (this.spot) { this.spot.x += dx; this.spot.z += dz; }
+    if (this.grind) this.grind.rail = this.grind.rail.twin || this.grind.rail;
+    if (this.vert) this.vert = this.vert.twin || this.vert;
+    this.railBlock = this.railBlock && (this.railBlock.twin || this.railBlock);
+    this.takeoffRail = this.takeoffRail && (this.takeoffRail.twin || this.takeoffRail);
+  }
+
+  recover(back = false) {
     const { p, col } = this;
     const h = col.ray(p.x, p.y + 0.6, p.z, 0, -1, 0, 1.4);
-    const ok = h && h.ny > 0.95 && !h.surf.ramp && !this.park.inside(p);
+    const ok = !back && h && h.ny > 0.95 && !h.surf.ramp && !h.surf.out && !this.park.inside(p);
     if (ok) { p.y = h.y; this.f.copy(this.bailDir || this.safeF); }
     else { p.copy(this.safeP); this.f.copy(this.safeF); }
     this.f.y = 0;

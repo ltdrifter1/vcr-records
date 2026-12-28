@@ -59,14 +59,14 @@ void main() {
   #endif
   vec3 c = t.rgb * vCol;
   #ifndef NOFOG
-  c = mix(c, uFog, vFog * vFog * 0.92);
+  c = mix(c, uFog, vFog * vFog * FOGMAX);
   #endif
   c = floor(clamp(c, 0.0, 1.0) * 31.0 + bayer(gl_FragCoord.xy)) / 31.0;
   gl_FragColor = vec4(c, t.a * uAlpha);
 }`;
 
 export function material(map, o = {}) {
-  const defines = {};
+  const defines = { FOGMAX: o.far ? "0.7" : "1.0" }; // landmarks never quite go
   if (o.lit) defines.LIT = 1;
   if (o.cut) defines.CUT = 1;
   if (o.nofog) defines.NOFOG = 1;
@@ -87,9 +87,10 @@ export function material(map, o = {}) {
     transparent: !!o.blend,
     depthWrite: o.depthWrite === undefined ? !o.blend : o.depthWrite,
     depthTest: o.depthTest === undefined ? true : o.depthTest,
-    polygonOffset: !!o.decal,
-    polygonOffsetFactor: o.decal ? -2 : 0,
-    polygonOffsetUnits: o.decal ? -4 : 0,
+    /* Layers of ground a hair apart: snapping vertices to pixels would let the lower one through, so say who wins. */
+    polygonOffset: !!(o.decal || o.under),
+    polygonOffsetFactor: o.decal ? -2 : o.under || 0,
+    polygonOffsetUnits: o.decal ? -4 : (o.under || 0) * 3,
   });
 }
 

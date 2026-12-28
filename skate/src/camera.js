@@ -10,7 +10,7 @@ const at = new Vector3(), pos = new Vector3(), dir = new Vector3();
 export class ChaseCam {
   constructor(col) {
     this.col = col;
-    this.cam = new PerspectiveCamera(62, 16 / 9, 0.12, 260);
+    this.cam = new PerspectiveCamera(62, 16 / 9, 0.12, 640);
     this.yaw = 0; this.pitch = 0.16; this.dist = 3.9; this.pull = 3.9;
     this.focus = new Vector3();
     this.look = 0.95;
@@ -94,7 +94,22 @@ export class ChaseCam {
   }
 
   /* Tripod shots for the title: hold a spot, track the rider, cut when they get far. */
-  tripod(dt, p, shots) {
+  /* Somewhere ahead of the rider, low, off to one side, on solid ground and with nothing in the way. */
+  scout(p, sk) {
+    const v = sk.state === AIR ? sk.v : sk.f, l = Math.hypot(v.x, v.z) || 1, fx = v.x / l, fz = v.z / l, sp = Math.min(20, Math.hypot(sk.v.x, sk.v.z) || sk.speed), out = [];
+    for (let i = 0; i < 26 && out.length < 7; i++) {
+      const go = 4 + sp * (0.5 + Math.random() * 0.75), side = (Math.random() < 0.5 ? -1 : 1) * (2.4 + Math.random() * 6);
+      const x = p.x + fx * go - fz * side, z = p.z + fz * go + fx * side, g = this.col.ray(x, p.y + 5, z, 0, -1, 0, 9);
+      if (!g || g.ny < 0.8 || g.surf.out) continue;
+      const y = g.y + 0.5 + Math.random() ** 2 * 3;
+      let tight = false;
+      for (let k = 0; k < 6 && !tight; k++) tight = !!this.col.ray(x, y, z, Math.sin(k * 1.047), 0, Math.cos(k * 1.047), 0.9);
+      if (!tight) out.push([x, y, z]);
+    }
+    return out;
+  }
+
+  tripod(dt, p, sk) {
     this.t += dt;
     const { cam } = this;
     this.shotT = (this.shotT === undefined ? 99 : this.shotT) + dt;
@@ -104,16 +119,18 @@ export class ChaseCam {
       const l = dir.length(); dir.divideScalar(l);
       return !!this.col.ray(this.shot[0], this.shot[1], this.shot[2], dir.x, dir.y, dir.z, l - 0.6, true);
     };
-    if (!this.shot || this.shotT > 9 || (this.shotT > 2.2 && (far > 17 || far < 2.2 || blocked()))) {
+    this.hid = this.shot && blocked() ? (this.hid || 0) + dt : 0;
+    if (!this.shot || far > 60 || this.shotT > 9 || this.hid > 0.35 || (this.shotT > 1.8 && (far > 19 || far < 2))) {
+      const shots = this.scout(p, sk);
       let best = null, score = Infinity;
       for (const s of shots) {
         if (s === this.shot) continue;
         this.shot2 = this.shot; this.shot = s;
-        const d = Math.abs(Math.hypot(s[0] - p.x, s[2] - p.z) - 9) + (blocked() ? 60 : 0) + Math.random() * 2;
+        const d = Math.abs(Math.hypot(s[0] - p.x, s[2] - p.z) - 11) + (blocked() ? 60 : 0) + Math.random() * 3;
         this.shot = this.shot2;
         if (d < score) { score = d; best = s; }
       }
-      this.shot = best; this.shotT = 0; this.focus.copy(p); this.cut = true;
+      if (best) { this.shot = best; this.shotT = 0; this.hid = 0; this.focus.copy(p); this.cut = true; } else if (!this.shot) this.shot = [p.x + 3, p.y + 2, p.z + 5];
     }
     this.focus.lerp(p, ease(6, dt));
     cam.position.set(this.shot[0] + Math.sin(this.t * 0.7) * 0.05, this.shot[1] + Math.sin(this.t * 0.9) * 0.04, this.shot[2]);
