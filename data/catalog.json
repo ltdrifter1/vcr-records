@@ -1398,60 +1398,6 @@
       "description": "Classic Jazz: 7-track album by LT Drifta. Jazz on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released October 4, 2025."
     },
     {
-      "id": "ep1",
-      "catalogue": "CC008",
-      "legacyCatalogue": "VCR026D3",
-      "title": "Lakeshore West 23:55",
-      "artist": "LT Drifta",
-      "year": 2025,
-      "kind": "EP",
-      "genre": "Drum & Bass",
-      "tracksCount": 2,
-      "cover": "ep1-cover.webp",
-      "coverThumb": "ep1-cover-480.webp",
-      "page": "/ep1",
-      "formats": {
-        "digital": {
-          "sku": "dg-ep1",
-          "price": 3,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "ep1-01",
-          "title": "Lakeshore West 23:55",
-          "duration": 235,
-          "preview": "previews/ep1/01-lakeshore-west.mp3",
-          "previewDuration": 90,
-          "bandcampTrackId": 3245821730,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "ep1-02",
-          "title": "Hold U",
-          "duration": 71,
-          "bandcampTrackId": 1748438505,
-          "trackNum": 2,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2025-12-10",
-      "bandcampUrl": null,
-      "notes": [
-        "Two cuts. Lakeshore West into Hold U. White-label heat from LT Drifta. Released December 10, 2025. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital EP · 2 tracks",
-        "released": "December 10, 2025",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Lakeshore West 23:55 — 2-track EP by LT Drifta. Drum & Bass on Club Copy. Digital, $3 CAD. Released December 10, 2025."
-    },
-    {
       "id": "j-adore",
       "catalogue": "CC007",
       "title": "j'adore",

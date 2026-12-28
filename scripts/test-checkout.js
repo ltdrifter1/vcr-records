@@ -92,20 +92,6 @@ for (const code of FREE) {
   assert.ok(!html.includes('id="buyDigitalBtn"'), code);
 }
 
-const ep1 = findCat("CC008");
-assert.strictEqual(ep1.id, "ep1");
-assert.strictEqual(ep1.kind, "EP");
-assert.strictEqual(ep1.title, "Lakeshore West 23:55");
-assert.strictEqual(ep1.cover, "ep1-cover.webp");
-assert.deepStrictEqual(Object.keys(ep1.formats), ["digital"]);
-assert.strictEqual(ep1.formats.digital.sku, "dg-ep1");
-assert.strictEqual(ep1.formats.digital.price, 3);
-const ep1Html = releasePage(ep1, data);
-assert.ok(ep1Html.includes("/ep1-cover.webp"));
-assert.ok(ep1Html.includes('id="buyDigitalBtn"'));
-assert.ok(!ep1Html.includes('id="buyCdBtn"'));
-assert.ok(!ep1Html.includes("Cassette ·"));
-
 const yal = catalog.releases.find((r) => r.id === "you-are-love");
 assert.strictEqual(yal.kind, "EP");
 assert.strictEqual(yal.formats.cassette.sku, "cs-you-are-love");

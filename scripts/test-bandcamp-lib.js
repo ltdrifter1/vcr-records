@@ -70,7 +70,7 @@ assert.ok(!catalog.releases.some((r) => r.id === "i-give-everything" || r.catalo
 assert.ok(!products["dg-i-give-everything"]);
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "lt-drifta").map((r) => r.id).sort(),
-  ["champion-sound", "classic-jazz", "ep1", "get-me-down", "lt-invades-blue-note", "setting-sun", "slims-return", "summer-madness"],
+  ["champion-sound", "classic-jazz", "get-me-down", "lt-invades-blue-note", "setting-sun", "slims-return", "summer-madness"],
 );
 assert.deepStrictEqual(
   ["get-me-down"].map((id) => {
@@ -257,8 +257,6 @@ assert.strictEqual(jadore.formats.cd.price, 15);
 assert.strictEqual(products["cs-j-adore"].unitAmount, 1200);
 assert.strictEqual(products["cd-j-adore"].unitAmount, 1500);
 
-const lakeshore = catalog.releases.find((r) => r.id === "ep1");
-assert.ok(!lakeshore.bandcampUrl);
 assert.deepStrictEqual(
   ["st-germain-rose-rouge", "were-all-mad-here", "wake-up-mr-mac", "lt-invades-blue-note", "outta-tha-woods"].map((id) => {
     const r = catalog.releases.find((x) => x.id === id);
@@ -389,7 +387,7 @@ const deletedFromBandcamp = [
   ["for-my-sins", "CC038"], ["02-just-cant-take", "CC050"], ["three-4-zone", "CC014"], ["high-low", "CC037"], ["links", "CC031"], ["doomsday", "CC067"],
   ["tell-me-more", "CC076"],
   ["shaolin-style", "CC075"],
-  ["snowday", "CC077"],
+  ["snowday", "CC077"], ["ep1", "CC008"],
 ];
 const mostGutter = catalog.releases.find((r) => r.id === "most-gutter");
 assert.strictEqual(mostGutter.catalogue, "CC074");
@@ -436,7 +434,6 @@ assert.deepStrictEqual(
   ]
 );
 assert.strictEqual(products["dg-wake-up-mr-mac"].name, "Mr. Mac: Digital (Single)");
-assert.strictEqual(catalog.releases.find((r) => r.id === "ep1").cover, "ep1-cover.webp");
 assert.strictEqual(catalog.releases.find((r) => r.id === "outta-tha-woods").catalogue, "CC047");
 
 console.log("bandcamp lib ok");
