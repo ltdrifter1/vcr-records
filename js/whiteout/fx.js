@@ -206,7 +206,7 @@ export class Snowfall {
 }
 
 export class Spray {
-  constructor(scene, count = 220) {
+  constructor(scene, count = 520) {
     this.n = count;
     this.pos = new Float32Array(count * 3);
     this.vel = new Float32Array(count * 3);
@@ -216,6 +216,8 @@ export class Spray {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
     this.points = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xeef2f3, size: 0.34, sizeAttenuation: true, fog: true, transparent: true, opacity: 0.9, depthWrite: false }));
+    // powder reads as chunks, not billboards: cap how big one gets next to the lens
+    this.points.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min( gl_PointSize, 5.0 );\n#include <logdepthbuf_vertex>"); };
     this.points.frustumCulled = false;
     scene.add(this.points);
   }
