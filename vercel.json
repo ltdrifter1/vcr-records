@@ -640,6 +640,51 @@
       "permanent": true
     },
     {
+      "source": "/artists/neighbourhood-spy",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/artists/neighbourhood-spy/",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/artists/neighbourhood-spy.html",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/neighbourhood-spy",
+      "destination": "/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/neighbourhood-spy/",
+      "destination": "/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/neighbourhood-spy.html",
+      "destination": "/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/neighbourhood-spy-2",
+      "destination": "/art-nouveaux-2",
+      "permanent": true
+    },
+    {
+      "source": "/neighbourhood-spy-2/",
+      "destination": "/art-nouveaux-2",
+      "permanent": true
+    },
+    {
+      "source": "/neighbourhood-spy-2.html",
+      "destination": "/art-nouveaux-2",
+      "permanent": true
+    },
+    {
       "source": "/rose-rouge-edit",
       "destination": "/st-germain-rose-rouge",
       "permanent": true

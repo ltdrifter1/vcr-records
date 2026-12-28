@@ -6,7 +6,7 @@
       "id": "my-favorite-things",
       "catalogue": "CC078",
       "title": "My Favorite Things / To Keep Me Warm",
-      "artist": "Neighbourhood Spy",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Album",
       "genre": "UK Garage",
@@ -50,19 +50,19 @@
         }
       ],
       "status": "Available",
-      "artistId": "neighbourhood-spy",
+      "artistId": "art-nouveaux",
       "released": "2026-12-18",
       "previewTrackId": "mft-01",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-to-keep-me-warm",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/album/my-favorite-things-to-keep-me-warm",
       "notes": [
-        "Two tracks from Neighbourhood Spy. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
+        "Two tracks from art nouveaux. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital, cassette, CD · 2 tracks",
         "released": "December 18, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "My Favorite Things / To Keep Me Warm: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
+      "description": "My Favorite Things / To Keep Me Warm: album by art nouveaux. UK Garage on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
     },
     {
       "id": "setting-sun",
@@ -146,7 +146,7 @@
       "id": "most-gutter",
       "catalogue": "CC074",
       "title": "Most Gutter",
-      "artist": "Neighbourhood Spy",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Album",
       "genre": "UK Garage",
@@ -206,45 +206,45 @@
         }
       ],
       "status": "Available",
-      "artistId": "neighbourhood-spy",
+      "artistId": "art-nouveaux",
       "released": "2026-12-04",
       "previewTrackId": "mgt-04",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/most-gutter",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/album/most-gutter",
       "notes": [
-        "Four tracks from Neighbourhood Spy. Digital is $4.50 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 4, 2026. Produced for Club Copy and Copy House Publishing."
+        "Four tracks from art nouveaux. Digital is $4.50 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 4, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital, cassette, CD · 4 tracks",
         "released": "December 4, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Most Gutter: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 4, 2026."
+      "description": "Most Gutter: album by art nouveaux. UK Garage on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 4, 2026."
     },
     {
-      "id": "neighbourhood-spy",
+      "id": "art-nouveaux",
       "catalogue": "CC073",
-      "title": "Neighbourhood Spy",
-      "artist": "Neighbourhood Spy",
+      "title": "art nouveaux",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Album",
       "genre": "UK Garage",
       "tracksCount": 4,
-      "cover": "neighbourhood-spy-cover.webp",
-      "coverThumb": "neighbourhood-spy-cover-480.webp",
-      "page": "/neighbourhood-spy",
+      "cover": "art-nouveaux-cover.webp",
+      "coverThumb": "art-nouveaux-cover-480.webp",
+      "page": "/art-nouveaux",
       "formats": {
         "digital": {
-          "sku": "dg-neighbourhood-spy",
+          "sku": "dg-art-nouveaux",
           "price": 4.5,
           "currency": "CAD"
         },
         "cassette": {
-          "sku": "cs-neighbourhood-spy",
+          "sku": "cs-art-nouveaux",
           "price": 12,
           "currency": "CAD"
         },
         "cd": {
-          "sku": "cd-neighbourhood-spy",
+          "sku": "cd-art-nouveaux",
           "price": 15,
           "currency": "CAD"
         }
@@ -284,45 +284,45 @@
         }
       ],
       "status": "Available",
-      "artistId": "neighbourhood-spy",
+      "artistId": "art-nouveaux",
       "released": "2026-12-03",
       "previewTrackId": "nsy-03",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/album/art-nouveaux",
       "notes": [
-        "Four tracks from Neighbourhood Spy. Digital is $4.50 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 3, 2026. Produced for Club Copy and Copy House Publishing."
+        "Four tracks from art nouveaux. Digital is $4.50 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 3, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital, cassette, CD · 4 tracks",
         "released": "December 3, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Neighbourhood Spy: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 3, 2026."
+      "description": "art nouveaux: album by art nouveaux. UK Garage on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 3, 2026."
     },
     {
-      "id": "neighbourhood-spy-2",
+      "id": "art-nouveaux-2",
       "catalogue": "CC070",
-      "title": "NEIGHBOURHOOD SPY 2",
-      "artist": "Neighbourhood Spy",
+      "title": "art nouveaux 2",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Album",
       "genre": "House",
       "tracksCount": 6,
-      "cover": "neighbourhood-spy-2-cover.webp",
-      "coverThumb": "neighbourhood-spy-2-cover-480.webp",
-      "page": "/neighbourhood-spy-2",
+      "cover": "art-nouveaux-2-cover.webp",
+      "coverThumb": "art-nouveaux-2-cover-480.webp",
+      "page": "/art-nouveaux-2",
       "formats": {
         "digital": {
-          "sku": "dg-neighbourhood-spy-2",
+          "sku": "dg-art-nouveaux-2",
           "price": 7,
           "currency": "CAD"
         },
         "cassette": {
-          "sku": "cs-neighbourhood-spy-2",
+          "sku": "cs-art-nouveaux-2",
           "price": 12,
           "currency": "CAD"
         },
         "cd": {
-          "sku": "cd-neighbourhood-spy-2",
+          "sku": "cd-art-nouveaux-2",
           "price": 15,
           "currency": "CAD"
         }
@@ -378,25 +378,25 @@
         }
       ],
       "status": "Available",
-      "artistId": "neighbourhood-spy",
+      "artistId": "art-nouveaux",
       "released": "2026-11-29",
       "previewTrackId": "ns2-03",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/neighbourhood-spy-2",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/album/art-nouveaux-2",
       "notes": [
-        "Six tracks from Neighbourhood Spy. Digital is $7 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
+        "Six tracks from art nouveaux. Digital is $7 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital, cassette, CD · 6 tracks",
         "released": "November 29, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "NEIGHBOURHOOD SPY 2: album by Neighbourhood Spy. House on Club Copy. Digital $7 CAD, cassette $12 CAD, CD $15 CAD. Released November 29, 2026."
+      "description": "art nouveaux 2: album by art nouveaux. House on Club Copy. Digital $7 CAD, cassette $12 CAD, CD $15 CAD. Released November 29, 2026."
     },
     {
       "id": "modern-sounds",
       "catalogue": "CC068",
       "title": "MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC",
-      "artist": "Neighbourhood Spy",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Album",
       "genre": "UK Garage",
@@ -464,25 +464,25 @@
         }
       ],
       "status": "Available",
-      "artistId": "neighbourhood-spy",
+      "artistId": "art-nouveaux",
       "released": "2026-11-27",
       "previewTrackId": "msu-01",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/album/modern-sounds-in-uk-garage-and-jungle-music",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/album/modern-sounds-in-uk-garage-and-jungle-music",
       "notes": [
-        "Five tracks from Neighbourhood Spy. Digital is $6 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
+        "Five tracks from art nouveaux. Digital is $6 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital, cassette, CD · 5 tracks",
         "released": "November 27, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: album by Neighbourhood Spy. UK Garage on Club Copy. Digital $6 CAD, cassette $12 CAD, CD $15 CAD. Released November 27, 2026."
+      "description": "MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: album by art nouveaux. UK Garage on Club Copy. Digital $6 CAD, cassette $12 CAD, CD $15 CAD. Released November 27, 2026."
     },
     {
       "id": "you-dont-know-me",
       "catalogue": "CC066",
       "title": "YOU DON'T KNOW ME",
-      "artist": "Neighbourhood Spy",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Single",
       "genre": "House",
@@ -508,19 +508,19 @@
         }
       ],
       "status": "Available",
-      "artistId": "neighbourhood-spy",
+      "artistId": "art-nouveaux",
       "released": "2026-11-27",
       "previewTrackId": "ydk-01",
-      "bandcampUrl": "https://neighbourhoodspy.bandcamp.com/track/you-dont-know-me-2",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/you-dont-know-me-2",
       "notes": [
-        "One track from Neighbourhood Spy. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from art nouveaux. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 27, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "YOU DON'T KNOW ME — single by Neighbourhood Spy. House on Club Copy. Digital $1.50 CAD. Released November 27, 2026."
+      "description": "YOU DON'T KNOW ME: single by art nouveaux. House on Club Copy. Digital $1.50 CAD. Released November 27, 2026."
     },
     {
       "id": "say-it",
@@ -1669,12 +1669,12 @@
       "bio": "Hip-hop from Detroit, still listening past the city.\n\nDowntempo and instrumental, the voice already gone and the drums still out. What you will not say is in the rhythm, heavier for having no lyric to hide in. The slowness is a private romance: the city as origin, the listening already somewhere the city cannot follow."
     },
     {
-      "id": "neighbourhood-spy",
-      "name": "Neighbourhood Spy",
-      "slug": "/artists/neighbourhood-spy",
+      "id": "art-nouveaux",
+      "name": "art nouveaux",
+      "slug": "/artists/art-nouveaux",
       "tagline": "Cumberland, BC",
-      "photo": "artists/neighbourhood-spy.webp?v=bc3",
-      "bandcamp": "https://neighbourhoodspy.bandcamp.com",
+      "photo": "artists/art-nouveaux.webp?v=bc3",
+      "bandcamp": "https://artnouveaux.bandcamp.com",
       "blurb": "Distinguishing unifying thoughts of the soul from dividing thoughts of the mind.",
       "bio": "On the side of the thought that gathers a street into one creature.\n\nThe soul's thought unifies. The mind's thought divides, and sends everyone back into a private dark. UK garage and house from Cumberland take the soul's side: a letter under a neighbour's door, a shuffle that sounds like agreement, late enough that the difference turns tender."
     }

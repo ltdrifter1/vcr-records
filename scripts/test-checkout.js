@@ -129,7 +129,30 @@ assert.strictEqual(raindrops.formats.digital.sku, "dg-my-favorite-things");
 assert.strictEqual(PRODUCTS["dg-my-favorite-things"].unitAmount, 300);
 assert.strictEqual(raindrops.tracks[0].title, "My Favorite Things");
 assert.strictEqual(raindrops.tracks[1].title, "To Keep Me Warm");
-assert.strictEqual(raindrops.bandcampUrl, "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-to-keep-me-warm");
+assert.strictEqual(raindrops.bandcampUrl, "https://artnouveaux.bandcamp.com/album/my-favorite-things-to-keep-me-warm");
+assert.strictEqual(raindrops.artist, "art nouveaux");
+assert.strictEqual(raindrops.artistId, "art-nouveaux");
+
+const artNouveaux = findCat("CC073");
+assert.strictEqual(artNouveaux.id, "art-nouveaux");
+assert.strictEqual(artNouveaux.title, "art nouveaux");
+assert.strictEqual(artNouveaux.page, "/art-nouveaux");
+assert.strictEqual(artNouveaux.formats.digital.sku, "dg-art-nouveaux");
+assert.strictEqual(artNouveaux.formats.cassette.sku, "cs-art-nouveaux");
+assert.strictEqual(artNouveaux.formats.cd.sku, "cd-art-nouveaux");
+assert.strictEqual(PRODUCTS["dg-art-nouveaux"].unitAmount, 450);
+assert.strictEqual(PRODUCTS["dg-art-nouveaux"].name, "art nouveaux: Digital (Album)");
+
+const artNouveaux2 = findCat("CC070");
+assert.strictEqual(artNouveaux2.id, "art-nouveaux-2");
+assert.strictEqual(artNouveaux2.title, "art nouveaux 2");
+assert.strictEqual(artNouveaux2.page, "/art-nouveaux-2");
+assert.strictEqual(artNouveaux2.formats.digital.sku, "dg-art-nouveaux-2");
+assert.strictEqual(PRODUCTS["dg-art-nouveaux-2"].unitAmount, 700);
+assert.strictEqual(PRODUCTS["dg-neighbourhood-spy"].unitAmount, PRODUCTS["dg-art-nouveaux"].unitAmount);
+assert.strictEqual(PRODUCTS["cs-neighbourhood-spy"].unitAmount, PRODUCTS["cs-art-nouveaux"].unitAmount);
+assert.strictEqual(PRODUCTS["cd-neighbourhood-spy"].unitAmount, PRODUCTS["cd-art-nouveaux"].unitAmount);
+assert.strictEqual(PRODUCTS["dg-neighbourhood-spy-2"].unitAmount, PRODUCTS["dg-art-nouveaux-2"].unitAmount);
 assert.ok(!raindrops.formats.vinyl);
 
 assert.strictEqual(MUSIC_SHIPPING.ca.amount, 600);
@@ -251,6 +274,53 @@ async function post(items, extra) {
   assert.strictEqual(raindropDigital.form["line_items[0][price_data][unit_amount]"], "300");
   assert.strictEqual(raindropDigital.form["line_items[0][price_data][product_data][name]"], "My Favorite Things / To Keep Me Warm: Digital (Album)");
   assert.ok(!raindropDigital.form["shipping_address_collection[allowed_countries][0]"]);
+
+  const artDigital = await post([{ sku: "dg-art-nouveaux", qty: 1 }]);
+  assert.strictEqual(artDigital.status, 200, JSON.stringify(artDigital.payload));
+  assert.strictEqual(artDigital.form["line_items[0][price_data][unit_amount]"], "450");
+  assert.strictEqual(artDigital.form["line_items[0][price_data][product_data][name]"], "art nouveaux: Digital (Album)");
+
+  const artTape = await post([{ sku: "cs-art-nouveaux", qty: 1 }]);
+  assert.strictEqual(artTape.status, 200, JSON.stringify(artTape.payload));
+  assert.strictEqual(artTape.form["line_items[0][price_data][unit_amount]"], "1200");
+  assert.strictEqual(artTape.form["line_items[0][price_data][product_data][name]"], "art nouveaux: Cassette");
+
+  const artDisc = await post([{ sku: "cd-art-nouveaux", qty: 1 }]);
+  assert.strictEqual(artDisc.status, 200, JSON.stringify(artDisc.payload));
+  assert.strictEqual(artDisc.form["line_items[0][price_data][unit_amount]"], "1500");
+  assert.strictEqual(artDisc.form["line_items[0][price_data][product_data][name]"], "art nouveaux: CD");
+
+  const art2Digital = await post([{ sku: "dg-art-nouveaux-2", qty: 1 }]);
+  assert.strictEqual(art2Digital.status, 200, JSON.stringify(art2Digital.payload));
+  assert.strictEqual(art2Digital.form["line_items[0][price_data][unit_amount]"], "700");
+  assert.strictEqual(art2Digital.form["line_items[0][price_data][product_data][name]"], "art nouveaux 2: Digital (Album)");
+
+  const art2Tape = await post([{ sku: "cs-art-nouveaux-2", qty: 1 }]);
+  assert.strictEqual(art2Tape.status, 200, JSON.stringify(art2Tape.payload));
+  assert.strictEqual(art2Tape.form["line_items[0][price_data][unit_amount]"], "1200");
+  assert.strictEqual(art2Tape.form["line_items[0][price_data][product_data][name]"], "art nouveaux 2: Cassette");
+
+  const art2Disc = await post([{ sku: "cd-art-nouveaux-2", qty: 1 }]);
+  assert.strictEqual(art2Disc.status, 200, JSON.stringify(art2Disc.payload));
+  assert.strictEqual(art2Disc.form["line_items[0][price_data][unit_amount]"], "1500");
+  assert.strictEqual(art2Disc.form["line_items[0][price_data][product_data][name]"], "art nouveaux 2: CD");
+
+  const legacyDigital = await post([{ sku: "dg-neighbourhood-spy", qty: 1 }]);
+  assert.strictEqual(legacyDigital.status, 200, JSON.stringify(legacyDigital.payload));
+  assert.strictEqual(legacyDigital.form["line_items[0][price_data][unit_amount]"], "450");
+  assert.strictEqual(legacyDigital.form["line_items[0][price_data][product_data][name]"], "art nouveaux: Digital (Album)");
+
+  const mostGutterDigital = await post([{ sku: "dg-most-gutter", qty: 1 }]);
+  assert.strictEqual(mostGutterDigital.status, 200, JSON.stringify(mostGutterDigital.payload));
+  assert.strictEqual(mostGutterDigital.form["line_items[0][price_data][unit_amount]"], "450");
+
+  const modernDigital = await post([{ sku: "dg-modern-sounds", qty: 1 }]);
+  assert.strictEqual(modernDigital.status, 200, JSON.stringify(modernDigital.payload));
+  assert.strictEqual(modernDigital.form["line_items[0][price_data][unit_amount]"], "600");
+
+  const youDontDigital = await post([{ sku: "dg-you-dont-know-me", qty: 1 }]);
+  assert.strictEqual(youDontDigital.status, 200, JSON.stringify(youDontDigital.payload));
+  assert.strictEqual(youDontDigital.form["line_items[0][price_data][unit_amount]"], "150");
 
   const tellMeTape = await post([{ sku: "cs-tell-me", qty: 1 }]);
   assert.strictEqual(tellMeTape.status, 200, JSON.stringify(tellMeTape.payload));
