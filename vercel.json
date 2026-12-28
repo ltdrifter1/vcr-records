@@ -610,6 +610,21 @@
       "permanent": true
     },
     {
+      "source": "/snowday",
+      "destination": "/artists/dw",
+      "permanent": true
+    },
+    {
+      "source": "/snowday/",
+      "destination": "/artists/dw",
+      "permanent": true
+    },
+    {
+      "source": "/snowday.html",
+      "destination": "/artists/dw",
+      "permanent": true
+    },
+    {
       "source": "/rose-rouge-edit",
       "destination": "/st-germain-rose-rouge",
       "permanent": true

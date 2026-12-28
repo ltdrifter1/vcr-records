@@ -381,7 +381,7 @@ assert.deepStrictEqual(
 assert.strictEqual(neighbourhoodSpy2.previewTrackId, "ns2-03");
 assert.strictEqual(neighbourhoodSpyAlbum.previewTrackId, "nsy-03");
 
-// Releases deleted from Bandcamp on or before 2026-12-12 are gone from the catalogue and the checkout products.
+// Releases deleted from Bandcamp on or before 2026-12-28 are gone from the catalogue and the checkout products.
 const deletedFromBandcamp = [
   ["missing", "CC069"], ["the-jamz", "CC059"], ["call-ur-name-girl", "CC058"], ["get-u-now", "CC064"], ["give-everything", "CC052"],
   ["que-sera", "CC062"], ["lifetime", "CC032"], ["try-to-love-again", "CC012"], ["run-it-back", "CC011"], ["please-wait", "CC010"],
@@ -389,6 +389,7 @@ const deletedFromBandcamp = [
   ["for-my-sins", "CC038"], ["02-just-cant-take", "CC050"], ["three-4-zone", "CC014"], ["high-low", "CC037"], ["links", "CC031"], ["doomsday", "CC067"],
   ["tell-me-more", "CC076"],
   ["shaolin-style", "CC075"],
+  ["snowday", "CC077"],
 ];
 const mostGutter = catalog.releases.find((r) => r.id === "most-gutter");
 assert.strictEqual(mostGutter.catalogue, "CC074");
@@ -404,7 +405,7 @@ assert.deepStrictEqual(
 );
 for (const [id, cc] of deletedFromBandcamp) {
   assert.ok(!catalog.releases.some((r) => r.id === id || r.catalogue === cc), id);
-  assert.ok(!products["dg-" + id], id);
+  for (const f of ["dg-", "cs-", "cd-"]) assert.ok(!products[f + id], f + id);
 }
 assert.ok(!catalog.releases.some((r) => (r.tracks || []).some((t) => t.title === "Corner Store")));
 
@@ -420,21 +421,6 @@ assert.deepStrictEqual(
     [2, "ssu-02", "Cool Jazz", 318, 3372652649],
     [3, "ssu-03", "Setting Sun", 314, 623008997],
     [4, "ssu-04", "Pacific", 245, 101974237],
-  ]
-);
-const snowday = catalog.releases.find((r) => r.id === "snowday");
-assert.deepStrictEqual(
-  [snowday.catalogue, snowday.title, snowday.artistId, snowday.kind, snowday.genre, snowday.released, snowday.page, snowday.formats.digital.price, snowday.formats.digital.sku, snowday.bandcampUrl, snowday.previewTrackId, snowday.tracks.length, products[snowday.formats.digital.sku].unitAmount, products[snowday.formats.digital.sku].name],
-  ["CC077", "Snowday", "dw", "Album", "Downtempo", "2026-12-18", "/snowday", 4.5, "dg-snowday", "https://dw1990.bandcamp.com/album/snowday", "sdy-01", 5, 450, "Snowday: Digital (Album)"]
-);
-assert.deepStrictEqual(
-  snowday.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
-  [
-    [1, "sdy-01", "Skating", 191, 4259733562],
-    [2, "sdy-02", "Snowday", 250, 1814140100],
-    [3, "sdy-03", "Greensleeves", 237, 499608003],
-    [4, "sdy-04", "Time Is", 200, 990533168],
-    [5, "sdy-05", "The Christmas Song", 227, 53590489],
   ]
 );
 const favoriteThings = catalog.releases.find((r) => r.id === "my-favorite-things");

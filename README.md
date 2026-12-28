@@ -52,8 +52,8 @@ See `docs/stripe-integration-plan.md` for the full plan.
 ## WHITEOUT
 
 `whiteout.html` is a standalone arcade snowboarding game (`/whiteout`). It is not built by
-`scripts/build-site.js` and nothing in the nav links to it; it shares only the catalogue and the
-stream endpoint with the rest of the site.
+`scripts/build-site.js`; the After Hours menu links to it, and it shares only the catalogue and the
+stream endpoint with the rest of the site. It needs a keyboard, and that menu is hidden on phones.
 
 - **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
   `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;

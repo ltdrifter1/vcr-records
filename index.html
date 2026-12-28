@@ -123,6 +123,7 @@
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">After Hours</button>
         <div class="menu-list" role="menu">
           <a role="menuitem" href="/skate">Shred or Die</a>
+          <a role="menuitem" href="/whiteout">Whiteout</a>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
@@ -203,13 +204,13 @@
     <div class="lane">
       <label class="lane-label mono" for="pick-genre">Genre</label>
       <select class="lane-pick" id="pick-genre" data-filter="genre" autocomplete="off">
-        <option value="" data-label="All">All 28</option><option value="downtempo" data-label="Downtempo">Downtempo 2</option><option value="drum-bass" data-label="Drum &amp; Bass">Drum &amp; Bass 7</option><option value="house" data-label="House">House 7</option><option value="jazz" data-label="Jazz">Jazz 1</option><option value="uk-garage" data-label="UK Garage">UK Garage 11</option>
+        <option value="" data-label="All">All 27</option><option value="downtempo" data-label="Downtempo">Downtempo 1</option><option value="drum-bass" data-label="Drum &amp; Bass">Drum &amp; Bass 7</option><option value="house" data-label="House">House 7</option><option value="jazz" data-label="Jazz">Jazz 1</option><option value="uk-garage" data-label="UK Garage">UK Garage 11</option>
       </select>
     </div>
     <div class="lane">
       <label class="lane-label mono" for="pick-artist">Artist</label>
       <select class="lane-pick" id="pick-artist" data-filter="artist" autocomplete="off">
-        <option value="" data-label="All">All 28</option><option value="forsberg" data-label="Forsberg">Forsberg 3</option><option value="lt-drifta" data-label="LT Drifta">LT Drifta 8</option><option value="riscape" data-label="Riscape">Riscape 2</option><option value="archie" data-label="Archie">Archie 7</option><option value="dw" data-label="DW">DW 2</option><option value="neighbourhood-spy" data-label="Neighbourhood Spy">Neighbourhood Spy 6</option>
+        <option value="" data-label="All">All 27</option><option value="forsberg" data-label="Forsberg">Forsberg 3</option><option value="lt-drifta" data-label="LT Drifta">LT Drifta 8</option><option value="riscape" data-label="Riscape">Riscape 2</option><option value="archie" data-label="Archie">Archie 7</option><option value="dw" data-label="DW">DW 1</option><option value="neighbourhood-spy" data-label="Neighbourhood Spy">Neighbourhood Spy 6</option>
       </select>
     </div>
   </div>
@@ -245,20 +246,6 @@
     <p class="sleeve-genre" title="Drum &amp; Bass">Drum &amp; Bass</p>
     <div class="sleeve-foot">
       <span class="sleeve-offer"><button type="button" class="sleeve-buy" data-add-release="setting-sun" data-sku="dg-setting-sun" data-name="Setting Sun — Digital" data-price="4.5" data-image="/setting-sun-cover.webp" aria-label="Add digital for $4.50">$4.50</button></span>
-    </div>
-  </div>
-</article>
-<article class="sleeve-card" data-release="snowday" data-artist-id="dw" data-genre="downtempo">
-  <div class="sleeve-face">
-    <a class="sleeve-art" href="/snowday" tabindex="-1" aria-hidden="true"><img src="/snowday-cover-480.webp" srcset="/snowday-cover-480.webp 480w, /snowday-cover.webp 1200w" sizes="(min-width: 1100px) 22vw, 46vw" alt="" width="1200" height="1200" loading="lazy"/></a>
-    <button type="button" class="key key--play sleeve-key" data-play-release="snowday" data-play-track="sdy-01" aria-label="Play Snowday"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
-  </div>
-  <div class="sleeve-copy">
-    <h3 class="sleeve-title"><a href="/snowday">Snowday</a></h3>
-    <p class="sleeve-by row-artist">DW</p>
-    <p class="sleeve-genre" title="Downtempo">Downtempo</p>
-    <div class="sleeve-foot">
-      <span class="sleeve-offer"><button type="button" class="sleeve-buy" data-add-release="snowday" data-sku="dg-snowday" data-name="Snowday — Digital" data-price="4.5" data-image="/snowday-cover.webp" aria-label="Add digital for $4.50">$4.50</button></span>
     </div>
   </div>
 </article>
@@ -388,7 +375,7 @@
     </div>
   </div>
 </article>
-<article class="sleeve-card" data-release="outta-tha-woods" data-artist-id="archie" data-genre="uk-garage" data-extra="" hidden>
+<article class="sleeve-card" data-release="outta-tha-woods" data-artist-id="archie" data-genre="uk-garage">
   <div class="sleeve-face">
     <a class="sleeve-art" href="/outta-tha-woods" tabindex="-1" aria-hidden="true"><img src="/outta-tha-woods-cover-480.webp" srcset="/outta-tha-woods-cover-480.webp 480w, /outta-tha-woods-cover.webp 1200w" sizes="(min-width: 1100px) 22vw, 46vw" alt="" width="1200" height="1200" loading="lazy"/></a>
     <button type="button" class="key key--play sleeve-key" data-play-release="outta-tha-woods" data-play-track="otw-01" aria-label="Play Outta Tha Woods"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
@@ -614,7 +601,7 @@
 </article>
   </div>
   <p class="listen-empty" id="listenEmpty" hidden>No releases match these filters.</p>
-  <p class="rows-more mono"><a href="/library" id="listenMore">All 28 releases →</a></p>
+  <p class="rows-more mono"><a href="/library" id="listenMore">All 27 releases →</a></p>
 </section>
 
 <section class="sec sec--tapes" aria-labelledby="mixtapes-title" id="mixtapes">
