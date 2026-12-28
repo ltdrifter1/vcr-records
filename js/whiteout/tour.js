@@ -567,8 +567,8 @@ export const CainMode = {
     const sn = Math.sin(st.ph), cs = Math.cos(st.ph), pow = W.powAt(st.x, st.d);
     // storm snow boils off the board all the time, and over your head when you lean
     if (st.grounded && st.crash <= 0 && st.v > 7 && !run.lift && run.phase === "ride") {
-      const c = Math.abs(st.steer), side = -Math.sign(st.steer || 1), n = pow * (2.4 + st.v * 0.16 + c * 9 + st.lay * 12) * Math.min(3, dt * 60) * this.slow;
-      this.pow.emit(st.x - sn * 0.5, st.y + 0.1, -st.d + cs * 0.5, cs * side * (1.5 + c * 4) + sn * st.v * 0.4, 1.6 + c * 2.6 + st.lay * 2.4, sn * side * (1.5 + c * 4) - cs * st.v * 0.4, (n + Math.random()) | 0, 2.6 + c * 2, 0.75 + 0.35 * c);
+      const c = Math.abs(st.steer), side = -Math.sign(st.steer || 1), n = pow * (0.7 + st.v * 0.07 + c * 10 + st.lay * 12) * Math.min(3, dt * 60) * this.slow;
+      this.pow.emit(st.x - sn * 0.95, st.y + 0.05, -st.d + cs * 0.95, cs * side * (1.5 + c * 4) + sn * st.v * 0.4, 1.6 + c * 2.6 + st.lay * 2.4, sn * side * (1.5 + c * 4) - cs * st.v * 0.4, (n + Math.random()) | 0, 2.6 + c * 2, 0.75 + 0.35 * c);
     }
     this.pow.update(sdt);
     const deep = pow > 0.6;
