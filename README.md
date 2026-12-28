@@ -58,6 +58,7 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 - **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
   `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;
   `rider.js` the rider model; `fx.js` the low-res render target, tape shader, snow and the slide;
+  `cain.js` is the real Mount Cain and `tour.js` its two modes (below);
   `sfx.js` synthesised effects (Web Audio); `music.js` the soundtrack; `ui.js` the HUD, menus and saved scores.
 - **three.js:** r170, vendored unmodified at `js/vendor/three.module.min.js` from the npm package
   `three@0.170.0` (`build/three.module.min.js`, MIT, licence beside it).
@@ -68,8 +69,20 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
   tracks that have a file in `previews/` play. `clubcopy.shop` serves these pages without `/api`
   (the endpoint answers 404 there), so on any host other than `www.clubcopy.ca` the game falls back
   to the endpoint on `https://www.clubcopy.ca`.
-- **Saved data:** `localStorage` key `cc.whiteout.v1` (best score, top five runs, volumes).
-- **Debug:** `?seed=N` fixes the mountain; `?bot` lets the autopilot ride.
+- **Modes:** `day` (Mount Cain: a storm day, 10:00 to 4:00 at a minute a second, both T-bars, 21 runs),
+  `tour` (West Bowl splitboard: beacon, duck the rope, ride, split, skin out, ride to the lodge) and
+  `endless` (the original seeded mountain).
+- **Mount Cain data:** `data/whiteout/cain.json` + `cain.bin`, true scale, metres, origin UTM 9N 688200 E 5566000 N.
+  Unofficial; not affiliated with the ski area, and not for navigation.
+  - Terrain: NRCan CDEM (about 20 m) via AWS Terrain Tiles, resampled to 10 m, plus a 100 m grid of the
+    surrounding range. Contains information licensed under the Open Government Licence - Canada.
+  - Runs, lifts, boundary, roads, buildings: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0.
+  - Trees: one per crown in the Meta / WRI 1 m canopy height map (CC BY 4.0, imagery © 2016 Maxar), thinned along runs, lifts and roads.
+  - Not surveyed, made for the game: small relief under 10 m (wind texture, pillows, benches), run widths,
+    which runs are groomed, rock placement, the up-track, tower spacing, and where the West Bowl line names begin.
+- **Saved data:** `localStorage` key `cc.whiteout.v1` (best score, top five runs and volumes; `cain.day` and
+  `cain.tour` hold those modes' own records).
+- **Debug:** `?seed=N` fixes the endless mountain; `?mode=day|tour|endless` preselects; `?bot` lets the autopilot ride.
 - Fonts are documented in `fonts/README.md`.
 
 ## Develop

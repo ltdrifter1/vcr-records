@@ -1,6 +1,7 @@
 /* WHITEOUT — the rider. A handful of boxes, posed procedurally. */
 import * as THREE from "../vendor/three.module.min.js";
 
+const UP = new THREE.Vector3(0, 0, 1);
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export const GRABS = {
@@ -93,6 +94,24 @@ export class Rider {
     this.armB = arm(0.3);
     this.inner.add(this.torso);
 
+    // touring kit: a pack, two halves of a board under skins, a pole in each hand
+    this.pack = box(0.17, 0.42, 0.34, mat(0x2f5f66), -0.24, 0.34, 0);
+    this.torso.add(this.pack);
+    this.walk = new THREE.Group();
+    const M2 = { skin: mat(0x8a4a2c) };
+    this.skis = [-1, 1].map((sd) => {
+      const g = new THREE.Group();
+      const tip = box(0.15, 0.045, 0.24, M.board, 0, 0.065, -0.7); tip.rotation.x = 0.42;
+      g.add(box(0.15, 0.05, 1.24, M.board, 0, 0.035, 0), box(0.15, 0.02, 1.24, M2.skin, 0, 0, 0), tip, box(0.155, 0.055, 0.12, M.stripe, 0, 0.037, -0.42), box(0.17, 0.2, 0.32, M.boot, 0, 0.16, 0));
+      g.position.x = sd * 0.14;
+      const leg = box(0.2, 1, 0.22, M.pants, 0, 0, 0);
+      this.walk.add(g, leg);
+      return { g, leg, sd };
+    });
+    this.poles = [this.armF, this.armB].map((a) => { const p = box(0.035, 1.05, 0.035, M.boot, 0.02, -0.92, 0); a.add(p); return p; });
+    this.inner.add(this.walk);
+    this.gear(false, "ride");
+
     // contact shadow
     this.shadow = new THREE.Mesh(
       new THREE.CircleGeometry(0.9, 8),
@@ -103,6 +122,7 @@ export class Rider {
     scene.add(this.shadow);
     scene.add(this.root);
 
+    this._n = new THREE.Vector3();
     this.t = 0;
     this.s = {
       crouch: 0.2, roll: 0, pitch: 0, grab: 0, bone: 0, fx: 0.4, fz: 0, bx: -0.4, bz: 0, kx: 0, ky: 0, kz: 0, tw: 0, lean: 0, press: 0,
@@ -110,6 +130,12 @@ export class Rider {
     };
   }
 
+  gear(pack, kit) {
+    this.pack.visible = pack;
+    const w = (this.walking = kit === "skin");
+    this.lower.visible = !w; this.walk.visible = w;
+    for (const p of this.poles) p.visible = w;
+  }
   /* st: the game's rider state. groundY/normal pitch come from the world. */
   pose(st, dt, groundY, slopePitch) {
     const s = this.s;
@@ -130,11 +156,13 @@ export class Rider {
     let bx = -0.5 - bob * 2, bz = 0.12 - st.steer * 0.3;
     let kx = 0, ky = 0, kz = 0, tw = 0, lean = 0, press = 0, up = 0;
     if (!air) {
+      if (st.bank) roll += Math.atan(st.bank) * 0.55; // stand on a side slope, not through it
       // laid over: the inside hand goes down to the snow
       if (lay > 0.01) {
         if (sgn < 0) { fz -= lay * 1.5; fx += lay * 0.3; bz -= lay * 0.5; } // heelside: front hand drags behind
         else { bz += lay * 1.1; bx += lay * 0.35; fz += lay * 0.7; up = lay * 0.5; crouch -= lay * 0.12; } // toeside: chest up, reach for it
       }
+      if (st.duck) { crouch = 1.15; lean = 0.25; }
       if (st.tuck) { fx = -0.5; fz = 0.9; bx = 0.5; bz = 0.9; }
       if (st.butter) {
         press = st.butter === "nose" ? 1 : -1;
@@ -181,7 +209,7 @@ export class Rider {
 
     // apply
     const lift = Math.abs(s.press) * 0.2;
-    this.root.position.set(st.x, st.y + 0.02 + lift, -st.d);
+    this.root.position.set(st.x, st.y + 0.02 + lift - (st.sink || 0), -st.d);
     this.yaw.rotation.y = -st.ph + (st.sw ? Math.PI : 0);
     this.tilt.rotation.set(st.sw ? -s.pitch : s.pitch, 0, st.sw ? -s.roll : s.roll);
     this.pivot.rotation.set(-st.flip * (st.sw ? -1 : 1) + s.tx, -st.spin - (st.bspin || 0), s.tz, "YXZ");
@@ -198,6 +226,23 @@ export class Rider {
     this.armF.rotation.set(s.fx, 0, s.fz);
     this.armB.rotation.set(s.bx, 0, s.bz);
     s.headY = hip + 0.8;
+    if (this.walking) {
+      // face the way you are going and kick the heels through
+      const a = Math.sin((st.stride || 0) * Math.PI), sw = Math.max(-1, Math.min(1, a)), go = Math.min(1, Math.abs(st.v) / 3);
+      this.yaw.rotation.y = -st.ph;
+      this.tilt.rotation.set(slopePitch * 0.9, 0, -st.steer * 0.06);
+      this.pivot.rotation.set(0, 0, 0);
+      for (const k of this.skis) {
+        const z = -sw * k.sd * 0.34 * go;
+        k.g.position.z = z;
+        k.leg.scale.y = 0.5; k.leg.position.set(k.sd * 0.13, 0.46, z * 0.5); k.leg.rotation.x = -z * 1.1;
+      }
+      this.torso.position.set(0, 0.66, -0.05);
+      this.torso.rotation.set(-0.3 - slopePitch * 0.5, Math.PI / 2, 0, "XYZ");
+      this.head.rotation.set(0, 0, 0.05);
+      this.armF.rotation.set(-0.12, 0, 0.45 + sw * 0.6 * go);
+      this.armB.rotation.set(0.12, 0, 0.45 - sw * 0.6 * go);
+    }
 
     // shadow sticks to the snow and shrinks with height
     const alt = Math.max(0, st.y - groundY);
@@ -205,6 +250,7 @@ export class Rider {
     this.shadow.position.set(st.x, groundY + 0.06, -st.d);
     this.shadow.scale.set(sc * 0.8, sc * 1.25, 1);
     this.shadow.rotation.set(-Math.PI / 2 + slopePitch, 0, st.ph, "YXZ");
+    if (st.nE !== undefined) this.shadow.quaternion.setFromUnitVectors(UP, this._n.set(-st.nE, 1, st.nN).normalize());
     this.shadow.material.opacity = Math.max(0.12, 0.42 - alt * 0.02);
 
     // flicker while invulnerable

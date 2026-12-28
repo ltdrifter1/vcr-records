@@ -126,10 +126,11 @@ export class Backdrop {
     sky.setAttribute("color", new THREE.BufferAttribute(c, 3));
     const skyMesh = new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
     skyMesh.renderOrder = -10;
+    this.sky = skyMesh;
     this.group.add(skyMesh);
-    this.group.add(this._ring(1600, 84, 200, 640, 0.8, 7));
-    this.group.add(this._ring(1100, 72, 120, 400, 0.66, 23));
-    this.group.add(this._ring(760, 64, 60, 220, 0.5, 51));
+    this.rings = new THREE.Group();
+    this.rings.add(this._ring(1600, 84, 200, 640, 0.8, 7), this._ring(1100, 72, 120, 400, 0.66, 23), this._ring(760, 64, 60, 220, 0.5, 51));
+    this.group.add(this.rings);
   }
   /* A low-poly ridgeline, pre-faded toward the fog instead of fogged:
      snow up top, rock below, feet dissolving into the mist. */
@@ -206,7 +207,7 @@ export class Snowfall {
 }
 
 export class Spray {
-  constructor(scene, count = 520) {
+  constructor(scene, count = 520, color = 0xeef2f3, cap = "5.0") {
     this.n = count;
     this.pos = new Float32Array(count * 3);
     this.vel = new Float32Array(count * 3);
@@ -215,9 +216,10 @@ export class Spray {
     for (let i = 0; i < count; i++) this.pos[i * 3 + 1] = -99999;
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
-    this.points = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xeef2f3, size: 0.34, sizeAttenuation: true, fog: true, transparent: true, opacity: 0.9, depthWrite: false }));
+    this.points = new THREE.Points(g, new THREE.PointsMaterial({ color, size: 0.34, sizeAttenuation: true, fog: true, transparent: true, opacity: 0.9, depthWrite: false }));
     // powder reads as chunks, not billboards: cap how big one gets next to the lens
-    this.points.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min( gl_PointSize, 5.0 );\n#include <logdepthbuf_vertex>"); };
+    this.points.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min( gl_PointSize, " + cap + " );\n#include <logdepthbuf_vertex>"); };
+    this.points.material.customProgramCacheKey = () => "spray" + cap;
     this.points.frustumCulled = false;
     scene.add(this.points);
   }
@@ -251,6 +253,8 @@ export class Spray {
 export class Trail {
   constructor(scene, len = 90) {
     this.len = len;
+    this.k = 0.55;
+    this.gap = 0.7; // metres between samples
     this.pts = []; // {x,y,z,nx,nz,a}
     this.pos = new Float32Array(len * 2 * 3);
     this.col = new Float32Array(len * 2 * 4);
@@ -274,7 +278,7 @@ export class Trail {
     const last = this.pts[this.pts.length - 1];
     if (last) {
       const dx = x - last.x, dz = z - last.z;
-      if (dx * dx + dz * dz < 0.7 * 0.7) return;
+      if (dx * dx + dz * dz < this.gap * this.gap) return;
     }
     this.pts.push({ x, y: y + 0.07, z, nx: -dirz, nz: dirx, a: on ? 1 : 0, w: width });
     if (this.pts.length > this.len) this.pts.shift();
@@ -288,7 +292,7 @@ export class Trail {
       if (!q) { pos.fill(0, j, j + 6); col.fill(0, k, k + 8); continue; }
       pos[j] = q.x + q.nx * q.w; pos[j + 1] = q.y; pos[j + 2] = q.z + q.nz * q.w;
       pos[j + 3] = q.x - q.nx * q.w; pos[j + 4] = q.y; pos[j + 5] = q.z - q.nz * q.w;
-      const fade = i < n ? q.a * Math.min(1, i / 12) * 0.55 : 0;
+      const fade = i < n ? q.a * Math.min(1, i / 12) * this.k : 0;
       const prev = P[Math.min(Math.max(i - 1, 0), n - 1)];
       const a = prev && prev.a === 0 ? 0 : fade;
       col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; col[k + 3] = a;
@@ -322,6 +326,19 @@ export class Slide {
       this.q.setFromEuler(this.e);
       this.s.set(sc, sc * 0.85, sc);
       this.m.compose(this.p, this.q, this.s);
+      this.mesh.setMatrixAt(i, this.m);
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+  /* The same wall on open ground, facing whichever way it is running. */
+  at(time, world, x, d, th) {
+    const sn = Math.sin(th), cs = Math.cos(th);
+    for (let i = 0; i < this.n; i++) {
+      const row = i % 2, k = Math.floor(i / 2), u = (k - 6) * 6 + Math.sin(i * 12.9) * 3, b = row * 7 + 3 + Math.abs(k - 6) * 1.6;
+      const px = x + cs * u - sn * b, pd = d - sn * u - cs * b, sc = 5.5 + 2.4 * Math.sin(i * 7.1) + Math.sin(time * 2.2 + i * 1.7) + row * 2;
+      this.p.set(px, world.heightAt(px, pd) + sc * 0.4, -pd);
+      this.q.setFromEuler(this.e.set(time * 0.9 + i, i, time * 0.5));
+      this.m.compose(this.p, this.q, this.s.set(sc, sc * 0.8, sc));
       this.mesh.setMatrixAt(i, this.m);
     }
     this.mesh.instanceMatrix.needsUpdate = true;

@@ -43,12 +43,12 @@ export function mulberry32(a) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function hash2(x, y, s) {
+export function hash2(x, y, s) {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
-function vnoise(x, y, s) {
+export function vnoise(x, y, s) {
   const xi = Math.floor(x), yi = Math.floor(y);
   const xf = x - xi, yf = y - yi;
   const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
@@ -58,7 +58,7 @@ function vnoise(x, y, s) {
   return top + (c + (d - c) * u - top) * v;
 }
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const sstep = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+export const sstep = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 /* --- palette (authored in sRGB, stored linear) ----------------------------- */
 const col = (hex) => new THREE.Color(hex);
@@ -84,7 +84,7 @@ export const PAL = {
 };
 
 /* --- prop geometry ---------------------------------------------------------- */
-function paint(geo, fn) {
+export function paint(geo, fn) {
   const g = geo.index ? geo.toNonIndexed() : geo;
   const p = g.attributes.position;
   const c = new Float32Array(p.count * 3);
@@ -102,7 +102,7 @@ function paint(geo, fn) {
   g.setAttribute("color", new THREE.BufferAttribute(c, 3));
   return g;
 }
-function merge(geos) {
+export function merge(geos) {
   let n = 0;
   for (const g of geos) n += g.attributes.position.count;
   const pos = new Float32Array(n * 3), colr = new Float32Array(n * 3);
@@ -118,7 +118,7 @@ function merge(geos) {
   out.computeVertexNormals();
   return out;
 }
-const flat = (c) => (t) => t.copy(c);
+export const flat = (c) => (t) => t.copy(c);
 
 function treeGeo() {
   const parts = [];
@@ -160,7 +160,7 @@ function logGeo() {
     else t.copy(PAL.wood2);
   })]);
 }
-function box(w, h, d, x, y, z, fn) {
+export function box(w, h, d, x, y, z, fn) {
   const g = new THREE.BoxGeometry(w, h, d);
   g.translate(x, y, z);
   return paint(g, fn);
@@ -211,7 +211,7 @@ function cabinKickerGeo() {
   return merge(parts);
 }
 
-function snowTexture() {
+export function snowTexture() {
   const N = 64;
   const cv = document.createElement("canvas");
   cv.width = cv.height = N;

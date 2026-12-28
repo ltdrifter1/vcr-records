@@ -3,6 +3,12 @@
 const KEY = "cc.whiteout.v1";
 const $ = (id) => document.getElementById(id);
 export const fmt = (n) => Math.round(n).toLocaleString("en-US");
+const ampm = (m) => { const h = Math.floor(m / 60); return ((h + 11) % 12) + 1 + ":" + String(Math.floor(m % 60)).padStart(2, "0") + (h < 12 ? " AM" : " PM"); };
+const MODE_TXT = {
+  day: ["STORM DAY. 2 T-BARS, 21 RUNS", [["A D", "STEER"], ["SPACE", "JUMP"], ["Z", "GRAB"], ["X", "SPIN"], ["W", "PUSH"], ["E", "T-BAR"]]],
+  tour: ["DUCK THE ROPE. SKIN HOME", [["B", "BEACON"], ["S", "DUCK"], ["T", "SPLIT"], ["W", "SKIN"], ["A D", "STEER"], ["SPACE", "JUMP"]]],
+  endless: ["NO BOTTOM. OUTRUN THE SLIDE", [["A D", "STEER"], ["SPACE", "JUMP"], ["Z", "GRAB"], ["X", "SPIN"], ["SHIFT", "TUCK"], ["R", "RESTART"]]],
+};
 const clock = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
 
 export class Store {
@@ -13,13 +19,21 @@ export class Store {
       if (raw && typeof raw === "object") Object.assign(this.data, raw);
     } catch (e) {}
     if (!Array.isArray(this.data.top)) this.data.top = [];
+    if (!this.data.cain || typeof this.data.cain !== "object") this.data.cain = {};
+  }
+  /* Endless keeps its original record; the Mount Cain modes each have their own. */
+  of(mode) {
+    if (!mode || mode === "endless") return this.data;
+    const c = this.data.cain;
+    if (!c[mode] || !Array.isArray(c[mode].top)) c[mode] = { best: 0, bestCombo: 0, bestDist: 0, runs: 0, top: [] };
+    return c[mode];
   }
   save() {
     try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) {}
   }
   /* Record a finished run. Returns { isBest, rank }. */
   record(r) {
-    const d = this.data;
+    const d = this.of(r.mode);
     const isBest = r.score > d.best;
     if (isBest) d.best = r.score;
     d.bestCombo = Math.max(d.bestCombo, r.combo);
@@ -40,8 +54,8 @@ export class UI {
     this.root = $("ui");
     this.el = {};
     for (const id of ["hScore", "hCombo", "hMult", "hComboBar", "hDist", "hTime", "hSpeed", "hSpeedBar", "hSlide", "hGap", "hGapN", "hZone", "hPot", "hPops", "hToasts", "hWarn",
-      "tBest", "oHead", "oScore", "oBest", "oCombo", "oDist", "oTrick", "oTable", "over", "deck", "dkTitle", "dkArtist", "dkPlay", "dkSkip", "dkMusic", "dkSfx",
-      "btnStart", "btnRetry", "btnResume", "flash", "osdMode", "osdDate", "brandLogo", "nogl"]) this.el[id] = $(id);
+      "tBest", "modes", "modeTxt", "keysT", "btnMenu", "btnQuit", "hBeacon", "hGoal", "hArrow", "hGoalT", "hHint", "hStep", "hStride", "hTick", "hGlide", "hMap", "stats", "oHead", "oScore", "oBest", "oTable", "over", "deck", "dkTitle", "dkArtist", "dkPlay", "dkSkip", "dkMusic", "dkSfx",
+      "btnRetry", "btnResume", "flash", "osdMode", "osdDate", "brandLogo", "nogl"]) this.el[id] = $(id);
     this.last = {};
     this.screenName = "boot";
     const now = new Date();
@@ -74,7 +88,7 @@ export class UI {
     this.root.dataset.screen = name;
     this.el.osdMode.textContent = name === "over" ? "STOP" : "PLAY";
     this.el.osdMode.parentNode.dataset.m = name === "over" ? "stop" : "play";
-    if (name === "title") this.el.tBest.textContent = fmt(this.store.data.best);
+    if (name === "title") this.el.tBest.textContent = fmt(this.store.of(this.picked).best);
     if (name !== "hud") this.el.deck.classList.remove("tick");
   }
   noGL() { this.root.dataset.screen = "nogl"; this.el.nogl.hidden = false; }
@@ -130,15 +144,70 @@ export class UI {
     d.addEventListener("animationend", () => d.remove());
     box.appendChild(d);
   }
-  zone(name) {
+  pick(m) {
+    this.picked = m;
+    for (const b of this.el.modes.children) b.classList.toggle("sel", b.dataset.mode === m);
+    this.el.modeTxt.textContent = MODE_TXT[m][0];
+    this.el.keysT.innerHTML = MODE_TXT[m][1].map(([k, t]) => "<li>" + k.split(" ").map((q) => "<kbd>" + q + "</kbd>").join("") + t + "</li>").join("");
+    this.el.tBest.textContent = fmt(this.store.of(m).best);
+  }
+  mode(m) { this.root.dataset.mode = m; this.last = { track: this.last.track }; }
+  wait(on, msg) { this.el.modeTxt.textContent = on ? "LOADING THE MOUNTAIN" : msg || MODE_TXT[this.picked][0]; }
+  ff(on) { this.root.classList.toggle("ff", on); }
+  /* Mount Cain display. */
+  cain(h) {
+    const e = this.el, day = h.mode === "day";
+    this._txt("hScore", fmt(h.score));
+    this._txt("hDist", day ? ampm(h.clock) : clock(h.time));
+    this._txt("hTime", day ? h.runs + "/21 RUNS" : fmt(h.vert) + " M VERT");
+    this._txt("hSpeed", String(Math.round(h.kmh)));
+    e.hSpeedBar.style.width = Math.round(Math.min(1, Math.max(0, h.speedFrac)) * 100) + "%";
+    e.hSpeed.parentNode.classList.toggle("max", h.speedFrac > 0.96);
+    const on = h.chain > 0;
+    e.hCombo.classList.toggle("on", on); e.hCombo.classList.toggle("hot", h.chain >= 6);
+    if (on) { this._txt("hMult", "x" + (h.chain + 1)); e.hComboBar.style.width = Math.round(h.comboT * 100) + "%"; }
+    if (h.beacon !== null) { this._txt("hBeacon", h.beacon ? "BEACON SEND" : "BEACON OFF"); e.hBeacon.classList.toggle("on", h.beacon); }
+    e.hGoal.classList.toggle("on", !!h.goal && !h.step);
+    if (h.goal) { this._txt("hGoalT", h.goal.t + " " + fmt(Math.round(h.goal.m / 10) * 10) + " M"); e.hArrow.style.transform = "rotate(" + Math.round((h.goal.a * 57.3) / 15) * 15 + "deg)"; }
+    this._txt("hHint", h.hint);
+    e.hStep.classList.toggle("on", !!h.step);
+    if (h.step) { const k = h.step.i + h.step.k; if (this.last.step !== k) { this.last.step = k; e.hStep.innerHTML = "<kbd>" + h.step.k + "</kbd><span>" + h.step.n + "</span><i>" + (h.step.i + 1) + "/" + h.step.of + "</i>"; } }
+    e.hStride.classList.toggle("on", h.stride >= 0);
+    if (h.stride >= 0) { e.hTick.style.left = Math.round(h.stride * 100) + "%"; e.hGlide.style.width = Math.round(h.glide * 100) + "%"; }
+    e.hWarn.classList.toggle("on", h.slab >= 0);
+  }
+  /* A pocket trail map, drawn from the same survey as the ground. */
+  map(x, d, th, W, out, tour) {
+    const cv = this.el.hMap, cx = cv.getContext("2d"), K = 0.05, H = cv.height;
+    const X = (q) => Math.round((q - 380) * K) + 0.5, Y = (q) => Math.round(H - (q - 200) * K) + 0.5;
+    if (!this._base) {
+      const b = (this._base = document.createElement("canvas")); b.width = cv.width; b.height = H;
+      const c = b.getContext("2d");
+      const line = (P, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); P.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])))); c.stroke(); };
+      c.fillStyle = "rgba(15,24,26,0.62)"; c.fillRect(0, 0, cv.width, H);
+      for (const r of W.m.runs) line(r.p, ["#7fc08f", "#86b7d8", "#eef0e8"][r.d], 1);
+      for (const l of W.lifts) if (!l.tow) line([[l.x0, l.d0], [l.x1, l.d1]], "#d9683a", 1);
+      c.setLineDash([2, 2]); line(W.poly.concat([W.poly[0]]), "#dcc57c", 1); c.setLineDash([]);
+      this._skin = () => { const g = cx; g.strokeStyle = "#a9cbd6"; g.setLineDash([1, 1]); g.beginPath(); W.m.skin.forEach((p, i) => (i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])))); g.stroke(); g.setLineDash([]); };
+    }
+    cx.clearRect(0, 0, cv.width, H); cx.drawImage(this._base, 0, 0);
+    if (tour) this._skin();
+    const px = Math.floor(X(x)), py = Math.floor(Y(d));
+    cx.fillStyle = "#0f181a"; cx.fillRect(px - 2, py - 2, 5, 5);
+    cx.fillStyle = "#dcc57c"; cx.fillRect(px - 1, py - 1, 3, 3);
+    cx.fillRect(px + Math.round(Math.sin(th) * 3), py - Math.round(Math.cos(th) * 3), 1, 1);
+  }
+  zone(name, d) {
     const z = this.el.hZone;
     z.textContent = name;
+    z.dataset.d = d === undefined ? -1 : d;
     z.classList.remove("on");
     void z.offsetWidth;
     z.classList.add("on");
   }
   clearHud() {
     this.el.hPops.textContent = ""; this.el.hToasts.textContent = ""; this.el.hPot.textContent = ""; this.last.pot = "";
+    this.root.classList.remove("ff"); this.el.hStep.classList.remove("on"); this.el.hStride.classList.remove("on"); this.el.hGoal.classList.remove("on"); this.el.hHint.textContent = ""; this.last.hHint = "";
     this.el.hZone.classList.remove("on"); this.el.hWarn.classList.remove("on");
   }
   flash(a, ms) {
@@ -151,14 +220,16 @@ export class UI {
   }
   over(r, rec) {
     const e = this.el;
-    e.oHead.textContent = "BURIED AT " + fmt(r.dist) + " M \u00b7 " + clock(r.time);
+    e.oHead.textContent = r.head || "BURIED AT " + fmt(r.dist) + " M \u00b7 " + clock(r.time);
+    e.over.classList.toggle("is-good", !!r.good);
+    const own = this.store.of(r.mode);
     e.over.classList.toggle("is-best", rec.isBest);
-    e.oBest.textContent = fmt(this.store.data.best);
-    e.oCombo.textContent = fmt(r.combo);
-    e.oDist.textContent = fmt(r.dist) + " M";
-    e.oTrick.textContent = r.trick ? r.trick.name + "  " + fmt(r.trick.pts) : "-";
+    e.oBest.textContent = fmt(own.best);
+    const rows = r.stats || [["BIGGEST COMBO", fmt(r.combo)], ["DISTANCE", fmt(r.dist) + " M"], ["BEST TRICK", r.trick ? r.trick.name + "  " + fmt(r.trick.pts) : "-"]];
+    e.stats.textContent = "";
+    for (const [k, v] of rows) { const q = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; q.append(a, b); e.stats.appendChild(q); }
     e.oTable.textContent = "";
-    this.store.data.top.forEach((row, i) => {
+    own.top.forEach((row, i) => {
       const li = document.createElement("li");
       li.textContent = i + 1 + ". " + fmt(row.s);
       if (i === rec.rank) li.className = "now";
