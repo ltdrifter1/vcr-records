@@ -1,4 +1,5 @@
-/* Static triangle soup in a flat XZ grid. One-sided rays only: enough for a skater, a camera and the light bake. */
+/* Static triangle soup in a flat XZ grid, packed into typed arrays so a whole coastline fits.
+   One-sided rays only: enough for a skater, a camera and the light bake. A surface with `off` set is not there. */
 
 export class CollisionWorld {
   constructor(minX, minZ, maxX, maxZ, cell = 2) {
@@ -27,17 +28,24 @@ export class CollisionWorld {
   build() {
     this.d = new Float32Array(this.raw);
     this.raw = null;
-    const n = this.surfs.length;
-    const cells = Array.from({ length: this.nx * this.nz }, () => []);
+    const n = this.surfs.length, d = this.d, N = this.nx * this.nz;
+    /* Two passes: count what each cell holds, then fill one flat list in triangle order. */
+    const start = new Uint32Array(N + 1), box = new Int32Array(n * 4);
     for (let i = 0; i < n; i++) {
-      const o = i * 12, d = this.d;
-      const x0 = d[o], x1 = x0 + d[o + 3], x2 = x0 + d[o + 6];
-      const z0 = d[o + 2], z1 = z0 + d[o + 5], z2 = z0 + d[o + 8];
+      const o = i * 12, x0 = d[o], x1 = x0 + d[o + 3], x2 = x0 + d[o + 6], z0 = d[o + 2], z1 = z0 + d[o + 5], z2 = z0 + d[o + 8];
       const ax = this.cx(Math.min(x0, x1, x2) - 0.01), bx = this.cx(Math.max(x0, x1, x2) + 0.01);
       const az = this.cz(Math.min(z0, z1, z2) - 0.01), bz = this.cz(Math.max(z0, z1, z2) + 0.01);
-      for (let z = az; z <= bz; z++) for (let x = ax; x <= bx; x++) cells[z * this.nx + x].push(i);
+      box.set([ax, bx, az, bz], i * 4);
+      for (let z = az; z <= bz; z++) for (let x = ax; x <= bx; x++) start[z * this.nx + x + 1]++;
     }
-    this.cells = cells.map((c) => Uint32Array.from(c));
+    for (let i = 0; i < N; i++) start[i + 1] += start[i];
+    const at = start.slice(0, N), list = new Uint32Array(start[N]);
+    for (let i = 0; i < n; i++) {
+      const [ax, bx, az, bz] = box.subarray(i * 4, i * 4 + 4);
+      for (let z = az; z <= bz; z++) for (let x = ax; x <= bx; x++) list[at[z * this.nx + x]++] = i;
+    }
+    this.start = start;
+    this.list = list;
     this.hit = { t: 0, x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, surf: null };
     return this;
   }
@@ -55,11 +63,11 @@ export class CollisionWorld {
     let tz = adz < 1e-9 ? Infinity : ((this.minZ + (iz + (dz > 0 ? 1 : 0)) * c) - oz) / dz;
     const dtx = adx < 1e-9 ? Infinity : c / adx;
     const dtz = adz < 1e-9 ? Infinity : c / adz;
-    const d = this.d;
+    const d = this.d, start = this.start, list = this.list, surfs = this.surfs;
     let best = maxT, bi = -1;
     for (;;) {
-      const list = this.cells[iz * this.nx + ix];
-      for (let k = 0; k < list.length; k++) {
+      const cell = iz * this.nx + ix;
+      for (let k = start[cell], end = start[cell + 1]; k < end; k++) {
         const o = list[k] * 12;
         const nd = dx * d[o + 9] + dy * d[o + 10] + dz * d[o + 11];
         if (nd > -1e-6) continue;
@@ -75,7 +83,7 @@ export class CollisionWorld {
         const v = dx * qx + dy * qy + dz * qz;
         if (v < -1e-5 * det || u + v > det * 1.00001) continue;
         const t = (e2x * qx + e2y * qy + e2z * qz) / det;
-        if (t >= 0 && t < best) {
+        if (t >= 0 && t < best && !surfs[list[k]].off) {
           best = t;
           bi = o;
           if (any) return this.hit;

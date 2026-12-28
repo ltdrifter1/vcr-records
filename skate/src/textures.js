@@ -1,7 +1,8 @@
-/* Every surface in the lot, painted at 64-128px and crushed to a small palette the way a CLUT would.
+/* Every surface in the lot (and the brushes for the rest of the map, see textures-city.js), painted at 64-128px and crushed to a small palette the way a CLUT would.
    Release sleeves and the label marks are the only images loaded; everything else is drawn here. */
 
 import { pixelTexture } from "./ps1.js";
+import { cityTextures } from "./textures-city.js";
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -335,46 +336,9 @@ export async function buildTextures(sleeves) {
   sleeve("poster4", sleeves.modern, "#d0ccbb", "#24292a", "GARAGE");
 
   T._logos = { stacked, oval, mark, word };
+  cityTextures(make, T._logos);
+  for (let i = 0; i < 3; i++) add("conifer" + i, treeCanvas(40 + i), { clamp: true });
   return T;
-}
-
-/* ---- the world past the fence ---- */
-
-export function skyCanvas() {
-  const w = 1024, h = 256;
-  const [c, x] = canvas(w, h);
-  const r = rng(98);
-  const g = x.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, "#98aca8"); g.addColorStop(0.45, "#b4c2ba"); g.addColorStop(0.8, "#d2d5c9"); g.addColorStop(1, "#b7c1ba");
-  x.fillStyle = g; x.fillRect(0, 0, w, h);
-  const a = noise(w, 7, r), b = noise(w, 19, r), d = noise(w, 47, r);
-  const img = x.getImageData(0, 0, w, h);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const v = a(i, j * 3.2) * 0.5 + b(i, j * 3.6) * 0.32 + d(i, j * 4) * 0.18;
-    const k = (Math.floor(v * 7) / 7 - 0.5) * 44 * (1 - Math.max(0, j - 150) / 110), p = (j * w + i) * 4;
-    for (let q = 0; q < 3; q++) img.data[p + q] += k;
-  }
-  x.putImageData(img, 0, 0);
-  /* Two mountain ridges, then the tree line. Vancouver Island, near enough. */
-  const ridge = (base, amp, col, seed, snow) => {
-    const n1 = noise(w, 6, rng(seed)), n2 = noise(w, 22, rng(seed + 1)), n3 = noise(w, 80, rng(seed + 2));
-    for (let i = 0; i < w; i++) {
-      const y = base - (n1(i, 0) * 0.62 + n2(i, 5) * 0.28 + n3(i, 9) * 0.1) * amp;
-      x.fillStyle = col; x.fillRect(i, y | 0, 1, h - y);
-      if (snow && y < base - amp * 0.5) { x.fillStyle = "#c3cbc4"; x.fillRect(i, y | 0, 1, 3 + n3(i, 3) * 9); }
-    }
-  };
-  ridge(226, 92, "#95a5a1", 5, true);
-  ridge(236, 60, "#7d908b", 31, false);
-  const t = rng(12);
-  for (let k = 0; k < 2; k++) {
-    x.fillStyle = k ? "#4d605a" : "#64776f";
-    for (let i = 0; i < w; i += k ? 4 : 5) { const th = 12 + t() * (k ? 22 : 16), y = 244 + k * 6; for (let j = 0; j < th; j++) { const hw = (j / th) * 4.5 * (0.6 + 0.4 * ((j % 4) / 4)); x.fillRect((i - hw) | 0, (y - th + j) | 0, Math.max(1, hw * 2), 1); } }
-    x.fillRect(0, 243 + k * 6, w, h);
-  }
-  /* Smokestacks and a crane so the horizon has somewhere to go */
-  x.fillStyle = "#74857f"; for (const [i, hh] of [[212, 46], [222, 38], [618, 52]]) { x.fillRect(i, 246 - hh, 5, hh); x.fillStyle = "#a4553f"; x.fillRect(i, 246 - hh, 5, 3); x.fillStyle = "#74857f"; }
-  return crush(c, x, 40);
 }
 
 export function treeCanvas(seed) {
@@ -387,4 +351,5 @@ export function treeCanvas(seed) {
   }
   return c;
 }
-export { rng, coat, wear, crush, noise, speck };
+
+export { rng, coat, wear, crush, noise, speck, drips, crack };

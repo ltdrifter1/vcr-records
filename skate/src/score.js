@@ -1,7 +1,7 @@
 /* Listens to the skater, talks to the scoreboard. No DOM. */
 
 import { SCORE_TIERS } from "./config.js";
-import { GAPS } from "./park.js";
+import { GAPS } from "./map.js";
 
 const STALE = [1, 0.75, 0.5, 0.3, 0.15];
 const RED_SECONDS = 15;
@@ -21,7 +21,7 @@ export class Score {
     this.meter = 0;
     this.red = false;
     this.air = [];
-    this.stats = { bestCombo: 0, bestCount: 0, bestName: "", grind: 0, longestGrind: 0, tricks: 0, bails: 0, records: 0, press: false, air: 0, spin: 0, pipe: 0, gaps: {}, names: {} };
+    this.stats = { bestCombo: 0, bestCount: 0, bestName: "", grind: 0, longestGrind: 0, tricks: 0, bails: 0, records: 0, press: false, spots: {}, ferry: 0, air: 0, spin: 0, pipe: 0, gaps: {}, names: {} };
     this.sk.red = false;
   }
 
@@ -111,6 +111,7 @@ export class Score {
       case "grindMove":
         this.stats.grind += d;
         if (sk.grind && sk.grind.pipe > this.stats.pipe) this.stats.pipe = sk.grind.pipe;
+        this.along(d);
         break;
       case "grindEnd":
         this.stats.longestGrind = Math.max(this.stats.longestGrind, d.travel);
@@ -118,8 +119,18 @@ export class Score {
       case "bank": this.bank(); break;
       case "hop": if (this.combo) this.say("hop", d); break;
       case "bail": this.bail(d); break;
+      case "splash": case "lost": this.bail(ev); break;
       default:
     }
+  }
+
+  /* Long rails: the prize is for how far you ride them, once each. */
+  along(d) {
+    const g = this.sk.grind;
+    if (!g) return;
+    const was = g.far || 0;
+    g.far = was + d;
+    for (const q of GAPS) if (q.metres && q.grindTo === g.rail.name && was < q.metres && g.far >= q.metres) this.gap(q.name, q.pts);
   }
 
   gaps(from, fromRail, toRail) {
@@ -127,6 +138,7 @@ export class Score {
     const p = this.sk.p;
     for (const g of GAPS) {
       let ok;
+      if (g.metres || (g.air && Math.hypot(p.x - from.x, p.z - from.z) < g.air)) continue;
       if (g.grindTo) ok = !!toRail && toRail.name === g.grindTo && g.a(from);
       else ok = (g.a(from) && g.b(p)) || (g.both && g.b(from) && g.a(p));
       if (ok) { this.gapHit = g; this.gap(g.name, g.pts); return; }
@@ -165,6 +177,9 @@ export class Score {
     if (this.red) { this.red = this.sk.red = false; this.say("red", false); }
     this.say("lost", { lost, combo: c, why });
   }
+
+  /* Turning up somewhere pays a little; more the first time ever. */
+  visit(fresh) { this.score += fresh ? 1000 : 250; this.fill(0.05); }
 
   /* 45s are worth points on their own, no combo needed. */
   pickup(kind) {

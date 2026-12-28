@@ -1,5 +1,6 @@
 /* Turns level-design calls into render buffers, collision triangles, rails and vert zones in one pass.
-   Knows nothing about WebGL or the DOM, so the park can be built and tested in Node. */
+   Knows nothing about WebGL or the DOM, so the whole map can be built and tested in Node.
+   Triangles are filed by material inside 64 metre squares, so only what is near needs lighting and drawing. */
 
 import { Vector3 } from "../vendor/three.min.js";
 
@@ -15,13 +16,29 @@ export const SURF = {
   kicker: { id: "wood", ramp: true },
   stairs: { id: "stairs", ramp: true },
   wall: { id: "wall", ramp: false },
+  /* pace: how fast pushing gets you, against the lot. road: hills may run past the usual top speed, and crests throw you. */
+  road: { id: "asphalt", ramp: false, pace: 1.42, road: true },
+  walk: { id: "concrete", ramp: false, pace: 1.22 },
+  deck: { id: "wood", ramp: false, pace: 1.22 },
+  grass: { id: "grass", ramp: false, pace: 0.8 },
+  woods: { id: "grass", ramp: false, pace: 0.8, wild: true }, // you can ride it, but it is not somewhere to be put back
+  sand: { id: "grass", ramp: false, pace: 0.72 },
+  snow: { id: "grass", ramp: false, pace: 1.1, road: true },
+  pool: { id: "concrete", ramp: true, pace: 1.1 },
+  water: { id: "water", ramp: false, wet: true },
+  out: { id: "grass", ramp: false, out: true },
 };
+
+export const CHUNK = 64;
 
 export class Builder {
   constructor(collision) {
     this.col = collision;
-    this.groups = new Map();
+    this.chunks = new Map(); // "x,z" or a layer name -> material -> buffers
+    this.layer = null; // set to file everything built meanwhile under one name: "far" is always drawn, "boat" sails
+    this.ghost = false; // collision and rails only
     this.rails = [];
+    this.solids = [];
     this.verts = [];
     this.xf = { x: 0, y: 0, z: 0, s: 0, c: 1 };
   }
@@ -40,10 +57,20 @@ export class Builder {
     return V(p.x * t.c + p.z * t.s + t.x, p.y + t.y, -p.x * t.s + p.z * t.c + t.z);
   }
 
-  group(mat) {
-    let g = this.groups.get(mat);
-    if (!g) this.groups.set(mat, (g = { pos: [], nrm: [], uv: [], tint: [], ctr: [], idx: [] }));
+  group(mat, x, z) {
+    const key = this.layer || Math.floor(x / CHUNK) + "," + Math.floor(z / CHUNK);
+    let c = this.chunks.get(key);
+    if (!c) this.chunks.set(key, (c = new Map()));
+    let g = c.get(mat);
+    if (!g) c.set(mat, (g = { pos: [], nrm: [], uv: [], tint: [], ctr: [], idx: [] }));
     return g;
+  }
+
+  /* Remember a footprint nobody should ever be inside. Local box, turned into a world one, or the oval that fits in it. */
+  solid(x0, y0, z0, x1, y1, z1, oval = false) {
+    const p = [this.tf(V(x0, y0, z0)), this.tf(V(x1, y0, z0)), this.tf(V(x0, y0, z1)), this.tf(V(x1, y0, z1))];
+    const xs = p.map((q) => q.x), zs = p.map((q) => q.z), o = 0.25;
+    this.solids.push([Math.min(...xs) + o, Math.min(...zs) + o, Math.max(...xs) - o, Math.max(...zs) - o, y0 + this.xf.y, y1 + this.xf.y - 0.3, oval]);
   }
 
   /* Corners counter-clockwise seen from the front. Subdivided so affine texturing and vertex light behave.
@@ -55,8 +82,9 @@ export class Builder {
       this.col.addTri(a, b, c, surf);
       this.col.addTri(a, c, d, surf);
     }
-    if (!mat) return;
-    const g = this.group(mat);
+    if (!mat || this.ghost) return;
+    const cx = (a.x + b.x + c.x + d.x) / 4, cy = (a.y + b.y + c.y + d.y) / 4, cz = (a.z + b.z + c.z + d.z) / 4;
+    const g = this.group(mat, cx, cz);
     const cell = opts.cell || 1.8;
     const wu = Math.max(tmpA.subVectors(b, a).length(), tmpB.subVectors(c, d).length());
     const wv = Math.max(tmpA.subVectors(d, a).length(), tmpB.subVectors(c, b).length());
@@ -66,7 +94,6 @@ export class Builder {
     const tile = opts.tile || 4;
     const uv = opts.uv;
     const base = g.pos.length / 3;
-    const cx = (a.x + b.x + c.x + d.x) / 4, cy = (a.y + b.y + c.y + d.y) / 4, cz = (a.z + b.z + c.z + d.z) / 4;
     const p = V(0, 0, 0), q = V(0, 0, 0);
     for (let j = 0; j <= nv; j++) {
       for (let i = 0; i <= nu; i++) {
@@ -103,18 +130,20 @@ export class Builder {
     a = this.tf(a); b = this.tf(b); c = this.tf(c);
     const surf = opts.surf === undefined ? SURF.concrete : opts.surf;
     if (surf) this.col.addTri(a, b, c, surf);
-    const g = this.group(mat);
+    if (!mat || this.ghost) return;
+    const g = this.group(mat, (a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3);
     const n = V(0, 0, 0).crossVectors(tmpA.subVectors(b, a), tmpB.subVectors(c, a)).normalize();
     const base = g.pos.length / 3, tile = opts.tile || 4, tint = opts.tint || [1, 1, 1];
-    for (const p of [a, b, c]) {
+    [a, b, c].forEach((p, k) => {
       g.pos.push(p.x, p.y, p.z);
       g.nrm.push(n.x, n.y, n.z);
       g.ctr.push((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3);
-      g.tint.push(tint[0], tint[1], tint[2], 1);
-      if (Math.abs(n.y) > 0.6) g.uv.push(p.x / tile, -p.z / tile);
+      g.tint.push(tint[0], tint[1], tint[2], opts.bake === false ? 0 : 1);
+      if (opts.uv) g.uv.push(opts.uv[k * 2], opts.uv[k * 2 + 1]);
+      else if (Math.abs(n.y) > 0.6) g.uv.push(p.x / tile, -p.z / tile);
       else if (Math.abs(n.x) > Math.abs(n.z)) g.uv.push(p.z / tile, p.y / tile);
       else g.uv.push(p.x / tile, p.y / tile);
-    }
+    });
     g.idx.push(base, base + 1, base + 2);
   }
 
@@ -158,7 +187,7 @@ export class Builder {
       return V(p.x, p.y, p.z).addScaledVector(u, Math.cos(t) * r).addScaledVector(w, Math.sin(t) * r);
     };
     for (let i = 0; i < sides; i++) {
-      this.quad(mat, ring(a, i), ring(a, i + 1), ring(b, i + 1), ring(b, i), { surf: null, uvLocal: true, tile: 1, cell: opts.cell || 3, tint: opts.tint });
+      this.quad(mat, ring(a, i + 1), ring(a, i), ring(b, i), ring(b, i + 1), { surf: null, uvLocal: true, tile: 1, cell: opts.cell || 3, tint: opts.tint });
     }
   }
 

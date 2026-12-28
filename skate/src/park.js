@@ -1,19 +1,16 @@
 /* THE REAR LOT. Out the back of a record pressing plant, 1998, overcast.
-   North (-z) is the plant and its loading dock. South (+z) is the big wall. Spawn is inside the roller door. */
+   North (-z) is the plant and its loading dock. South (+z) is the big wall. A gate in the east wall opens on the Drive.
+   It sits at the origin and goes into the map first: map.js puts the rest of Vancouver round it. */
 
 import { Vector3 } from "../vendor/three.min.js";
-import { CollisionWorld } from "./collision.js";
-import { Builder, SURF } from "./builder.js";
+import { SURF } from "./builder.js";
 
 const V = (x, y, z) => new Vector3(x, y, z);
 
-export const BOUNDS = { x: 27, z0: -45, z1: 34 };
 const DOCK = 1.5;
+export const GATE = [-10.5, 0.5]; // z of the opening in the east wall
 
-export function buildPark() {
-  const col = new CollisionWorld(-32, -50, 32, 40, 2);
-  const b = new Builder(col);
-
+export function lot(b) {
   ground(b);
   plant(b);
   dock(b);
@@ -23,28 +20,20 @@ export function buildPark() {
   roofline(b);
   street(b);
   dressing(b);
-
-  col.build();
-
-  return {
-    col,
-    groups: b.groups,
-    rails: b.rails,
-    verts: b.verts,
-    gaps: GAPS,
-    spawn: { p: V(0, 4.6, -43.4), f: V(0, 0, 1) },
-    records: [
-      V(0, 2.75, -20.2), // over the stair rail
-      V(-23.4, 4.15, -14.5), // out on the pipeline
-      V(1.7, 3.0, 3.2), // funbox ledge
-      V(25.4, 4.9, 11.5), // air off the east wall
-      V(-14.8, 3.5, -19.6), // roof of the van
-    ],
-    testPressing: V(0, 5.5, 32.5), // hanging in the channel
-    speakers: SPEAKERS,
-    inside: (p) => p.z < -22.15 && p.y < DOCK - 0.2, // under the dock slab: never a place to be
-  };
 }
+
+export const LOT = {
+  spawn: { p: V(0, 4.6, -43.4), f: V(0, 0, 1) },
+  records: [
+    V(0, 2.75, -20.2), // over the stair rail
+    V(-23.4, 4.15, -14.5), // out on the pipeline
+    V(1.7, 3.0, 3.2), // funbox ledge
+    V(25.4, 4.9, 11.5), // air off the east wall
+    V(-14.8, 3.5, -19.6), // roof of the van
+  ],
+  has: (p) => p.x > -27.3 && p.x < 27.3 && p.z > -46.2 && p.z < 34.3,
+  under: (p) => p.z < -22.15 && p.y < DOCK - 0.2, // under the dock slab: never a place to be
+};
 
 /* ------------------------------------------------------------------ */
 
@@ -197,16 +186,18 @@ function perimeter(b) {
   const w = { surf: SURF.wall, tile: 4 };
   /* Low wall, chain-link above, and an invisible lid so nobody leaves the lot. */
   b.quad("blockwork", V(-27, 0, 34), V(-27, 0, -32), V(-27, 2.4, -32), V(-27, 2.4, 34), w);
-  b.quad("blockwork", V(27, 0, -32), V(27, 0, 34), V(27, 2.4, 34), V(27, 2.4, -32), w);
+  for (const [z0, z1] of [[-32, GATE[0]], [GATE[1], 34]]) {
+    b.quad("blockwork", V(27, 0, z0), V(27, 0, z1), V(27, 2.4, z1), V(27, 2.4, z0), w);
+    b.quad("fence", V(27, 2.4, z0), V(27, 2.4, z1), V(27, 5.4, z1), V(27, 5.4, z0), { surf: null, tile: 1.5, cell: 3 });
+    b.quad(null, V(27, 0, z0), V(27, 0, z1), V(27, 30, z1), V(27, 30, z0), w);
+  }
   b.quad("fence", V(-27, 2.4, 34), V(-27, 2.4, -32), V(-27, 5.4, -32), V(-27, 5.4, 34), { surf: null, tile: 1.5, cell: 3 });
-  b.quad("fence", V(27, 2.4, -32), V(27, 2.4, 34), V(27, 5.4, 34), V(27, 5.4, -32), { surf: null, tile: 1.5, cell: 3 });
   b.quad(null, V(-27, 0, 34), V(-27, 0, -32), V(-27, 30, -32), V(-27, 30, 34), w);
-  b.quad(null, V(27, 0, -32), V(27, 0, 34), V(27, 30, 34), V(27, 30, -32), w);
   b.quad(null, V(27, 0, 34), V(-27, 0, 34), V(-27, 30, 34), V(27, 30, 34), w);
   b.quad(null, V(-27, 11, -32), V(27, 11, -32), V(27, 30, -32), V(-27, 30, -32), w);
   for (let i = 0; i < 12; i++) {
     const z = -30 + i * 5.7;
-    for (const x of [-27, 27]) b.tube("metal", V(x, 2.3, z), V(x, 5.5, z), 0.05, 4, { cell: 4 });
+    for (const x of [-27, 27]) if (x < 0 || z < GATE[0] || z > GATE[1]) b.tube("metal", V(x, 2.3, z), V(x, 5.5, z), 0.05, 4, { cell: 4 });
   }
   /* South wall and the painted mark. Quads face north. */
   b.quad("blockwork", V(27, 0, 34), V(-27, 0, 34), V(-27, 8.4, 34), V(27, 8.4, 34), { surf: null, tile: 4 });
@@ -339,7 +330,7 @@ export const SPEAKERS = [
 
 function dressing(b) {
   /* Lamp posts hug the walls so they never catch a line. */
-  for (const [x, z, s] of [[-26.4, 1, 1], [26.4, -4, -1], [26.4, 24, -1], [-26.4, 26.5, 1]]) {
+  for (const [x, z, s] of [[-26.4, 1, 1], [26.4, -12.6, -1], [26.4, 24, -1], [-26.4, 26.5, 1]]) {
     b.tube("metal", V(x, 0, z), V(x, 7.4, z), 0.09, 5);
     b.tube("metal", V(x, 7.4, z), V(x + s * 1.7, 7.75, z), 0.06, 4);
     b.box("lamp", Math.min(x + s * 1.4, x + s * 2.2), 7.66, z - 0.16, Math.max(x + s * 1.4, x + s * 2.2), 7.8, z + 0.16, { surf: null, bake: false });
@@ -351,14 +342,14 @@ function dressing(b) {
     for (let i = 0; i < 20; i++) b.tube("metal", V(-0.25, 0.3 + i * 0.45, 0.12), V(0.25, 0.3 + i * 0.45, 0.12), 0.02, 3);
   });
   /* Wheat-pasted walls. */
-  b.at(26.94, 0, -8.5, -Math.PI / 2, () => {
+  b.at(26.94, 0, -17.6, -Math.PI / 2, () => {
     ["poster3", "poster0", "poster1", "poster2"].forEach((p, i) => poster(b, p, i * 1.72 - 2.6, 1.25, 0, 1.55));
   });
   b.at(-26.94, 0, 3, Math.PI / 2, () => {
     ["poster2", "poster4"].forEach((p, i) => poster(b, p, i * 1.72, 1.25, 0, 1.55));
   });
   /* Weeds in the expansion joints. */
-  for (const [x, z] of [[-26.5, -14], [-26.3, -1.5], [26.5, -14], [26.3, -9.5], [21.6, 0.8], [-21, 4.4], [-26.4, 25.4], [20.8, 31.8], [-20.7, 32.2], [13.9, -21.6], [-5.2, -21.7]]) {
+  for (const [x, z] of [[-26.5, -14], [-26.3, -1.5], [26.5, -14], [21.6, 0.8], [-21, 4.4], [-26.4, 25.4], [20.8, 31.8], [-20.7, 32.2], [13.9, -21.6], [-5.2, -21.7]]) {
     b.at(x, 0, z, x * 1.7 + z, () => {
       for (const y of [0, Math.PI / 2]) weed(b, y);
     });
@@ -450,13 +441,13 @@ function crates(b, n) {
 
 /* ---- gaps: from-box to to-box, airborne or by rail in between ---- */
 
-const box = (x0, y0, z0, x1, y1, z1) => (p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p.z >= z0 && p.z <= z1;
+export const box = (x0, y0, z0, x1, y1, z1) => (p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p.z >= z0 && p.z <= z1;
 const onDock = box(-27, 1.35, -32, 27, 2.6, -21.7);
 const onRoof = box(-24.7, 2.4, -10.7, -22.1, 3.6, -4.1);
 const onVan = box(-16.1, 1.9, -21.8, -13.5, 2.8, -17.5);
-const lot = box(-27, -0.2, -21.6, 27, 0.9, 34);
+const yard = box(-27, -0.2, -21.6, 27, 0.9, 34);
 
-export const GAPS = [
+export const LOT_GAPS = [
   { name: "Channel Gap", pts: 1500, a: box(-21, 1.5, 28, -2.8, 4, 34), b: box(2.8, -0.2, 28, 21, 4, 34), both: true },
   { name: "Kick to Roof", pts: 900, a: box(-25, -0.2, -2, -21.8, 1.6, 4), b: onRoof },
   { name: "Over the Funbox", pts: 600, a: box(-7, -0.2, -5, 7, 1.7, 0.6), b: box(-7, -0.2, 5.6, 7, 1.7, 13), both: true },
@@ -465,9 +456,9 @@ export const GAPS = [
   { name: "Barrier Hop", pts: 450, a: box(8.5, -0.2, 5, 15.6, 1.4, 12), b: box(7.5, -0.2, 12.8, 16.5, 0.6, 26), both: true },
   { name: "Table to Table", pts: 400, a: box(-12.2, 0.4, -11.2, -9.8, 1.2, -8.1), b: box(-12.2, 0.4, -6.5, -9.8, 1.2, -3.5), both: true },
   { name: "Dock to Van", pts: 400, a: onDock, b: onVan },
-  { name: "Out for Delivery", pts: 350, a: onVan, b: lot },
-  { name: "Roof Drop", pts: 400, a: onRoof, b: lot },
+  { name: "Out for Delivery", pts: 350, a: onVan, b: yard },
+  { name: "Roof Drop", pts: 400, a: onRoof, b: yard },
   { name: "Kick to Pipeline", pts: 900, a: box(-25, -0.2, -2, -21.8, 1.6, 4), b: () => false, grindTo: "pipeline" },
   { name: "Roof to Pipeline", pts: 500, a: onRoof, b: box(-24, 2.1, -20, -22.8, 3.3, -9.6), grindTo: "pipeline" },
-  { name: "Off the Dock", pts: 200, a: onDock, b: lot },
+  { name: "Off the Dock", pts: 200, a: onDock, b: yard },
 ];

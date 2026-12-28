@@ -1,7 +1,8 @@
 /* What the game remembers between visits. localStorage only; nothing leaves the browser. */
 
 import { HOUSE_SCORES } from "./config.js";
-import { GAPS } from "./park.js";
+import { GAPS } from "./map.js";
+import { SPOTS } from "./places.js";
 import { allTricks } from "./tricks.js";
 import { DECKS, KITS } from "./wardrobe.js";
 
@@ -15,19 +16,25 @@ export const GOALS = [
   { id: "s1", name: "Score 5,000 in a run", live: (r) => r.score >= 5000 },
   { id: "c6", name: "Land a 6-trick combo", live: (r) => r.stats.bestCount >= 6 },
   { id: "45", name: "Collect all five 45s in one run", live: (r) => r.stats.records >= 5 },
-  { id: "kf", name: "Kickflip the stair set", live: (r) => !!r.flags.stairflip },
+  { id: "kf", name: "Kickflip a stair set", live: (r) => !!r.flags.stairflip },
   { id: "s2", name: "Score 20,000 in a run", live: (r) => r.score >= 20000 },
-  { id: "pi", name: "Grind the pipeline, roof to dock", live: (r) => r.stats.pipe >= 10 },
+  { id: "pi", name: "Grind the pipeline at the lot", live: (r) => r.stats.pipe >= 10 },
   { id: "g1", name: "Grind 150 metres in one run", live: (r) => r.stats.grind >= 150 },
   { id: "54", name: "Land a 540", live: (r) => r.flags.spin >= 540 },
   { id: "cc", name: "Bank a 10,000 point combo", live: (r) => r.stats.bestCombo >= 10000 },
-  { id: "ch", name: "Clear the Channel Gap", live: (r) => !!r.stats.gaps["Channel Gap"] },
-  { id: "tp", name: "Find the test pressing", live: (r) => r.stats.press },
+  { id: "ch", name: "Clear the Channel Gap at the lot", live: (r) => !!r.stats.gaps["Channel Gap"] },
+  { id: "tp", name: "Find the test pressing on the Island", live: (r) => r.stats.press },
+  { id: "nv", name: "Skate over a bridge to North Van", live: (r) => !!r.flags.north },
+  { id: "fe", name: "Catch the ferry", live: (r) => r.stats.ferry > 0 },
+  { id: "hi", name: "Hit 75 km/h down Lonsdale", live: (r) => r.flags.hill >= 75 },
+  { id: "ex", name: "Grind the Expo Line for 90 metres", live: (r) => !!r.stats.gaps["Ride the Expo Line"] },
+  { id: "sc", name: "Plaza to Cape Scott in a run", live: (r) => !!(r.timed && r.stats.spots.scott) },
   { id: "s3", name: "Score 100,000 in a run", live: (r) => r.score >= 100000 },
+  { id: "al", name: "Stamp all 31 places on the map", live: (r) => SPOTS.every((s) => r.been[s.id]) },
 ];
 
 const FRESH = () => ({
-  v: 1, runs: 0, pb: 0, bestCombo: 0, bestComboName: "", longestGrind: 0, scores: [], tricks: {}, gaps: {}, goals: {}, owned: {}, isNew: {},
+  v: 1, runs: 0, pb: 0, bestCombo: 0, bestComboName: "", longestGrind: 0, scores: [], tricks: {}, gaps: {}, spots: {}, goals: {}, owned: {}, isNew: {},
   deck: "team", kit: "day", taught: {},
   set: { music: 0.8, sfx: 0.7, sfxOn: true, crt: true, shake: true },
   lastTrack: "",
@@ -56,6 +63,7 @@ export class Progress {
 
   get goalCount() { return GOALS.filter((g) => this.d.goals[g.id]).length; }
   get trickCount() { return TRICKS.filter((t) => this.d.tricks[t.name]).length; }
+  get spotCount() { return SPOTS.filter((s) => this.d.spots[s.id]).length; }
   get gapCount() { return GAP_NAMES.filter((n) => this.d.gaps[n]).length; }
 
   /* Returns true the first time a trick or gap is ever landed. */
@@ -76,7 +84,8 @@ export class Progress {
     if (!how) return true;
     const d = this.d;
     return (!how.runs || d.runs >= how.runs) && (!how.score || d.pb >= how.score) && (!how.goals || this.goalCount >= how.goals)
-      && (!how.tricks || this.trickCount >= how.tricks) && (!how.combo || d.bestCombo >= how.combo);
+      && (!how.tricks || this.trickCount >= how.tricks) && (!how.combo || d.bestCombo >= how.combo)
+      && (!how.spots || this.spotCount >= how.spots);
   }
 
   checkUnlocks() {

@@ -73,6 +73,9 @@ export class Sfx {
     this.tone("lost", 0.42, (t) => sq(190 * exp(-t * 2.6), t) * exp(-t * 7) * 0.3);
     { const k = lp(0.35); this.tone("vinyl", 0.5, (t, i, n) => tri(330 + 520 * t * (1 + 0.25 * sin(TAU * 11 * t)), t) * exp(-t * 5) * 0.5 + k(n()) * exp(-t * 9) * 0.35); }
     this.tone("horn", 1.15, (t) => (sq(233, t) + sq(294, t) * 0.8 + sq(349, t) * 0.6) * (t < 0.02 ? t / 0.02 : 1) * exp(-Math.max(0, t - 0.75) * 12) * 0.2);
+    { const k = lp(0.05); this.tone("ship", 1.9, (t, i, n) => (sq(87.3, t) * 0.5 + sq(110, t) * 0.4 + tri(43.7, t) * 0.7 + k(n()) * 0.5) * Math.min(1, t * 9) * exp(-Math.max(0, t - 1.35) * 7) * 0.32); }
+    { const k = lp(0.22), q = bp(1100, 0.5); this.tone("splash", 0.9, (t, i, n) => { const x = n(); return k(x) * exp(-t * 7) * 1.9 + q(x) * Math.min(1, t * 14) * exp(-t * 5) * 0.7; }); }
+    { const k = lp(0.45); this.tone("stamp", 0.4, (t, i, n) => k(n()) * exp(-t * 60) * 1.3 + sin(TAU * (96 - t * 120) * t) * exp(-t * 20) + (t > 0.1 ? tri(784, t) * exp(-(t - 0.1) * 13) * 0.4 : 0)); }
     { const k = lp(0.3); this.tone("red", 0.9, (t, i, n) => { const v = tri(110 * (1 + t * 1.6), t) * 0.7 + sq(55 * (1 + t * 1.6), t) * 0.22; return (v + k(n()) * 0.4) * Math.min(1, t * 5) * exp(-Math.max(0, t - 0.6) * 9) * 0.6; }); }
 
     /* Loops, half a second each, faded across the seam */

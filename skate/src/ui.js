@@ -160,7 +160,7 @@ export class UI {
   }
 
   /* id must be stable between frames. o: href, hover */
-  hit(id, x, y, w, h, label, fn, o = {}) { this.hits.push({ id, x, y, w, h, label, fn, href: o.href, hover: o.hover, blank: o.blank }); }
+  hit(id, x, y, w, h, label, fn, o = {}) { this.hits.push({ id, x, y, w, h, label, fn, href: o.href, hover: o.hover, blank: o.blank, mute: o.mute }); }
 
   sync() {
     const k = this.con.scale, seen = new Set();
@@ -171,6 +171,7 @@ export class UI {
         if (n) n.el.remove();
         const el = document.createElement(h.href ? "a" : "button");
         if (!h.href) el.type = "button";
+        if (h.mute) { el.tabIndex = -1; el.setAttribute("aria-hidden", "true"); } // a pointer target only
         n = { el, h, box: "" };
         el.addEventListener("click", (e) => { if (n.h.fn) n.h.fn(e); if (!n.h.href) el.blur(); });
         el.addEventListener("pointerenter", () => { if (n.h.hover) n.h.hover(); });

@@ -10,6 +10,7 @@ export const TUNE = {
   cruise: 9,
   sprint: 12.2,
   maxSpeed: 17,
+  roadSpeed: 23, // what a hill can get you to
   redBoost: 1.08, // speed multiplier while IN THE RED
   pushAccel: 7.5,
   sprintAccel: 10,
@@ -34,6 +35,8 @@ export const TUNE = {
   stepUp: 0.31,
   wallAngle: Math.cos((52 * Math.PI) / 180),
   launchAngle: Math.cos((38 * Math.PI) / 180),
+  crestAngle: Math.cos((6.5 * Math.PI) / 180), // on a road, taken faster than crestSpeed, the top of a hill throws you
+  crestSpeed: 13.5,
 
   landClean: (56 * Math.PI) / 180,
   landSketchy: (74 * Math.PI) / 180,

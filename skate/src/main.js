@@ -2,7 +2,10 @@
 
 import { Vector3 } from "../vendor/three.min.js";
 import { HOUSE_SCORES, RUN_SECONDS, STEP } from "./config.js";
-import { buildPark } from "./park.js";
+import { buildPark, spawnAt } from "./map.js";
+import { SPOTS } from "./places.js";
+import { Ferry } from "./ferry.js";
+import { Chart } from "./chart.js";
 import { AIR, BAIL, GRIND, GROUND, IDLE, Skater } from "./skater.js";
 import { Console, pixelTexture } from "./ps1.js";
 import { buildTextures, loadImage } from "./textures.js";
@@ -26,12 +29,6 @@ import * as screens from "./screens.js";
 const $ = (id) => document.getElementById(id);
 const storage = (k) => { try { return window[k]; } catch (e) { return null; } };
 
-/* Tripod spots for the title footage: x, y, z */
-const SHOTS = [
-  [0, 1.1, -13], [-13.5, 1.0, 6], [9.5, 1.3, 21], [-19.5, 3.6, -1.5], [17, 1.0, -9], [4.5, 2.4, 24], [-6.5, 0.8, -5], [19, 1.4, 9],
-  [6, 3.2, -26], [-9, 1.0, 21], [0.5, 4.6, 12], [-17, 1.2, -15], [12, 2.6, -2], [-3, 0.7, 14],
-];
-
 /* First-run coaching: shown until the player has done it once. */
 const LESSONS = [
   ["ollie", "[SPACE] hold, then let go to ollie", "[OLLIE] hold, then let go"],
@@ -40,7 +37,10 @@ const LESSONS = [
   ["grab", "[K] hold in the air to grab, let go to land", "[GRAB] hold in the air, let go to land"],
   ["hop", "[SPACE] let go right as you land: the combo carries on", "[OLLIE] let go right as you land: keeps the combo"],
   ["manual", "[J] hold on the ground: manual, keeps a combo alive", "[FLIP] hold on the ground to manual"],
+  ["map", "[TAB] the map: a whole city, a boat, and an island", "Pause for the map: a whole city, a boat, and an island"],
 ];
+
+const STAIRS = new Set(["Stair Set", "Plaza Set", "Sail Steps", "Thirteen Down"]);
 
 class Game {
   constructor() {
@@ -80,7 +80,7 @@ class Game {
       .then((c) => { this.music.load(c); this.music.start(false); })
       .catch(() => this.music.set("dead"));
 
-    tell.textContent = "Loading the lot";
+    tell.textContent = "Loading the city";
     const fonts = document.fonts ? Promise.all(["italic 24px Changa", "700 12px Chakra", "16px Marker"].map((f) => document.fonts.load(f))).catch(() => {}) : null;
     const cover = (id) => loadImage(`/${id}-cover-480.webp`);
     const [spy, champion, sun, modern] = await Promise.all([cover("neighbourhood-spy"), cover("champion-sound"), cover("setting-sun"), cover("modern-sounds"), fonts]);
@@ -89,7 +89,9 @@ class Game {
     const tex = await buildTextures({ spy, champion, sun, modern });
     this.logos = tex._logos;
     this.park = buildPark();
+    this.ferry = new Ferry(this.park.gates, (n, ...d) => this.boat(n, ...d));
     this.world = new World(this.park, tex);
+    this.chart = new Chart();
     this.sk = new Skater(this.park, (n, v) => this.on(n, v));
     this.score = new Score(this.sk, (n, v) => this.said(n, v));
     this.cam = new ChaseCam(this.park.col);
@@ -148,10 +150,10 @@ class Game {
 
   /* ---------------- getting around ---------------- */
 
-  go(act) {
+  go(act, spot) {
     switch (act) {
-      case "run": case "free": this.mode = act; this.sfx.play("ok"); return this.start();
-      case "restart": return this.start();
+      case "run": case "free": this.mode = act; this.sfx.play("ok"); return this.start(spot);
+      case "restart": return this.start(spot);
       case "resume": this.sfx.play("ok"); this.screen = screens.play; this.input.begin(); break;
       case "pause": if (this.screen === screens.play) { this.input.end(); this.sfx.suspend(); this.sfx.play("back"); } this.sel = 0; this.screen = screens.pause; break;
       case "title":
@@ -160,9 +162,11 @@ class Game {
         this.sel = 0; this.screen = screens.title; this.input.end();
         break;
       default:
-        this.from = this.screen === screens.pause ? "pause" : "title";
+        this.from = this.screen === screens.play ? "play" : this.screen === screens.pause ? "pause" : "title";
+        if (this.from === "play") { this.input.end(); this.sfx.suspend(); }
         this.sfx.play("ok");
         this.screen = screens[act];
+        if (act === "map") this.progress.d.taught.map = 1;
         if (this.screen.enter) this.screen.enter(this);
     }
     this.screenT = 0;
@@ -171,6 +175,8 @@ class Game {
   }
 
   back() { this.sfx.play("back"); this.screen.back(this); }
+  /* Leave a sub-screen for wherever it was opened from. */
+  up() { this.go(this.from === "play" ? "resume" : this.from === "pause" ? "pause" : "title"); }
   leave() { this.music.handoff(storage("sessionStorage")); this.progress.save(); }
 
   hover(i) { if (this.sel !== i) { this.sel = i; this.sfx.play("move", 0.6); if (this.screen.moved) this.screen.moved(this); } }
@@ -181,6 +187,7 @@ class Game {
     if (c === "next") return this.music.next(true);
     if (c === "sfx") { const q = this.progress.d.set; q.sfxOn = !this.sfx.on; if (q.sfxOn && !q.sfx) q.sfx = 0.7; this.sfx.setVolume(q.sfx); this.sfx.setOn(q.sfxOn); this.progress.save(); this.sfx.play("ok"); return; }
     if (c === "restart") { if (s === screens.play || s === screens.pause || s === screens.results) this.start(); return; }
+    if (c === "map") { if (s === screens.play || s === screens.pause || s === screens.title) this.go("map"); else if (s === screens.map) this.back(); return; }
     if (c === "pause") { if (s === screens.play) this.go("pause"); else if (s !== screens.title) this.back(); return; }
     if (c === "ok" && s.ok) return s.ok(this);
     if (c === "back" && s !== screens.play) this.back();
@@ -190,6 +197,7 @@ class Game {
     const s = this.screen;
     if (!s || !s.count) return;
     if (a === "jump") return s.ok && s.ok(this);
+    if (s.dir) return s.dir(this, a);
     const n = s.count(this), flat = s.horizontal || s === screens.results;
     let d = 0;
     if (a === "up" || a === "down") d = flat ? 0 : a === "up" ? -1 : 1;
@@ -203,11 +211,18 @@ class Game {
   /* ---------------- runs ---------------- */
 
   /* Zero to rolling in one frame. The music is not touched. */
-  start() {
+  start(spot) {
     const d = this.progress.d;
     this.sk.rng = Math.random;
-    this.reset();
-    this.run = { score: 0, stats: this.score.stats, flags: { spin: 0, stairflip: false }, goals: [], unlocks: [], rank: 0, best: false };
+    /* Timed runs always drop in at the Plaza. Free skate goes where you say, or back to the last place you reached. */
+    const s = this.mode === "free" ? spot || this.here || SPOTS[0] : SPOTS[0];
+    this.reset(spawnAt(s));
+    this.ferry.reset(s.isle ? "b" : "a");
+    this.here = s;
+    this.spotT = 0;
+    this.sailed = false;
+    this.free = false;
+    this.run = { timed: this.mode === "run", score: 0, stats: this.score.stats, flags: { spin: 0, stairflip: false, hill: 0, bridge: false, north: false }, been: d.spots, goals: [], unlocks: [], rank: 0, best: false };
     this.aim = this.mode === "run" && d.runs ? this.progress.nextGoal() : null;
     this.clock = RUN_SECONDS;
     this.overT = 0;
@@ -222,11 +237,11 @@ class Game {
     this.fade = 0.12;
     this.cam.cam.clearViewOffset();
     document.body.classList.add("playing");
-    if (this.mode === "run" && !d.taught.go) { d.taught.go = 1; this.hud.call("ROLL IN", "two minutes. land what you start.", C.aqua, 1.9); }
+    if (this.mode === "run" && !d.taught.go) { d.taught.go = 1; this.hud.call("ROLL IN", "two minutes, one city. land what you start.", C.aqua, 1.9); }
   }
 
-  reset() {
-    this.sk.reset();
+  reset(spawn) {
+    this.sk.reset(spawn);
     this.score.reset();
     this.hud.reset();
     this.world.particles.list.length = 0;
@@ -236,11 +251,15 @@ class Game {
     this.off.set(0, 0, 0);
     this.acc = 0; this.slow = 0; this.glitch = 0;
     this.cam.snap(this.sk);
+    this.world.land.position.set(0, 0, 0); this.world.land.updateMatrix(); this.world.land.updateMatrixWorld(true);
+    this.world.stream(this.sk.p, 90);
   }
 
   demo() {
     this.mode = "demo";
+    this.here = null;
     this.sk.rng = seeded(DEMO.seed);
+    this.ferry.reset();
     this.reset();
     this.tape = playTape(DEMO.runs);
     this.cam.shot = null;
@@ -266,6 +285,9 @@ class Game {
   tickRun(dt) {
     if (this.mode !== "run") return;
     const sk = this.sk;
+    /* The clock waits for the first crossing, so the Island fits in a run. Going round in circles on the boat does not pay. */
+    this.free = this.ferry.sailing && this.sailed === 1 && this.clock > 0;
+    if (this.free) return;
     if (this.clock > 0) {
       this.clock = Math.max(0, this.clock - dt);
       const s = Math.ceil(this.clock);
@@ -278,6 +300,45 @@ class Game {
     const rest = sk.state === GROUND && !sk.manual && !this.score.combo;
     if (sk.state === BAIL) this.ending += dt; else if (rest) this.ending += dt * 3;
     if (this.ending > 0.9 || this.overT > 15) this.finish();
+  }
+
+  /* All aboard. */
+  boat(name, to, dx, dz) {
+    const quiet = this.mode === "demo";
+    if (name === "sail") {
+      this.sailed = (this.sailed || 0) + 1;
+      if (quiet) return;
+      this.sfx.play("ship", 1);
+      this.score.stats.ferry++;
+      this.hud.card = { n: to === "island" ? "TO THE ISLAND" : "TO THE MAINLAND", s: this.mode === "run" && this.sailed === 1 ? "clock stopped until she docks" : "skate the car deck while you wait", t: 0 };
+      this.checkGoals();
+      return;
+    }
+    /* Docked: the rider has just been moved to the far berth, so everything that follows them moves too. */
+    for (const q of [this.prev, this.draw, this.cam.focus]) { q.x += dx; q.z += dz; }
+    for (const q of this.world.particles.list) { q.x += dx; q.z += dz; }
+    if (!quiet) this.sfx.play("ship", 0.7, 1.12);
+  }
+
+  /* Where are you, and have you been here before? */
+  place(dt) {
+    const sk = this.sk;
+    if (this.here && this.here.id === "lonsdale" && sk.f.z > 0.5) this.run.flags.hill = Math.max(this.run.flags.hill, sk.speed * 3.6);
+    this.spotT -= dt;
+    if (this.spotT > 0 || this.ferry.sailing || sk.state === BAIL) return;
+    this.spotT = 0.2;
+    const s = this.park.spotAt(sk.p);
+    if (!s || (this.shown === s.id && s === this.here)) return;
+    this.here = s; this.shown = s.id;
+    const seen = this.score.stats.spots, d = this.progress.d, now = !seen[s.id], fresh = !d.spots[s.id];
+    if (s.id === "lions" || s.id === "second") this.run.flags.bridge = true;
+    else if (this.run.flags.bridge && ["quay", "lonsdale", "seylynn", "horseshoe"].includes(s.id)) this.run.flags.north = true;
+    if (now) { seen[s.id] = 1; if (this.screenT > 0.5) this.score.visit(fresh); }
+    if (fresh) { d.spots[s.id] = 1; this.progress.save(); }
+    this.hud.card = { n: s.n, s: s.s, t: 0, no: fresh ? this.progress.spotCount : 0, pts: now && this.screenT > 0.5 ? (fresh ? 1000 : 250) : 0 };
+    if (now) this.sfx.play(fresh ? "stamp" : "tick", 1);
+    this.passed();
+    this.checkGoals();
   }
 
   checkGoals() {
@@ -326,6 +387,12 @@ class Game {
         fx.emit(14, sk.p, { vy: 1.8, spread: 2.2, g: 7, life: 0.5, size: 0.05, grow: 0.1, colours: DUST });
         break;
       case "tumble": say("slam", 0.45, 1.2); fx.emit(5, sk.p, { vy: 0.8, spread: 1.4, g: 2, life: 0.35, size: 0.05, grow: 0.15, colours: DUST }); break;
+      case "splash":
+        say("splash", 1, vary);
+        for (const c of [WET, [[0.86, 0.9, 0.87]]]) fx.emit(26, { x: sk.p.x, y: -2.4, z: sk.p.z }, { vy: 5, spread: 2.6, g: 11, life: 0.8, size: 0.09, colours: c });
+        if (!demo) { this.glitch = this.calm ? 0.15 : 0.6; this.fade = 0.16; }
+        break;
+      case "lost": if (!demo) { this.glitch = this.calm ? 0.15 : 0.6; this.fade = 0.16; } break;
       case "bonk": say("clack", 0.9, 0.7); this.cam.kick(0.25); break;
       case "scrape": say("scrape", 0.6, vary); break;
       case "trick": if (d.kind === "flip" || d.kind === "special") this.taught("flip"); if (d.kind === "grab") this.taught("grab"); if (d.kind === "special") { this.glitch = Math.max(this.glitch, 0.25); this.hud.call(d.name.toUpperCase(), "", C.rust, 1.1); } break;
@@ -359,7 +426,7 @@ class Game {
       case "gap":
         hud.call(d.name.toUpperCase(), "+" + d.pts, C.gold, 1.2);
         sfx.play("gap");
-        if (d.name === "Stair Set" && d.flips.some((f) => /Kickflip/.test(f))) run.flags.stairflip = true;
+        if (STAIRS.has(d.name) && d.flips.some((f) => /Kickflip/.test(f))) run.flags.stairflip = true;
         this.checkGoals();
         break;
       case "spin": run.flags.spin = Math.max(run.flags.spin, d); if (d >= 540) this.checkGoals(); break;
@@ -436,7 +503,7 @@ class Game {
     input.poll();
     this.music.update(real);
 
-    const paused = this.screen === screens.pause || (this.from === "pause" && this.screen === screens.options);
+    const paused = this.mode !== "demo" && [screens.pause, screens.options, screens.map].includes(this.screen);
     let dt = Math.min(real, 0.05);
     if (paused) dt = 0;
     if (this.slow > 0) { this.slow -= real; dt *= 0.18; }
@@ -449,10 +516,12 @@ class Game {
       if (this.playing) inp = input.sample();
       else if (this.mode === "demo") { inp = this.tape(); if (!inp) { this.demo(); this.fade = 0.25; inp = IDLE; } }
       sk.step(STEP, inp);
+      this.ferry.step(STEP, sk);
       if (this.playing || this.mode === "demo") this.score.tick(STEP);
       if (this.playing) this.tickRun(STEP);
     }
-    if (this.playing) this.pickups();
+    if (this.playing) { this.pickups(); this.place(dt); }
+    this.world.sail(this.ferry);
     if (dt) this.lesson(dt);
 
     const p = this.draw, jump = this.prev.distanceToSquared(sk.p) > 0.6;
@@ -467,7 +536,7 @@ class Game {
       this.trails(dt, p);
     }
     const title = this.mode === "demo", W = this.con.uiW;
-    if (title) this.cam.tripod(dt || 0.001, p, SHOTS); else if (dt) this.cam.follow(dt, sk, p);
+    if (title) this.cam.tripod(dt || 0.001, p, sk); else if (dt) this.cam.follow(dt, sk, p);
     const cam = this.cam.cam;
     if (cam.aspect !== this.con.aspect) { cam.aspect = this.con.aspect; cam.updateProjectionMatrix(); }
     if (title && this.screen === screens.title) cam.setViewOffset(W, this.con.uiH, -Math.min(118, W * 0.18), 0, W, this.con.uiH); else if (cam.view && cam.view.enabled) cam.clearViewOffset();
@@ -527,6 +596,7 @@ class Game {
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // semitones up from the first linked trick
 const DUST = [[0.72, 0.72, 0.66], [0.62, 0.64, 0.6], [0.8, 0.79, 0.72]];
 const SPARKS = [[1, 0.86, 0.5], [1, 0.68, 0.3], [1, 0.95, 0.8]];
+const WET = [[0.42, 0.54, 0.53], [0.56, 0.68, 0.65]];
 const CHIPS = [[0.53, 0.69, 0.65], [0.79, 0.38, 0.25], [0.86, 0.84, 0.77], [0.85, 0.7, 0.36]];
 
 /* Sleeves for the music strip, shrunk to 30 fat pixels. */
@@ -560,5 +630,5 @@ else {
   if (lose) lose.loseContext();
   const game = new Game();
   window.skate = game;
-  game.boot().catch((e) => { console.error(e); fail("The lot did not load. Refresh to try again."); });
+  game.boot().catch((e) => { console.error(e); fail("The city did not load. Refresh to try again."); });
 }

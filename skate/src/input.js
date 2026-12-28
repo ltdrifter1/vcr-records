@@ -8,9 +8,9 @@ const KEYS = {
   KeyK: "grab", KeyX: "grab",
   ShiftLeft: "grind", ShiftRight: "grind", KeyL: "grind", KeyC: "grind",
 };
-const COMMANDS = { KeyR: "restart", Escape: "pause", KeyP: "pause", KeyM: "music", KeyN: "next", KeyB: "sfx", Enter: "ok", NumpadEnter: "ok", Backspace: "back" };
+const COMMANDS = { KeyR: "restart", Tab: "map", KeyG: "map", Escape: "pause", KeyP: "pause", KeyM: "music", KeyN: "next", KeyB: "sfx", Enter: "ok", NumpadEnter: "ok", Backspace: "back" };
 const PAD = [[0, "jump"], [2, "flip"], [1, "grab"], [3, "grind"], [7, "grind"], [12, "up"], [13, "down"], [14, "left"], [15, "right"]];
-const PAD_CMD = [[9, "pause"], [8, "restart"], [5, "next"]];
+const PAD_CMD = [[9, "pause"], [8, "restart"], [5, "next"], [4, "map"]];
 
 const ACTIONS = ["left", "right", "up", "down", "jump", "flip", "grab", "grind"];
 
@@ -36,6 +36,9 @@ export class Input {
       if (onControl && !this.playing && (e.code === "Enter" || e.code === "Space")) return;
       const a = KEYS[e.code], c = COMMANDS[e.code];
       if (!a && !c) return;
+      /* While you skate Tab flicks the map open and shut. In a menu it belongs to the browser, for walking the buttons. */
+      if (e.code === "Tab" && !this.playing && (!this.peek || onControl)) return;
+      if (c && !e.repeat) this.peek = e.code === "Tab" && this.playing;
       e.preventDefault();
       if (e.repeat) { if (a && !this.playing && a !== "jump") this.menu(a); return; }
       this.device = "keys";
