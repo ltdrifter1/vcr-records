@@ -21,6 +21,8 @@ const {
   isMusicProduct,
   isCassetteOrCd,
   checkoutShippingParams,
+  resolveSku,
+  formatImageForSku,
 } = require("../lib/catalog");
 const {
   getBalance,
@@ -164,7 +166,7 @@ module.exports = async function handler(req, res) {
   let creditEligible = 0;
 
   for (const raw of items) {
-    const sku = String(raw.sku || "").toLowerCase();
+    const sku = resolveSku(raw.sku);
     const product = PRODUCTS[sku];
     if (!product) {
       res.statusCode = 400;
@@ -244,10 +246,16 @@ module.exports = async function handler(req, res) {
         unitAmount;
       lineParams[`line_items[${lineIndex}][price_data][product_data][name]`] =
         name;
-      if (raw.image && String(raw.image).startsWith("http")) {
+      const formatImage = formatImageForSku(sku);
+      const imageUrl = formatImage
+        ? `${String(origin).replace(/\/$/, "")}/${String(formatImage).replace(/^\//, "")}`
+        : raw.image && String(raw.image).startsWith("http")
+          ? String(raw.image)
+          : null;
+      if (imageUrl) {
         lineParams[
           `line_items[${lineIndex}][price_data][product_data][images][0]`
-        ] = String(raw.image);
+        ] = imageUrl;
       }
       lineParams[
         `line_items[${lineIndex}][price_data][product_data][metadata][sku]`
