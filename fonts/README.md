@@ -34,3 +34,24 @@ Replace the file, then update the `@font-face` rule and the first name in `--ui`
 in `css/mac.css`, and the preload link in `scripts/site/lib.js`. Font files are
 cached for a year (`vercel.json`), so give a changed file a new name. Rebuild
 with `node scripts/build-site.js`.
+
+## Jersey10.woff2 and VT323.woff2
+
+The two faces of the WHITEOUT game (`whiteout.html`, `css/whiteout.css`).
+Nothing else on the site loads them.
+
+- **Jersey 10** is the display face: the logo, score numerals, buttons.
+  Copied unmodified from the npm package `@fontsource/jersey-10@5.3.1`
+  (`files/jersey-10-latin-400-normal.woff2`).
+  SHA-256 `a606eb9b440abe7386c0e8aa2c081fb40d4a241758e2b0e49fdd963741ac4590`.
+- **VT323** is the camcorder/terminal face: the HUD labels and on-screen display.
+  Copied unmodified from the npm package `@fontsource/vt323@5.3.1`
+  (`files/vt323-latin-400-normal.woff2`).
+  SHA-256 `8ddbebcc1048154132e1d78eb9b1f7850bca1b7d857035ccf1cb4318ebc615b6`.
+- **Coverage:** the Latin subset only. `▶` and `■` in the game are drawn with CSS, not glyphs.
+
+### Licence
+
+Both are under the SIL Open Font License 1.1. The licence texts shipped with the
+packages sit beside the files: `Jersey10.LICENSE.txt` (© 2023 The Soft Type Project
+Authors) and `VT323.LICENSE.txt` (© 2011 The VT323 Project Authors).
