@@ -1,6 +1,101 @@
 {
   "articles": [
     {
+      "id": "the-ghetto-stuff",
+      "slug": "/news/the-ghetto-stuff",
+      "date": "2027-01-21",
+      "format": "Feature",
+      "dateLabel": "Jan 21, 2027",
+      "type": "gossip",
+      "author": "CJ Archer",
+      "headline": "The Ghetto Stuff",
+      "dek": "Ray Barney first saw the words ghetto house on DJ Funk's Ghetto Trax, Dance Mania DM 060, in 1994. The shops were already calling in for the ghetto stuff. The warehouse on Ogden Avenue had been shipping records before the label had a second number.",
+      "kicker": "OGDEN",
+      "image": "news-the-ghetto-stuff.webp",
+      "imageAlt": "Ogden Avenue in Chicago on a bright morning, looking east: empty lanes, a left-turn arrow, a concrete median, trees and low buildings on both sides.",
+      "credit": "Photo: AlphaBeta135",
+      "location": "Chicago",
+      "home": true,
+      "typeLabel": "ogden · the stuff",
+      "imageCredit": {
+        "author": "AlphaBeta135",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ogden_Avenue_in_the_morning_(June_2024).jpg"
+      },
+      "listen": {
+        "kind": "mix",
+        "title": "r a i n i e r ' s  _  h o u s e - vol. 1",
+        "artist": "LT Drifta",
+        "catalogue": "mix",
+        "page": "/tapes",
+        "url": "https://soundcloud.com/ltdrifta/volume-1-2",
+        "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2408847384&color=%23111111&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
+        "embedHeight": 166
+      },
+      "artists": [
+        "Ray Barney",
+        "DJ Funk",
+        "DJ Deeon",
+        "Paul Johnson",
+        "Parris Mitchell"
+      ],
+      "places": [
+        "Chicago",
+        "Lawndale"
+      ],
+      "words": 1908,
+      "readMinutes": 8,
+      "volume": 13
+    },
+    {
+      "id": "no-ufos",
+      "slug": "/news/no-ufos",
+      "date": "2027-01-21",
+      "format": "Review",
+      "dateLabel": "Jan 21, 2027",
+      "type": "listening",
+      "author": "CJ Archer",
+      "headline": "No UFO's",
+      "dek": "Metroplex issued Model 500's No UFO's in 1985, catalogue M-001. Discogs times the vocal at 4:17 and the instrumental on the same side at 6:55. Juan Atkins called it a total home recording.",
+      "kicker": "DETROIT",
+      "image": "news-no-ufos.webp",
+      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Metroplex, M-001, 1985, the time 6:55 in large type, and the words the instrumental at the foot.",
+      "credit": "Plate: Night Shift",
+      "location": "Detroit",
+      "home": true,
+      "typeLabel": "metroplex · m-001",
+      "imageCredit": {
+        "author": "Night Shift",
+        "licence": "Original plate for this issue",
+        "source": "Night Shift"
+      },
+      "listen": {
+        "kind": "release",
+        "title": "Pitch Black",
+        "artist": "Forsberg",
+        "catalogue": "CC013",
+        "page": "/pitch-black",
+        "url": "https://forsberg.bandcamp.com/album/pitch-black",
+        "embed": "https://bandcamp.com/EmbeddedPlayer/album=4167859801/size=large/bgcol=ffffff/linkcol=333333/tracklist=false/artwork=small/transparent=true/",
+        "embedHeight": 120
+      },
+      "artists": [
+        "Juan Atkins",
+        "Model 500",
+        "Derrick May"
+      ],
+      "places": [
+        "Detroit",
+        "Chicago",
+        "Belleville"
+      ],
+      "words": 1190,
+      "readMinutes": 5,
+      "volume": 13
+    },
+    {
       "id": "the-last-page-of-the-manual",
       "slug": "/news/the-last-page-of-the-manual",
       "date": "2026-12-21",
