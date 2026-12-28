@@ -120,12 +120,15 @@ kbd {
 .warn.on { display: block; animation: wo-blink 0.4s steps(1) infinite; }
 
 .pot { position: absolute; left: 0; right: 0; top: 66%; text-align: center; font-family: "Jersey 10", monospace; font-size: calc(var(--u) * 30); line-height: 0.9; color: var(--paper); text-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--ink); }
+.pot.long { font-size: calc(var(--u) * 21); }
 .pot b { color: var(--straw); font-weight: 400; margin-left: calc(var(--u) * 6); }
 .pops { position: absolute; left: 0; right: 0; top: 17%; height: 0; }
 .pop { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-family: "Jersey 10", monospace; animation: wo-pop 1.5s steps(18) forwards; transform-origin: 50% 60%; }
 .pop .t { display: block; font-size: calc(var(--u) * 40); line-height: 0.82; transform: skewX(-8deg); text-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--ink); }
 .pop .p { display: block; margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 60); line-height: 0.8; color: var(--straw); transform: skewX(-8deg); text-shadow: calc(var(--u) * 3) calc(var(--u) * 3) 0 var(--ink); }
 .pop .q { display: block; margin-top: calc(var(--u) * 4); font-family: "VT323", monospace; font-size: calc(var(--u) * 16); letter-spacing: calc(var(--u) * 2); text-shadow: var(--u) var(--u) 0 var(--ink); }
+.pop.long .t { font-size: calc(var(--u) * 31); }
+.pop.longer .t { font-size: calc(var(--u) * 24); }
 .pop.perfect .t, .pop.perfect .q { color: var(--ice); }
 .pop.bail .t, .pop.bail .p { color: var(--rust); }
 .pop.bail { animation-duration: 1.2s; }
