@@ -306,3 +306,36 @@ html.mac #win .sec--join .join-pass .member-card-name:empty {
   html.mac #win .sec--join .join-pass .member-card-mark { width: 88px; }
   html.mac #win .sec--join .join-pass .member-card-no { font-size: 15px; letter-spacing: .04em; }
 }
+
+/* After Hours: the desk goes black and the chosen level takes the signal
+   colour. The door pass is already a black card, so it only gains an edge. */
+html.mac[data-theme="night"] #win .sec--join .join-board,
+html.mac[data-theme="night"] #win .sec--join .join-well {
+  background: #000;
+  border-color: var(--well-lo);
+  box-shadow: none;
+}
+html.mac[data-theme="night"] #win .sec--join .join-level {
+  color: var(--ink);
+  background: #000;
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+html.mac[data-theme="night"] #win .sec--join .join-level:hover { background: var(--page-3); }
+html.mac[data-theme="night"] #win .sec--join .join-level:active { background: var(--bg-3); }
+html.mac[data-theme="night"] #win .sec--join .join-level[aria-checked="true"],
+html.mac[data-theme="night"] #win .sec--join .join-level[aria-checked="true"]:hover,
+html.mac[data-theme="night"] #win .sec--join .join-level[aria-checked="true"]:active {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: transparent;
+  box-shadow: 0 0 0 1px var(--signal);
+}
+html.mac[data-theme="night"] #win .sec--join .join-level-radio { border-color: var(--rule); background: #000; box-shadow: none; }
+html.mac[data-theme="night"] #win .sec--join .join-level[aria-checked="true"] .join-level-radio { border-color: #000; background: #fff; }
+html.mac[data-theme="night"] #win .sec--join .join-level-price { color: var(--ink-soft); }
+html.mac[data-theme="night"] #win .sec--join .join-level-blurb { color: var(--ink-2); }
+html.mac[data-theme="night"] #win .sec--join .join-level[aria-checked="true"] :is(.join-level-price, .join-level-blurb) { color: var(--signal-ink); }
+html.mac[data-theme="night"] #win .sec--join .join-panel { border-top-color: var(--hair); }
+html.mac[data-theme="night"] #win .sec--join .field-opt { color: var(--ink-4); }
+html.mac[data-theme="night"] #win .sec--join .join-pass { box-shadow: 0 0 0 1px var(--rule); }

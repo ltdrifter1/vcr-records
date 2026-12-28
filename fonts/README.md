@@ -1,0 +1,36 @@
+# Fonts
+
+## ChicagoFLF.woff2
+
+The UI face for the Mac theme (`--ui` in `css/mac.css`): menus, window titles,
+buttons and record titles. It is self-hosted because the face the theme was
+designed around, Silom, only ships with macOS.
+
+- **Design:** ChicagoFLF by Robin Casady, a TrueType recreation of Apple's Chicago.
+- **File:** copied unmodified from the npm package `@sakun/system.css@0.1.11`
+  (`dist/ChicagoFLF.woff2`).
+  SHA-256 `5d25dcec1f8984c5e0aed398a7c90be8de86bb4f9bcfed4e7e1e2c3c13b7e742`.
+- **Coverage:** 252 characters (Latin with accents and common punctuation).
+  It has no arrows (`→`, `↗`) or `▶`; those fall through to the next font in the
+  `--ui` stack.
+
+### Licence status
+
+Not fully settled, so read this before relying on it:
+
+- The designer has stated that he considers ChicagoFLF public domain, and
+  Font Library lists it as Public Domain: <https://fontlibrary.org/en/font/chicagoflf>
+- No licence text ships with the font. The copyright field inside the file reads
+  `4.1 (c)1990-92 by Richard A. Ware. All Rights Reserved.`; where that string
+  comes from is unverified.
+- Some font-download sites label it "free for personal use".
+
+If a face with an explicit licence is preferred, Sysfont is a Chicago revival
+under the SIL Open Font License: <https://arnesava.github.io/sysfont>
+
+### Swapping the face
+
+Replace the file, then update the `@font-face` rule and the first name in `--ui`
+in `css/mac.css`, and the preload link in `scripts/site/lib.js`. Font files are
+cached for a year (`vercel.json`), so give a changed file a new name. Rebuild
+with `node scripts/build-site.js`.

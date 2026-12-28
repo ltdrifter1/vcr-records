@@ -136,13 +136,14 @@ assert.ok(tellMeHtml.includes('id="buyBtn"'));
 assert.ok(tellMeHtml.includes('id="buyCdBtn"'));
 
 const raindrops = findCat("CC078");
-assert.strictEqual(raindrops.title, "Raindrops on Roses / I've Got My Love To Keep Me Warm");
+assert.strictEqual(raindrops.title, "My Favorite Things / To Keep Me Warm");
 assert.strictEqual(raindrops.page, "/my-favorite-things");
 assert.strictEqual(raindrops.formats.digital.price, 3);
 assert.strictEqual(raindrops.formats.digital.sku, "dg-my-favorite-things");
 assert.strictEqual(PRODUCTS["dg-my-favorite-things"].unitAmount, 300);
-assert.strictEqual(raindrops.tracks[0].title, "Raindrops on Roses");
-assert.strictEqual(raindrops.bandcampUrl, "https://neighbourhoodspy.bandcamp.com/album/raindrops-on-roses-ive-got-my-love-to-keep-me-warm");
+assert.strictEqual(raindrops.tracks[0].title, "My Favorite Things");
+assert.strictEqual(raindrops.tracks[1].title, "To Keep Me Warm");
+assert.strictEqual(raindrops.bandcampUrl, "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-to-keep-me-warm");
 assert.ok(!raindrops.formats.vinyl);
 
 assert.strictEqual(MUSIC_SHIPPING.ca.amount, 600);
@@ -253,7 +254,7 @@ async function post(items, extra) {
   assert.strictEqual(disc.status, 200, JSON.stringify(disc.payload));
   assert.strictEqual(disc.form["line_items[0][price_data][unit_amount]"], "1500");
   assert.strictEqual(disc.form["line_items[0][price_data][product_data][metadata][format]"], "cd");
-  assert.strictEqual(disc.form["line_items[0][price_data][product_data][name]"], "Raindrops on Roses / I've Got My Love To Keep Me Warm: CD");
+  assert.strictEqual(disc.form["line_items[0][price_data][product_data][name]"], "My Favorite Things / To Keep Me Warm: CD");
   assert.strictEqual(disc.form["metadata[has_physical]"], "1");
   assert.strictEqual(disc.form["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], "600");
   assert.strictEqual(disc.form["shipping_options[2][shipping_rate_data][fixed_amount][amount]"], "1500");
@@ -262,7 +263,7 @@ async function post(items, extra) {
   assert.strictEqual(raindropDigital.status, 200, JSON.stringify(raindropDigital.payload));
   assert.strictEqual(raindropDigital.form["metadata[has_physical]"], "0");
   assert.strictEqual(raindropDigital.form["line_items[0][price_data][unit_amount]"], "300");
-  assert.strictEqual(raindropDigital.form["line_items[0][price_data][product_data][name]"], "Raindrops on Roses / I've Got My Love To Keep Me Warm: Digital (Album)");
+  assert.strictEqual(raindropDigital.form["line_items[0][price_data][product_data][name]"], "My Favorite Things / To Keep Me Warm: Digital (Album)");
   assert.ok(!raindropDigital.form["shipping_address_collection[allowed_countries][0]"]);
 
   const tellMeTape = await post([{ sku: "cs-tell-me", qty: 1 }]);

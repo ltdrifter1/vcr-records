@@ -440,13 +440,13 @@ assert.deepStrictEqual(
 const favoriteThings = catalog.releases.find((r) => r.id === "my-favorite-things");
 assert.deepStrictEqual(
   [favoriteThings.catalogue, favoriteThings.title, favoriteThings.artistId, favoriteThings.kind, favoriteThings.genre, favoriteThings.released, favoriteThings.page, favoriteThings.formats.digital.price, favoriteThings.formats.digital.sku, favoriteThings.bandcampUrl, favoriteThings.previewTrackId, favoriteThings.tracks.length, products[favoriteThings.formats.digital.sku].unitAmount, products[favoriteThings.formats.digital.sku].name],
-  ["CC078", "Raindrops on Roses / I've Got My Love To Keep Me Warm", "neighbourhood-spy", "Album", "UK Garage", "2026-12-18", "/my-favorite-things", 3, "dg-my-favorite-things", "https://neighbourhoodspy.bandcamp.com/album/raindrops-on-roses-ive-got-my-love-to-keep-me-warm", "mft-01", 2, 300, "Raindrops on Roses / I've Got My Love To Keep Me Warm: Digital (Album)"]
+  ["CC078", "My Favorite Things / To Keep Me Warm", "neighbourhood-spy", "Album", "UK Garage", "2026-12-18", "/my-favorite-things", 3, "dg-my-favorite-things", "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-to-keep-me-warm", "mft-01", 2, 300, "My Favorite Things / To Keep Me Warm: Digital (Album)"]
 );
 assert.deepStrictEqual(
   favoriteThings.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
   [
-    [1, "mft-01", "Raindrops on Roses", 796, 523081763],
-    [2, "mft-02", "I've Got My Love To Keep Me Warm", 241, 3365277763],
+    [1, "mft-01", "My Favorite Things", 796, 523081763],
+    [2, "mft-02", "To Keep Me Warm", 241, 3365277763],
   ]
 );
 assert.strictEqual(products["dg-wake-up-mr-mac"].name, "Mr. Mac: Digital (Single)");

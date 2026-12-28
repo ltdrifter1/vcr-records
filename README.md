@@ -55,6 +55,10 @@ See `docs/stripe-integration-plan.md` for the full plan.
 node scripts/build-site.js && npx serve .
 ```
 
+## Shred or Die
+
+`/skate` is a hand-written browser game with the catalogue as its soundtrack. The site build leaves the folder alone. How it works, and how the music is wired: [`skate/README.md`](skate/README.md). Test it with `node scripts/test-skate.mjs`.
+
 ## Deploy
 
 Vercel static hosting (`framework: null`, `outputDirectory: "."`). Root `index.html` is the homepage.
