@@ -134,7 +134,7 @@ class Game {
     const d = this.progress.d, kit = KITS.find((k) => k.id === d.kit), deck = DECKS.find((k) => k.id === d.deck);
     const atlas = this.atlasFor(kit);
     this.rig.mat.uniforms.map.value = this.rig.board.userData.mat.uniforms.map.value = atlas;
-    this.rig.setHat(kit.hat);
+    this.rig.fit(kit);
     this.deckFor(deck).then((t) => { this.rig.board.userData.deck.uniforms.map.value = t; this.showroom.wear(t); });
   }
 
@@ -334,6 +334,7 @@ class Game {
   }
 
   said(name, d) {
+    if (name === "bank") this.rig.onBank(d.combo.mult >= 4);
     if (this.mode === "demo") return;
     const { hud, sfx, run } = this;
     switch (name) {
@@ -460,6 +461,7 @@ class Game {
     p.add(this.off);
 
     if (dt) {
+      this.rig.beat = this.music.level(this.time);
       this.rig.update(dt, sk, p, this.park);
       this.shade(dt, p);
       this.trails(dt, p);

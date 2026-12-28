@@ -11,7 +11,7 @@ export class ChaseCam {
   constructor(col) {
     this.col = col;
     this.cam = new PerspectiveCamera(62, 16 / 9, 0.12, 260);
-    this.yaw = 0; this.pitch = 0.2; this.dist = 4.4; this.pull = 4.4;
+    this.yaw = 0; this.pitch = 0.16; this.dist = 3.9; this.pull = 3.9;
     this.focus = new Vector3();
     this.look = 0.95;
     this.shake = 0;
@@ -24,7 +24,7 @@ export class ChaseCam {
   snap(sk) {
     this.yaw = Math.atan2(sk.f.x, sk.f.z);
     this.focus.copy(sk.p);
-    this.pitch = 0.2; this.dist = this.pull = 4.4; this.shake = 0; this.roll = 0;
+    this.pitch = 0.16; this.dist = this.pull = 3.9; this.shake = 0; this.roll = 0;
     this.fresh = true;
   }
 
@@ -33,7 +33,7 @@ export class ChaseCam {
   follow(dt, sk, p) {
     this.t += dt;
     const { cam } = this;
-    let want = this.yaw, rate = 5.5, dist = 4.3, pitch = 0.2, look = 0.95;
+    let want = this.yaw, rate = 5.5, dist = 3.8, pitch = 0.16, look = 0.92;
     const sp = sk.state === GROUND || sk.state === GRIND ? sk.speed : Math.hypot(sk.v.x, sk.v.z);
 
     if (sk.vert && sk.state === AIR) {
@@ -45,14 +45,14 @@ export class ChaseCam {
     } else if (sk.state === GROUND) {
       if (sk.n.y > 0.45 || Math.hypot(sk.f.x, sk.f.z) > 0.6) want = Math.atan2(sk.f.x, sk.f.z);
       rate = sk.n.y > 0.8 ? 5.2 : 3.2;
-      pitch = 0.2 - Math.max(-0.35, Math.min(0.5, sk.f.y)) * 0.42;
-      dist = 4.2 + sp * 0.045;
+      pitch = 0.16 - Math.max(-0.35, Math.min(0.5, sk.f.y)) * 0.42;
+      dist = 3.55 + sp * 0.05;
     } else if (sk.state === GRIND) {
       want = Math.atan2(sk.f.x, sk.f.z) + (sk.grind && sk.grind.cross ? 0.42 * (sk.slideSide || 1) : 0.32);
-      rate = 4; dist = 4.1; pitch = 0.16;
+      rate = 4; dist = 3.5; pitch = 0.1;
     } else if (sk.state === AIR) {
       if (sp > 1.5) want = Math.atan2(sk.v.x, sk.v.z);
-      rate = 3.6; dist = 4.7; pitch = 0.16 - Math.max(-0.4, Math.min(0.24, sk.v.y * 0.02));
+      rate = 3.6; dist = 4.1; pitch = 0.11 - Math.max(-0.4, Math.min(0.2, sk.v.y * 0.02));
     } else { rate = 1.2; dist = 4.8; pitch = 0.3; look = 0.6; }
 
     /* A full reversal picks a side and commits rather than dithering at 180 degrees. */

@@ -37,7 +37,7 @@ export class Showroom {
     if (kind === "kit") {
       const tex = this.atlasFor(item);
       this.rig.mat.uniforms.map.value = this.rig.board.userData.mat.uniforms.map.value = tex;
-      this.rig.setHat(item.hat);
+      this.rig.fit(item);
       this.rig.setLight(lit);
       this.apply(kind);
     } else this.deckFor(item).then((tex) => {
@@ -67,7 +67,8 @@ export class Showroom {
     if (this.kind === "kit") {
       const a = this.t * 0.8;
       this.sk.f.set(Math.sin(a), 0, Math.cos(a));
-      this.sk.p.set(0, -0.98, 0);
+      this.sk.p.set(0, -1.05, 0);
+      this.rig.landT = 0.5; // riding away from a good one: stood up tall
       this.rig.update(dt, this.sk, this.sk.p, NONE);
     }
   }

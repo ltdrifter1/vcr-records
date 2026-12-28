@@ -53,6 +53,10 @@ Like the site player, music runs on plain `<audio>` elements (two, for the cross
 
 Saves live in localStorage under `clubcopy-skate-v1`.
 
+How the rider moves is all in `src/rig.js` and never touches the physics, so poses can be changed without recording the demo again. `P` holds a pose for each move, `TWEAK` is where each grab goes if you keep holding it, and arms, shoulders and head swing on springs while the board and feet arrive on time.
+
+Add a kit: a row in `KITS` in `src/wardrobe.js`. `hat` is beanie, cap or bucket; `with` adds sleeves, hood, phones, chain or back (cap on backwards); `cloth` is work, denim, cord or cargo.
+
 Add a board: a row in `DECKS` in `src/wardrobe.js` and a case in `paintDeck`. Add a gap: a row in `GAPS` in `src/park.js`.
 
 ## Test
