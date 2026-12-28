@@ -19,6 +19,7 @@ const KD = (G_SLOPE * SLOPE - 0.4) / (V_CRUISE * V_CRUISE);
 const TUCK_DRAG = 0.62;
 const STICK = 3.2; // how hard the snow holds the board down over small bumps
 const SPIN_V = 7.6, FLIP_V = 6.8;
+const TWEAK_T = 0.45, BONE_T = 0.85, BUTTER_V = 5.4;
 const COMBO_T = 3.6;
 const MAX_GAP = 200;
 
@@ -76,8 +77,9 @@ class Game {
     this.keys = {};
     this.pressed = {};
     this.t = 0;
-    this.cam = { yaw: 0, y: 0, fov: 66, airB: 0, side: 1, shake: 0, fish: 0.1, push: 0, swing: 0, lift: 0 };
+    this.cam = { yaw: 0, y: 0, fov: 66, airB: 0, side: 1, shake: 0, fish: 0.1, push: 0, swing: 0, lift: 0, sty: 0 };
     this._near = [];
+    this.slow = 1; this.hitstop = 0;
     this._nearCam = [];
     this._near2 = [];
     this.paused = false;
@@ -167,10 +169,12 @@ class Game {
       x: 0, d: 0, y: 0, th: 0, ph: 0, v: 8, vy: 0, vyS: -2.4, grounded: true, air: 0, alt: 0, steer: 0, tuck: false, slope: -SLOPE,
       spin: 0, flip: 0, spinDir: 1, flipDir: 1, rot: null, grab: false, grabType: "indy", grabT: 0, grabs: {}, tickN: 0,
       crash: 0, invuln: 0, squash: 0, sw: false, preload: 0, jumpBuf: 0, didJump: false,
+      bone: 0, boneLvl: 0, grabHold: {}, shifty: 0, shiftyT: 0, swTake: false,
+      butter: null, bspin: 0, bdir: 1, butterT: 0, bsettle: false, bn: 0, bang: 0, lay: 0, layT: 0, hardSide: 0, hardT: -9, slashCd: 0,
     };
   }
   _newRun() {
-    return { score: 0, chain: 0, comboT: 0, comboTotal: 0, bestCombo: 0, bestTrick: null, time: 0, avD: -130, topV: 0, crashes: 0, lastSec: -1, warned: false };
+    return { score: 0, chain: 0, comboT: 0, comboTotal: 0, bestCombo: 0, bestTrick: null, time: 0, avD: -130, topV: 0, crashes: 0, lastSec: -1, warned: false, seen: {} };
   }
   _spawn(seed) {
     this.world.reset(seed);
@@ -184,6 +188,7 @@ class Game {
     this.ui.clearHud();
     this.paused = false;
     this.pressed = {};
+    this.slow = 1; this.hitstop = 0;
   }
   toTitle() {
     this.state = "title";
@@ -245,12 +250,11 @@ class Game {
   _award(label, pts, o = {}) {
     if (this.attract) return 0;
     const run = this.run;
-    const mult = Math.min(25, run.chain + 1);
+    const mult = o.link ? Math.min(25, Math.max(1, run.chain)) : Math.min(25, run.chain + 1);
     const banked = Math.round(pts * mult);
     run.score += banked;
-    run.comboTotal += banked;
-    run.chain += 1;
-    run.comboT = COMBO_T;
+    if (!o.link || run.chain > 0) { run.comboTotal += banked; run.comboT = COMBO_T; }
+    if (!o.link) run.chain += 1;
     if (o.trick && (!run.bestTrick || banked > run.bestTrick.pts)) run.bestTrick = { name: label, pts: banked };
     if (o.small) {
       this.ui.toast(label, "+" + fmt(banked));
@@ -261,6 +265,14 @@ class Game {
       this.sfx.bank(mult, banked >= 3000);
     }
     return banked;
+  }
+  /* Style is variety: a trick is worth most the first time, and a played-out one
+     stops growing the multiplier. */
+  _fresh(label) {
+    const seen = this.run.seen, key = label.replace(/^(BIG|HUGE) /, "");
+    const n = seen[key] || 0;
+    seen[key] = n + 1;
+    return n === 0 ? { k: 1.25, note: "FRESH", link: false } : n === 1 ? { k: 1, note: "", link: false } : n === 2 ? { k: 0.8, note: "", link: false } : { k: 0.6, note: "PLAYED OUT", link: true };
   }
   _endChain(lost) {
     const run = this.run;
@@ -278,9 +290,16 @@ class Game {
       pts += 350 * nFlip * (nFlip + 1);
     }
     if (nSpin) { names.push(String(nSpin * 180)); pts += 50 * nSpin * (nSpin + 1); }
-    for (const k in st.grabs) { names.push(GRABS[k].name); pts += GRABS[k].pts + 380 * st.grabs[k]; }
-    if (st.grab && !final && !(st.grabType in st.grabs)) { names.push(GRABS[st.grabType].name); pts += GRABS[st.grabType].pts + 380 * st.grabT; }
-    else if (st.grab && !final) pts += 380 * st.grabT;
+    if (st.shiftyT >= 0.3) { names.push("SHIFTY"); pts += 120 + 200 * Math.min(1.2, st.shiftyT); }
+    const live = st.grab && !final ? st.grabType : "";
+    const grab = (k, t) => {
+      const hold = Math.max(st.grabHold[k] || 0, k === live ? st.grabT : 0);
+      names.push((hold >= BONE_T ? "BONED " : hold >= TWEAK_T ? "TWEAKED " : "") + GRABS[k].name);
+      pts += GRABS[k].pts + 380 * t + (hold >= BONE_T ? 450 : hold >= TWEAK_T ? 160 : 0);
+    };
+    for (const k in st.grabs) grab(k, st.grabs[k] + (k === live ? st.grabT : 0));
+    if (live && !(live in st.grabs)) grab(live, st.grabT);
+    if (st.swTake && (nFlip || nSpin)) { names.unshift("SWITCH"); pts *= 1.2; }
     let airPts = 0;
     if (st.air >= 0.9) airPts = Math.round((90 * st.air * st.air) / 10) * 10;
     return { names, pts: Math.round(pts / 10) * 10, airPts, nFlip, nSpin };
@@ -314,7 +333,43 @@ class Game {
       const ga = (W.heightAt(st.x + sn * 1.2, st.d + cs * 1.2) - W.heightAt(st.x - sn * 1.2, st.d - cs * 1.2)) / 2.4;
       st.slope = ga;
       const vf = Math.min(1, st.v / (V_CRUISE * m));
-      const rate = (2.5 - 0.85 * vf) * (st.tuck ? 0.55 : 1);
+      st.bang = Math.max(0, st.bang - h * 1.5);
+      st.slashCd -= h;
+      // butters: hold spin on the snow to press the board and come round on it
+      if (P.spin && !st.butter && !st.bsettle && st.v > 7) {
+        st.butter = K.down ? "tail" : "nose"; st.bspin = 0; st.butterT = 0;
+        st.bdir = K.left ? -1 : K.right ? 1 : st.bdir;
+        this.sfx.whoosh();
+      }
+      if (st.butter) {
+        if (!K.spin) this._butterEnd(false);
+        else { st.butterT += h; st.bspin += st.bdir * BUTTER_V * h; st.tuck = false; }
+      } else if (st.bsettle) {
+        const to = Math.sign(st.bspin) * st.bn * PI;
+        st.bspin = approach(st.bspin, to, 11 * h);
+        if (st.bspin === to) { if (st.bn % 2) st.sw = !st.sw; st.bspin = 0; st.bsettle = false; }
+      }
+      // laid over at speed: hand in the snow
+      const layTo = st.tuck || st.butter ? 0 : clamp((Math.abs(st.steer) - 0.72) / 0.25, 0, 1) * clamp((st.v / (V_CRUISE * m) - 0.6) / 0.25, 0, 1);
+      st.lay += (layTo - st.lay) * Math.min(1, h * 7);
+      if (st.lay > 0.6) st.layT += h;
+      else if (st.layT > 0) {
+        if (st.layT >= 0.5) this._award("LAID OUT CARVE", Math.round((40 + 160 * Math.min(2.5, st.layT)) / 10) * 10, { small: true, link: true });
+        st.layT = 0;
+      }
+      // a hard change of edge throws a slash
+      if (Math.abs(st.steer) > 0.8) {
+        const side = st.steer > 0 ? 1 : -1;
+        if (side !== st.hardSide && run.time - st.hardT < 0.45 && st.slashCd <= 0 && vf > 0.65 && !st.butter) {
+          st.slashCd = 0.9;
+          const sn0 = Math.sin(st.ph), cs0 = Math.cos(st.ph);
+          this.spray.emit(st.x, st.y + 0.1, -st.d, -cs0 * side * 7 + sn0 * st.v * 0.5, 4.2, -sn0 * side * 7 - cs0 * st.v * 0.5, 34, 5, 0.85);
+          this.sfx.whoosh();
+          this._award("SLASH", 60, { small: true, link: true });
+        }
+        st.hardSide = side; st.hardT = run.time;
+      }
+      const rate = (2.5 - 0.85 * vf) * (st.tuck ? 0.55 : 1) * (st.butter ? 0.45 : 1);
       st.th += st.steer * rate * h;
       st.th += clamp(-gx * 1.7, -1.3, 1.3) * h; // banks turn you back downhill
       st.th -= st.th * 0.45 * h * (1 - Math.abs(st.steer)); // and the fall line pulls gently
@@ -323,7 +378,8 @@ class Game {
 
       let acc = G_SLOPE * m * -ga - (KD / m) * st.v * st.v * (st.tuck ? TUCK_DRAG : 1) - 0.4 - 1.1 * Math.abs(st.steer) * rate * (st.v / 20);
       if (st.v < 10) acc += 10 - st.v;
-      if (K.down && st.v > 7) acc -= 12;
+      if (K.down && st.v > 7 && !st.butter) acc -= 12;
+      if (st.butter) acc -= 1.2;
       st.v = Math.max(4.5, st.v + acc * h);
 
       const nx = st.x + sn * st.v * h, nd = st.d + cs * st.v * h;
@@ -366,7 +422,7 @@ class Game {
     const fast = st.v > 0.93 * V_CRUISE * m;
     run.score += (st.d - d0) * (fast ? 2 : 1);
     if (st.v > run.topV) run.topV = st.v;
-    if (st.grounded && run.chain > 0) {
+    if (st.grounded && run.chain > 0 && !st.butter) {
       run.comboT -= h;
       if (run.comboT <= 0) this._endChain(false);
     }
@@ -381,14 +437,39 @@ class Game {
     st.didJump = jumped;
     st.grabs = {};
     st.spin = 0; st.flip = 0; st.rot = null; st.rotUsed = false; st.tickN = 0;
+    st.grabHold = {}; st.bone = 0; st.boneLvl = 0; st.shifty = 0; st.shiftyT = 0; st.bang = 0; st.lay = 0; st.layT = 0;
+    if (st.bsettle) { if (st.bn % 2) st.sw = !st.sw; st.bspin = 0; st.bsettle = false; }
+    if (st.butter) this._butterEnd(true); // the butter carries off the lip into the spin
+    st.swTake = st.sw; st.wasArmed = false;
     this.cam.side = st.steer < -0.2 ? -1 : st.steer > 0.2 ? 1 : -this.cam.side;
     if (jumped) this.sfx.jump();
+  }
+
+  /* Come off a butter: onto the snow (it settles to the nearest 180) or off a lip. */
+  _butterEnd(lip) {
+    const st = this.st;
+    const n = Math.round(Math.abs(st.bspin) / PI), off = Math.abs(Math.abs(st.bspin) - n * PI);
+    const kind = st.butter === "tail" ? "TAIL" : "NOSE", t = st.butterT;
+    st.butter = null;
+    if (lip) {
+      if (n % 2) st.sw = !st.sw;
+      st.spin = st.bspin - Math.sign(st.bspin) * n * PI; st.bspin = 0;
+      if (this.keys.spin) { st.rot = "spin"; st.spinDir = st.bdir; st.rotUsed = true; }
+    } else { st.bsettle = true; st.bn = n; }
+    if (this.attract || t < 0.15) return;
+    if (!lip && off > 0.62) { st.v *= 0.9; this.ui.toast("SLOPPY BUTTER", ""); return; }
+    const label = n ? kind + " BUTTER " + n * 180 : kind + " PRESS";
+    if (!n && t < 0.3) return;
+    const f = this._fresh(label);
+    const pts = Math.round(((n ? 60 * n * (n + 1) : 60) + 150 * Math.min(2, t)) * f.k / 10) * 10;
+    this._award(label, pts, { small: n < 2, trick: n >= 2, quality: f.note, link: f.link });
   }
 
   _tricks(h) {
     const st = this.st, K = this.keys, P = this.pressed;
     // a real air, not a bump: tricks only arm once you are clearly off the snow
     const armed = st.alt > 0.9 || (st.didJump && st.air > 0.1);
+    if (armed) st.wasArmed = true;
     // spins and flips
     if (armed && K.spin && !st.rot && (P.spin || !st.rotUsed)) {
       st.rotUsed = true;
@@ -414,11 +495,22 @@ class Game {
     }
     if (st.grab) {
       st.grabT += h;
+      // hold it and it bones out
+      st.bone = clamp((st.grabT - 0.28) / 0.55, 0, 1);
+      const lvl = st.grabT >= BONE_T ? 2 : st.grabT >= TWEAK_T ? 1 : 0;
+      if (lvl > st.boneLvl) { st.boneLvl = lvl; this.sfx.tick(3 + lvl * 2); }
       if (!K.grab) {
-        if (st.grabT >= 0.18) st.grabs[st.grabType] = (st.grabs[st.grabType] || 0) + st.grabT;
-        st.grab = false;
+        if (st.grabT >= 0.18) {
+          st.grabs[st.grabType] = (st.grabs[st.grabType] || 0) + st.grabT;
+          st.grabHold[st.grabType] = Math.max(st.grabHold[st.grabType] || 0, st.grabT);
+        }
+        st.grab = false; st.bone = 0; st.boneLvl = 0;
       }
     }
+    // steer in the air without spinning: a shifty
+    const sh = armed && !K.spin && !st.rot && !st.grab ? st.steer : 0;
+    st.shifty += (sh - st.shifty) * Math.min(1, h * 10);
+    if (Math.abs(st.shifty) > 0.7) st.shiftyT += h;
   }
 
   _land(gh) {
@@ -434,7 +526,7 @@ class Game {
     const air = st.air;
 
     st.y = gh; st.grounded = true; st.vyS = ga * st.v; st.alt = 0; st.slope = ga;
-    st.grab = false; st.rot = null;
+    st.grab = false; st.rot = null; st.bone = 0; st.shifty = 0;
     if (worth.nSpin % 2) st.sw = !st.sw;
     st.spin = 0; st.flip = 0;
     st.squash = Math.min(1, 0.35 + impact / 16);
@@ -442,14 +534,14 @@ class Game {
 
     if (this.attract) { this.sfx.land(Math.min(1, impact / 18)); return; }
     let bail = "";
-    if (air < 0.3) bail = "";
+    if (air < 0.3 || !st.wasArmed) bail = "";
     else if (heldGrab) bail = "LET GO BEFORE YOU LAND";
     else if (flipOff > 0.8) bail = "LANDED UPSIDE DOWN";
     else if (spinOff > 0.95) bail = "CAME DOWN SIDEWAYS";
     if (bail) return this._crash(bail, worth.pts + worth.airPts);
 
     this.cam.shake = Math.max(this.cam.shake, Math.min(0.6, impact / 30));
-    const tricked = worth.names.length > 0;
+    const tricked = worth.names.length > 0 && st.wasArmed;
     if (!tricked && !worth.airPts) { if (impact > 2.5) this.sfx.land(Math.min(1, impact / 22) * 0.6); return; }
 
     const sketchy = spinOff > 0.5 || flipOff > 0.45;
@@ -457,8 +549,14 @@ class Game {
     const perfect = clean && tricked && spinOff < 0.08 && flipOff < 0.08 && ga < -0.2;
     let q = 1, quality = "", kind = "";
     if (sketchy) { q = 0.6; quality = "SKETCHY"; st.v *= 0.8; }
-    else if (perfect) { q = 1.5; quality = "PERFECT"; kind = "perfect"; st.v += 2.4; }
+    else if (perfect) { q = 1.5; quality = "STOMPED"; kind = "perfect"; st.v += 2.4; }
     else if (clean && tricked) { q = 1.25; quality = "CLEAN"; st.v += 1.2; }
+    if (!sketchy && tricked && air >= 0.7) {
+      // stomp it, then ride away like nothing happened
+      st.bang = 1;
+      this.hitstop = perfect ? 0.09 : 0.05;
+      for (const side of [-1, 1]) this.spray.emit(st.x, gh + 0.1, -st.d, cs * side * 6 + sn * st.v * 0.4, 3, sn * side * 6 - cs * st.v * 0.4, perfect ? 22 : 12, 4, 0.8);
+    }
     let label = worth.names.join(" ");
     let pts = worth.pts;
     if (worth.airPts) {
@@ -467,9 +565,10 @@ class Game {
       else if (air >= 2.4) label = "HUGE " + label;
       else if (air >= 1.6) label = "BIG " + label;
     }
-    pts = Math.round((pts * q) / 10) * 10;
+    const f = tricked ? this._fresh(label) : { k: 1, note: "", link: false };
+    pts = Math.round((pts * q * f.k) / 10) * 10;
     this.sfx.land(Math.min(1, impact / 20));
-    const banked = this._award(label, pts, { quality, kind, trick: tricked });
+    const banked = this._award(label, pts, { quality: [quality, f.note].filter(Boolean).join("  "), kind, trick: tricked, link: f.link });
     if (perfect || banked >= 4000) this.ui.flash(0.35, 220);
   }
 
@@ -479,6 +578,7 @@ class Game {
     st.crash = 1.2;
     st.v *= 0.4;
     st.grab = false; st.rot = null; st.tuck = false;
+    st.butter = null; st.bsettle = false; st.bspin = 0; st.bone = 0; st.shifty = 0; st.lay = 0; st.layT = 0; st.bang = 0;
     run.crashes += 1;
     const pot = Math.round(lost || 0);
     this._endChain(true);
@@ -656,9 +756,10 @@ class Game {
     c.airB += ((big ? 1 : 0) - c.airB) * Math.min(1, dt * (big ? 4.5 : 7));
     c.y += (st.y - c.y) * Math.min(1, dt * (st.grounded ? 11 : 4));
     const far = this.attract ? 3 : this.state === "over" ? 6 : 0;
-    const dist = (6.3 + far + 1.9 * sf - 2.0 * c.airB) * (1 - 0.35 * c.lift);
-    const hgt = 2.8 + far * 0.45 + 0.5 * sf - 1.3 * c.airB;
-    const orbit = c.yaw + c.side * c.airB * 0.75;
+    c.sty += ((1 - this.slow) / 0.45 - c.sty) * Math.min(1, dt * 5);
+    const dist = (6.3 + far + 1.9 * sf - 2.0 * c.airB - 1.1 * st.lay - 2.0 * c.sty) * (1 - 0.35 * c.lift);
+    const hgt = 2.8 + far * 0.45 + 0.5 * sf - 1.3 * c.airB - 0.8 * st.lay - 1.5 * c.sty + Math.sin(this.t * 2.3) * 0.05;
+    const orbit = c.yaw + c.side * (c.airB * 0.75 + c.sty * 0.75);
     // keep trunks and cabin walls out of the sight line: swing round whatever is in the way
     const lists = W.near(st.d - dist * 0.5, this._nearCam);
     const blockedAt = (ang) => {
@@ -703,11 +804,13 @@ class Game {
     const shx = (Math.random() - 0.5) * sh, shy = (Math.random() - 0.5) * sh;
     cam.position.set(cx + shx, cy + shy, -cd);
     cam.lookAt(tx, ty, -td);
-    cam.rotateZ(-st.steer * 0.045 * (st.grounded ? 1 : 0.3) + (Math.random() - 0.5) * sh * 0.05);
-    const fovT = 64 + 17 * Math.min(1.2, sf) + (st.tuck ? 6 : 0) + 15 * c.airB + (this.attract ? 4 : 0);
+    const hand = Math.sin(this.t * 1.7) * 0.011 + Math.sin(this.t * 2.9 + 1) * 0.007; // handheld
+    cam.rotateZ(-st.steer * (0.05 + 0.06 * st.lay) * (st.grounded ? 1 : 0.3) + hand + (Math.random() - 0.5) * sh * 0.05);
+    const sty = c.sty;
+    const fovT = 64 + 17 * Math.min(1.2, sf) + (st.tuck ? 6 : 0) + 15 * c.airB + (this.attract ? 4 : 0) - 14 * sty;
     c.fov += (fovT - c.fov) * Math.min(1, dt * 5);
     if (Math.abs(cam.fov - c.fov) > 0.05) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
-    const fishT = 0.08 + 0.05 * sf + 0.3 * c.airB + (st.crash > 0 ? 0.25 : 0) + (this.attract ? 0.1 : 0);
+    const fishT = 0.11 + 0.05 * sf + 0.3 * c.airB + 0.16 * sty + 0.1 * st.lay + (st.crash > 0 ? 0.25 : 0) + (this.attract ? 0.1 : 0);
     c.fish += (fishT - c.fish) * Math.min(1, dt * 6);
   }
   _danger() {
@@ -724,10 +827,16 @@ class Game {
     this.t += dt;
     const st = this.st, W = this.world, run = this.run;
 
+    // style time: bone a grab out up high and the tape slows down for it
+    const styling = this.state === "run" && !st.grounded && st.crash <= 0 && st.grab && st.bone > 0.35 && st.alt > 1.2;
+    this.slow += ((styling ? 0.55 : 1) - this.slow) * Math.min(1, dt * (styling ? 6 : 10));
+    let sdt = dt * this.slow;
+    if (this.hitstop > 0) { this.hitstop -= dt; sdt = dt * 0.06; } // a stomp lands like a hit
+
     if (this.state === "run" || this.state === "title") {
       if (this.attract || this.botRun) this._bot();
-      const n = Math.max(1, Math.ceil(dt / (1 / 120)));
-      const h = dt / n;
+      const n = Math.max(1, Math.ceil(sdt / (1 / 120)));
+      const h = sdt / n;
       for (let i = 0; i < n && (this.state === "run" || this.state === "title"); i++) {
         this._step(h);
         this.pressed = {};
@@ -741,13 +850,14 @@ class Game {
 
     // rider, shadow, snow thrown off the edge
     const groundY = W.heightAt(st.x, st.d);
-    this.rider.pose(st, dt, groundY, Math.atan(st.slope));
+    this.rider.pose(st, sdt, groundY, Math.atan(st.slope));
     const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
     if (st.grounded && st.crash <= 0 && st.v > 8) {
-      const carve = Math.abs(st.steer);
-      if (carve > 0.3 || this.keys.down) {
-        const side = -Math.sign(st.steer || 1);
-        this.spray.emit(st.x - sn * 0.5, st.y, -st.d + cs * 0.5, cs * side * 4 + sn * st.v * 0.35, 1.6 + carve * 1.6, sn * side * 4 - cs * st.v * 0.35, (carve * 3 + (this.keys.down ? 3 : 0)) | 0, 2.6, 0.55);
+      const carve = Math.abs(st.steer), lay = st.lay;
+      if (carve > 0.3 || this.keys.down || st.butter) {
+        const side = -Math.sign(st.steer || 1), out = 4 + lay * 5;
+        const n = (carve * 3 + lay * 7 + (this.keys.down ? 3 : 0) + (st.butter ? 3 : 0)) * this.slow;
+        this.spray.emit(st.x - sn * 0.5, st.y, -st.d + cs * 0.5, cs * side * out + sn * st.v * 0.35, 1.6 + carve * 1.6 + lay * 2.2, sn * side * out - cs * st.v * 0.35, (n + Math.random()) | 0, 2.6 + lay * 1.5, 0.55 + lay * 0.25);
       }
     }
     // powder boiling past you when the slide is on your tail
@@ -759,8 +869,8 @@ class Game {
         this.spray.emit(st.x - sn * back + cs * ox, st.y + Math.random() * 3.5, -st.d + cs * back + sn * ox, sn * (st.v + 16), 1, -cs * (st.v + 16), 1, 3, 0.7);
       }
     }
-    this.spray.update(dt);
-    this.trail.add(st.x, groundY, -st.d, sn, -cs, st.grounded && st.crash <= 0, 0.1 + Math.abs(st.steer) * 0.12);
+    this.spray.update(sdt);
+    this.trail.add(st.x, groundY, -st.d, sn, -cs, st.grounded && st.crash <= 0, 0.1 + Math.abs(st.steer) * 0.12 + st.lay * 0.16);
     this._camera(dt);
     this.snow.update(dt, this.camera, 3);
     this.backdrop.follow(this.camera, this.camera.position.y - 120);
@@ -774,7 +884,7 @@ class Game {
     if (!this.attract) this.slide.update(this.t, W, run.avD);
     const u = this.tape.u;
     u.uFish.value = this.cam.fish;
-    u.uChroma.value = 0.7 + 1.6 * this.cam.airB + this.cam.shake * 2.5 + danger * 0.8;
+    u.uChroma.value = 0.7 + 1.6 * this.cam.airB + this.cam.shake * 2.5 + danger * 0.8 + (1 - this.slow) * 2.2;
     u.uNoise.value = 1 + danger * 1.6 + this.cam.shake * 2;
     const whiteT = this.state === "over" ? 0.62 : danger * danger * 0.3;
     u.uWhite.value += (whiteT - u.uWhite.value) * Math.min(1, dt * 3);

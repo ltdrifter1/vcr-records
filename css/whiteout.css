@@ -141,6 +141,8 @@ kbd {
 #pause .menu { margin-left: 0; }
 #pause .keys { margin-top: calc(var(--u) * 10); }
 #pause .hint { margin-top: calc(var(--u) * 6); }
+#pause .hint { white-space: nowrap; }
+#ui[data-screen="pause"] #hPops, #ui[data-screen="pause"] #hToasts, #ui[data-screen="pause"] #hPot, #ui[data-screen="pause"] #hZone { visibility: hidden; }
 #ui[data-screen="title"] #title, #ui[data-screen="over"] #over, #ui[data-screen="pause"] #pause { display: flex; }
 
 #ui[data-screen="pause"]::before, #ui[data-screen="over"]::before { content: ""; position: absolute; inset: 0; background: rgba(34, 55, 60, 0.42); }
