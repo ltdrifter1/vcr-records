@@ -5,9 +5,10 @@ import { GAP_NAMES, GOALS, TRICKS } from "./progress.js";
 import { FLIPS, GRABS, GRINDS, SPECIALS } from "./tricks.js";
 import { DECKS, KITS } from "./wardrobe.js";
 
-/* Already on the shop's own domain? Stay on this exact host, so the song can carry on in the site's player. */
+/* On the site already? Stay on this exact host, so the song can carry on in its player. Every other copy sends people to the real one. */
 const here = typeof location === "undefined" ? "" : location.hostname;
-export const SHOP = /(^|\.)clubcopy\.shop$/.test(here) ? location.origin + "/" : "https://clubcopy.shop";
+export const siteHome = (host, origin) => (/^(www\.)?clubcopy\.ca$/.test(host) ? origin + "/" : "https://www.clubcopy.ca/");
+const HOME = siteHome(here, here && location.origin);
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /* Vertical list with the 45 as a cursor. */
@@ -67,9 +68,9 @@ export const title = {
     list(g, this.items(g), 22, 182, { w: 204 });
 
     ui.text("PACIFIC NORTHWEST", 22, H - 14, { size: 8, col: C.grey, shadow: 0 });
-    const lw = ui.width("CLUBCOPY.SHOP", "ui", 9);
-    ui.text("CLUBCOPY.SHOP", pw - 18 - lw, H - 14, { size: 9, col: C.aqua, shadow: 0 }); ui.rect(pw - 18 - lw, H - 12, lw, 1, C.aqua, 0.6);
-    ui.hit("shop", pw - 24 - lw, H - 27, lw + 12, 20, "Go to the Club Copy shop, clubcopy.shop", () => g.leave(), { href: SHOP });
+    const lw = ui.width("CLUBCOPY.CA", "ui", 9);
+    ui.text("CLUBCOPY.CA", pw - 18 - lw, H - 14, { size: 9, col: C.aqua, shadow: 0 }); ui.rect(pw - 18 - lw, H - 12, lw, 1, C.aqua, 0.6);
+    ui.hit("shop", pw - 24 - lw, H - 27, lw + 12, 20, "Go to the Club Copy shop, clubcopy.ca", () => g.leave(), { href: HOME });
 
     if (g.mode === "demo" && Math.floor(g.time * 1.2) % 2) ui.tab("DEMO", W - 14, 14, { align: "right" });
     const pb = g.progress.d.pb;

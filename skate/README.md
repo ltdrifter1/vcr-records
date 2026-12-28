@@ -26,12 +26,12 @@ Hops in a row need tighter timing and manuals in a row start more off balance, u
 
 `src/music.js` reads `/data/catalog.json`, the same file the shop is built from, so new releases join the shuffle on the next deploy. For each track it tries:
 
-1. `/api/bandcamp-stream?r=RELEASE&t=TRACK&pipe=1`, the stream the site player uses. Needs `bandcampTrackId`. The Vercel deployment (www.clubcopy.ca) has this endpoint. clubcopy.shop is a static copy without `/api`, so there the game asks www.clubcopy.ca for the stream (`streamBase` in `src/music.js`). Drop that once clubcopy.shop has its own `/api`.
+1. `/api/bandcamp-stream?r=RELEASE&t=TRACK&pipe=1`, the stream the site player uses. Needs `bandcampTrackId`. The Vercel deployment (www.clubcopy.ca) has this endpoint. Copies of the site on other hosts (Cloudflare previews, the old clubcopy.shop address) have no `/api`, so there the game asks www.clubcopy.ca for the stream (`streamBase` in `src/music.js`).
 2. the track's local `preview`, if it has one.
 
 A track that fails both is skipped. If nothing answers the strip says NO SIGNAL, and M tries again. Browsers block sound until the visitor presses something, so playback is attempted on load and otherwise starts on the first key, click or tap.
 
-Like the site player, music runs on plain `<audio>` elements (two, for the crossfade) and never through Web Audio. Effects are separate, synthesised at start-up in `src/sfx.js`. The speaker cones and the VU meter move to `/data/peaks/TRACK.json` at the playhead. Following the clubcopy.shop link hands the song to the site player through its `vcr-player-v1` slot in sessionStorage; that only carries on the same domain.
+Like the site player, music runs on plain `<audio>` elements (two, for the crossfade) and never through Web Audio. Effects are separate, synthesised at start-up in `src/sfx.js`. The speaker cones and the VU meter move to `/data/peaks/TRACK.json` at the playhead. Following the clubcopy.ca link hands the song to the site player through its `vcr-player-v1` slot in sessionStorage; that only carries on the same domain.
 
 ## Files
 

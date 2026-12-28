@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = (f) => import(path.join(ROOT, "skate/src", f));
-const [{ buildPark, GAPS }, { Skater, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music, streamBase }] =
-  await Promise.all(["park.js", "skater.js", "score.js", "progress.js", "demo.js", "tape.js", "wardrobe.js", "config.js", "music.js"].map(src));
+const [{ buildPark, GAPS }, { Skater, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music, streamBase }, { siteHome }] =
+  await Promise.all(["park.js", "skater.js", "score.js", "progress.js", "demo.js", "tape.js", "wardrobe.js", "config.js", "music.js", "screens.js"].map(src));
 
 const park = buildPark();
 const STEP = 1 / 120;
@@ -178,6 +178,10 @@ for (let seed = 1; seed <= 16; seed++) {
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "data/catalog.json"), "utf8"));
   for (const h of ["clubcopy.shop", "www.clubcopy.shop", "abc.vcr-records.pages.dev"]) assert.strictEqual(streamBase(h), "https://www.clubcopy.ca", h + " has no /api of its own");
   for (const h of ["www.clubcopy.ca", "clubcopy.ca", "localhost", "notclubcopy.shop", ""]) assert.strictEqual(streamBase(h), "", h);
+  /* the way out is always the site itself, on the same host when we are already there */
+  for (const h of ["www.clubcopy.ca", "clubcopy.ca"]) assert.strictEqual(siteHome(h, "https://" + h), "https://" + h + "/");
+  for (const h of ["clubcopy.shop", "abc.pages.dev", "localhost", "notclubcopy.ca", ""]) assert.strictEqual(siteHome(h, "https://" + h), "https://www.clubcopy.ca/", h);
+  for (const f of ["skate/index.html", "skate/src/screens.js"]) assert.ok(!/clubcopy\.shop/i.test(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8")), f + " sends people to clubcopy.ca");
   const m = new Music({});
   m.load(catalog);
   const every = catalog.releases.flatMap((r) => r.tracks.map((t) => [r, t]));
