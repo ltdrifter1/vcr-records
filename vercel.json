@@ -610,6 +610,21 @@
       "permanent": true
     },
     {
+      "source": "/ep1",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/ep1/",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/ep1.html",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
       "source": "/snowday",
       "destination": "/artists/dw",
       "permanent": true
