@@ -21,7 +21,9 @@ const V_CRUISE = 23; // m/s riding straight, untucked, at the top of the mountai
 const KD = (G_SLOPE * SLOPE - 0.4) / (V_CRUISE * V_CRUISE);
 const TUCK_DRAG = 0.62;
 const STICK = 3.2; // how hard the snow holds the board down over small bumps
-const SPIN_V = 7.6, FLIP_V = 6.8;
+const SPIN_V = 9.5, FLIP_V = 7.3; // rad/s, once wound up
+const CORK_V = 1.45, CORK_TIP = 1.95; // dips per second, and how far past sideways one goes
+const CORKS = ["", "CORK", "DOUBLE CORK", "TRIPLE CORK", "QUAD CORK"], TIMES = ["", "", "DOUBLE ", "TRIPLE "];
 const TWEAK_T = 0.45, BONE_T = 0.85, BUTTER_V = 5.4;
 const COMBO_T = 3.6;
 const MAX_GAP = 200;
@@ -201,6 +203,7 @@ class Game {
       spin: 0, flip: 0, spinDir: 1, flipDir: 1, rot: null, grab: false, grabType: "indy", grabT: 0, grabs: {}, tickN: 0,
       crash: 0, invuln: 0, squash: 0, sw: false, preload: 0, jumpBuf: 0, didJump: false,
       bone: 0, boneLvl: 0, grabHold: {}, shifty: 0, shiftyT: 0, swTake: false,
+      w: 0, fw: 0, spinTo: 0, flipTo: 0, cork: 0, corkN: 0, tip: 0, tipDir: 1, load: 0, sketch: 0,
       butter: null, bspin: 0, bdir: 1, butterT: 0, bsettle: false, bn: 0, bang: 0, lay: 0, layT: 0, hardSide: 0, hardT: -9, slashCd: 0,
     };
   }
@@ -362,12 +365,15 @@ class Game {
   _airWorth(st, final) {
     const names = [];
     let pts = 0;
-    const nFlip = Math.round(Math.abs(st.flip) / TAU), nSpin = Math.round(Math.abs(st.spin) / PI);
+    const nFlip = Math.round(Math.abs(st.flip) / TAU), nSpin = Math.round(Math.abs(st.spin) / PI), nCork = Math.min(4, Math.round(st.cork));
+    // regular, turning left opens the chest downhill: frontside. Switch frontside is a cab.
+    const sw = st.swTake, fs = st.spin > 0 === sw, way = sw ? (fs ? "CAB" : "SWITCH BS") : fs ? "FS" : "BS", deg = nSpin * 180;
     if (nFlip) {
-      names.push((["", "DOUBLE ", "TRIPLE "][nFlip - 1] ?? nFlip + "X ") + (st.flip > 0 ? "FRONTFLIP" : "BACKFLIP"));
+      const x = TIMES[nFlip] ?? nFlip + "X ", back = st.flip < 0;
+      names.push(nSpin ? [way, x + (back ? "RODEO" : "MISTY"), deg].join(" ") : (sw ? "SWITCH " : "") + x + (back ? "WILDCAT" : "TAMEDOG"));
       pts += 350 * nFlip * (nFlip + 1);
-    }
-    if (nSpin) { names.push(String(nSpin * 180)); pts += 50 * nSpin * (nSpin + 1); }
+    } else if (nSpin) names.push([way, CORKS[nCork], deg].filter(Boolean).join(" "));
+    if (nSpin) pts += 50 * nSpin * (nSpin + 1) + 320 * nCork * (nCork + 1);
     if (st.shiftyT >= 0.3) { names.push("SHIFTY"); pts += 120 + 200 * Math.min(1.2, st.shiftyT); }
     const live = st.grab && !final ? st.grabType : "";
     const grab = (k, t) => {
@@ -377,10 +383,10 @@ class Game {
     };
     for (const k in st.grabs) grab(k, st.grabs[k] + (k === live ? st.grabT : 0));
     if (live && !(live in st.grabs)) grab(live, st.grabT);
-    if (st.swTake && (nFlip || nSpin)) { names.unshift("SWITCH"); pts *= 1.2; }
+    if (sw && (nFlip || nSpin)) pts *= 1.2;
     let airPts = 0;
     if (st.air >= 0.9) airPts = Math.round((90 * st.air * st.air) / 10) * 10;
-    return { names, pts: Math.round(pts / 10) * 10, airPts, nFlip, nSpin };
+    return { names, pts: Math.round(pts / 10) * 10, airPts, nFlip, nSpin, nCork };
   }
 
   /* --- physics --------------------------------------------------------------- */
@@ -440,6 +446,7 @@ class Game {
         this._takeoff(false);
       } else {
         st.y = gh;
+        st.load += (clamp((vyG - st.vyS) * 0.5, -1, 1) - st.load) * Math.min(1, h * 16);
         st.vyS += (vyG - st.vyS) * 0.45;
       }
       st.x = nx; st.d = nd;
@@ -466,6 +473,7 @@ class Game {
   _groundStyle(h, vf, vr) {
     const st = this.st, run = this.run, K = this.keys, P = this.pressed;
     st.bang = Math.max(0, st.bang - h * 1.5);
+    st.sketch = Math.max(0, st.sketch - h * 1.5);
     st.slashCd -= h;
     // butters: hold spin on the snow to press the board and come round on it
     if (P.spin && !st.butter && !st.bsettle && st.v > 7) {
@@ -526,6 +534,7 @@ class Game {
     st.didJump = jumped;
     st.grabs = {};
     st.spin = 0; st.flip = 0; st.rot = null; st.rotUsed = false; st.tickN = 0;
+    st.w = st.fw = st.spinTo = st.flipTo = st.cork = st.corkN = st.tip = st.sketch = 0;
     st.grabHold = {}; st.bone = 0; st.boneLvl = 0; st.shifty = 0; st.shiftyT = 0; st.bang = 0; st.lay = 0; st.layT = 0;
     if (st.bsettle) { if (st.bn % 2) st.sw = !st.sw; st.bspin = 0; st.bsettle = false; }
     if (st.butter) this._butterEnd(true); // the butter carries off the lip into the spin
@@ -543,7 +552,7 @@ class Game {
     if (lip) {
       if (n % 2) st.sw = !st.sw;
       st.spin = st.bspin - Math.sign(st.bspin) * n * PI; st.bspin = 0;
-      if (this.keys.spin) { st.rot = "spin"; st.spinDir = st.bdir; st.rotUsed = true; }
+      if (this.keys.spin) { st.rot = "spin"; st.spinDir = st.bdir; st.w = st.bdir * BUTTER_V; st.rotUsed = true; }
     } else { st.bsettle = true; st.bn = n; }
     if (this.attract || t < 0.15) return;
     if (!lip && off > 0.62) { st.v *= 0.9; this.ui.toast("SLOPPY BUTTER", ""); return; }
@@ -563,23 +572,41 @@ class Game {
     if (armed && K.spin && !st.rot && (P.spin || !st.rotUsed)) {
       st.rotUsed = true;
       if (K.up || K.down) { st.rot = "flip"; st.flipDir = K.up ? 1 : -1; }
-      else { st.rot = "spin"; if (K.left) st.spinDir = -1; else if (K.right) st.spinDir = 1; }
+      else {
+        st.rot = "spin"; if (K.left) st.spinDir = -1; else if (K.right) st.spinDir = 1;
+        if (st.air < 0.25 && st.steer * st.spinDir > 0.4) st.w += st.spinDir * 2.5; // set it off the edge
+      }
+    } else if (armed && st.rot === "spin" && K.spin && P.tuck && st.corkN - st.cork < 1 && st.corkN < 4) {
+      // drop a shoulder mid-spin and it goes off axis. Once you send it, it has to come round
+      if (!st.corkN) st.tipDir = st.spinDir;
+      st.corkN++;
+      this.sfx.whoosh();
     }
     if (!K.spin) st.rotUsed = false;
-    if (K.spin && st.rot === "spin") st.spin += st.spinDir * SPIN_V * h;
-    else if (K.spin && st.rot === "flip") st.flip += st.flipDir * FLIP_V * h;
-    else {
-      // let go and the rotation settles to the nearest clean one
-      st.rot = null;
-      st.spin = approach(st.spin, Math.round(st.spin / PI) * PI, SPIN_V * 0.75 * h);
-      st.flip = approach(st.flip, Math.round(st.flip / TAU) * TAU, FLIP_V * 0.75 * h);
-    }
-    const n = Math.round(Math.abs(st.spin) / PI) + Math.round(Math.abs(st.flip) / TAU) * 2;
+    // momentum: it winds up, whips round when you are balled up on a grab, and hangs when you open out
+    const ball = st.grab ? 1.2 - 0.42 * st.bone : 1;
+    let spinning = K.spin && st.rot === "spin", flipping = K.spin && st.rot === "flip";
+    if (flipping && (K.left || K.right)) { spinning = true; st.spinDir = K.left ? -1 : 1; }
+    if (spinning) {
+      st.w += (st.spinDir * SPIN_V * ball * (st.cork < st.corkN ? 1.12 : 1) * (flipping ? 0.85 : 1) - st.w) * Math.min(1, h * 9);
+      st.spin += st.w * h;
+      st.spinTo = (Math.round(st.spin / PI + st.spinDir * 0.22) || st.spinDir) * PI; // a tap is a 180
+    } else st.spin = this._settle("w", st.spin, st.spinTo, SPIN_V, h);
+    if (flipping) {
+      st.fw += (st.flipDir * FLIP_V * ball - st.fw) * Math.min(1, h * 9);
+      st.flip += st.fw * h;
+      st.flipTo = Math.round(st.flip / TAU + st.flipDir * 0.12) * TAU;
+    } else st.flip = this._settle("fw", st.flip, st.flipTo, FLIP_V, h);
+    if (!K.spin) st.rot = null;
+    if (st.cork < st.corkN) st.cork = Math.min(st.corkN, st.cork + CORK_V * h);
+    const dip = Math.sin(st.cork * PI);
+    st.tip = CORK_TIP * dip * dip;
+    const n = Math.round(Math.abs(st.spin) / PI) + Math.round(Math.abs(st.flip) / TAU) * 2 + Math.round(st.cork);
     if (n !== st.tickN) { if (n > st.tickN) this.sfx.tick(n); st.tickN = n; }
     // grabs
     if (armed && K.grab && !st.grab) {
       st.grab = true; st.grabT = 0;
-      st.grabType = K.up ? "nose" : K.down ? "tail" : K.left ? "method" : K.right ? "stale" : "indy";
+      st.grabType = K.up ? (K.left ? "melon" : K.right ? "weddle" : "nose") : K.down ? (K.left ? "japan" : K.right ? "roast" : "tail") : K.left ? "method" : K.right ? "stale" : "indy";
       this.sfx.grab();
     }
     if (st.grab) {
@@ -602,6 +629,15 @@ class Game {
     if (Math.abs(st.shifty) > 0.7) st.shiftyT += h;
   }
 
+  /* Let go and the rotation carries on round to the next clean landing, then holds. */
+  _settle(k, a, to, max, h) {
+    const st = this.st, d = to - a;
+    const want = Math.sign(d) * Math.min(max, Math.abs(d) * 9 + 1.2);
+    st[k] += (want - st[k]) * Math.min(1, h * 16);
+    if (Math.abs(d) <= Math.abs(st[k] * h) + 1e-4) { st[k] = 0; return to; }
+    return a + st[k] * h;
+  }
+
   _land(gh) {
     const st = this.st, W = this.world;
     const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
@@ -609,6 +645,7 @@ class Game {
     const impact = Math.max(0, -(st.vy - ga * st.v));
     const spinOff = Math.abs(st.spin - Math.round(st.spin / PI) * PI);
     const flipOff = Math.abs(st.flip - Math.round(st.flip / TAU) * TAU);
+    const tip = st.tip, off = st.spin - Math.round(st.spin / PI) * PI;
     const worth = this._airWorth(st, true);
     const heldGrab = st.grab;
     const spinning = st.rot !== null && this.keys.spin;
@@ -617,7 +654,8 @@ class Game {
     st.y = gh; st.grounded = true; st.vyS = ga * st.v; st.alt = 0; st.slope = ga;
     st.grab = false; st.rot = null; st.bone = 0; st.shifty = 0;
     if (worth.nSpin % 2) st.sw = !st.sw;
-    st.spin = 0; st.flip = 0;
+    st.spin = 0; st.flip = 0; st.w = st.fw = st.cork = st.corkN = st.tip = 0;
+    st.bspin = off; st.bsettle = true; st.bn = 0; // short or long: the board slides round the rest
     st.squash = Math.min(1, 0.35 + impact / 16);
     this.spray.emit(st.x, gh, -st.d, sn * st.v * 0.3, 2.5, -cs * st.v * 0.3, Math.min(40, 6 + impact * 2) | 0, 6, 0.7);
 
@@ -627,6 +665,7 @@ class Game {
     if (air < 0.3 || !st.wasArmed) bail = "";
     else if (heldGrab) bail = "LET GO BEFORE YOU LAND";
     else if (flipOff > 0.8 + soft) bail = "LANDED UPSIDE DOWN";
+    else if (tip > 0.95 + soft) bail = "LANDED MID CORK";
     else if (spinOff > 0.95 + soft) bail = "CAME DOWN SIDEWAYS";
     if (bail) return this._crash(bail, worth.pts + worth.airPts);
 
@@ -634,11 +673,11 @@ class Game {
     const tricked = worth.names.length > 0 && st.wasArmed;
     if (!tricked && !worth.airPts) { if (impact > 2.5) this.sfx.land(Math.min(1, impact / 22) * 0.6); return; }
 
-    const sketchy = spinOff > 0.5 || flipOff > 0.45;
+    const sketchy = spinOff > 0.5 || flipOff > 0.45 || tip > 0.45;
     const clean = !sketchy && !spinning && spinOff < 0.25 && flipOff < 0.25;
-    const perfect = clean && tricked && spinOff < 0.08 && flipOff < 0.08 && ga < -0.2;
+    const perfect = clean && tricked && spinOff < 0.08 && flipOff < 0.08 && tip < 0.1 && ga < -0.2;
     let q = 1, quality = "", kind = "";
-    if (sketchy) { q = 0.6; quality = "SKETCHY"; st.v *= 0.8; }
+    if (sketchy) { q = 0.6; quality = "SKETCHY"; st.v *= 0.8; st.sketch = 1; }
     else if (perfect) { q = 1.5; quality = "STOMPED"; kind = "perfect"; st.v += 2.4; }
     else if (clean && tricked) { q = 1.25; quality = "CLEAN"; st.v += 1.2; }
     if (!sketchy && tricked && air >= 0.7) {
@@ -652,14 +691,16 @@ class Game {
     if (worth.airPts) {
       pts += worth.airPts;
       if (!tricked) label = (air >= 3.2 ? "MONSTER AIR" : air >= 2.4 ? "HUGE AIR" : air >= 1.6 ? "BIG AIR" : "AIR") + " " + air.toFixed(1) + "S";
-      else if (air >= 2.4) label = "HUGE " + label;
-      else if (air >= 1.6) label = "BIG " + label;
+      else if (air >= 1.6) quality = [quality, air >= 2.4 ? "HUGE" : "BIG"].filter(Boolean).join("  ");
     }
     const f = tricked ? this._fresh(label) : { k: 1, note: "", link: false };
     pts = Math.round((pts * q * f.k) / 10) * 10;
     this.sfx.land(Math.min(1, impact / 20));
     const banked = this._award(label, pts, { quality: [quality, f.note].filter(Boolean).join("  "), kind, trick: tricked, link: f.link });
     if (perfect || banked >= 4000) this.ui.flash(0.35, 220);
+    // spinning flat and never corked one: say how, once in a while
+    if (worth.nCork) { if (!this.store.data.cork) { this.store.data.cork = 1; this.store.save(); } }
+    else if (worth.nSpin >= 2 && !worth.nFlip && !this.store.data.cork && (this.run.tipN = (this.run.tipN || 0) + 1) < 3) this.ui.toast("TAP SHIFT MID SPIN", "CORK");
   }
 
   _crash(why, lost) {
@@ -668,7 +709,7 @@ class Game {
     st.crash = 1.2;
     st.v *= 0.4;
     st.grab = false; st.rot = null; st.tuck = false;
-    st.butter = null; st.bsettle = false; st.bspin = 0; st.bone = 0; st.shifty = 0; st.lay = 0; st.layT = 0; st.bang = 0;
+    st.butter = null; st.bsettle = false; st.bspin = 0; st.bone = 0; st.shifty = 0; st.lay = 0; st.layT = 0; st.bang = 0; st.sketch = 0; st.tip = st.cork = st.corkN = st.w = st.fw = 0;
     run.crashes += 1;
     const pot = Math.round(lost || 0);
     this._endChain(true);
@@ -826,11 +867,23 @@ class Game {
     K.tuck = !this.attract && Math.abs(err) < 0.12 && st.grounded;
     if (hop && st.grounded) this.pressed.jump = true;
     if (!st.grounded) {
-      const descending = st.vy < -3 && st.alt < 3.2;
-      K.spin = st.air > 0.15 && st.alt > 1.8 && !descending && Math.abs(st.spin) < TAU - 0.9;
-      K.grab = st.air > 0.3 && st.alt > 2.6 && !descending;
-      if (K.spin) { K.left = false; K.right = false; }
-    } else { K.spin = false; K.grab = false; }
+      this._botAir();
+    } else { K.spin = K.grab = K.up = K.down = false; }
+  }
+  /* Read the air, send what fits in it, and be done in time to spot the landing. */
+  _botAir() {
+    const st = this.st, K = this.keys;
+    const left = (st.vy + Math.sqrt(Math.max(0, st.vy * st.vy + 2 * GRAV * st.alt))) / GRAV;
+    if (st.air < 0.06) this._botGrab = (Math.random() * 9) | 0;
+    K.up = K.down = false;
+    K.spin = st.didJump || st.alt > 1.5 ? left > 0.5 && (K.spin || left > 0.7) : false;
+    K.grab = st.air > 0.22 && left > 0.32 && st.alt > 1;
+    if (K.spin) {
+      K.left = K.right = false;
+      if (!st.rot) { this.pressed.spin = true; if (st.air < 0.12) st.spinDir = Math.random() < 0.5 ? -1 : 1; }
+      else if (left > 0.95 && st.corkN - st.cork < 0.25) this.pressed.tuck = true;
+    }
+    if (K.grab && !st.grab) { const g = this._botGrab; K.up = g > 5; K.down = g > 2 && g < 6; K.left = g % 3 === 1; K.right = g % 3 === 2; }
   }
 
   /* --- per-frame presentation ------------------------------------------------ */

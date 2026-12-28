@@ -80,6 +80,10 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
   - Trees: one per crown in the Meta / WRI 1 m canopy height map (CC BY 4.0, imagery © 2016 Maxar), thinned along runs, lifts and roads.
   - Not surveyed, made for the game: small relief under 10 m (wind texture, pillows, benches), run widths,
     which runs are groomed, rock placement, the up-track, tower spacing, and where the West Bowl line names begin.
+- **Tricks:** X spins (A/D picks the way; a tap is a 180), W/S+X flips (wildcat, tamedog; add A/D for a rodeo or
+  misty), Shift mid-spin tips it off axis (one cork per tap, and it has to come round before you land), Z grabs in
+  nine directions. Names follow stance: frontside, backside, cab, switch backside. Rotation carries momentum:
+  faster balled up on a grab, slower boned out.
 - **Saved data:** `localStorage` key `cc.whiteout.v1` (best score, top five runs and volumes; `cain.day` and
   `cain.tour` hold those modes' own records).
 - **Debug:** `?seed=N` fixes the endless mountain; `?mode=day|tour|endless` preselects; `?bot` lets the autopilot ride.

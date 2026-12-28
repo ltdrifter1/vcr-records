@@ -119,6 +119,7 @@ export class UI {
     const key = text + "|" + pts;
     if (this.last.pot === key) return;
     this.last.pot = key;
+    this.el.hPot.classList.toggle("long", text.length > 30);
     this.el.hPot.innerHTML = text ? text + (pts ? "<b>" + fmt(pts) + "</b>" : "") : "";
   }
   pop(title, points, note, kind) {
@@ -126,7 +127,7 @@ export class UI {
     while (box.children.length > 1) box.firstChild.remove();
     for (const c of box.children) c.style.opacity = "0.25";
     const d = document.createElement("div");
-    d.className = "pop " + (kind || "");
+    d.className = "pop " + (kind || "") + (title.length > 30 ? " longer" : title.length > 20 ? " long" : "");
     d.innerHTML = '<span class="t"></span>' + (points ? '<span class="p"></span>' : "") + (note ? '<span class="q"></span>' : "");
     d.children[0].textContent = title;
     if (points) d.children[1].textContent = points;

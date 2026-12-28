@@ -121,7 +121,10 @@ export const CainMode = {
         st.vy = st.vyS - GRAV * h;
         st.y = Math.max(gh, st.y + st.vy * h);
         this._takeoff(false);
-      } else { st.y = gh; st.vyS += (vyG - st.vyS) * 0.45; }
+      } else {
+        st.load += (clamp((vyG - st.vyS) * 0.5, -1, 1) - st.load) * Math.min(1, h * 16); // knees soak up the bumps
+        st.y = gh; st.vyS += (vyG - st.vyS) * 0.45;
+      }
       st.x = nx; st.d = nd; st.alt = st.y - gh;
       if (st.grounded && !this.attract) this._powder(h, pow, st.v * h);
     } else {
@@ -512,7 +515,7 @@ export const CainMode = {
     K.left = err < -0.07; K.right = err > 0.07;
     K.down = (st.v > 15 && Math.abs(err) > 0.7) || (this.mode === "tour" && !run.ducked && W.ropeDist(st.x, st.d) < 9);
     if (st.v < 2.5) { K.up = true; K.down = K.down && this.mode === "tour" && !run.ducked; }
-    if (!st.grounded) { K.spin = st.alt > 1.8 && st.vy > -3 && Math.abs(st.spin) < 5; K.grab = st.alt > 2.2 && st.vy > -4; if (K.spin) K.left = K.right = false; }
+    if (!st.grounded) this._botAir(); else K.spin = K.grab = false;
     if (this.attract) return;
     if (this.mode === "tour") { if (!run.beacon && run.time > 1) this.acts.beacon = true; if (run.ducked && !run.back && st.x < 760) this.acts.split = true; }
     else if (run.at) this.acts.lift = true;

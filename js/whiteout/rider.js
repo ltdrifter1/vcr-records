@@ -17,6 +17,10 @@ export const GRABS = {
   stale: { name: "STALEFISH", pts: 190 },
   nose: { name: "NOSE GRAB", pts: 170 },
   tail: { name: "TAIL GRAB", pts: 170 },
+  melon: { name: "MELON", pts: 180 },
+  weddle: { name: "WEDDLE", pts: 190 },
+  japan: { name: "JAPAN", pts: 260 },
+  roast: { name: "ROAST BEEF", pts: 260 },
 };
 
 /* A grab is a hand (F front, B back), the spot on the board it holds, and the
@@ -40,14 +44,26 @@ const POSES = {
   tail: { hand: "B", at: V(0.03, 0.09, 0.74),
     a: { hy: 0.44, hx: -0.08, hz: -0.06, fold: 0.5, side: -0.5, tw: -0.2, kx: -0.5, ky: 0.0, kz: 0.05, fr: [0.1, 0.06, -0.5] },
     b: { hy: 0.48, hx: -0.06, hz: -0.2, fold: 0.42, side: -0.62, tw: -0.35, kx: -0.8, ky: -0.22, kz: 0.1, fr: [0.14, 0.38, -0.4] } },
+  melon: { hand: "F", at: V(-0.16, 0.05, 0.0),
+    a: { hy: 0.4, hx: 0.02, hz: 0.0, fold: 0.34, side: 0.18, tw: 0.5, kx: 0.0, ky: 0.05, kz: -0.4, fr: [0.08, 0.04, 0.5] },
+    b: { hy: 0.45, hx: 0.02, hz: 0.16, fold: 0.3, side: 0.1, tw: 0.6, kx: -0.28, ky: 0.5, kz: -0.45, fr: [-0.1, 0.32, 0.42] } },
+  weddle: { hand: "F", at: V(0.16, 0.05, -0.04),
+    a: { hy: 0.41, hx: -0.12, hz: -0.02, fold: 0.84, side: 0.1, tw: -0.05, kx: 0.05, ky: -0.05, kz: 0.12, fr: [-0.02, 0.06, 0.5] },
+    b: { hy: 0.46, hx: -0.12, hz: -0.18, fold: 0.84, side: 0.22, tw: 0.15, kx: 0.26, ky: -0.6, kz: 0.22, fr: [-0.24, 0.28, 0.44] } },
+  japan: { hand: "F", at: V(0.16, 0.05, -0.12),
+    a: { hy: 0.4, hx: -0.04, hz: 0.0, fold: 0.7, side: 0.16, tw: 0.0, kx: 0.1, ky: 0.1, kz: -0.1, fr: [0.0, 0.1, 0.5] },
+    b: { hy: 0.4, hx: 0.08, hz: 0.04, fold: 0.34, side: 0.3, tw: 0.2, kx: 0.5, ky: 0.6, kz: -0.72, fr: [0.02, 0.4, 0.38] } },
+  roast: { hand: "B", at: V(-0.16, 0.05, 0.02),
+    a: { hy: 0.38, hx: -0.1, hz: 0.0, fold: 1.02, side: -0.06, tw: 0.2, kx: 0.0, ky: 0.05, kz: 0.1, fr: [0.12, 0.06, -0.5] },
+    b: { hy: 0.42, hx: -0.12, hz: -0.14, fold: 1.0, side: 0.08, tw: 0.3, kx: 0.28, ky: -0.42, kz: 0.14, fr: [-0.1, 0.34, -0.42] } },
 };
 
 /* spring speed and damping per joint: hips are heavy, hands are loose */
 const SPRING = {
-  hx: [13, 0.8], hy: [15, 0.72], hz: [12, 0.8], fold: [11, 0.75], side: [11, 0.75], tw: [9, 0.7], roll: [11, 0.9], pitch: [14, 1],
-  kx: [14, 0.8], ky: [12, 0.72], kz: [14, 0.8], look: [10, 0.9], nod: [9, 0.9],
+  hx: [13, 0.8], hy: [15, 0.72], hz: [12, 0.8], fold: [11, 0.75], side: [11, 0.75], tw: [13, 0.75], roll: [11, 0.9], pitch: [14, 1],
+  kx: [14, 0.8], ky: [12, 0.72], kz: [14, 0.8], look: [14, 0.9], nod: [9, 0.9],
   lx: [10, 0.6], ly: [10, 0.6], lz: [10, 0.6], rx: [9, 0.6], ry: [9, 0.6], rz: [9, 0.6],
-  kn: [10, 0.8], kf: [10, 0.8],
+  kn: [10, 0.8], kf: [10, 0.8], bn: [20, 0.45], bt: [20, 0.45], // bn, bt: the board bending at nose and tail
 };
 
 export class Rider {
@@ -79,10 +95,16 @@ export class Rider {
     // board, with the boots ducked out on it and the cuffs stacked over them
     this.board = G();
     this.board.matrixAutoUpdate = false;
-    const nose = box(0.3, 0.05, 0.27, M.board, 0, 0.07, -0.74), tail = box(0.3, 0.05, 0.27, M.board, 0, 0.07, 0.74);
-    nose.rotation.x = 0.42; tail.rotation.x = -0.42;
-    add(this.board, box(0.3, 0.05, 1.26, M.board, 0, 0.03, 0), box(0.3, 0.02, 1.26, M.base, 0, 0, 0), nose, tail,
+    add(this.board, box(0.3, 0.05, 0.68, M.board, 0, 0.03, 0), box(0.3, 0.02, 0.68, M.base, 0, 0, 0),
       box(0.31, 0.055, 0.12, M.stripe, 0, 0.032, 0.02), box(0.31, 0.055, 0.05, M.stripe, 0, 0.032, 0.14));
+    // outside the bindings it flexes: under a press, off a pop, into a landing
+    [this.bendN, this.bendT] = [-1, 1].map((e) => {
+      const g = G(), tip = box(0.3, 0.05, 0.27, M.board, 0, 0.07, e * 0.41);
+      g.position.z = e * FOOT; tip.rotation.x = -e * 0.42;
+      add(g, box(0.3, 0.05, 0.3, M.board, 0, 0.03, e * 0.15), box(0.3, 0.02, 0.3, M.base, 0, 0, e * 0.15), tip);
+      this.board.add(g);
+      return g;
+    });
     for (const s of [-1, 1]) {
       const b = G();
       b.position.z = s * FOOT; b.rotation.y = s < 0 ? 0.34 : -0.26;
@@ -212,6 +234,7 @@ export class Rider {
     const T = {
       hx: -0.09, hy: 0.6 - 0.05 * sp + bob, hz: 0.05 * D, fold: 0.3 + 0.08 * sp, side: -0.07 * D, tw: 0.62 * D, roll: 0, pitch: slopePitch,
       kx: 0, ky: 0, kz: 0, look: 1.42 * D, nod: 0.06 + 0.02 * breath,
+      bn: 0.05 * lay, bt: 0.05 * lay,
       lx: 0.16, ly: -0.37 + 0.012 * breath, lz: 0.26, rx: -0.05, ry: -0.36 - 0.012 * breath, rz: 0.27,
       kn: 0.1, kf: 0.55, // knees: trailing one dropped in, leading one out over the toes
     };
@@ -233,6 +256,9 @@ export class Rider {
         else { T.roll += lay * 0.36; T.hy -= lay * 0.02; T.fold -= lay * 0.05; T.tw += lay * 0.25 * D; dragB = lay; T.lx += lay * 0.12; T.ly += lay * 0.2; T.lz += lay * 0.06; }
         T.nod -= lay * 0.12;
       }
+      // knees are the suspension: fold into the bumps, reach down the backs of them
+      const ld = st.load || 0;
+      T.hy -= ld * (ld > 0 ? 0.17 : 0.06); T.fold += ld * 0.16; T.ly += 0.05 * ld; T.ry += 0.05 * ld;
       if (st.v < 2.5 && !st.butter) { const q = 1 - st.v / 2.5; T.hy += 0.09 * q; T.fold -= 0.1 * q; T.tw -= 0.2 * q * D; T.look -= 0.5 * q * D * (0.6 + 0.4 * Math.sin(this.t * 0.6)); }
       if (st.tuck) { T.hy = 0.42; T.fold = 0.98; T.side = 0.24 * D; T.tw = 0.72 * D; T.lx = 0.3; T.ly = -0.22; T.lz = 0.16; T.rx = -0.36; T.ry = -0.12; T.rz = 0.0; T.nod = -0.12; T.kn = 0.25; }
       if (st.duck) { T.hy = 0.31; T.fold = 1.02; T.lx = 0.24; T.ly = -0.34; T.rx = 0.1; T.ry = -0.36; T.nod = -0.1; }
@@ -241,8 +267,16 @@ export class Rider {
         press = (st.butter === "nose" ? 1 : -1) * D;
         T.hy = 0.55; T.hz = -0.27 * press; T.side = 0.3 * press; T.fold = 0.34; T.tw = 0.1 * press; T.kx = -0.44 * press; T.ky = 0; T.look = 1.2 * press;
         T.lx = 0.1; T.ly = -0.16; T.lz = 0.36; T.rx = -0.06; T.ry = -0.08; T.rz = 0.4; T.kn = T.kf = 0.45;
+        if (press > 0) T.bn = 0.3; else T.bt = 0.3;
       }
-      if (sq > 0.01) { T.hy -= 0.19 * sq * (1 - 0.6 * bang); T.fold += 0.24 * sq; T.lz += 0.08 * sq; T.rz += 0.08 * sq; T.ly += 0.08 * sq; T.ry += 0.08 * sq; }
+      if (sq > 0.01) { T.hy -= 0.19 * sq * (1 - 0.6 * bang); T.fold += 0.24 * sq; T.lz += 0.08 * sq; T.rz += 0.08 * sq; T.ly += 0.08 * sq; T.ry += 0.08 * sq; T.bn += 0.2 * sq; T.bt += 0.2 * sq; }
+      const sk = st.sketch || 0;
+      if (sk > 0.01) {
+        // barely: sat down on it, arms going round, fighting to stay on
+        const q = this.t * 15, f = Math.min(1, sk * 1.4);
+        T.hy -= 0.13 * f; T.hx -= 0.12 * f; T.fold += 0.3 * f; T.side += 0.22 * f * Math.sin(q * 0.6);
+        T.lx += 0.22 * f * Math.sin(q); T.ly += f * (0.34 + 0.2 * Math.cos(q)); T.rx -= 0.22 * f * Math.sin(q + 1); T.ry += f * (0.36 + 0.2 * Math.cos(q + 1)); T.nod += 0.2 * f;
+      }
       if (bang > 0.01) {
         // afterbang: arms dead, weight on the tail, looking somewhere else
         const b = Math.min(1, bang * 1.3);
@@ -256,15 +290,21 @@ export class Rider {
       T.hy = 0.5 + 0.12 * reach; T.fold = 0.42 - 0.1 * reach; T.roll = -toe * 0.12; T.pitch = Math.atan2(st.vy, Math.max(8, st.v)) * 0.42;
       T.lx = 0.14; T.ly = -0.32; T.lz = 0.28; T.rx = -0.08; T.ry = -0.3; T.rz = 0.3; T.kn = 0.3; T.ky = 0.12 * D;
       const pop = st.didJump ? clamp(1 - st.air / 0.32, 0, 1) : 0;
-      if (pop > 0) { T.kx = 0.42 * pop * D; T.hy += 0.1 * pop; T.hz += 0.08 * pop * D; T.ly += 0.22 * pop; T.fold -= 0.16 * pop; } // snap it off the tail
+      if (pop > 0) { T.kx = 0.42 * pop * D; T.hy += 0.1 * pop; T.hz += 0.08 * pop * D; T.ly += 0.22 * pop; T.fold -= 0.16 * pop; T.bt = 0.34 * pop * (D > 0 ? 1 : 0); T.bn = 0.34 * pop * (D > 0 ? 0 : 1); } // snap it off the tail
       const sh = (st.shifty || 0);
       if (Math.abs(sh) > 0.02) { T.ky = sh * 0.95; T.tw = 0.3 * D - sh * 0.75; T.hy += 0.06 * Math.abs(sh); T.lz += 0.08; T.rz += 0.08; T.look = 1.42 * D; }
       if (st.rot === "spin") {
-        // shoulders lead, one arm wrapped, head already looking for the landing
-        const w = st.spinDir;
-        T.hy = 0.45; T.fold = 0.5; T.tw = -0.72 * w; T.look = -1.75 * w; T.ky = 0.2 * w; T.nod = 0.22;
+        // wound the other way off the lip, then the shoulders go and the board follows
+        const w = st.spinDir, go = clamp((st.air - 0.04) / 0.16, 0, 1), up = st.tip || 0;
+        T.hy = 0.45 - 0.05 * Math.min(1, up); T.fold = 0.5 + 0.14 * Math.min(1, up); T.tw = lerp(0.75 * w, -0.78 * w, go); T.ky = lerp(-0.1, 0.24, go) * w; T.nod = 0.16;
+        T.side = -0.2 * w * D * Math.min(1, up); // the dropped shoulder
         if (w * D > 0) { T.lx = 0.3; T.ly = -0.26; T.lz = -0.14; T.rx = -0.22; T.ry = -0.22; T.rz = 0.24; } else { T.rx = 0.3; T.ry = -0.26; T.rz = -0.14; T.lx = -0.2; T.ly = -0.22; T.lz = 0.24; }
-      } else if (st.rot === "flip") { T.hy = 0.36; T.fold = 0.95; T.lx = 0.24; T.ly = -0.34; T.lz = 0.02; T.rx = 0.24; T.ry = -0.34; T.rz = 0.02; T.nod = 0.4; }
+        if (go < 1) { T.lz = lerp(0.36, T.lz, go); T.rz = lerp(0.36, T.rz, go); }
+      } else if (st.rot === "flip") { 
+        // a wildcat lays back and looks for the snow; a tamedog dives over the nose
+        const back = st.flipDir < 0;
+        T.hy = 0.44; T.fold = back ? 0.3 : 0.72; T.side = (back ? -0.24 : 0.3) * D; T.lx = 0.2; T.ly = back ? -0.1 : -0.34; T.lz = 0.2; T.rx = 0.12; T.ry = -0.24; T.rz = 0.2; T.nod = back ? -0.35 : 0.4;
+      }
     }
     g.on = lerp(g.on, st.grab && air ? 1 : 0, k(17));
     g.bone = lerp(g.bone, st.grab ? st.bone || 0 : 0, k(st.grab ? 10 : 14));
@@ -277,6 +317,13 @@ export class Rider {
       // the hand that is not busy goes for the style
       const fr = [0, 1, 2].map((i) => lerp(gp.a.fr[i], gp.b.fr[i], b)), lead = (D > 0) !== F;
       if (lead) { T.lx = fr[0]; T.ly = fr[1]; T.lz = Math.abs(fr[2]); } else { T.rx = fr[0]; T.ry = fr[1]; T.rz = Math.abs(fr[2]); }
+    }
+    if (air && !crashed && Math.abs(st.w || 0) > 1.5) {
+      // spotting: eyes stay on the landing, let go when the body runs out, and whip round to find it again
+      const w = st.w > 0 ? 1 : -1;
+      let l = 1.42 * D + st.spin;
+      l -= Math.round(l / 6.28319) * 6.28319;
+      T.look = l * w > 1.5 || Math.abs(l) > 1.95 ? -1.75 * w : l;
     }
     if (crashed) {
       const q = this.t * 11;
@@ -302,11 +349,15 @@ export class Rider {
     if (this.walking) this._walk(st, slopePitch);
     else {
       // a press stands on its tip: raise the rider by however far that tip would sink
-      const a = 0.44 * Math.abs(g.press), up = Math.max(0, 0.72 * Math.sin(a) - s.hy * (1 - Math.cos(a))) * SCALE;
+      const a = 0.44 * Math.abs(g.press), up = Math.max(0, 0.6 * Math.sin(a) - s.hy * (1 - Math.cos(a))) * SCALE;
       this.root.position.set(st.x, st.y + 0.02 + up - Math.min(0.24, (st.sink || 0) * 0.6), -st.d); // deep, but never so deep you lose the knees
       this.yaw.rotation.y = -st.ph + (st.sw ? Math.PI : 0);
       this.tilt.rotation.set(s.pitch * D, 0, s.roll);
-      this.pivot.rotation.set(-st.flip * D + g.tx, -st.spin - (st.bspin || 0), g.tz, "YXZ");
+      // spin turns about the rider's own spine; a cork tips that spine over, a flip carries it right round
+      const [q1, q2] = this._q, w = st.tipDir || 1;
+      this.pivot.quaternion.setFromAxisAngle(this._[0].set(0.83 * D, 0, -0.56 * w * D), st.tip || 0)
+        .multiply(q1.setFromEuler(this._e.set(-st.flip * D + g.tx, 0, 0, "XYZ")))
+        .multiply(q2.setFromEuler(this._e.set(0, -st.spin - (st.bspin || 0), g.tz, "YXZ")));
       this._solve(D);
     }
 
@@ -356,6 +407,7 @@ export class Rider {
       const far = v[3].distanceTo(v[4]) - (UARM + FARM) * 0.985;
       if (far > 0) { v[1].addScaledVector(v[3].sub(v[4]).normalize(), far * g.on); B.matrix.setPosition(v[1]); }
     }
+    this.bendN.rotation.x = s.bn; this.bendT.rotation.x = -s.bt;
     // hips and legs
     const py = s.tw * 0.35 + s.ky * 0.4, cp = Math.cos(py), sn = Math.sin(py);
     this.hips.position.set(s.hx, s.hy + 0.02, s.hz);
