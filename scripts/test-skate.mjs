@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = (f) => import(path.join(ROOT, "skate/src", f));
-const [{ buildPark, GAPS }, { Skater, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music, streamBase }] =
-  await Promise.all(["park.js", "skater.js", "score.js", "progress.js", "demo.js", "tape.js", "wardrobe.js", "config.js", "music.js"].map(src));
+const [{ buildPark, GAPS }, { Skater, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music, streamBase }, { siteHome }, { Rig }] =
+  await Promise.all(["park.js", "skater.js", "score.js", "progress.js", "demo.js", "tape.js", "wardrobe.js", "config.js", "music.js", "screens.js", "rig.js"].map(src));
 
 const park = buildPark();
 const STEP = 1 / 120;
@@ -63,6 +63,25 @@ for (let seed = 1; seed <= 16; seed++) {
   r = drive(place(rig(3), [0, 0, -18], [0, 0, 1], 9), [[40, J], [8, 0], [3, F], [170, 0]]);
   assert.deepStrictEqual(Object.keys(r.sc.stats.names), ["Kickflip"]);
   assert.strictEqual(r.sk.state, GROUND);
+}
+
+/* ---- the rider: every pose holds together, whatever the tape and a slow frame throw at it ---- */
+{
+  const body = new Rig(null, null), bits = Object.values(body.parts);
+  const sound = (why) => { for (const m of [...bits, body.board, body.root, body.bodyRoot]) assert.ok(m.matrix.elements.every((v) => Number.isFinite(v) && Math.abs(v) < 500), why); };
+  for (const k of KITS) { body.fit(k); assert.strictEqual(["beanie", "cap", "bucket"].filter((h) => body.parts[h].visible).length, 1, k.id + " wears one hat"); }
+  const r = rig(DEMO.seed), step = playTape(DEMO.runs);
+  for (let i = 0, o; (o = step()); i++) {
+    const n = r.seen.length;
+    r.sk.step(STEP, o); r.sc.tick(STEP);
+    for (const [e, d] of r.seen.slice(n)) if (e === "land") body.onLand(d.impact);
+    if (i % 2) body.update(STEP * 2, r.sk, r.sk.p, park);
+    if (i % 700 === 0) { body.update(0.1, r.sk, r.sk.p, park); sound("demo, step " + i); }
+  }
+  sound("demo");
+  r.sk.bail("flip"); body.onBail(r.sk); body.onBank(true);
+  for (let i = 0; i < 200; i++) { r.sk.step(STEP, fromMask(0, 0, {}, () => {})); body.update(STEP, r.sk, r.sk.p, park); }
+  sound("after a slam");
 }
 
 /* ---- no press is wasted ---- */
@@ -178,6 +197,10 @@ for (let seed = 1; seed <= 16; seed++) {
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "data/catalog.json"), "utf8"));
   for (const h of ["clubcopy.shop", "www.clubcopy.shop", "abc.vcr-records.pages.dev"]) assert.strictEqual(streamBase(h), "https://www.clubcopy.ca", h + " has no /api of its own");
   for (const h of ["www.clubcopy.ca", "clubcopy.ca", "localhost", "notclubcopy.shop", ""]) assert.strictEqual(streamBase(h), "", h);
+  /* the way out is always the site itself, on the same host when we are already there */
+  for (const h of ["www.clubcopy.ca", "clubcopy.ca"]) assert.strictEqual(siteHome(h, "https://" + h), "https://" + h + "/");
+  for (const h of ["clubcopy.shop", "abc.pages.dev", "localhost", "notclubcopy.ca", ""]) assert.strictEqual(siteHome(h, "https://" + h), "https://www.clubcopy.ca/", h);
+  for (const f of ["skate/index.html", "skate/src/screens.js"]) assert.ok(!/clubcopy\.shop/i.test(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8")), f + " sends people to clubcopy.ca");
   const m = new Music({});
   m.load(catalog);
   const every = catalog.releases.flatMap((r) => r.tracks.map((t) => [r, t]));

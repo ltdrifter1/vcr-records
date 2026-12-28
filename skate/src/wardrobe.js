@@ -17,11 +17,13 @@ export const DECKS = [
   { id: "press", name: "TEST PRESSING", note: "One of one", how: { goals: 12 }, hint: "Complete all 12 goals" },
 ];
 
+/* hat: beanie | cap | bucket. with: extras the rig puts on (sleeves, hood, phones, chain, back = cap on backwards).
+   legs is the cloth: cord, denim, cargo or work. arm: the long sleeve, when it is not the tee's colour. */
 export const KITS = [
-  { id: "day", name: "DAY SHIFT", note: "Aqua tee, work pants", hat: "beanie", tee: "#6d958d", ink: "#e2dfcf", legs: "#8a8068", hatc: "#3b4240", shoe: "#d8d4c3" },
-  { id: "night", name: "NIGHT SHIFT", note: "Black tee, washed denim", hat: "cap", tee: "#2e3332", ink: "#cfcbb9", legs: "#66767c", hatc: "#2e3332", shoe: "#474d4b", how: { runs: 5 }, hint: "Finish 5 runs" },
-  { id: "ship", name: "SHIPPING", note: "Off-white, dock green", hat: "none", tee: "#cfcbb9", ink: "#a4553f", legs: "#5f7360", hatc: "#5f7360", shoe: "#8d4a3a", how: { tricks: 12 }, hint: "Find 12 tricks" },
-  { id: "press", name: "PRESS ROOM", note: "Signal orange", hat: "beanie", tee: "#b5573c", ink: "#e2dfcf", legs: "#3b4240", hatc: "#b5573c", shoe: "#d8d4c3", how: { goals: 9 }, hint: "Complete 9 goals" },
+  { id: "day", name: "DAY SHIFT", note: "Boxy tee, wide work pants", hat: "beanie", with: "sleeves phones", tee: "#6d958d", arm: "#d3cfbd", ink: "#ece8d8", legs: "#97896a", cloth: "work", hatc: "#3b4240", trim: "#3b4240", shoe: "#30353a", sole: "#e4dfcd" },
+  { id: "night", name: "NIGHT SHIFT", note: "Black hoodie, baggy denim", hat: "cap", with: "sleeves hood back", tee: "#2b302f", ink: "#cfcbb9", legs: "#74889a", cloth: "denim", hatc: "#a4553f", trim: "#262a2a", shoe: "#cfc9b6", sole: "#8a5a3c", how: { runs: 5 }, hint: "Finish 5 runs" },
+  { id: "ship", name: "SHIPPING", note: "Stripes, cords, bucket hat", hat: "bucket", with: "chain", tee: "#d3cfbd", stripe: "#4f6b66", ink: "#a4553f", legs: "#586b57", cloth: "cord", hatc: "#8b7f63", trim: "#8b7f63", shoe: "#8d4a3a", sole: "#e4dfcd", how: { tricks: 12 }, hint: "Find 12 tricks" },
+  { id: "press", name: "PRESS ROOM", note: "Orange hoodie, black cargos", hat: "beanie", with: "sleeves hood", tee: "#b5573c", ink: "#ece8d8", legs: "#3a403f", cloth: "cargo", hatc: "#d3cfbd", trim: "#a34b32", shoe: "#d8d4c3", sole: "#3a403f", how: { goals: 9 }, hint: "Complete 9 goals" },
 ];
 
 const shade = (h, k) => "#" + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k))).toString(16).padStart(2, "0")).join("");
@@ -42,27 +44,60 @@ export function paintAtlas(kit, logos) {
     x.fillStyle = "#3a2d26"; x.fillRect(8, 9, 6, 2); x.fillRect(19, 9, 6, 2);
     x.fillStyle = "#e6dfcf"; x.fillRect(9, 12, 5, 3); x.fillRect(19, 12, 5, 3);
     x.fillStyle = "#262b2b"; x.fillRect(11, 12, 2, 3); x.fillRect(20, 12, 2, 3);
+    x.fillStyle = skinD; x.fillRect(8, 11, 7, 2); x.fillRect(18, 11, 7, 2); // never in a hurry
     x.fillStyle = "#8d5f4c"; x.fillRect(12, 23, 9, 2); x.fillStyle = "#6d4538"; x.fillRect(13, 23, 7, 1);
     x.fillStyle = "rgba(75,58,47,.35)"; x.fillRect(9, 26, 15, 4); x.fillRect(8, 21, 3, 6); x.fillRect(22, 21, 3, 6);
     x.fillStyle = skinD; x.fillRect(1, 12, 3, 7); x.fillRect(30, 12, 3, 7);
   });
-  /* Tee wraps the same way: chest at 16, back at 48 */
+  /* Tee wraps the same way: chest at 16, back at 48. The print on the back is the big one. */
+  const cloth = (x, w, h, col) => coat(x, w, h, [shade(col, 0.86), col, shade(col, 1.1)], r, { contrast: 1.2 });
+  const stripes = (x, w, h, off) => { if (!kit.stripe) return; x.fillStyle = kit.stripe; for (let y = off; y < h; y += 8) x.fillRect(0, y, w, 3); };
   cell("tee", (x, w, h) => {
-    coat(x, w, h, [shade(kit.tee, 0.86), kit.tee, shade(kit.tee, 1.1)], r, { contrast: 1.2 });
-    x.fillStyle = shade(kit.tee, 0.72); x.fillRect(0, h - 2, w, 2); for (let i = 0; i < 7; i++) x.fillRect((r() * w) | 0, h - 14 - r() * 6, 1, 12);
-    x.fillStyle = shade(kit.tee, 0.8); x.fillRect(8, 0, 17, 2);
-    x.drawImage(stamp(logos.mark, 14, 8, kit.ink), 9, 12);
-    x.drawImage(stamp(logos.stacked, 26, 13, kit.ink), 35, 12);
+    cloth(x, w, h, kit.tee);
+    stripes(x, w, h, 5);
+    x.fillStyle = shade(kit.tee, 0.76); for (let i = 0; i < 6; i++) x.fillRect((r() * w) | 0, h - 12 - r() * 6, 1, 12);
+    x.fillStyle = shade(kit.tee, 0.74); x.fillRect(7, 0, 19, 2);
+    if (kit.with.includes("hood")) { x.fillStyle = kit.ink; x.fillRect(13, 2, 1, 9); x.fillRect(19, 2, 1, 7); }
+    if (!kit.stripe) { x.drawImage(stamp(logos.mark, 14, 8, kit.ink), 9, 13); x.drawImage(stamp(logos.mark, 27, 15, kit.ink), 34, 10); }
+    else x.drawImage(stamp(logos.mark, 11, 6, kit.ink), 17, 9);
   });
-  cell("legs", (x, w, h) => {
-    coat(x, w, h, [shade(kit.legs, 0.82), kit.legs, shade(kit.legs, 1.12)], r, { contrast: 1.4, mid: 7 });
-    x.fillStyle = shade(kit.legs, 0.7); x.fillRect(0, h - 3, w, 3); x.fillRect(0, 0, 1, h); x.fillRect(16, 0, 1, h);
-    x.fillStyle = shade(kit.legs, 1.2); x.fillRect(6, 10, 6, 9);
+  cell("hem", (x, w, h) => {
+    cloth(x, w, h, kit.tee);
+    stripes(x, w, h, 4);
+    if (kit.with.includes("hood")) { x.fillStyle = shade(kit.tee, 0.74); x.fillRect(3, 1, 11, 1); x.fillRect(3, 1, 1, 9); x.fillRect(13, 1, 1, 9); x.fillStyle = shade(kit.tee, 0.8); x.fillRect(0, h - 4, w, 4); }
+    x.fillStyle = shade(kit.tee, 0.68); x.fillRect(0, h - 1, w, 1); for (let i = 0; i < 5; i++) x.fillRect((r() * w) | 0, 3, 1, h - 5);
   });
-  cell("sleeve", (x, w, h) => { coat(x, w, h, [shade(kit.tee, 0.84), shade(kit.tee, 1.05)], r); x.fillStyle = shade(kit.tee, 0.68); x.fillRect(0, h - 2, w, 2); });
+  cell("trim", (x, w, h) => cloth(x, w, h, kit.trim));
+  /* Legs: outside seam at the edges, front of the leg at a quarter, back at three. */
+  const seam = shade(kit.legs, 0.68), worn = shade(kit.legs, 1.24);
+  const leg = (x, w, h) => {
+    coat(x, w, h, [shade(kit.legs, 0.84), kit.legs, shade(kit.legs, 1.1)], r, { contrast: 1.3, mid: 7 });
+    if (kit.cloth === "cord") { x.fillStyle = shade(kit.legs, 0.84); for (let i = 0; i < w; i += 2) x.fillRect(i, 0, 1, h); }
+    x.fillStyle = seam; x.fillRect(0, 0, 1, h); x.fillRect(16, 0, 1, h);
+  };
+  cell("legs", leg);
+  cell("thigh", (x, w, h) => {
+    leg(x, w, h);
+    if (kit.cloth === "denim") { x.globalAlpha = 0.55; x.fillStyle = worn; x.fillRect(4, 8, 8, 28); x.fillRect(21, 12, 7, 22); x.globalAlpha = 0.5; x.fillStyle = shade(kit.legs, 1.42); x.fillRect(6, 12, 4, 20); x.globalAlpha = 1; x.fillStyle = seam; for (const y of [5, 8, 11]) x.fillRect(2, y, 6, 1); }
+    if (kit.cloth === "work") { x.fillStyle = shade(kit.legs, 0.88); x.fillRect(3, 14, 11, 26); x.fillStyle = seam; x.fillRect(3, 14, 11, 1); x.fillRect(3, 14, 1, 26); x.fillRect(13, 14, 1, 26); }
+    if (kit.cloth === "cargo") for (const x0 of [12, 28]) { x.fillStyle = shade(kit.legs, 1.2); x.fillRect(x0, 16, 9, 15); x.fillRect(x0 - 32, 16, 9, 15); x.fillStyle = seam; x.fillRect(x0, 20, 9, 1); x.fillRect(x0 - 32, 20, 9, 1); x.fillRect(x0, 30, 9, 1); x.fillRect(x0 - 32, 30, 9, 1); }
+  });
+  /* Shin: light folds over dark ones where the cloth stacks on the shoe. */
+  cell("shin", (x, w, h) => {
+    leg(x, w, h);
+    if (kit.cloth === "denim") { x.globalAlpha = 0.45; x.fillStyle = worn; x.fillRect(5, 0, 7, 12); x.globalAlpha = 1; }
+    if (kit.cloth === "work") { x.fillStyle = shade(kit.legs, 0.88); x.fillRect(3, 0, 11, 9); x.fillStyle = seam; x.fillRect(3, 9, 11, 1); }
+    for (const [y, k] of [[21, 0.72], [22, 0.86], [24, 1.16], [28, 0.7], [29, 0.84], [31, 1.18], [35, 0.7], [36, 0.86], [38, 1.08]]) { x.fillStyle = shade(kit.legs, k); x.globalAlpha = 0.75; for (let i = 0; i < w; i += 4) x.fillRect(i, y + ((i / 4 + y) % 3 === 0 ? 1 : 0), 4, 1); }
+    x.globalAlpha = 1; x.fillStyle = seam; x.fillRect(0, h - 1, w, 1);
+  });
+  cell("sleeve", (x, w, h) => { cloth(x, w, h, kit.tee); stripes(x, w, h, 3); x.fillStyle = shade(kit.tee, 0.66); x.fillRect(0, h - 2, w, 2); });
+  cell("cuff", (x, w, h) => { const c = kit.arm || kit.tee; cloth(x, w, h, c); x.fillStyle = shade(c, 0.8); for (const y of [9, 14, 18]) x.fillRect(0, y, w, 1); x.fillRect(0, h - 3, w, 3); });
+  cell("phones", (x, w, h) => { x.fillStyle = "#202424"; x.fillRect(0, 0, w, h); x.fillStyle = "#c9c4b0"; x.fillRect(5, 2, 6, 4); });
   cell("skin", (x, w, h) => coat(x, w, h, [skinD, skin, skinL], r));
-  cell("shoe", (x, w, h) => { x.fillStyle = kit.shoe; x.fillRect(0, 0, w, h); x.fillStyle = shade(kit.shoe, 0.72); x.fillRect(4, 4, 18, 2); x.fillRect(7, 7, 13, 2); x.fillStyle = "#e8e4d4"; x.fillRect(0, h - 5, w, 5); x.fillStyle = "#8f8b7c"; x.fillRect(0, h - 2, w, 2); });
-  cell("hat", (x, w, h) => { coat(x, w, h, [shade(kit.hatc, 0.85), shade(kit.hatc, 1.15)], r); x.fillStyle = shade(kit.hatc, 0.75); for (let i = 0; i < w; i += 3) x.fillRect(i, 0, 1, h); x.fillStyle = shade(kit.hatc, 1.25); x.fillRect(0, h - 8, w, 8); x.fillStyle = kit.ink; x.fillRect(14, h - 7, 5, 5); });
+  /* Fat tongue, thick sole, padded collar. */
+  cell("shoe", (x, w, h) => { x.fillStyle = kit.shoe; x.fillRect(0, 0, w, h); x.fillStyle = shade(kit.shoe, 1.35); x.fillRect(5, 5, 20, 2); x.fillRect(12, 7, 5, 4); x.fillStyle = shade(kit.shoe, 0.66); x.fillRect(0, h - 2, w, 2); x.fillRect(4, 10, 24, 1); });
+  cell("sole", (x, w, h) => { x.fillStyle = kit.sole; x.fillRect(0, 0, w, h); x.fillStyle = shade(kit.sole, 0.72); x.fillRect(0, h - 3, w, 3); });
+  cell("hat", (x, w, h) => { coat(x, w, h, [shade(kit.hatc, 0.85), shade(kit.hatc, 1.15)], r); x.fillStyle = shade(kit.hatc, 0.75); for (let i = 0; i < w; i += kit.hat === "cap" ? 11 : 3) x.fillRect(i, 0, 1, h); if (kit.hat === "beanie") { x.fillStyle = shade(kit.hatc, 1.22); x.fillRect(0, h - 9, w, 9); x.fillStyle = shade(kit.hatc, 1.05); for (let i = 1; i < w; i += 3) x.fillRect(i, h - 9, 1, 9); x.fillStyle = kit.ink; x.fillRect(13, h - 7, 6, 4); } else if (kit.hat === "cap") x.drawImage(stamp(logos.mark, 13, 7, kit.ink), 10, h - 12); });
   cell("grip", (x, w, h) => { coat(x, w, h, ["#282c2b", "#363b39"], r); speck(x, w, h, "#4a504d", 90, r); x.save(); x.translate(16, 40); x.rotate(-PI2); x.drawImage(stamp(logos.oval, 40, 11, "#6f7a75"), -20, -5); x.restore(); });
   cell("ply", (x, w, h) => { for (let j = 0; j < h; j++) { x.fillStyle = ["#b89a72", "#8f7350", "#c7ab84", "#a4553f"][j % 4]; x.fillRect(0, j, w, 1); } });
   cell("steel", (x, w, h) => coat(x, w, h, ["#878e89", "#a9afa6"], r));

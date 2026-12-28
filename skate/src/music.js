@@ -3,7 +3,7 @@
 
 const FADE = 2.4;
 const HANDOFF = "vcr-player-v1"; // the site player's resume slot
-/* clubcopy.shop is a static copy of the site with no /api on it, so there the streams come from the domain that has one. */
+/* Copies of the site on other hosts (Cloudflare previews, the old clubcopy.shop address) have no /api, so there the streams come from the real one. */
 const HOST = typeof location === "undefined" ? "" : location.hostname;
 export const streamBase = (host) => (/(^|\.)(clubcopy\.shop|pages\.dev)$/.test(host) ? "https://www.clubcopy.ca" : "");
 

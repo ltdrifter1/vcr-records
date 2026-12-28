@@ -173,7 +173,7 @@ export class Hud {
       const my = y - b * h * 0.5; // up on the stick pushes the marker up
       ui.rect(x - 8, my - 3, 16, 6, C.ink); ui.rect(x - 7, my - 2, 14, 4, flash ? C.rust : C.white);
     } else {
-      const x = W / 2, y = H * 0.3, R = 88, span = 0.42;
+      const x = W / 2, y = H * 0.24, R = 88, span = 0.42;
       c.lineCap = "butt";
       const arc = (a0, a1, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(x, y + R, R, -Math.PI / 2 + a0 * span, -Math.PI / 2 + a1 * span); c.stroke(); };
       c.globalAlpha = 0.8; arc(-1.05, 1.05, C.ink, 9); c.globalAlpha = 1;
