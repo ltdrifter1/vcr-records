@@ -57,6 +57,12 @@ for (const rel of catalog.releases) {
     assert.ok(!html.includes(rel.title + " \\u2014 Cassette"), rel.id);
     assert.ok(html.includes(rel.title + ": Cassette"), rel.id);
     assert.ok(html.includes(rel.title + ": CD"), rel.id);
+    assert.ok(rel.formats.cassette.image, rel.catalogue + " cassette image");
+    assert.ok(rel.formats.cd.image, rel.catalogue + " cd image");
+    assert.ok(html.includes("/" + rel.formats.cassette.image), rel.id + " cassette mockup");
+    assert.ok(html.includes("/" + rel.formats.cd.image), rel.id + " cd mockup");
+    assert.ok(html.includes('data-format-preview="cassette"'), rel.id);
+    assert.ok(html.includes('data-format-preview="cd"'), rel.id);
   }
   if (rel.kind === "Single") {
     assert.ok(!rel.formats.vinyl, rel.catalogue + " single vinyl");
@@ -129,7 +135,10 @@ assert.strictEqual(raindrops.formats.digital.sku, "dg-my-favorite-things");
 assert.strictEqual(PRODUCTS["dg-my-favorite-things"].unitAmount, 300);
 assert.strictEqual(raindrops.tracks[0].title, "My Favorite Things");
 assert.strictEqual(raindrops.tracks[1].title, "To Keep Me Warm");
-assert.strictEqual(raindrops.bandcampUrl, "https://neighbourhoodspy.bandcamp.com/album/my-favorite-things-to-keep-me-warm");
+assert.strictEqual(raindrops.bandcampUrl, "https://artnouveaux.bandcamp.com/album/my-favorite-things-to-keep-me-warm");
+assert.strictEqual(raindrops.artist, "art nouveaux");
+assert.strictEqual(raindrops.formats.cassette.image, "merch/formats/my-favorite-things_cassette.webp");
+assert.strictEqual(raindrops.formats.cd.image, "merch/formats/my-favorite-things_cd.webp");
 assert.ok(!raindrops.formats.vinyl);
 
 assert.strictEqual(MUSIC_SHIPPING.ca.amount, 600);
@@ -241,9 +250,24 @@ async function post(items, extra) {
   assert.strictEqual(disc.form["line_items[0][price_data][unit_amount]"], "1500");
   assert.strictEqual(disc.form["line_items[0][price_data][product_data][metadata][format]"], "cd");
   assert.strictEqual(disc.form["line_items[0][price_data][product_data][name]"], "My Favorite Things / To Keep Me Warm: CD");
+  assert.strictEqual(disc.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/my-favorite-things_cd.webp");
   assert.strictEqual(disc.form["metadata[has_physical]"], "1");
   assert.strictEqual(disc.form["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], "600");
   assert.strictEqual(disc.form["shipping_options[2][shipping_rate_data][fixed_amount][amount]"], "1500");
+
+  const tapeMockup = await post([{ sku: "cs-setting-sun", qty: 1, image: "https://www.clubcopy.ca/setting-sun-cover.webp" }]);
+  assert.strictEqual(tapeMockup.status, 200, JSON.stringify(tapeMockup.payload));
+  assert.strictEqual(tapeMockup.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/setting-sun_cassette.webp");
+
+  const renamed = await post([{ sku: "dg-art-nouveaux", qty: 1 }]);
+  assert.strictEqual(renamed.status, 200, JSON.stringify(renamed.payload));
+  assert.strictEqual(renamed.form["line_items[0][price_data][product_data][name]"], "art nouveaux: Digital (Album)");
+  assert.strictEqual(renamed.form["line_items[0][price_data][unit_amount]"], "450");
+
+  const legacySku = await post([{ sku: "cs-neighbourhood-spy-2", qty: 1 }]);
+  assert.strictEqual(legacySku.status, 200, JSON.stringify(legacySku.payload));
+  assert.strictEqual(legacySku.form["line_items[0][price_data][product_data][name]"], "art nouveaux 2: Cassette");
+  assert.strictEqual(legacySku.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/art-nouveaux-2_cassette.webp");
 
   const raindropDigital = await post([{ sku: "dg-my-favorite-things", qty: 1 }]);
   assert.strictEqual(raindropDigital.status, 200, JSON.stringify(raindropDigital.payload));
