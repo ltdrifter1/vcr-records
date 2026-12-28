@@ -231,6 +231,12 @@ export class Rider {
     /* The stance: wide and low, hips a little back, shoulders open down the hill,
        hands down by the pockets and nothing in a hurry. l is the leading hand, r the
        trailing one, both measured from the shoulder. */
+    // left alone on a straight run he settles into it, and never the same way twice
+    const easy = !air && !crashed && Math.abs(st.steer) < 0.15 && st.v > 9 && !st.tuck && !st.duck && !st.butter && !st.rail && !(st.pre > 0) && sq < 0.05 && !(st.sketch > 0.01);
+    this.idle = easy ? (this.idle || 0) + dt : 0;
+    if (!easy && this.was) this.mood = ((this.mood || 0) + 1) % 4;
+    this.was = easy;
+    g.easy = lerp(g.easy || 0, easy && this.idle > 0.7 ? 1 : 0, k(4));
     const T = {
       hx: -0.09, hy: 0.6 - 0.05 * sp + bob, hz: 0.05 * D, fold: 0.3 + 0.08 * sp, side: -0.07 * D, tw: 0.62 * D, roll: 0, pitch: slopePitch,
       kx: 0, ky: 0, kz: 0, look: 1.42 * D, nod: 0.06 + 0.02 * breath,
@@ -256,6 +262,21 @@ export class Rider {
         else { T.roll += lay * 0.36; T.hy -= lay * 0.02; T.fold -= lay * 0.05; T.tw += lay * 0.25 * D; dragB = lay; T.lx += lay * 0.12; T.ly += lay * 0.2; T.lz += lay * 0.06; }
         T.nod -= lay * 0.12;
       }
+      // hips lead the edge, shoulders fight it
+      T.hx += toe * 0.07 * sp; T.side += edge * 0.1 * sp * D; T.tw -= toe * 0.2 * sp * D;
+      if (g.easy > 0.01) {
+        const e = g.easy, m = this.mood || 0, sway = Math.sin(this.t * 1.3), to = (q, v) => { T[q] = lerp(T[q], v, e); };
+        if (m === 0) { to("hy", 0.64); to("fold", 0.2); to("lx", 0.05); to("ly", -0.47); to("lz", 0.1); to("rx", -0.2); to("ry", -0.42); to("rz", -0.1); } // hand behind the back
+        else if (m === 1) { to("hy", 0.5); to("fold", 0.6); to("lx", 0.2); to("ly", -0.42); to("lz", 0.02); to("rx", 0.16); to("ry", -0.42); to("rz", 0.02); } // hands on the knees
+        else if (m === 2) { to("hy", 0.6); to("hz", 0.1 * D); to("side", -0.24 * D); to("tw", 0.9 * D); to("lx", 0.12); to("ly", -0.24 + 0.05 * sway); to("lz", 0.36); to("rx", -0.1); to("ry", -0.5); to("rz", 0.1); } // leant back on the tail, one arm out
+        else { to("hy", 0.66); to("fold", 0.12); to("tw", 0.8 * D); to("ly", -0.52); to("lz", 0.06); to("ry", -0.52); to("rz", 0.06); to("nod", -0.08); } // stood up, arms dead
+        T.hz += 0.03 * e * sway; T.kn += 0.12 * e;
+      }
+      // coiled for a pop, and the float as an edge lets go
+      const pr = st.pre || 0, pu = st.pump || 0;
+      if (pr > 0) { T.hy -= 0.23 * pr; T.fold += 0.3 * pr; T.hz += 0.07 * pr * D; T.lx -= 0.1 * pr; T.ly += 0.03 * pr; T.lz -= 0.04 * pr; T.rx -= 0.26 * pr; T.ry += 0.12 * pr; T.kf += 0.2 * pr; }
+      if (pu > 0) { T.hy += 0.09 * pu; T.fold -= 0.12 * pu; T.ly += 0.16 * pu; T.ry += 0.16 * pu; T.lz += 0.08 * pu; T.rz += 0.08 * pu; }
+      if (st.rail) { const b = Math.min(1, Math.abs(st.bspin || 0) / 1.2); T.roll = 0; T.ky = 0; T.hy = 0.5 - 0.04 * b - 0.12 * pr; T.fold = 0.34 + 0.2 * b; T.tw = lerp(0.5 * D, -0.5 * Math.sign(st.bspin || 1), b); T.look = lerp(1.42 * D, clamp((st.bspin || 0) + 1.42 * D, -1.6, 1.6), b); T.nod = 0.3; T.lx = 0.05; T.ly = -0.14; T.lz = 0.4; T.rx = -0.05; T.ry = -0.1; T.rz = 0.42; T.kn = 0.3; }
       // knees are the suspension: fold into the bumps, reach down the backs of them
       const ld = st.load || 0;
       T.hy -= ld * (ld > 0 ? 0.17 : 0.06); T.fold += ld * 0.16; T.ly += 0.05 * ld; T.ry += 0.05 * ld;

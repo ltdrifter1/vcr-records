@@ -37,7 +37,7 @@ const KEYMAP = {
   Space: "jump", KeyZ: "grab", KeyX: "spin", ShiftLeft: "tuck", ShiftRight: "tuck",
 };
 
-const MODES = ["day", "tour", "endless"];
+const MODES = ["day", "tour", "abel", "endless"];
 const CAM_SWING = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5];
 
 class Game {
@@ -59,14 +59,15 @@ class Game {
     this.fogBase = PAL.fog.clone();
     this.fogWhite = new THREE.Color(0xe6ebec);
     this.camera = new THREE.PerspectiveCamera(66, 16 / 9, 0.5, 2400);
-    this.scene.add(new THREE.HemisphereLight(0xe3eaee, 0x7d8d90, 2.75));
-    const sun = new THREE.DirectionalLight(0xfff0d8, 1.9);
+    const hemi = new THREE.HemisphereLight(0xe3eaee, 0x7d8d90, 2.75), sun = new THREE.DirectionalLight(0xfff0d8, 1.9);
+    this.lights = [hemi, sun];
+    this.scene.add(hemi);
     sun.position.set(-0.7, 1, 0.45);
     this.scene.add(sun);
 
     this.backdrop = new Backdrop(this.scene);
     this.endless = this.world = new World(this.scene);
-    this.cainW = new CainWorld(this.scene);
+    this.cainW = this.ui.W = new CainWorld(this.scene);
     this.trailE = this.trail = new Trail(this.scene);
     this.trailC = new Trail(this.scene, 1500);
     this.trailC.gap = 1.3; this.trailC.k = 0.8; this.trailC.c.set(0x8199a8); // a trench, not a scratch
@@ -125,12 +126,13 @@ class Game {
       b.addEventListener("pointerenter", () => { if (this.state === "title" && this.pick !== b.dataset.mode) this.setPick(b.dataset.mode); });
       b.addEventListener("focus", () => { if (this.pick !== b.dataset.mode) this.setPick(b.dataset.mode); });
     }
+    for (const b of document.querySelectorAll(".bookbtn")) b.addEventListener("click", () => { this.ui.book(this.ui.screenName !== "book"); b.blur(); this.sfx.ui(); });
     ui.btnMenu.addEventListener("click", () => this.toTitle());
     ui.btnQuit.addEventListener("click", () => this.toTitle());
     ui.btnRetry.addEventListener("click", () => this.startRun());
     ui.btnResume.addEventListener("click", () => this.pause(false));
-    ui.dkPlay.addEventListener("click", () => { this._gesture(); if (!this._fresh()) this.music.toggle(); this.sfx.ui(); });
-    ui.dkSkip.addEventListener("click", () => { this._gesture(); if (!this._fresh()) this.music.skip(); this.sfx.ui(); });
+    ui.dkPlay.addEventListener("click", () => { this._gesture(); if (!this._justWoke()) this.music.toggle(); this.sfx.ui(); });
+    ui.dkSkip.addEventListener("click", () => { this._gesture(); if (!this._justWoke()) this.music.skip(); this.sfx.ui(); });
     ui.dkMusic.addEventListener("input", () => { const v = +ui.dkMusic.value; this.store.data.music = v; this.store.save(); this.music.setVolume(v / 10); });
     ui.dkSfx.addEventListener("input", () => { const v = +ui.dkSfx.value; this.store.data.sfx = v; this.store.save(); this.sfx.setVolume(v / 10); this.sfx.blip(4); });
   }
@@ -140,7 +142,7 @@ class Game {
     if (!this.music.want) { this.music.start(); this._musicAt = performance.now(); }
   }
   /* True when this same press is what just started the music. */
-  _fresh() { return performance.now() - (this._musicAt || -1e9) < 600; }
+  _justWoke() { return performance.now() - (this._musicAt || -1e9) < 600; }
   _keydown(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const inField = e.target && e.target.tagName === "INPUT";
@@ -152,8 +154,9 @@ class Game {
       if (!e.repeat) { this.keys[k] = true; this.pressed[k] = true; }
     }
     if (e.repeat) return;
-    if (this.state === "title" && (k === "up" || k === "down")) {
-      this.setPick(MODES[(MODES.indexOf(this.pick) + (k === "up" ? 2 : 1)) % 3]);
+    if (this.ui.screenName === "book" && e.code !== "KeyL" && e.code !== "KeyM" && e.code !== "KeyN") { this.ui.book(false); this.sfx.ui(); this.pressed = {}; if (e.code !== "KeyR") return; }
+    if (this.state === "title" && (k === "up" || k === "down" || k === "left" || k === "right")) {
+      this.setPick(MODES[(MODES.indexOf(this.pick) + { up: 2, down: 2, left: 3, right: 1 }[k]) % 4]);
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       this.sfx.ui();
     }
@@ -162,7 +165,8 @@ class Game {
       case "KeyB": this.acts.beacon = true; break;
       case "KeyE": this.acts.lift = true; break;
       case "KeyT": this.acts.split = true; break;
-      case "Digit1": case "Digit2": case "Digit3": if (this.state === "title") this.setPick(MODES[+e.code.slice(5) - 1]); break;
+      case "KeyL": if (this.state !== "run" || this.paused) { this.ui.book(this.ui.screenName !== "book"); this.sfx.ui(); } break;
+      case "Digit1": case "Digit2": case "Digit3": case "Digit4": if (this.state === "title") this.setPick(MODES[+e.code.slice(5) - 1]); break;
       case "KeyQ": if (this.paused || (this.state === "over" && this.overT > 0.6)) this.toTitle(); break;
       case "Enter": case "NumpadEnter":
         if (e.target && e.target.tagName === "BUTTON") break; // the button's own click handles it
@@ -176,8 +180,8 @@ class Game {
       case "Escape": case "KeyP":
         if (this.state === "run") this.pause(!this.paused);
         break;
-      case "KeyM": if (!this._fresh()) this.music.toggle(); break;
-      case "KeyN": if (!this._fresh()) this.music.skip(); break;
+      case "KeyM": if (!this._justWoke()) this.music.toggle(); break;
+      case "KeyN": if (!this._justWoke()) this.music.skip(); break;
     }
   }
   _resize() {
@@ -201,7 +205,7 @@ class Game {
     return {
       x: 0, d: 0, y: 0, th: 0, ph: 0, v: 8, vy: 0, vyS: -2.4, grounded: true, air: 0, alt: 0, steer: 0, tuck: false, slope: -SLOPE,
       spin: 0, flip: 0, spinDir: 1, flipDir: 1, rot: null, grab: false, grabType: "indy", grabT: 0, grabs: {}, tickN: 0,
-      crash: 0, invuln: 0, squash: 0, sw: false, preload: 0, jumpBuf: 0, didJump: false,
+      crash: 0, invuln: 0, squash: 0, sw: false, pre: 0, popK: 0, cv: 0, cvSide: 0, pump: 0, rail: null, railCd: 0, jumpBuf: 0, didJump: false,
       bone: 0, boneLvl: 0, grabHold: {}, shifty: 0, shiftyT: 0, swTake: false,
       w: 0, fw: 0, spinTo: 0, flipTo: 0, cork: 0, corkN: 0, tip: 0, tipDir: 1, load: 0, sketch: 0,
       butter: null, bspin: 0, bdir: 1, butterT: 0, bsettle: false, bn: 0, bang: 0, lay: 0, layT: 0, hardSide: 0, hardT: -9, slashCd: 0,
@@ -232,6 +236,7 @@ class Game {
     this.backdrop.sky.material.color.setScalar(c ? 1.4 : 1); // storm light: bright and flat
     this.camera.far = c ? 9000 : 2400; this.camera.updateProjectionMatrix();
     this.white = 0;
+    this.lights[0].intensity = 2.75; this.lights[1].intensity = 1.9;
     this.ui.mode(mode);
   }
   _spawn(seed) {
@@ -254,6 +259,7 @@ class Game {
     this.ui.clearHud();
     this.paused = false;
     this.pressed = {};
+    this.keys.jump = false; // the key that started the run is not a jump
     this.slow = 1; this.hitstop = 0;
   }
   toTitle() {
@@ -292,7 +298,7 @@ class Game {
     this.rider.show(true);
     this.ui.screen("hud");
     this.ui.ticker();
-    this.ui.pop(mode === "tour" ? "WEST BOWL" : "DROP IN", "", mode === "day" ? "STORM DAY.  10:00 AM" : mode === "tour" ? "BEACON ON.  DUCK THE ROPE.  SKIN HOME" : "", "perfect");
+    this.ui.pop({ tour: "WEST BOWL", abel: "MOUNT ABEL" }[mode] || "DROP IN", "", { day: "STORM DAY.  10:00 AM", tour: "BEACON ON.  DUCK THE ROPE.  HOME BY DARK", abel: "BEACON ON.  EAST ROPE.  HOME BY DARK" }[mode] || "", "perfect");
     this.ui.flash(0.5, 260);
     this.sfx.start();
   }
@@ -300,6 +306,7 @@ class Game {
     if (this.state !== "run") return;
     this.paused = on;
     this.keys = {};
+    this.ui.behind = null;
     this.ui.screen(on ? "pause" : "hud");
     this.sfx.ui();
   }
@@ -403,11 +410,10 @@ class Game {
     if (st.crash > 0) return this._stepCrash(h);
     st.invuln = Math.max(0, st.invuln - h);
     st.squash = Math.max(0, st.squash - h * 3.2);
-    if (P.jump) st.jumpBuf = 0.13;
-    st.jumpBuf -= h;
+    this._charge(h);
 
     const raw = (K.right ? 1 : 0) - (K.left ? 1 : 0);
-    st.steer += (raw - st.steer) * Math.min(1, h * (raw === 0 ? 9 : 13));
+    st.steer += (raw - st.steer) * Math.min(1, h * (raw === 0 ? 11 : 17));
     const m = W.speedScale(st.d);
     const d0 = st.d;
 
@@ -419,7 +425,7 @@ class Game {
       st.slope = ga;
       const vf = Math.min(1, st.v / (V_CRUISE * m));
       this._groundStyle(h, vf, st.v / (V_CRUISE * m));
-      const rate = (2.5 - 0.85 * vf) * (st.tuck ? 0.55 : 1) * (st.butter ? 0.45 : 1);
+      const rate = (2.8 - 0.95 * vf) * (st.tuck ? 0.55 : 1) * (st.butter ? 0.45 : 1);
       st.th += st.steer * rate * h;
       st.th += clamp(-gx * 1.7, -1.3, 1.3) * h; // banks turn you back downhill
       st.th -= st.th * 0.45 * h * (1 - Math.abs(st.steer)); // and the fall line pulls gently
@@ -437,13 +443,14 @@ class Game {
       const vyG = (gh - st.y) / h;
       if (st.jumpBuf > 0) {
         st.jumpBuf = 0;
-        st.vy = Math.max(st.vyS, Math.min(vyG, st.vyS + 6), -12) + JUMP_V;
+        st.vy = Math.max(st.vyS, Math.min(vyG, st.vyS + 6), -12) + JUMP_V * st.popK;
         st.y = Math.max(gh, st.y + st.vy * h);
         this._takeoff(true);
       } else if (st.vyS - GRAV * h - vyG > STICK) {
         st.vy = st.vyS - GRAV * h;
         st.y = Math.max(gh, st.y + st.vy * h);
         this._takeoff(false);
+        this._lipPop(JUMP_V);
       } else {
         st.y = gh;
         st.load += (clamp((vyG - st.vyS) * 0.5, -1, 1) - st.load) * Math.min(1, h * 16);
@@ -469,6 +476,29 @@ class Game {
     this._zones();
   }
 
+  /* Hold jump to sink into it, let go to pop. A tap still ollies. Ride off a lip with it
+     loaded and it goes by itself; let go right on the lip yourself and it goes higher. */
+  _charge(h) {
+    const st = this.st, K = this.keys, P = this.pressed;
+    st.jumpBuf -= h;
+    st.pump = Math.max(0, st.pump - h * 2.6);
+    if (!st.grounded) { if (P.jump) { st.jumpBuf = 0.13; st.popK = 0.95; } st.pre = 0; return; }
+    if (P.jump || (K.jump && !st.pre)) st.pre = Math.max(st.pre, 0.2);
+    if (!st.pre) return;
+    if (K.jump) { st.pre = Math.min(1, st.pre + h / 0.5); return; }
+    st.popK = 0.88 + 0.44 * st.pre;
+    const W = this.world, e = 3.2, sn = Math.sin(st.ph), cs = Math.cos(st.ph);
+    const lip = st.v > 9 && W.heightAt(st.x + sn * e, st.d + cs * e) < st.y + (st.vyS / st.v) * e - 0.3;
+    if (lip && st.pre > 0.45) { st.popK += 0.16; if (!this.attract) { this.ui.toast("PERFECT POP", ""); this.sfx.tick(9); } }
+    st.pre = 0; st.jumpBuf = 0.13;
+  }
+  _lipPop(v) {
+    const st = this.st;
+    if (!st.pre) return;
+    st.vy += v * (0.78 + 0.4 * st.pre); st.didJump = true; st.pre = 0; st.jumpBuf = 0;
+    this.sfx.jump();
+  }
+
   /* Butters, laid-out carves and slashes: the same moves on every mountain. */
   _groundStyle(h, vf, vr) {
     const st = this.st, run = this.run, K = this.keys, P = this.pressed;
@@ -489,8 +519,22 @@ class Game {
       st.bspin = approach(st.bspin, to, 11 * h);
       if (st.bspin === to) { if (st.bn % 2) st.sw = !st.sw; st.bspin = 0; st.bsettle = false; }
     }
+    // hold an edge and it loads up like a spring: come off it and it throws you into the next one
+    const es = Math.abs(st.steer) > 0.62 && !st.butter && !st.tuck ? Math.sign(st.steer) : 0;
+    if (es && es === st.cvSide) st.cv = Math.min(1.1, st.cv + h * (0.6 + 0.6 * vf));
+    else {
+      if (st.cvSide && st.cv > 0.32 && vf > 0.35) {
+        st.v += Math.max(0, Math.min(2.6 * st.cv, (1.24 - vr) * 9)); st.pump = Math.min(1, 0.4 + st.cv);
+        if (!this.attract) {
+          this.sfx.whoosh();
+          run.link = run.time - (run.linkT || -9) < 1.5 ? (run.link || 0) + 1 : 1; run.linkT = run.time;
+          if (run.link >= 4 && run.link % 4 === 0) this._award("LINKED X" + run.link, 40 * run.link, { small: true, link: true });
+        }
+      }
+      st.cv = 0; st.cvSide = es;
+    }
     // laid over at speed: hand in the snow
-    const layTo = st.tuck || st.butter ? 0 : clamp((Math.abs(st.steer) - 0.72) / 0.25, 0, 1) * clamp((vr - 0.6) / 0.25, 0, 1);
+    const layTo = st.tuck || st.butter ? 0 : clamp((Math.abs(st.steer) - 0.72) / 0.25, 0, 1) * clamp((vr - 0.5) / 0.25, 0, 1);
     st.lay += (layTo - st.lay) * Math.min(1, h * 7);
     if (st.lay > 0.6) st.layT += h;
     else if (st.layT > 0) {
@@ -515,12 +559,14 @@ class Game {
     st.air += h;
     st.tuck = false;
     // a late press right off the lip still counts
-    if (st.jumpBuf > 0 && !st.didJump && st.air < 0.12) { st.vy += JUMP_V * 0.9; st.didJump = true; st.jumpBuf = 0; this.sfx.jump(); }
+    if (st.jumpBuf > 0 && !st.didJump && st.air < 0.14) { st.vy += JUMP_V * 0.9; st.didJump = true; st.jumpBuf = 0; this.sfx.jump(); }
     st.vy -= GRAV * h;
-    if (!K.spin) st.ph += st.steer * 0.5 * h;
+    if (!K.spin) st.ph += st.steer * 0.85 * h;
     st.th = st.ph;
     const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
-    st.x += sn * st.v * h; st.d += cs * st.v * h; st.y += st.vy * h;
+    const drift = K.spin ? 0 : st.steer * 3.4 * h; // lean, and you go there
+    st.x += sn * st.v * h + cs * drift; st.d += cs * st.v * h - sn * drift; st.y += st.vy * h;
+    if (this.cain && this._railTry()) return;
     this._tricks(h);
     const gh = W.heightAt(st.x, st.d);
     st.alt = st.y - gh;
@@ -709,6 +755,7 @@ class Game {
     st.crash = 1.2;
     st.v *= 0.4;
     st.grab = false; st.rot = null; st.tuck = false;
+    st.rail = null; st.pre = 0; st.cv = 0; st.pump = 0;
     st.butter = null; st.bsettle = false; st.bspin = 0; st.bone = 0; st.shifty = 0; st.lay = 0; st.layT = 0; st.bang = 0; st.sketch = 0; st.tip = st.cork = st.corkN = st.w = st.fw = 0;
     run.crashes += 1;
     const pot = Math.round(lost || 0);

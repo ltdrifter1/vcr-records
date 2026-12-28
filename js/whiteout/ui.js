@@ -1,12 +1,14 @@
 /* WHITEOUT — interface controller and saved scores. */
+import { medalAt, MEDALS } from "./lines.js";
 
 const KEY = "cc.whiteout.v1";
 const $ = (id) => document.getElementById(id);
 export const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const ampm = (m) => { const h = Math.floor(m / 60); return ((h + 11) % 12) + 1 + ":" + String(Math.floor(m % 60)).padStart(2, "0") + (h < 12 ? " AM" : " PM"); };
 const MODE_TXT = {
-  day: ["STORM DAY. 2 T-BARS, 21 RUNS", [["A D", "STEER"], ["SPACE", "JUMP"], ["Z", "GRAB"], ["X", "SPIN"], ["W", "PUSH"], ["E", "T-BAR"]]],
-  tour: ["DUCK THE ROPE. SKIN HOME", [["B", "BEACON"], ["S", "DUCK"], ["T", "SPLIT"], ["W", "SKIN"], ["A D", "STEER"], ["SPACE", "JUMP"]]],
+  day: ["STORM DAY. 2 T-BARS, 21 RUNS", [["A D", "STEER"], ["SPACE", "JUMP"], ["Z", "GRAB"], ["X", "SPIN"], ["L", "LINE BOOK"], ["E", "T-BAR"]]],
+  tour: ["SPLITBOARD. DEATH CHUTE, 3 O'CLOCK", [["B", "BEACON"], ["S", "DUCK"], ["T", "SPLIT"], ["A D", "STEER, SKIN"], ["SPACE", "JUMP"], ["L", "LINE BOOK"]]],
+  abel: ["SPLITBOARD. DREAM CHUTE, HEAVEN, HELL", [["B", "BEACON"], ["S", "DUCK"], ["T", "SPLIT"], ["A D", "STEER, SKIN"], ["SPACE", "JUMP"], ["L", "LINE BOOK"]]],
   endless: ["NO BOTTOM. OUTRUN THE SLIDE", [["A D", "STEER"], ["SPACE", "JUMP"], ["Z", "GRAB"], ["X", "SPIN"], ["SHIFT", "TUCK"], ["R", "RESTART"]]],
 };
 const clock = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
@@ -27,6 +29,19 @@ export class Store {
     const c = this.data.cain;
     if (!c[mode] || !Array.isArray(c[mode].top)) c[mode] = { best: 0, bestCombo: 0, bestDist: 0, runs: 0, top: [] };
     return c[mode];
+  }
+  /* Every named line on the hill keeps its best and its medal. */
+  line(n) {
+    const c = this.data.cain;
+    if (!c.lines || typeof c.lines !== "object") c.lines = {};
+    const l = c.lines[n];
+    return l && l.b >= 0 ? l : { b: 0, m: 0 };
+  }
+  lineDone(n, pts, m) {
+    const was = this.line(n), best = pts > was.b;
+    this.data.cain.lines[n] = { b: Math.max(pts, was.b), m: Math.max(m, was.m) };
+    this.save();
+    return { best };
   }
   save() {
     try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) {}
@@ -54,7 +69,7 @@ export class UI {
     this.root = $("ui");
     this.el = {};
     for (const id of ["hScore", "hCombo", "hMult", "hComboBar", "hDist", "hTime", "hSpeed", "hSpeedBar", "hSlide", "hGap", "hGapN", "hZone", "hPot", "hPops", "hToasts", "hWarn",
-      "tBest", "modes", "modeTxt", "keysT", "btnMenu", "btnQuit", "hBeacon", "hGoal", "hArrow", "hGoalT", "hHint", "hStep", "hStride", "hTick", "hGlide", "hMap", "stats", "oHead", "oScore", "oBest", "oTable", "over", "deck", "dkTitle", "dkArtist", "dkPlay", "dkSkip", "dkMusic", "dkSfx",
+      "tBest", "modes", "modeTxt", "keysT", "btnMenu", "btnQuit", "hBeacon", "hGoal", "hArrow", "hGoalT", "hHint", "hStep", "hStride", "hTick", "hGlide", "hMap", "hAtt", "hAttN", "hAttP", "hAttBar", "hAttT", "hCard", "bkList", "bkSum", "stats", "oHead", "oScore", "oBest", "oTable", "over", "deck", "dkTitle", "dkArtist", "dkPlay", "dkSkip", "dkMusic", "dkSfx",
       "btnRetry", "btnResume", "flash", "osdMode", "osdDate", "brandLogo", "nogl"]) this.el[id] = $(id);
     this.last = {};
     this.screenName = "boot";
@@ -82,7 +97,7 @@ export class UI {
     };
     img.src = "/club-copy-nav-ink.webp";
   }
-  setPx(px) { document.body.style.setProperty("--u", px + "px"); }
+  setPx(px) { document.body.style.setProperty("--u", Math.min(px, innerWidth / 412) + "px"); } // squarer windows: shrink before the menus clip
   screen(name) {
     this.screenName = name;
     this.root.dataset.screen = name;
@@ -90,6 +105,27 @@ export class UI {
     this.el.osdMode.parentNode.dataset.m = name === "over" ? "stop" : "play";
     if (name === "title") this.el.tBest.textContent = fmt(this.store.of(this.picked).best);
     if (name !== "hud") this.el.deck.classList.remove("tick");
+  }
+  /* The line book: what you have ridden, and what is still up there. */
+  book(on) {
+    if (!on) { this.screen(this.behind || "title"); this.behind = null; return; }
+    this.behind = this.screenName;
+    const e = this.el, W = this.W;
+    e.bkList.textContent = "";
+    if (!W || !W.ready) { e.bkSum.textContent = "LOADING THE MOUNTAIN"; return this.screen("book"); }
+    let sum = 0, tot = 0;
+    const seen = {}, put = (t, c, v, m) => { const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b"); li.className = c; if (m !== undefined) li.dataset.m = m; a.textContent = t; b.textContent = v; li.append(a, b); e.bkList.appendChild(li); };
+    const row = (r) => {
+      if (seen[r.n] || r.n === "Cat Track") return;
+      seen[r.n] = 1; tot += 3;
+      const l = this.store.line(r.n); sum += l.m;
+      put(r.n.toUpperCase(), "", l.b ? fmt(l.b) : fmt(medalAt(Math.round(W.medLen[r.n]))[0]), l.b ? l.m : -1);
+    };
+    put("IN BOUNDS", "hd", ""); W.inRuns.forEach(row);
+    put("WEST BOWL", "hd", ""); W.m.lines.filter((l) => l.z === "west").forEach(row);
+    put("ABEL", "hd", ""); W.m.lines.filter((l) => l.z === "abel").forEach(row);
+    e.bkSum.textContent = "MEDALS " + sum + " OF " + tot;
+    this.screen("book");
   }
   noGL() { this.root.dataset.screen = "nogl"; this.el.nogl.hidden = false; }
 
@@ -135,6 +171,14 @@ export class UI {
     d.addEventListener("animationend", () => d.remove());
     box.appendChild(d);
   }
+  /* What that run was worth. */
+  card(name, pts, m, best, note) {
+    const c = this.el.hCard;
+    c.innerHTML = "<span></span><b></b><i></i><u></u>";
+    c.children[0].textContent = name; c.children[1].textContent = fmt(pts); c.children[2].textContent = m ? MEDALS[m] : "NO MEDAL"; c.children[3].textContent = (best ? "NEW BEST.  " : "") + note;
+    c.dataset.m = m;
+    c.classList.remove("on"); void c.offsetWidth; c.classList.add("on");
+  }
   toast(text, pts) {
     const box = this.el.hToasts;
     while (box.children.length > 4) box.firstChild.remove();
@@ -159,8 +203,8 @@ export class UI {
   cain(h) {
     const e = this.el, day = h.mode === "day";
     this._txt("hScore", fmt(h.score));
-    this._txt("hDist", day ? ampm(h.clock) : clock(h.time));
-    this._txt("hTime", day ? h.runs + "/21 RUNS" : fmt(h.vert) + " M VERT");
+    this._txt("hDist", ampm(h.clock));
+    this._txt("hTime", day ? h.runs + "/21 RUNS" : "HAUL " + fmt(h.haul) + (h.lap ? "  X" + (1 + 0.5 * Math.min(8, h.lap)) : ""));
     this._txt("hSpeed", String(Math.round(h.kmh)));
     e.hSpeedBar.style.width = Math.round(Math.min(1, Math.max(0, h.speedFrac)) * 100) + "%";
     e.hSpeed.parentNode.classList.toggle("max", h.speedFrac > 0.96);
@@ -168,31 +212,41 @@ export class UI {
     e.hCombo.classList.toggle("on", on); e.hCombo.classList.toggle("hot", h.chain >= 6);
     if (on) { this._txt("hMult", "x" + (h.chain + 1)); e.hComboBar.style.width = Math.round(h.comboT * 100) + "%"; }
     if (h.beacon !== null) { this._txt("hBeacon", h.beacon ? "BEACON SEND" : "BEACON OFF"); e.hBeacon.classList.toggle("on", h.beacon); }
-    e.hGoal.classList.toggle("on", !!h.goal && !h.step);
+    e.hGoal.classList.toggle("on", !!h.goal && !h.step && !h.menu);
+    e.hAtt.classList.toggle("on", !!h.att);
+    if (h.att) {
+      const a = h.att, i = a.p >= a.at[2] ? 3 : a.p >= a.at[1] ? 2 : a.p >= a.at[0] ? 1 : 0, lo = i ? a.at[i - 1] : 0, hi = a.at[Math.min(2, i)];
+      this._txt("hAttN", a.n.toUpperCase()); this._txt("hAttP", fmt(a.p)); e.hAtt.dataset.m = i;
+      this._txt("hAttT", i < 3 ? MEDALS[i + 1] + " " + fmt(hi) : a.b > a.p ? "BEST " + fmt(a.b) : "GOLD");
+      e.hAttBar.style.width = (i === 3 ? 100 : Math.round(Math.max(0, (a.p - lo) / (hi - lo)) * 100)) + "%";
+    }
     if (h.goal) { this._txt("hGoalT", h.goal.t + " " + fmt(Math.round(h.goal.m / 10) * 10) + " M"); e.hArrow.style.transform = "rotate(" + Math.round((h.goal.a * 57.3) / 15) * 15 + "deg)"; }
     this._txt("hHint", h.hint);
-    e.hStep.classList.toggle("on", !!h.step);
+    e.hStep.classList.toggle("on", !!h.step || !!h.menu); e.hStep.classList.toggle("pick", !!h.menu);
+    if (h.menu) { const k = h.menu.map((o) => o.n).join(); if (this.last.step !== k) { this.last.step = k; e.hStep.innerHTML = h.menu.map((o) => "<div><kbd>" + { left: "A", right: "D", up: "W", down: "S" }[o.k] + "</kbd><span>" + o.n + "</span></div>").join(""); } }
     if (h.step) { const k = h.step.i + h.step.k; if (this.last.step !== k) { this.last.step = k; e.hStep.innerHTML = "<kbd>" + h.step.k + "</kbd><span>" + h.step.n + "</span><i>" + (h.step.i + 1) + "/" + h.step.of + "</i>"; } }
     e.hStride.classList.toggle("on", h.stride >= 0);
-    if (h.stride >= 0) { e.hTick.style.left = Math.round(h.stride * 100) + "%"; e.hGlide.style.width = Math.round(h.glide * 100) + "%"; }
+    if (h.stride >= 0) { e.hStride.dataset.f = h.foot === "left" ? "right" : "left"; e.hTick.style.left = Math.round(h.stride * 100) + "%"; e.hGlide.style.width = Math.round(h.glide * 100) + "%"; }
     e.hWarn.classList.toggle("on", h.slab >= 0);
   }
   /* A pocket trail map, drawn from the same survey as the ground. */
-  map(x, d, th, W, out, tour) {
-    const cv = this.el.hMap, cx = cv.getContext("2d"), K = 0.05, H = cv.height;
-    const X = (q) => Math.round((q - 380) * K) + 0.5, Y = (q) => Math.round(H - (q - 200) * K) + 0.5;
-    if (!this._base) {
+  map(x, d, th, W, mode) {
+    const cv = this.el.hMap, cx = cv.getContext("2d"), abel = mode === "abel", K = abel ? 0.034 : 0.05, H = cv.height, ox = abel ? 560 : 380, od = abel ? 420 : 1200;
+    const X = (q) => Math.round((q - ox) * K) + 0.5, Y = (q) => Math.round(H - (q - od) * K) + 0.5;
+    if (this._baseFor !== mode) {
+      this._baseFor = mode;
       const b = (this._base = document.createElement("canvas")); b.width = cv.width; b.height = H;
       const c = b.getContext("2d");
       const line = (P, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); P.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])))); c.stroke(); };
       c.fillStyle = "rgba(15,24,26,0.62)"; c.fillRect(0, 0, cv.width, H);
-      for (const r of W.m.runs) line(r.p, ["#7fc08f", "#86b7d8", "#eef0e8"][r.d], 1);
+      for (const r of W.inRuns) line(r.p, ["#7fc08f", "#86b7d8", "#eef0e8"][r.d], 1);
       for (const l of W.lifts) if (!l.tow) line([[l.x0, l.d0], [l.x1, l.d1]], "#d9683a", 1);
       c.setLineDash([2, 2]); line(W.poly.concat([W.poly[0]]), "#dcc57c", 1); c.setLineDash([]);
-      this._skin = () => { const g = cx; g.strokeStyle = "#a9cbd6"; g.setLineDash([1, 1]); g.beginPath(); W.m.skin.forEach((p, i) => (i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])))); g.stroke(); g.setLineDash([]); };
+      if (mode !== "day") for (const r of W.m.lines) if (r.z === (abel ? "abel" : "west")) line(r.p, "#d9683a", 1);
+      this._skin = () => { const g = cx; g.strokeStyle = "#a9cbd6"; g.setLineDash([1, 1]); g.beginPath(); W.skin.forEach((p, i) => (i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])))); g.stroke(); g.setLineDash([]); };
     }
     cx.clearRect(0, 0, cv.width, H); cx.drawImage(this._base, 0, 0);
-    if (tour) this._skin();
+    if (mode !== "day") this._skin();
     const px = Math.floor(X(x)), py = Math.floor(Y(d));
     cx.fillStyle = "#0f181a"; cx.fillRect(px - 2, py - 2, 5, 5);
     cx.fillStyle = "#dcc57c"; cx.fillRect(px - 1, py - 1, 3, 3);
@@ -207,7 +261,7 @@ export class UI {
     z.classList.add("on");
   }
   clearHud() {
-    this.el.hPops.textContent = ""; this.el.hToasts.textContent = ""; this.el.hPot.textContent = ""; this.last.pot = "";
+    this.el.hPops.textContent = ""; this.el.hToasts.textContent = ""; this.el.hPot.textContent = ""; this.last.pot = ""; this.last.step = ""; this.el.hCard.classList.remove("on"); this.el.hAtt.classList.remove("on");
     this.root.classList.remove("ff"); this.el.hStep.classList.remove("on"); this.el.hStride.classList.remove("on"); this.el.hGoal.classList.remove("on"); this.el.hHint.textContent = ""; this.last.hHint = "";
     this.el.hZone.classList.remove("on"); this.el.hWarn.classList.remove("on");
   }

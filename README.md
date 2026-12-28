@@ -58,7 +58,8 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 - **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
   `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;
   `rider.js` the rider (knees and elbows solved each frame, so grabs hold the board; poses on springs); `fx.js` the low-res render target, tape shader, snow and the slide;
-  `cain.js` is the real Mount Cain and `tour.js` its two modes (below);
+  `cain.js` is the real Mount Cain, `props.js` its trees and terrain park, `tour.js` its three modes and
+  `lines.js` the medals, backcountry laps, skinning and rails (below);
   `sfx.js` synthesised effects (Web Audio); `music.js` the soundtrack; `ui.js` the HUD, menus and saved scores.
 - **three.js:** r170, vendored unmodified at `js/vendor/three.module.min.js` from the npm package
   `three@0.170.0` (`build/three.module.min.js`, MIT, licence beside it).
@@ -69,24 +70,38 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
   tracks that have a file in `previews/` play. `clubcopy.shop` serves these pages without `/api`
   (the endpoint answers 404 there), so on any host other than `www.clubcopy.ca` the game falls back
   to the endpoint on `https://www.clubcopy.ca`.
-- **Modes:** `day` (Mount Cain: a storm day, 10:00 to 4:00 at a minute a second, both T-bars, 21 runs),
-  `tour` (West Bowl splitboard: beacon, duck the rope, ride, split, skin out, ride to the lodge) and
-  `endless` (the original seeded mountain).
-- **Mount Cain data:** `data/whiteout/cain.json` + `cain.bin`, true scale, metres, origin UTM 9N 688200 E 5566000 N.
+- **Modes:** `day` (Mount Cain: a storm day, 10:00 to 4:00 at a minute a second, both T-bars, 20 named runs and the park),
+  `tour` (West Bowl splitboard: Death Chute, The Chimney, Main Draw, 3 O'Clock Trees), `abel` (out the east rope to
+  Dream Chute, Heaven and Hell) and `endless` (the original seeded mountain).
+- **The loop:** every named run and line keeps your best and a bronze, silver or gold (`medalAt` in `lines.js`; `L` opens
+  the line book). In the two splitboard modes each extra lap pays half as much again, the slope gets easier to set off,
+  and the clock runs: home before 4:30 PM doubles what your lines made, after dark you lose the bonus. Skinning is
+  A, D, A, D in time.
+- **Mount Cain data:** `data/whiteout/cain.json` + `cain.bin`, true scale, metres, origin UTM 9N 688200 E 5565000 N, 3.2 by 3.0 km.
   Unofficial; not affiliated with the ski area, and not for navigation.
   - Terrain: NRCan CDEM (about 20 m) via AWS Terrain Tiles, resampled to 10 m, plus a 100 m grid of the
     surrounding range. Contains information licensed under the Open Government Licence - Canada.
   - Runs, lifts, boundary, roads, buildings: OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0.
   - Trees: one per crown in the Meta / WRI 1 m canopy height map (CC BY 4.0, imagery © 2016 Maxar), thinned along runs, lifts and roads.
+  - Runs were checked against the ski area's own trail map: names, grades and order match, and every centre line sits in a
+    clearing in the canopy map (Pete's Trees is in the trees, as it should be).
+  - **Out of bounds lines (`lines` in `cain.json`) are estimates.** Nobody publishes their coordinates. Each was laid
+    down a fall line in the terrain data to fit what is written or was described by a local:
+    Death Chute, The Chimney and Main Draw from [Ski Canada](https://skicanadamag.com/looking-back/) and
+    [Citizen Class](https://citizenclass.ca/near-death-experiences/); 3 O'Clock Trees (short, huge old trees far apart,
+    off the Ridge into the West Bowl) from a local, with the 74 giants added by hand because the canopy map does not show them;
+    Dream Chute from [Backcountry Skiing Canada](https://www.backcountryskiingcanada.com/Vancouver-Island-Backcountry-Skiing).
+    Nothing is published on Heaven or Hell: they are two plausible lines on Mount Abel. Do not tour by any of this.
+  - The terrain park is ours. The real hill has a bunny hill there and no park.
   - Not surveyed, made for the game: small relief under 10 m (wind texture, pillows, benches), run widths,
-    which runs are groomed, rock placement, the up-track, tower spacing, and where the West Bowl line names begin.
-- **Tricks:** X spins (A/D picks the way; a tap is a 180), W/S+X flips (wildcat, tamedog; add A/D for a rodeo or
+    which runs are groomed, rock placement, chute walls, the first aid huts, the up-tracks, tower spacing, and where the names of the slopes in the West Bowl begin.
+- **Tricks:** hold Space to load a jump and let go on the lip for a bigger one; X spins (A/D picks the way; a tap is a 180), W/S+X flips (wildcat, tamedog; add A/D for a rodeo or
   misty), Shift mid-spin tips it off axis (one cork per tap, and it has to come round before you land), Z grabs in
   nine directions. Names follow stance: frontside, backside, cab, switch backside. Rotation carries momentum:
-  faster balled up on a grab, slower boned out.
-- **Saved data:** `localStorage` key `cc.whiteout.v1` (best score, top five runs and volumes; `cain.day` and
-  `cain.tour` hold those modes' own records).
-- **Debug:** `?seed=N` fixes the endless mountain; `?mode=day|tour|endless` preselects; `?bot` lets the autopilot ride.
+  faster balled up on a grab, slower boned out. Land on a rail to grind it, A/D to boardslide.
+- **Saved data:** `localStorage` key `cc.whiteout.v1` (best score, top five runs and volumes; `cain.day`,
+  `cain.tour` and `cain.abel` hold those modes' own records, `cain.lines` the line book).
+- **Debug:** `?seed=N` fixes the endless mountain; `?mode=day|tour|abel|endless` preselects; `?bot` lets the autopilot ride.
 - Fonts are documented in `fonts/README.md`.
 
 ## Develop
