@@ -57,7 +57,7 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 
 - **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
   `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;
-  `rider.js` the rider model; `fx.js` the low-res render target, tape shader, snow and the slide;
+  `rider.js` the rider (knees and elbows solved each frame, so grabs hold the board; poses on springs); `fx.js` the low-res render target, tape shader, snow and the slide;
   `cain.js` is the real Mount Cain and `tour.js` its two modes (below);
   `sfx.js` synthesised effects (Web Audio); `music.js` the soundtrack; `ui.js` the HUD, menus and saved scores.
 - **three.js:** r170, vendored unmodified at `js/vendor/three.module.min.js` from the npm package
