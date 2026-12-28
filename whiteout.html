@@ -4,13 +4,13 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>WHITEOUT · Club Copy</title>
-  <meta name="description" content="WHITEOUT: a downhill arcade snowboarding game from Club Copy. One endless mountain, a slide on your tail, and a soundtrack shuffled from the label's catalogue."/>
+  <meta name="description" content="WHITEOUT: a downhill arcade snowboarding game from Club Copy. The real Mount Cain on a storm day, a West Bowl splitboard tour, an endless mountain, and a soundtrack shuffled from the label's catalogue."/>
   <meta name="theme-color" content="#8a959b"/>
   <link rel="canonical" href="https://www.clubcopy.ca/whiteout"/>
   <meta property="og:site_name" content="Club Copy"/>
   <meta property="og:type" content="website"/>
   <meta property="og:title" content="WHITEOUT · Club Copy"/>
-  <meta property="og:description" content="A downhill arcade snowboarding game. Drop in, ride hard, beat your score, go again."/>
+  <meta property="og:description" content="Ride the real Mount Cain on a storm day, splitboard the West Bowl, or outrun the slide on an endless mountain."/>
   <meta property="og:url" content="https://www.clubcopy.ca/whiteout"/>
   <meta property="og:image" content="https://www.clubcopy.ca/hero-vhs.jpg"/>
   <meta name="twitter:card" content="summary_large_image"/>
@@ -19,7 +19,7 @@
   <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="modulepreload" href="/js/vendor/three.module.min.js"/>
-  <link rel="stylesheet" href="/css/whiteout.css?v=1"/>
+  <link rel="stylesheet" href="/css/whiteout.css?v=2"/>
 </head>
 <body class="wo">
 <canvas id="view" aria-label="WHITEOUT: the mountain"></canvas>
@@ -50,6 +50,13 @@
       <div class="gauge"><i id="hGap"></i><b></b></div>
       <div class="lbl" id="hGapN">200 M</div>
     </div>
+    <canvas class="h-map" id="hMap" width="76" height="68" aria-hidden="true"></canvas>
+    <div class="h-beacon" id="hBeacon">BEACON OFF</div>
+    <div class="h-goal" id="hGoal"><i id="hArrow"></i><span id="hGoalT"></span></div>
+    <div class="h-hint" id="hHint"></div>
+    <div class="h-step" id="hStep"></div>
+    <div class="h-stride" id="hStride"><b></b><i id="hTick"></i><u id="hGlide"></u></div>
+    <div class="h-ff" aria-hidden="true">FF</div>
     <div class="zone" id="hZone"></div>
     <div class="pot" id="hPot"></div>
     <div class="pops" id="hPops"></div>
@@ -61,18 +68,15 @@
   <section id="title" class="screen" aria-label="Title">
     <a class="brand" href="/" aria-label="Club Copy home"><canvas id="brandLogo" width="96" height="45"></canvas></a>
     <h1 class="logo" aria-label="WHITEOUT"><span data-t="WHITEOUT">WHITEOUT</span></h1>
-    <p class="tag">DOWNHILL ARCADE SNOWBOARDING</p>
     <div class="menu">
-      <button type="button" class="btn btn-go" id="btnStart"><span>START RIDING</span></button>
+      <div class="modes" id="modes" role="group" aria-label="Choose a mode">
+        <button type="button" class="mode" data-mode="day">MOUNT CAIN</button>
+        <button type="button" class="mode" data-mode="tour">WEST BOWL SPLITBOARD</button>
+        <button type="button" class="mode" data-mode="endless">ENDLESS</button>
+      </div>
+      <p class="tag" id="modeTxt"></p>
       <p class="best">PERSONAL BEST <b id="tBest">0</b></p>
-      <ul class="keys" aria-label="Controls">
-        <li><kbd>A</kbd><kbd>D</kbd>STEER</li>
-        <li><kbd>SPACE</kbd>JUMP</li>
-        <li><kbd>Z</kbd>GRAB</li>
-        <li><kbd>X</kbd>SPIN</li>
-        <li><kbd>SHIFT</kbd>TUCK</li>
-        <li><kbd>R</kbd>RESTART</li>
-      </ul>
+      <ul class="keys" id="keysT" aria-label="Controls"></ul>
     </div>
   </section>
 
@@ -82,12 +86,9 @@
     <p class="final" id="oScore">0</p>
     <p class="newbest" id="oNew">NEW PERSONAL BEST</p>
     <p class="best" id="oBestRow">PERSONAL BEST <b id="oBest">0</b></p>
-    <dl class="stats">
-      <div><dt>BIGGEST COMBO</dt><dd id="oCombo">0</dd></div>
-      <div><dt>DISTANCE</dt><dd id="oDist">0 M</dd></div>
-      <div><dt>BEST TRICK</dt><dd id="oTrick">-</dd></div>
-    </dl>
+    <dl class="stats" id="stats"></dl>
     <button type="button" class="btn btn-go" id="btnRetry"><span>RETRY</span></button>
+    <button type="button" class="lnk" id="btnMenu"><kbd>Q</kbd>MODES</button>
     <ol class="table" id="oTable" aria-label="Your top runs"></ol>
   </section>
 
@@ -96,6 +97,7 @@
     <p class="logo sm"><span data-t="PAUSED">PAUSED</span></p>
     <div class="menu">
       <button type="button" class="btn btn-go" id="btnResume"><span>KEEP RIDING</span></button>
+      <button type="button" class="lnk" id="btnQuit"><kbd>Q</kbd>MODES</button>
       <ul class="keys" aria-label="More controls">
         <li><kbd>ESC</kbd>RESUME</li>
         <li><kbd>R</kbd>RESTART</li>
@@ -105,6 +107,7 @@
         <li><kbd>N</kbd>SKIP</li>
       </ul>
       <p class="hint">X ON SNOW: BUTTER.&nbsp; A/D IN AIR: SHIFTY.<br>BONE YOUR GRABS. NEW TRICKS PAY MORE.</p>
+      <p class="hint cr">UNOFFICIAL. A GAME, NOT A MAP TO TOUR BY.<br>MAP (C) OPENSTREETMAP CONTRIBUTORS. TERRAIN: NRCAN.</p>
     </div>
   </section>
 
@@ -131,6 +134,6 @@
   </div>
 </div>
 <noscript><p style="font:16px monospace;color:#eee;position:fixed;inset:0;display:grid;place-items:center;background:#58656b">WHITEOUT needs JavaScript.</p></noscript>
-<script type="module" src="/js/whiteout/main.js?v=1"></script>
+<script type="module" src="/js/whiteout/main.js?v=2"></script>
 </body>
 </html>

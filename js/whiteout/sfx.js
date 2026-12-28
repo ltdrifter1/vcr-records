@@ -121,4 +121,12 @@ export class Sfx {
     this._tone("sine", 70, 28, 1.4, 1.0);
   }
   warn() { this._tone("square", 180, 180, 0.09, 0.14); this._tone("square", 180, 180, 0.09, 0.14, 0.16); }
+  /* Transceiver: three rising beeps to send, two falling to switch off. */
+  beacon(on) { (on ? [1200, 1500, 2000] : [1500, 1000]).forEach((f, i) => this._tone("square", f, f, 0.07, 0.12, i * 0.13)); }
+  ping() { this._tone("square", 2000, 2000, 0.035, 0.028); }
+  /* Someone walking in on your signal: the beeps close up. */
+  search() { let t = 0.5; for (let i = 0; i < 12; i++) { this._tone("square", 1100 + i * 90, 1100 + i * 90, 0.05, 0.13, t); t += 0.42 * Math.pow(0.8, i) + 0.05; } }
+  /* The snowpack settling under you. You feel it more than hear it. */
+  whumpf() { this._tone("sine", 74, 26, 0.7, 1.2); this._burst("lowpass", 260, 50, 0.55, 1.1); }
+  click(n) { this._burst("highpass", 3000, 1800, 0.04, 0.4, 1); this._tone("square", 300 + n * 70, 300 + n * 70, 0.04, 0.09, 0.02); }
 }

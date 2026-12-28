@@ -1,8 +1,11 @@
 /* WHITEOUT — a downhill arcade snowboarding game for Club Copy.
    One endless mountain. Tricks bank on a clean landing, the chain climbs
    while you keep moving, and a slide follows you down: it gets faster the
-   longer you last, so every run ends, and the only question is the score. */
+   longer you last, so every run ends, and the only question is the score.
+   The other two modes ride the real Mount Cain: see cain.js and tour.js. */
 import * as THREE from "../vendor/three.module.min.js";
+import { CainWorld } from "./cain.js";
+import { CainMode } from "./tour.js";
 import { World, OB, ZONE_NAMES, PAL, SLOPE } from "./world.js";
 import { Rider, GRABS } from "./rider.js";
 import { Tape, Backdrop, Snowfall, Spray, Trail, Slide } from "./fx.js";
@@ -32,6 +35,7 @@ const KEYMAP = {
   Space: "jump", KeyZ: "grab", KeyX: "spin", ShiftLeft: "tuck", ShiftRight: "tuck",
 };
 
+const MODES = ["day", "tour", "endless"];
 const CAM_SWING = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5];
 
 class Game {
@@ -59,11 +63,16 @@ class Game {
     this.scene.add(sun);
 
     this.backdrop = new Backdrop(this.scene);
-    this.world = new World(this.scene);
-    this.trail = new Trail(this.scene);
+    this.endless = this.world = new World(this.scene);
+    this.cainW = new CainWorld(this.scene);
+    this.trailE = this.trail = new Trail(this.scene);
+    this.trailC = new Trail(this.scene, 1500);
+    this.trailC.gap = 1.3; this.trailC.k = 0.8; this.trailC.c.set(0x8199a8); // a trench, not a scratch
     this.rider = new Rider(this.scene);
     this.spray = new Spray(this.scene);
+    this.pow = new Spray(this.scene, 2200, 0xd0dde4, "4.0");
     this.snow = new Snowfall(this.scene);
+    this.storm = new Snowfall(this.scene, 1500);
     this.slide = new Slide(this.scene);
     this.tape = new Tape(r);
 
@@ -76,6 +85,7 @@ class Game {
 
     this.keys = {};
     this.pressed = {};
+    this.acts = {};
     this.t = 0;
     this.cam = { yaw: 0, y: 0, fov: 66, airB: 0, side: 1, shake: 0, fish: 0.1, push: 0, swing: 0, lift: 0, sty: 0 };
     this._near = [];
@@ -86,9 +96,13 @@ class Game {
     this.params = new URLSearchParams(location.search);
     this.botRun = this.params.has("bot");
 
+    this.pick = MODES.includes(this.params.get("mode")) ? this.params.get("mode") : MODES.includes(this.store.data.mode) ? this.store.data.mode : "day";
+    this.mode = "endless"; this.cain = false;
     this._bind();
     this._resize();
+    this.ui.pick(this.pick);
     this.toTitle();
+    this._loadCain();
     this.last = performance.now();
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     ready.then(() => { this.ui.screen("title"); });
@@ -104,7 +118,13 @@ class Game {
     window.addEventListener("blur", () => { this.keys = {}; });
     document.addEventListener("visibilitychange", () => { if (document.hidden && this.state === "run") this.pause(true); });
     window.addEventListener("pointerdown", () => this._gesture(), { passive: true });
-    ui.btnStart.addEventListener("click", () => this.startRun());
+    for (const b of ui.modes.children) {
+      b.addEventListener("click", () => { this.setPick(b.dataset.mode); this.startRun(); });
+      b.addEventListener("pointerenter", () => { if (this.state === "title" && this.pick !== b.dataset.mode) this.setPick(b.dataset.mode); });
+      b.addEventListener("focus", () => { if (this.pick !== b.dataset.mode) this.setPick(b.dataset.mode); });
+    }
+    ui.btnMenu.addEventListener("click", () => this.toTitle());
+    ui.btnQuit.addEventListener("click", () => this.toTitle());
     ui.btnRetry.addEventListener("click", () => this.startRun());
     ui.btnResume.addEventListener("click", () => this.pause(false));
     ui.dkPlay.addEventListener("click", () => { this._gesture(); if (!this._fresh()) this.music.toggle(); this.sfx.ui(); });
@@ -130,8 +150,18 @@ class Game {
       if (!e.repeat) { this.keys[k] = true; this.pressed[k] = true; }
     }
     if (e.repeat) return;
+    if (this.state === "title" && (k === "up" || k === "down")) {
+      this.setPick(MODES[(MODES.indexOf(this.pick) + (k === "up" ? 2 : 1)) % 3]);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      this.sfx.ui();
+    }
     switch (e.code) {
       case "KeyR": this.startRun(); break;
+      case "KeyB": this.acts.beacon = true; break;
+      case "KeyE": this.acts.lift = true; break;
+      case "KeyT": this.acts.split = true; break;
+      case "Digit1": case "Digit2": case "Digit3": if (this.state === "title") this.setPick(MODES[+e.code.slice(5) - 1]); break;
+      case "KeyQ": if (this.paused || (this.state === "over" && this.overT > 0.6)) this.toTitle(); break;
       case "Enter": case "NumpadEnter":
         if (e.target && e.target.tagName === "BUTTON") break; // the button's own click handles it
         if (this.paused) this.pause(false);
@@ -158,7 +188,8 @@ class Game {
     // point sprites are sized against the canvas, but drawn into the small target
     const k = this.tape.rt.height / h;
     this.spray.points.material.size = 0.3 * k;
-    this.snow.points.material.size = 1.5 / dpr;
+    this.pow.points.material.size = 0.36 * k;
+    this.snow.points.material.size = this.storm.points.material.size = 1.5 / dpr;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -176,13 +207,45 @@ class Game {
   _newRun() {
     return { score: 0, chain: 0, comboT: 0, comboTotal: 0, bestCombo: 0, bestTrick: null, time: 0, avD: -130, topV: 0, crashes: 0, lastSec: -1, warned: false, seen: {} };
   }
+  _loadCain() {
+    return this.cainW.load().then(() => { if (this.state === "title" && this.pick !== "endless" && !this.cain) this.toTitle(); }).catch(() => { this.cainErr = true; });
+  }
+  setPick(m) {
+    this.pick = m;
+    this.store.data.mode = m; this.store.save();
+    this.ui.pick(m);
+    if (this.state === "title" && (m === "endless") === this.cain) this.toTitle();
+  }
+  /* Swap mountains. */
+  _setMode(mode) {
+    this.mode = mode;
+    const c = (this.cain = mode !== "endless");
+    this.world = c ? this.cainW : this.endless;
+    this.trail = c ? this.trailC : this.trailE;
+    this.endless.group.visible = !c; this.cainW.group.visible = c;
+    this.trailE.mesh.visible = !c; this.trailC.mesh.visible = c;
+    this.snow.points.visible = !c; this.storm.points.visible = c; this.pow.points.visible = c;
+    this.backdrop.rings.visible = !c;
+    this.backdrop.sky.material.color.setScalar(c ? 1.4 : 1); // storm light: bright and flat
+    this.camera.far = c ? 9000 : 2400; this.camera.updateProjectionMatrix();
+    this.white = 0;
+    this.ui.mode(mode);
+  }
   _spawn(seed) {
-    this.world.reset(seed);
-    this.world.update(0, 99);
     this.st = this._newRider();
-    this.st.y = this.world.heightAt(0, 0);
     this.run = this._newRun();
-    this.cam.y = this.st.y; this.cam.yaw = 0; this.cam.airB = 0;
+    this.cam.airB = 0; this.cam.push = 0; this.cam.swing = 0; this.cam.lift = 0;
+    this.acts = {};
+    this.world.reset(seed);
+    if (this.cain) {
+      this._cainStart(this.attract);
+      this.world.update(this.st.x, this.st.d, 12, 0);
+    } else {
+      this.rider.gear(false, "ride");
+      this.world.update(0, 99);
+      this.st.y = this.world.heightAt(0, 0);
+      this.cam.y = this.st.y; this.cam.yaw = 0;
+    }
     this.trail.clear();
     this.spray.clear();
     this.ui.clearHud();
@@ -193,9 +256,13 @@ class Game {
   toTitle() {
     this.state = "title";
     this.attract = true;
+    clearTimeout(this._overTimer);
+    this.keys = {};
+    this.rider.show(true);
+    this._setMode(this.cainW.ready ? this.pick : "endless");
     this._spawn((Math.random() * 2147483647) | 0);
     this.st.invuln = 1e9;
-    this.st.d = 30; this.st.y = this.world.heightAt(0, 30);
+    if (!this.cain) { this.st.d = 30; this.st.y = this.world.heightAt(0, 30); }
     this.slide.mesh.visible = false;
     if (this.ui.screenName !== "boot") this.ui.screen("title");
   }
@@ -203,15 +270,26 @@ class Game {
     if (!this.renderer) return;
     this._gesture();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const mode = this.state === "title" ? this.pick : this.mode;
+    if (mode !== "endless" && !this.cainW.ready) {
+      // still fetching the mountain: go the moment it lands
+      if (this._waiting) return;
+      this._waiting = true; this.ui.wait(true);
+      this._loadCain().then(() => { this._waiting = false; this.ui.wait(false); if (this.cainW.ready) this.startRun(); else this.ui.wait(false, "COULD NOT LOAD MT CAIN. TRY AGAIN"); });
+      return;
+    }
+    clearTimeout(this._overTimer);
+    if (this.attract) this.keys = {}; // the title's autopilot lets go of the controls
+    this._setMode(mode);
     this.state = "run";
     this.attract = false;
     const seed = this.params.has("seed") ? +this.params.get("seed") : (Math.random() * 2147483647) | 0;
     this._spawn(seed);
-    this.slide.mesh.visible = true;
+    this.slide.mesh.visible = !this.cain;
     this.rider.show(true);
     this.ui.screen("hud");
     this.ui.ticker();
-    this.ui.pop("DROP IN", "", "", "perfect");
+    this.ui.pop(mode === "tour" ? "WEST BOWL" : "DROP IN", "", mode === "day" ? "STORM DAY.  10:00 AM" : mode === "tour" ? "BEACON ON.  DUCK THE ROPE.  SKIN HOME" : "", "perfect");
     this.ui.flash(0.5, 260);
     this.sfx.start();
   }
@@ -307,6 +385,7 @@ class Game {
 
   /* --- physics --------------------------------------------------------------- */
   _step(h) {
+    if (this.cain) return this._stepCain(h);
     const st = this.st, W = this.world, run = this.run, K = this.keys, P = this.pressed;
     if (!this.attract) {
       run.time += h;
@@ -333,42 +412,7 @@ class Game {
       const ga = (W.heightAt(st.x + sn * 1.2, st.d + cs * 1.2) - W.heightAt(st.x - sn * 1.2, st.d - cs * 1.2)) / 2.4;
       st.slope = ga;
       const vf = Math.min(1, st.v / (V_CRUISE * m));
-      st.bang = Math.max(0, st.bang - h * 1.5);
-      st.slashCd -= h;
-      // butters: hold spin on the snow to press the board and come round on it
-      if (P.spin && !st.butter && !st.bsettle && st.v > 7) {
-        st.butter = K.down ? "tail" : "nose"; st.bspin = 0; st.butterT = 0;
-        st.bdir = K.left ? -1 : K.right ? 1 : st.bdir;
-        this.sfx.whoosh();
-      }
-      if (st.butter) {
-        if (!K.spin) this._butterEnd(false);
-        else { st.butterT += h; st.bspin += st.bdir * BUTTER_V * h; st.tuck = false; }
-      } else if (st.bsettle) {
-        const to = Math.sign(st.bspin) * st.bn * PI;
-        st.bspin = approach(st.bspin, to, 11 * h);
-        if (st.bspin === to) { if (st.bn % 2) st.sw = !st.sw; st.bspin = 0; st.bsettle = false; }
-      }
-      // laid over at speed: hand in the snow
-      const layTo = st.tuck || st.butter ? 0 : clamp((Math.abs(st.steer) - 0.72) / 0.25, 0, 1) * clamp((st.v / (V_CRUISE * m) - 0.6) / 0.25, 0, 1);
-      st.lay += (layTo - st.lay) * Math.min(1, h * 7);
-      if (st.lay > 0.6) st.layT += h;
-      else if (st.layT > 0) {
-        if (st.layT >= 0.5) this._award("LAID OUT CARVE", Math.round((40 + 160 * Math.min(2.5, st.layT)) / 10) * 10, { small: true, link: true });
-        st.layT = 0;
-      }
-      // a hard change of edge throws a slash
-      if (Math.abs(st.steer) > 0.8) {
-        const side = st.steer > 0 ? 1 : -1;
-        if (side !== st.hardSide && run.time - st.hardT < 0.45 && st.slashCd <= 0 && vf > 0.65 && !st.butter) {
-          st.slashCd = 0.9;
-          const sn0 = Math.sin(st.ph), cs0 = Math.cos(st.ph);
-          this.spray.emit(st.x, st.y + 0.1, -st.d, -cs0 * side * 7 + sn0 * st.v * 0.5, 4.2, -sn0 * side * 7 - cs0 * st.v * 0.5, 34, 5, 0.85);
-          this.sfx.whoosh();
-          this._award("SLASH", 60, { small: true, link: true });
-        }
-        st.hardSide = side; st.hardT = run.time;
-      }
+      this._groundStyle(h, vf, st.v / (V_CRUISE * m));
       const rate = (2.5 - 0.85 * vf) * (st.tuck ? 0.55 : 1) * (st.butter ? 0.45 : 1);
       st.th += st.steer * rate * h;
       st.th += clamp(-gx * 1.7, -1.3, 1.3) * h; // banks turn you back downhill
@@ -401,19 +445,7 @@ class Game {
       st.x = nx; st.d = nd;
       st.alt = st.y - gh;
     } else {
-      st.air += h;
-      st.tuck = false;
-      // a late press right off the lip still counts
-      if (st.jumpBuf > 0 && !st.didJump && st.air < 0.12) { st.vy += JUMP_V * 0.9; st.didJump = true; st.jumpBuf = 0; this.sfx.jump(); }
-      st.vy -= GRAV * h;
-      if (!K.spin) st.ph += st.steer * 0.5 * h;
-      st.th = st.ph;
-      const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
-      st.x += sn * st.v * h; st.d += cs * st.v * h; st.y += st.vy * h;
-      this._tricks(h);
-      const gh = W.heightAt(st.x, st.d);
-      st.alt = st.y - gh;
-      if (st.y <= gh) this._land(gh);
+      this._airStep(h);
     }
     if (st.crash > 0) return;
     if (this.attract) return;
@@ -428,6 +460,63 @@ class Game {
     }
     this._collide();
     this._zones();
+  }
+
+  /* Butters, laid-out carves and slashes: the same moves on every mountain. */
+  _groundStyle(h, vf, vr) {
+    const st = this.st, run = this.run, K = this.keys, P = this.pressed;
+    st.bang = Math.max(0, st.bang - h * 1.5);
+    st.slashCd -= h;
+    // butters: hold spin on the snow to press the board and come round on it
+    if (P.spin && !st.butter && !st.bsettle && st.v > 7) {
+      st.butter = K.down ? "tail" : "nose"; st.bspin = 0; st.butterT = 0;
+      st.bdir = K.left ? -1 : K.right ? 1 : st.bdir;
+      this.sfx.whoosh();
+    }
+    if (st.butter) {
+      if (!K.spin) this._butterEnd(false);
+      else { st.butterT += h; st.bspin += st.bdir * BUTTER_V * h; st.tuck = false; }
+    } else if (st.bsettle) {
+      const to = Math.sign(st.bspin) * st.bn * PI;
+      st.bspin = approach(st.bspin, to, 11 * h);
+      if (st.bspin === to) { if (st.bn % 2) st.sw = !st.sw; st.bspin = 0; st.bsettle = false; }
+    }
+    // laid over at speed: hand in the snow
+    const layTo = st.tuck || st.butter ? 0 : clamp((Math.abs(st.steer) - 0.72) / 0.25, 0, 1) * clamp((vr - 0.6) / 0.25, 0, 1);
+    st.lay += (layTo - st.lay) * Math.min(1, h * 7);
+    if (st.lay > 0.6) st.layT += h;
+    else if (st.layT > 0) {
+      if (st.layT >= 0.5) this._award("LAID OUT CARVE", Math.round((40 + 160 * Math.min(2.5, st.layT)) / 10) * 10, { small: true, link: true });
+      st.layT = 0;
+    }
+    // a hard change of edge throws a slash
+    if (Math.abs(st.steer) > 0.8) {
+      const side = st.steer > 0 ? 1 : -1;
+      if (side !== st.hardSide && run.time - st.hardT < 0.45 && st.slashCd <= 0 && vf > 0.65 && !st.butter) {
+        st.slashCd = 0.9;
+        const sn0 = Math.sin(st.ph), cs0 = Math.cos(st.ph);
+        this.spray.emit(st.x, st.y + 0.1, -st.d, -cs0 * side * 7 + sn0 * st.v * 0.5, 4.2, -sn0 * side * 7 - cs0 * st.v * 0.5, 34, 5, 0.85);
+        this.sfx.whoosh();
+        this._award("SLASH", 60, { small: true, link: true });
+      }
+      st.hardSide = side; st.hardT = run.time;
+    }
+  }
+  _airStep(h) {
+    const st = this.st, W = this.world, K = this.keys;
+    st.air += h;
+    st.tuck = false;
+    // a late press right off the lip still counts
+    if (st.jumpBuf > 0 && !st.didJump && st.air < 0.12) { st.vy += JUMP_V * 0.9; st.didJump = true; st.jumpBuf = 0; this.sfx.jump(); }
+    st.vy -= GRAV * h;
+    if (!K.spin) st.ph += st.steer * 0.5 * h;
+    st.th = st.ph;
+    const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
+    st.x += sn * st.v * h; st.d += cs * st.v * h; st.y += st.vy * h;
+    this._tricks(h);
+    const gh = W.heightAt(st.x, st.d);
+    st.alt = st.y - gh;
+    if (st.y <= gh) this._land(gh);
   }
 
   _takeoff(jumped) {
@@ -534,10 +623,11 @@ class Game {
 
     if (this.attract) { this.sfx.land(Math.min(1, impact / 18)); return; }
     let bail = "";
+    const soft = this.cain ? 0.25 * W.powAt(st.x, st.d) : 0; // deep snow forgives
     if (air < 0.3 || !st.wasArmed) bail = "";
     else if (heldGrab) bail = "LET GO BEFORE YOU LAND";
-    else if (flipOff > 0.8) bail = "LANDED UPSIDE DOWN";
-    else if (spinOff > 0.95) bail = "CAME DOWN SIDEWAYS";
+    else if (flipOff > 0.8 + soft) bail = "LANDED UPSIDE DOWN";
+    else if (spinOff > 0.95 + soft) bail = "CAME DOWN SIDEWAYS";
     if (bail) return this._crash(bail, worth.pts + worth.airPts);
 
     this.cam.shake = Math.max(this.cam.shake, Math.min(0.6, impact / 30));
@@ -607,6 +697,7 @@ class Game {
   }
   /* Back on the board, pointed downhill, clear of whatever you hit. */
   _recover() {
+    if (this.cain) return this._recoverCain();
     const st = this.st, W = this.world;
     st.crash = 0;
     let u = st.x - W.base(st.d);
@@ -762,30 +853,7 @@ class Game {
     const orbit = c.yaw + c.side * (c.airB * 0.75 + c.sty * 0.75);
     // keep trunks and cabin walls out of the sight line: swing round whatever is in the way
     const lists = W.near(st.d - dist * 0.5, this._nearCam);
-    const blockedAt = (ang) => {
-      const ax = st.x - Math.sin(ang) * dist, ad = st.d - Math.cos(ang) * dist;
-      const sx = st.x - ax, sd = st.d - ad, sl = sx * sx + sd * sd;
-      for (let li = 0; li < lists.length; li++) {
-        const a = lists[li];
-        for (let i = 0; i < a.length; i++) {
-          const o = a[i];
-          if (o.t !== OB.TREE && o.t !== OB.CABIN) continue;
-          const ox = o.x - ax, od = o.d - ad;
-          if (ox > 14 || ox < -14 || od > 14 || od < -14) continue;
-          const R = o.t === OB.TREE ? 1.25 * o.s : 3.6, Rc = o.t === OB.TREE ? 2.1 * o.s : 4.6;
-          if (ox * ox + od * od < Rc * Rc) return true; // lens in the branches
-          const k = clamp((ox * sx + od * sd) / sl, 0, 0.86);
-          const px = ox - sx * k, pd = od - sd * k;
-          if (px * px + pd * pd < R * R) return true;
-        }
-      }
-      return false;
-    };
-    let boxed = false;
-    if (blockedAt(orbit + c.swing)) {
-      boxed = true;
-      for (let i = 0; i < CAM_SWING.length; i++) if (!blockedAt(orbit + CAM_SWING[i])) { c.swing = CAM_SWING[i]; boxed = false; break; }
-    } else if (c.swing && !blockedAt(orbit)) c.swing = 0;
+    const boxed = (this._clearSwing(orbit, dist, lists), this._boxed);
     c.push += (c.swing - c.push) * Math.min(1, dt * 7);
     // nowhere clear to stand: crane up over the trees instead
     c.lift += ((boxed ? 1 : 0) - c.lift) * Math.min(1, dt * (boxed ? 6 : 2.5));
@@ -813,8 +881,38 @@ class Game {
     const fishT = 0.11 + 0.05 * sf + 0.3 * c.airB + 0.16 * sty + 0.1 * st.lay + (st.crash > 0 ? 0.25 : 0) + (this.attract ? 0.1 : 0);
     c.fish += (fishT - c.fish) * Math.min(1, dt * 6);
   }
+  _clearSwing(orbit, dist, lists) {
+    const st = this.st, c = this.cam;
+    const blockedAt = (ang) => {
+      const ax = st.x - Math.sin(ang) * dist, ad = st.d - Math.cos(ang) * dist;
+      const sx = st.x - ax, sd = st.d - ad, sl = sx * sx + sd * sd;
+      for (let li = 0; li < lists.length; li++) {
+        const a = lists[li];
+        for (let i = 0; i < a.length; i++) {
+          const o = a[i];
+          if (o.t !== OB.TREE && o.t !== OB.CABIN) continue;
+          const ox = o.x - ax, od = o.d - ad;
+          if (ox > 14 || ox < -14 || od > 14 || od < -14) continue;
+          const R = o.t === OB.TREE ? 1.25 * o.s : 3.6, Rc = o.t === OB.TREE ? 2.1 * o.s : 4.6;
+          if (ox * ox + od * od < Rc * Rc) return true; // lens in the branches
+          const k = clamp((ox * sx + od * sd) / sl, 0, 0.86);
+          const px = ox - sx * k, pd = od - sd * k;
+          if (px * px + pd * pd < R * R) return true;
+        }
+      }
+      return false;
+    };
+    let boxed = false;
+    if (blockedAt(orbit + c.swing)) {
+      boxed = true;
+      for (let i = 0; i < CAM_SWING.length; i++) if (!blockedAt(orbit + CAM_SWING[i])) { c.swing = CAM_SWING[i]; boxed = false; break; }
+    } else if (c.swing && !blockedAt(orbit)) c.swing = 0;
+    this._boxed = boxed;
+    return c.swing;
+  }
   _danger() {
     if (this.attract) return 0;
+    if (this.cain) return this.state === "over" ? (this.result.good ? 0 : 0.7) : this.run.slab ? clamp(1 - this.run.slab.gap / 60, 0, 1) : 0;
     if (this.state === "over") return 1;
     return clamp(1 - (this.st.d - this.run.avD) / 110, 0, 1);
   }
@@ -834,18 +932,26 @@ class Game {
     if (this.hitstop > 0) { this.hitstop -= dt; sdt = dt * 0.06; } // a stomp lands like a hit
 
     if (this.state === "run" || this.state === "title") {
-      if (this.attract || this.botRun) this._bot();
+      if (this.attract || this.botRun) { if (this.cain) this._botCain(); else this._bot(); }
       const n = Math.max(1, Math.ceil(sdt / (1 / 120)));
       const h = sdt / n;
       for (let i = 0; i < n && (this.state === "run" || this.state === "title"); i++) {
         this._step(h);
-        this.pressed = {};
+        this.pressed = {}; this.acts = {};
       }
     } else if (this.state === "over") {
       this.overT += dt;
       run.avD += 26 * dt * Math.max(0, 1 - this.overT * 0.6);
     }
-    this.pressed = {};
+    this.pressed = {}; this.acts = {};
+    if (this.cain) {
+      st.nE = (W.heightAt(st.x + 1.5, st.d) - W.heightAt(st.x - 1.5, st.d)) / 3; st.nN = (W.heightAt(st.x, st.d + 1.5) - W.heightAt(st.x, st.d - 1.5)) / 3;
+      this.rider.pose(st, sdt, W.heightAt(st.x, st.d), Math.atan(st.slope));
+      this.spray.update(sdt);
+      this._frameCain(dt, sdt);
+      this.tape.render(this.scene, this.camera, this.t);
+      return;
+    }
     W.update(st.d, 1);
 
     // rider, shadow, snow thrown off the edge
@@ -908,4 +1014,5 @@ class Game {
   }
 }
 
+Object.assign(Game.prototype, CainMode);
 window.__wo = new Game();
