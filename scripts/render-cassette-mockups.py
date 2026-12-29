@@ -282,8 +282,16 @@ def save_release(rel, master: Image.Image):
 
 
 def main():
+    import sys
+
     template = Image.open(TEMPLATE).convert("RGB")
     releases = cassette_releases()
+    wanted = set(sys.argv[1:])
+    if wanted:
+        releases = [rel for rel in releases if rel["id"] in wanted]
+        missing = wanted - {rel["id"] for rel in releases}
+        if missing:
+            raise SystemExit(f"unknown cassette ids: {', '.join(sorted(missing))}")
     preview_dir = Path("/tmp/cassette-work/preview")
     preview_dir.mkdir(parents=True, exist_ok=True)
     for rel in releases:
