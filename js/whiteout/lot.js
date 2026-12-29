@@ -7,6 +7,7 @@ import * as THREE from "../vendor/three.module.min.js";
 import { OB, PAL, hash2, merge, box, flat, sstep } from "./world.js";
 import { makeRig, camp, boards, RIG_NAMES } from "./rigs.js";
 import { Crowd, Fires } from "./people.js";
+import { NestWorld } from "./nest.js";
 
 const S = 2.5, PI = Math.PI;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -21,6 +22,7 @@ const DAY = [[600, 0.4], [645, 0.8], [690, 0.32], [745, 0.9], [800, 0.34], [845,
 const curve = (K, t) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const [a, u] = K[i], [b, v] = K[i + 1]; return u + (v - u) * sstep((t - a) / (b - a)); };
 
 export const LotWorld = {
+  ...NestWorld,
   /* --- the lot ------------------------------------------------------------------------- */
   _lotLine() {
     const L = [[628, 1300.4], [573.5, 1317], [521.2, 1327.9], [489.7, 1343], [472.8, 1346.6]], out = [];
@@ -78,7 +80,7 @@ export const LotWorld = {
   },
   rvAt(x, d) { const F = this.rv, X = x - F.a[0], D = d - F.a[1]; return [X * F.ud - D * F.ux, X * F.ux + D * F.ud]; },
   /* from the shop to the last trailer: nobody tows you out of here */
-  inVillage(x, d) { return x > 365 && x < 800 && d > 1245 && d < 1385; },
+  inVillage(x, d) { return x > 365 && x < 800 && d > 1230 && d < 1385; },
 
   /* --- what stands there --------------------------------------------------------------------- */
   _lot() {
@@ -190,6 +192,8 @@ export const LotWorld = {
     { const q = this._lotAt(30, 7.6); ring(q.x, q.d, 7, 5, "lot", { base: 0.2 }); }
     ring(yard[0], yard[1], 15, 6, "lodge", { r1: 4, base: 0.35, name: "LODGE" });
     const [fx, fd] = at(13.4, 20); this.rvFire = ring(fx, fd, 24, 7, "rv", { r0: 2, r1: 5, dance: true, base: 0.55, look: this.dj, name: "RV PARK" });
+    // the circle: round the back of the bus, no fire, one going round
+    { const q = this._lotAt(88, 25); ring(q.x, q.d, 7, 14, "lot", { none: true, base: 0.1, r0: 1.35, r1: 0.25 }).circle = true; }
     { const [x, d] = at(13.4, 40); ring(x, d, 11, 8, "rv", { base: 0.4, name: "RV PARK" }); }
     { const [x, d] = at(-8.6, 52); ring(x, d, 7, 9, "rv", { base: 0.3, name: "RV PARK" }); }
     { const [x, d] = at(10.4, 63); ring(x, d, 6, 10, "rv", { base: 0.5, name: "RV PARK", r1: 1 }); }
@@ -201,12 +205,13 @@ export const LotWorld = {
     group.add(mesh(glow, this.glowMat));
     // stoves are on
     this.chim = this.rigs.filter((r) => r.r.smoke && r.live).map((r) => ({ r, p: new THREE.Vector3() }));
-    const n = this.chim.length * 7 + this.groups.length * 8, g = new THREE.BufferGeometry();
+    const n = 7 + this.chim.length * 7 + this.groups.length * 8, g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     this.reek = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xaeb9bd, size: 0.85, sizeAttenuation: true, transparent: true, opacity: 0.42, depthWrite: false, fog: true }));
     this.reek.frustumCulled = false; group.add(this.reek);
     this.group.add(group);
     this._room();
+    this._nest();
     this.clock = 600; this.villageStart(600);
   },
   /* sat on all four wheels: along the truck and across it */
@@ -249,8 +254,9 @@ export const LotWorld = {
 
   _village(dt, t, x, d) {
     if (this.room.visible) this._roomLive(t);
+    if (this.nest.visible) this._nestLive(t);
     const far = Math.hypot(x - 540, d - 1325), on = far < 560;
-    this.lot.visible = on && !this.room.visible;
+    this.lot.visible = on && !this.room.visible && !this.nest.visible;
     const b = (this.level = this.busy(this.clock)), w = (this.wild = this.rowdy(this.clock)), near = far < 330;
     // who is coming and going
     this.goT -= dt; this.movers.length = 0;
@@ -271,10 +277,17 @@ export const LotWorld = {
       g.hyped = Math.max(0, g.hyped - dt);
       if (g.fire) fires.push(g);
       const close = Math.hypot(g.x - x, g.d - d) < 170;
+      if (g.circle && close) {
+        // left hand to right hand, all the way round
+        if (Math.random() < dt * 9) P.smoke.add(g.x + 1.6 * (Math.random() - 0.5), g.y + 2, g.d + 1.6 * (Math.random() - 0.5), 0, 0.25, 0);
+        const L = g.P.length, u = t / 3.4, at = Math.floor(u) % L, f = u % 1;
+        g.P.forEach((p, i) => { p.k = 1; P.add(p.x, p.y, p.d, p.a, p.id, t, g.hyped > 0 ? "cheer" : i === at ? (f > 0.82 ? "pass" : "smoke") : "stand", { side: 1 }); });
+        continue;
+      }
       for (const p of g.P) {
         const to = p.r < lv * 1.02 ? 1 : 0; p.k += clamp(to - p.k, -dt * 1.6, dt * 1.6);
         if (p.k < 0.05 || !close) continue;
-        const act = g.hyped > 0 ? "cheer" : (g.dance ? p.r < 0.78 * lv + 0.12 : lv > 0.75 && p.r < 0.3) ? "dance" : p.r * 7 % 1 < 0.55 ? "drink" : "stand";
+        const act = g.hyped > 0 ? "cheer" : (g.dance ? p.r < 0.78 * lv + 0.12 : lv > 0.75 && p.r < 0.3) ? "dance" : p.r * 13 % 1 < 0.24 && g.lv !== "lodge" ? "smoke" : p.r * 7 % 1 < 0.55 ? "drink" : "stand";
         P.add(p.x, p.y, p.d, p.a, p.id, t, act, { k: p.k });
       }
     }
@@ -296,6 +309,7 @@ export const LotWorld = {
     const puff = (cx, cy, cz, n, on, c) => { for (let i = 0; i < n; i++, o += 3) { const u = (t * 0.17 + i / n + c * 0.31) % 1; a[o] = cx + u * 3.4 + Math.sin(t * 0.9 + i * 2 + c) * 0.35 * u; a[o + 1] = on ? cy + 0.15 + u * 2.9 : -99; a[o + 2] = cz + Math.cos(t * 0.7 + i * 3) * 0.4 * u; } };
     this.chim.forEach((c, i) => { c.p.fromArray(c.r.r.smoke).applyMatrix4(c.r.g.matrix); puff(c.p.x, c.p.y, c.p.z, 7, c.r.st === "in", i); });
     this.groups.forEach((g, i) => puff(g.x, g.y + 0.9, -g.d, 8, g.fire && g.k > 0.3, i + 20));
+    puff(...this.nestTop, 7, true, 40);
     p.needsUpdate = true;
   },
 

@@ -19,7 +19,7 @@
   <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="modulepreload" href="/js/vendor/three.module.min.js"/>
-  <link rel="stylesheet" href="/css/whiteout.css?v=5"/>
+  <link rel="stylesheet" href="/css/whiteout.css?v=6"/>
 </head>
 <body class="wo">
 <canvas id="view" aria-label="WHITEOUT: the mountain"></canvas>
@@ -36,6 +36,7 @@
       <div class="num" id="hScore">0</div>
       <div class="combo" id="hCombo"><span id="hMult">x1</span><span class="bar"><i id="hComboBar"></i></span></div>
       <div class="h-heat" id="hHeat"><span></span><span class="bar"><i id="hHeatBar"></i></span></div>
+      <div class="h-buff" id="hBuff"></div>
     </div>
     <div class="h-meta">
       <div class="num sm" id="hDist">0 M</div>
@@ -93,6 +94,7 @@
     <p class="final" id="oScore">0</p>
     <p class="newbest" id="oNew">NEW PERSONAL BEST</p>
     <p class="best" id="oBestRow">PERSONAL BEST <b id="oBest">0</b></p>
+    <p class="next" id="oNext"></p>
     <dl class="stats" id="stats"></dl>
     <button type="button" class="btn btn-go" id="btnRetry"><span>RETRY</span></button>
     <button type="button" class="lnk" id="btnMenu"><kbd>Q</kbd>MODES</button>
@@ -150,6 +152,6 @@
   </div>
 </div>
 <noscript><p style="font:16px monospace;color:#eee;position:fixed;inset:0;display:grid;place-items:center;background:#58656b">WHITEOUT needs JavaScript.</p></noscript>
-<script type="module" src="/js/whiteout/main.js?v=7"></script>
+<script type="module" src="/js/whiteout/main.js?v=8"></script>
 </body>
 </html>

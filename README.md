@@ -67,7 +67,7 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
   `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;
   `rider.js` the rider (knees and elbows solved each frame, so grabs hold the board; poses on springs); `fx.js` the low-res render target, tape shader, snow and the slide;
   `cain.js` is the real Mount Cain, `props.js` its trees and terrain park, `rigs.js` the vehicles, `people.js` the crowd and fires,
-  `lot.js` the parking lot, RV park and lodge, `lift.js` the T-bars and their lines, `lodge.js` playing in the lodge and RV park, `tour.js` its three modes,
+  `lot.js` the parking lot, RV park and lodge, `lift.js` the T-bars and their lines, `lodge.js` playing in the lodge and RV park, `nest.js` the hidden sauna, `tour.js` its three modes,
   `dares.js` dares and the heater (all modes) and
   `lines.js` the medals, backcountry laps, skinning and rails (below);
   `sfx.js` synthesised effects (Web Audio); `music.js` the soundtrack; `ui.js` the HUD, menus and saved scores.
@@ -87,6 +87,11 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
   Space yells "single!" and whoever is riding alone waves you up; S leaves. T at the lower T-bar, or E at its door, goes into the lodge. Drinks there raise what tricks pay
   and make the board wander until they wear off. E at the bottom of the RV park gets a tow back up. Close to the ground the game lets go of grabs and finishes a rotation
   for you if it is nearly round ("HELD ON"), without the clean landing bonus.
+- **Edges:** throw the board in fast and it slides and scrubs speed; hold the arc and it bites and carries (`_edge` in `main.js`).
+- **Smoke:** some adults in the lift lines, round the fires and behind the bus are smoking. Z on the T-bar takes a pull if your partner has one, and riding through the circle is a contact high:
+  for a while the air runs slower and the heater cools slower.
+- **The Nest:** Space throws water, each ladle adds more to the pot and an unknown amount of heat. S gets out and keeps it, double in the red; all the way to the top and you lose it.
+  Getting out leaves you loose: more pop, and saved landings count as clean.
 - **Dares and the heater:** the filmer, or whoever you rode up with, dares you to do something, harder each time. Tricks landed fill the heater; full, everything pays
   double until it cools or you bail. Dares and RV park points count for the score but not toward a run's medal.
 - **The loop:** every named run and line keeps your best and a bronze, silver or gold (`medalAt` in `lines.js`; `L` opens
@@ -116,6 +121,8 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
   - The RV park is on the "Cabin/RV Park Lots" the hill's [parking lot map](https://www.mountcain.com/wp-content/uploads/2026/11/parking-lot-map-980x385-1.jpg)
     marks beside the road just west of the lot. That it exists and roughly where is published; its layout, the trailers, the jumps, the box and the party are ours.
   - The main lodge is where the same map and the [village map](https://www.mountcain.com/village-map/) put it. The inside, the shotski and the dance floor are ours.
+  - The Nest is a sauna on the downhill side of the lodge. Nothing public says there is one or where, so the spot, the hut and the inside are ours. Nothing on screen points to it.
+  - Side hits: wind lips down the runs, marked with a pair of wands (`_sideHits` in `cain.js`). Placed by rule, not surveyed: never in trees, on a corner, under a lift or in the village.
   - T-bar ride times are the real ones, on fast forward. The lines, and who is in them, are ours.
   - Not surveyed, made for the game: small relief under 10 m (wind texture, pillows, benches), run widths,
     which runs are groomed, rock placement, chute walls, the first aid huts, the up-tracks, tower spacing, and where the names of the slopes in the West Bowl begin.

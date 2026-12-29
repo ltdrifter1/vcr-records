@@ -33,6 +33,8 @@ export const LineMode = {
     run.medals = (run.medals || 0) + (m > was.m ? 1 : 0);
     if (a.r.z) { run.haul += pts; run.drops = (run.drops || 0) + 1; }
     const next = m < 3 ? MEDALS[m + 1] + " " + fmt(a.at[m] - pts) + " AWAY" : "";
+    // the one that got away: closest you came to the next medal
+    if (m < 3) { const q = 1 - pts / a.at[m]; if (!run.near || q < run.near.q) run.near = { q, n: a.n.toUpperCase(), m: m + 1, by: a.at[m] - pts }; } else if (run.near && run.near.n === a.n.toUpperCase()) run.near = null;
     this.ui.card(a.n.toUpperCase(), pts, m, res.best && was.b > 0, res.best ? next : "BEST " + fmt(was.b));
     if (m > was.m) this.sfx.best(); else if (res.best) this.sfx.start();
   },

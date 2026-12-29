@@ -405,3 +405,14 @@ kbd {
 #ui[data-screen="pause"] :is(.h-dare, .h-bubs, .h-game, .h-heat) { visibility: hidden; }
 .h-step.pick:has(> :nth-child(4)) { top: 36%; left: 40%; font-size: calc(var(--u) * 22); gap: calc(var(--u) * 5); }
 .pot:not(:empty) ~ .h-dare { visibility: hidden; }
+.h-buff { margin-top: calc(var(--u) * 3); line-height: 0.95; color: var(--ice); text-shadow: var(--u) var(--u) 0 var(--ink); white-space: pre; }
+.next { position: relative; margin: calc(var(--u) * 3) 0 0; font-family: "Jersey 10", monospace; font-size: calc(var(--u) * 19); line-height: 1; color: var(--rust); text-shadow: var(--u) var(--u) 0 var(--ink); }
+#ui:not([data-mode="endless"]) .toasts { top: calc(var(--u) * 122); }
+.h-game[data-m="sauna"] { background: linear-gradient(90deg, var(--ice), var(--straw) 60%, var(--rust)); }
+.h-game[data-m="sauna"] b { left: 80%; width: 20%; }
+.h-game[data-m="sauna"] b::after { display: none; }
+.h-game[data-m="sauna"]::before { content: attr(data-p); position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 32); text-align: center; font-family: "Jersey 10", monospace; font-size: calc(var(--u) * 34); line-height: 0.8; color: var(--paper); text-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--ink); }
+.h-game.red[data-m="sauna"]::before { color: var(--straw); animation: wo-blink 0.3s steps(1) infinite; }
+#ui[data-screen="pause"] .h-buff { visibility: hidden; }
+#over .best { display: none; } /* it is at the top of your runs already */
+#book { gap: 0; }

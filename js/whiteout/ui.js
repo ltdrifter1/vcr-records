@@ -69,7 +69,7 @@ export class UI {
     this.root = $("ui");
     this.el = {};
     for (const id of ["hScore", "hCombo", "hMult", "hComboBar", "hDist", "hTime", "hSpeed", "hSpeedBar", "hSlide", "hGap", "hGapN", "hZone", "hPot", "hPops", "hToasts", "hWarn",
-      "tBest", "modes", "modeTxt", "keysT", "btnMenu", "btnQuit", "hBeacon", "hGoal", "hArrow", "hGoalT", "hHint", "hStep", "hStride", "hTick", "hGlide", "hMap", "hAtt", "hAttN", "hAttP", "hAttBar", "hAttT", "hCard", "hDare", "hHeat", "hHeatBar", "hBubs", "hGame", "hGameT", "bkList", "bkSum", "stats", "oHead", "oScore", "oBest", "oTable", "over", "deck", "dkTitle", "dkArtist", "dkPlay", "dkSkip", "dkMusic", "dkSfx",
+      "tBest", "modes", "modeTxt", "keysT", "btnMenu", "btnQuit", "hBeacon", "hGoal", "hArrow", "hGoalT", "hHint", "hStep", "hStride", "hTick", "hGlide", "hMap", "hAtt", "hAttN", "hAttP", "hAttBar", "hAttT", "hCard", "hDare", "hHeat", "hHeatBar", "hBuff", "oNext", "hBubs", "hGame", "hGameT", "bkList", "bkSum", "stats", "oHead", "oScore", "oBest", "oTable", "over", "deck", "dkTitle", "dkArtist", "dkPlay", "dkSkip", "dkMusic", "dkSfx",
       "btnRetry", "btnResume", "flash", "osdMode", "osdDate", "brandLogo", "nogl"]) this.el[id] = $(id);
     this.last = {};
     this.screenName = "boot";
@@ -124,6 +124,7 @@ export class UI {
     put("IN BOUNDS", "hd", ""); W.inRuns.forEach(row);
     put("WEST BOWL", "hd", ""); W.m.lines.filter((l) => l.z === "west").forEach(row);
     put("ABEL", "hd", ""); W.m.lines.filter((l) => l.z === "abel").forEach(row);
+    const nest = this.store.data.cain.nest; put("SECRETS", "hd", ""); put(nest ? "THE NEST" : "? ? ?", "", nest ? "FOUND" : "ASK AT THE BAR", nest ? 3 : -1);
     e.bkSum.textContent = "MEDALS " + sum + " OF " + tot;
     this.screen("book");
   }
@@ -168,8 +169,7 @@ export class UI {
   pop(title, points, note, kind) {
     this.popAt = Math.max(this.popAt || 0, performance.now());
     const box = this.el.hPops;
-    while (box.children.length > 1) box.firstChild.remove();
-    for (const c of box.children) c.style.opacity = "0.25";
+    box.textContent = "";
     const d = document.createElement("div");
     d.className = "pop " + (kind || "") + (title.length > 30 ? " longer" : title.length > 20 ? " long" : "");
     d.innerHTML = '<span class="t"></span>' + (points ? '<span class="p"></span>' : "") + (note ? '<span class="q"></span>' : "");
@@ -212,6 +212,7 @@ export class UI {
     this.el.hHeat.classList.toggle("on", k > 0.02); this.el.hHeat.classList.toggle("hot", !!hot);
     this.el.hHeatBar.style.width = w + "%";
   }
+  buff(t) { this._txt("hBuff", t); }
   bubbles(list) {
     const e = this.el.hBubs;
     while (e.children.length > list.length) e.lastChild.remove();
@@ -259,7 +260,7 @@ export class UI {
     e.hWarn.classList.toggle("on", h.slab >= 0);
     const g = h.game && !h.game.done ? h.game : null;
     e.hGame.classList.toggle("on", !!g);
-    if (g) { e.hGame.dataset.m = g.m; e.hGame.dataset.f = g.foot === "left" ? "right" : "left"; e.hGameT.style.left = Math.round((g.m === "shot" ? g.x || 0 : ((g.x || 0) + 0.5) % 1) * 100) + "%"; }
+    if (g) { e.hGame.dataset.m = g.m; e.hGame.dataset.f = g.foot === "left" ? "right" : "left"; e.hGameT.style.left = Math.round((g.m === "shot" ? g.x || 0 : ((g.x || 0) + 0.5) % 1) * 100) + "%"; if (g.m === "sauna") { e.hGameT.style.left = Math.round(Math.min(1, g.x) * 100) + "%"; if (e.hGame.dataset.p !== g.txt) e.hGame.dataset.p = g.txt || "0"; e.hGame.classList.toggle("red", g.x > 0.8); } }
   }
   /* A pocket trail map, drawn from the same survey as the ground. */
   map(x, d, th, W, mode) {
@@ -294,7 +295,7 @@ export class UI {
   }
   clearHud() {
     (this.waits || []).forEach(clearTimeout); this.waits = []; this.popAt = 0;
-    this.el.hPops.textContent = ""; this.el.hToasts.textContent = ""; this.el.hPot.textContent = ""; this.last.pot = ""; this.last.step = ""; this.last.heat = ""; this.heat(0, false); this.dare(null); this.bubbles([]); this.el.hGame.classList.remove("on"); this.el.hCard.classList.remove("on"); this.el.hAtt.classList.remove("on");
+    this.el.hPops.textContent = ""; this.el.hToasts.textContent = ""; this.el.hPot.textContent = ""; this.last.pot = ""; this.last.step = ""; this.last.heat = ""; this.heat(0, false); this.buff(""); this.dare(null); this.bubbles([]); this.el.hGame.classList.remove("on"); this.el.hCard.classList.remove("on"); this.el.hAtt.classList.remove("on");
     this.root.classList.remove("ff"); this.el.hStep.classList.remove("on"); this.el.hStride.classList.remove("on"); this.el.hGoal.classList.remove("on"); this.el.hHint.textContent = ""; this.last.hHint = "";
     this.el.hZone.classList.remove("on"); this.el.hWarn.classList.remove("on");
   }
@@ -314,6 +315,9 @@ export class UI {
     e.over.classList.toggle("is-best", rec.isBest);
     e.oBest.textContent = fmt(own.best);
     const rows = r.stats || [["BIGGEST COMBO", fmt(r.combo)], ["DISTANCE", fmt(r.dist) + " M"], ["BEST TRICK", r.trick ? r.trick.name + "  " + fmt(r.trick.pts) : "-"]];
+    // the reason to go again
+    const gap = r.was - r.score, nr = r.near;
+    e.oNext.textContent = nr && nr.q < 0.45 ? fmt(nr.by) + " OFF " + MEDALS[nr.m] + " ON " + nr.n : !rec.isBest && gap > 0 ? fmt(gap) + " OFF YOUR BEST" : r.wasD && r.dist < r.wasD && !r.stats ? fmt(r.wasD - r.dist) + " M SHORT OF YOUR FURTHEST" : rec.isBest && r.was > 0 ? "UP " + fmt(-gap) + " ON YOUR OLD BEST" : "NOW BEAT IT";
     e.stats.textContent = "";
     for (const [k, v] of rows) { const q = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; q.append(a, b); e.stats.appendChild(q); }
     e.oTable.textContent = "";

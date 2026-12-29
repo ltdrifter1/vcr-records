@@ -323,6 +323,7 @@ class Game {
       score: Math.round(run.score), combo: Math.round(run.bestCombo), dist: Math.max(0, st.d), time: run.time,
       trick: run.bestTrick, topKmh: run.topV * 3.6,
     };
+    this.result.was = this.store.of(this.mode).best; this.result.wasD = this.store.of(this.mode).bestDist;
     this.rec = this.store.record(this.result);
     this.sfx.buried();
     this.ui.flash(1, 1100);
@@ -353,7 +354,7 @@ class Game {
       this.sfx.blip(run.chain);
     } else {
       const note = [o.quality, mult > 1 && !o.dare ? fmt(pts) + " X" + mult : ""].filter(Boolean).join("  ");
-      this.ui[o.dare ? "popNext" : "pop"](label, fmt(banked), note, (o.kind || "") + (banked >= 5000 ? " big" : ""));
+      this.ui[o.dare || (o.link && !o.trick) ? "popNext" : "pop"](label, fmt(banked), note, (o.kind || "") + (banked >= 5000 ? " big" : ""));
       this.sfx.bank(mult, banked >= 3000);
     }
     if (o.trick) this._heat(0.07 + Math.min(0.22, pts / 7000));
@@ -436,9 +437,9 @@ class Game {
       st.th += clamp(-gx * 1.7, -1.3, 1.3) * h; // banks turn you back downhill
       st.th -= st.th * 0.45 * h * (1 - Math.abs(st.steer)); // and the fall line pulls gently
       st.th = clamp(st.th, -1.28, 1.28);
-      st.ph += angDiff(st.th, st.ph) * Math.min(1, h * 11);
+      const slip = this._edge(h, vf);
 
-      let acc = G_SLOPE * m * -ga - (KD / m) * st.v * st.v * (st.tuck ? TUCK_DRAG : drag) - 0.4 - 1.1 * Math.abs(st.steer) * rate * (st.v / 20);
+      let acc = G_SLOPE * m * -ga - (KD / m) * st.v * st.v * (st.tuck ? TUCK_DRAG : drag) - 0.4 - 1.1 * slip * Math.abs(st.steer) * rate * (st.v / 20);
       if (st.v < 10) acc += 10 - st.v;
       if (st.v > 7) acc -= this._scrub();
       if (st.butter) acc -= 1.2;
@@ -482,6 +483,18 @@ class Game {
     this._zones();
   }
 
+  /* The board goes where it is pointed once the edge bites. Throw it in fast and it slides first,
+     and a slide costs speed; hold the arc and it locks in and carries. Gives back what the turn costs. */
+  _edge(h, vf) {
+    const st = this.st, on = Math.abs(st.steer), bite = Math.min(1, st.cv / 0.42);
+    st.ph += angDiff(st.th, st.ph) * Math.min(1, h * (12 - 5.5 * vf * on * (1 - bite)));
+    st.bite = on > 0.62 ? bite : 0;
+    return 1.45 - 0.95 * bite;
+  }
+  _rush(dt, k) {
+    const to = this.state === "run" && !this.paused && this.st.crash <= 0 ? clamp((k - 0.62) / 0.6, 0, 1) * (this.st.grounded ? 1 : 0.55) + (this.st.tuck && k > 0.5 ? 0.18 : 0) : 0, u = this.tape.u.uRush;
+    u.value += (to - u.value) * Math.min(1, dt * 4);
+  }
   /* Get low and it runs; stand up into the wind and it slows, gently first, then an edge goes in.
      Gives back what the air costs you. */
   _stance(h, push) {
@@ -504,7 +517,7 @@ class Game {
     if (P.jump || (K.jump && !st.pre)) st.pre = Math.max(st.pre, st.tuck ? 0.5 : 0.2);
     if (!st.pre) return;
     if (K.jump) { st.pre = Math.min(1, st.pre + h / 0.5); return; }
-    st.popK = 0.88 + 0.44 * st.pre + (this.run.hot ? 0.1 : 0);
+    st.popK = 0.88 + 0.44 * st.pre + (this.run.hot ? 0.1 : 0) + (this.run.loose > 0 ? 0.12 : 0);
     const W = this.world, e = 3.2, sn = Math.sin(st.ph), cs = Math.cos(st.ph);
     const lip = st.v > 9 && W.heightAt(st.x + sn * e, st.d + cs * e) < st.y + (st.vyS / st.v) * e - 0.3;
     if (lip && st.pre > 0.45) { st.popK += 0.16; if (!this.attract) { this.ui.toast("PERFECT POP", ""); this.sfx.tick(9); } }
@@ -750,14 +763,13 @@ class Game {
     if (!tricked && !worth.airPts) { if (impact > 2.5) this.sfx.land(Math.min(1, impact / 22) * 0.6); return; }
 
     const sketchy = spinOff > 0.5 || flipOff > 0.45 || tip > 0.45;
-    const clean = !sketchy && !spinning && !st.saved && spinOff < 0.25 && flipOff < 0.25;
+    const clean = !sketchy && !spinning && (!st.saved || this.run.loose > 0) && spinOff < 0.25 && flipOff < 0.25;
     const perfect = clean && tricked && spinOff < 0.08 && flipOff < 0.08 && tip < 0.1 && ga < -0.2;
     let q = 1, quality = "", kind = "";
     if (sketchy) { q = 0.6; quality = "SKETCHY"; st.v *= 0.8; st.sketch = 1; }
     else if (perfect) { q = 1.5; quality = "STOMPED"; kind = "perfect"; st.v += 2.4; }
     else if (clean && tricked) { q = 1.25; quality = "CLEAN"; st.v += 1.2; }
     else if (st.saved && tricked) quality = "HELD ON";
-    if (perfect) this._heat(0.12); else if (clean && tricked) this._heat(0.05);
     if (!sketchy && tricked && air >= 0.7) {
       // stomp it, then ride away like nothing happened
       st.bang = 1;
@@ -778,6 +790,7 @@ class Game {
     this.sfx.land(Math.min(1, impact / 20));
     const banked = this._award(label, pts, { quality: [quality, f.note].filter(Boolean).join("  "), kind, trick: tricked, link: f.link });
     this.lastAir = 0;
+    if (perfect) this._heat(0.12); else if (clean && tricked) this._heat(0.05);
     if (perfect || banked >= 4000) this.ui.flash(0.35, 220);
     // spinning flat and never corked one: say how, once in a while
     if (worth.nCork) { if (!this.store.data.cork) { this.store.data.cork = 1; this.store.save(); } }
@@ -1064,7 +1077,8 @@ class Game {
 
     // style time: bone a grab out up high and the tape slows down for it
     const styling = this.state === "run" && !st.grounded && st.crash <= 0 && st.grab && st.bone > 0.35 && st.alt > 1.2;
-    this.slow += ((styling ? 0.55 : 1) - this.slow) * Math.min(1, dt * (styling ? 6 : 10));
+    const floaty = this.state === "run" && run.mellow > 0 && !st.grounded && st.crash <= 0 && st.alt > 0.8 ? 0.8 : 1;
+    this.slow += ((styling ? 0.55 : floaty) - this.slow) * Math.min(1, dt * (styling ? 6 : 10));
     let sdt = dt * this.slow;
     if (this.hitstop > 0) { this.hitstop -= dt; sdt = dt * 0.06; } // a stomp lands like a hit
 
@@ -1127,7 +1141,7 @@ class Game {
     this.renderer.setClearColor(fog.color, 1);
     if (!this.attract) this.slide.update(this.t, W, run.avD);
     const u = this.tape.u;
-    u.uFish.value = this.cam.fish;
+    u.uFish.value = this.cam.fish; this._rush(dt, st.v / (V_CRUISE * W.speedScale(st.d)));
     u.uChroma.value = 0.7 + 1.6 * this.cam.airB + this.cam.shake * 2.5 + danger * 0.8 + (1 - this.slow) * 2.2;
     u.uNoise.value = 1 + danger * 1.6 + this.cam.shake * 2;
     const whiteT = this.state === "over" ? 0.62 : danger * danger * 0.3;

@@ -28,20 +28,22 @@ export class Crowd {
       board: inst(merge([box(0.28, 0.04, 1.5, 0, 0, 0, flat(W1)), box(0.26, 0.09, 0.12, 0, 0.05, -0.27, flat(BLACK)), box(0.26, 0.09, 0.12, 0, 0.05, 0.27, flat(BLACK))])),
       skis: inst(merge([box(0.09, 0.035, 1.7, -0.14, 0, -0.1, flat(W1)), box(0.09, 0.035, 1.7, 0.14, 0, -0.1, flat(W1))])),
       cup: inst(merge([box(0.09, 0.13, 0.09, 0, 0, 0, flat(C(0xc2352b))), box(0.075, 0.02, 0.075, 0, 0.07, 0, flat(C(0xe9c46a)))])),
+      jay: inst(merge([box(0.055, 0.055, 0.2, 0, 0, -0.09, flat(C(0xfbf8ee))), box(0.085, 0.085, 0.075, 0, 0, -0.22, flat(C(0xff5a1a)))]), 60),
       dog: inst(merge([box(0.2, 0.22, 0.6, 0, 0.4, 0, flat(W1)), box(0.18, 0.2, 0.22, 0, 0.58, -0.36, flat(W1)), box(0.1, 0.09, 0.14, 0, 0.54, -0.52, flat(DARK)), box(0.05, 0.09, 0.05, 0.07, 0.72, -0.32, flat(DARK)), box(0.05, 0.09, 0.05, -0.07, 0.72, -0.32, flat(DARK)),
         ...[[-0.07, -0.22], [0.07, -0.22], [-0.07, 0.22], [0.07, 0.22]].map(([x, z]) => box(0.06, 0.32, 0.06, x, 0.16, z, flat(W1))), box(0.05, 0.05, 0.26, 0, 0.6, 0.38, flat(W1))]), 12),
     };
     this.at = []; // where everyone is standing this frame
-    this.B = new THREE.Matrix4(); this.T = new THREE.Matrix4(); this.L = new THREE.Matrix4(); this.R = new THREE.Matrix4(); this.e = new THREE.Euler(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.s = new THREE.Vector3();
+    this.smoke = new Puffs(group);
+    this.B = new THREE.Matrix4(); this.T = new THREE.Matrix4(); this.L = new THREE.Matrix4(); this.R = new THREE.Matrix4(); this.e = new THREE.Euler(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.s = new THREE.Vector3(); this.J = new THREE.Vector3();
   }
-  begin() { for (const k in this.m) this.m[k].count = 0; this.at.length = 0; }
+  begin(dt = 0) { this.dt = dt; for (const k in this.m) this.m[k].count = 0; this.at.length = 0; }
   _put(k, M, c) { const m = this.m[k]; if (m.count >= m.instanceMatrix.count) return; m.setMatrixAt(m.count, M); m.setColorAt(m.count++, c); }
   _j(k, base, x, y, z, rx, ry, rz, c) { this.L.compose(this.p.set(x, y, z), this.q.setFromEuler(this.e.set(rx, ry, rz)), this.s.set(1, 1, 1)); this._put(k, this.L.premultiply(base), c); }
-  /* do: stand, wave, cheer, dance, drink, ride, walk. gear: board, ski or nothing. */
+  /* do: stand, wave, cheer, dance, drink, smoke, pass, sit, ride, walk. gear: board, ski or nothing. */
   add(x, y, d, a, seed, t, act = "stand", o = {}) {
     if (this.m.body.count >= MAX) return;
     const k = h(seed, 1) * 6.3, S = SIZE * (0.93 + 0.13 * h(seed, 2)) * (o.k ?? 1);
-    let hop = 0, lean = 0.05, sway = 0.03 * Math.sin(t * 1.1 + k), tw = 0.15 * Math.sin(t * 0.7 + k), al = 0.12, ar = 0.12, zl = 0.13, zr = 0.13, ll = 0, lr = 0, nod = 0, look = 0.5 * Math.sin(t * 0.5 + k * 2), wide = 0;
+    let hop = 0, lean = 0.05, sway = 0.03 * Math.sin(t * 1.1 + k), tw = 0.15 * Math.sin(t * 0.7 + k), al = 0.12, ar = 0.12, zl = 0.13, zr = 0.13, ll = 0, lr = 0, nod = 0, look = 0.5 * Math.sin(t * 0.5 + k * 2), wide = 0, jay = false;
     if (act === "wave") { ar = 0.1; zr = 2.75 + 0.3 * Math.sin(t * 11 + k); al = 0.3; hop = 0.05 * Math.abs(Math.sin(t * 7)); look = 0; }
     else if (act === "cheer") { zl = 2.7 + 0.25 * Math.sin(t * 13 + k); zr = 2.7 - 0.25 * Math.sin(t * 12 + k * 2); hop = 0.28 * Math.abs(Math.sin(t * 8 + k)); lean = -0.08; look = 0; }
     else if (act === "flinch") { lean = -0.35; al = 1.5; ar = 1.5; zl = zr = 0.3; look = 0; }
@@ -52,6 +54,14 @@ export class Crowd {
       if (w === 0) { zl = 2.6 + 0.3 * Math.sin(b); zr = 2.6 - 0.3 * Math.sin(b); } else if (w === 1) { ar = 1.7 + 0.7 * Math.sin(b * 2); al = 0.5; } else if (w === 2) { al = 1.2 + 0.7 * Math.sin(b); ar = 1.2 - 0.7 * Math.sin(b); } else { zr = 2.8; ar = 0.3 * Math.sin(b); al = 0.7; }
       ll = 0.28 * Math.sin(b); lr = -ll;
     } else if (act === "drink") { const u = (t * 0.16 + h(seed, 5)) % 1; ar = u < 0.16 ? 2.1 : 1.05; nod = u < 0.16 ? -0.35 : 0; }
+    else if (act === "smoke" || act === "ridesmoke") {
+      // up, hold it, and let it go over everybody
+      const u = (t * 0.19 + h(seed, 5)) % 1, up = u < 0.3; ar = up ? 2.25 : 0.9; zr = up ? -0.42 : 0.1; nod = u > 0.4 && u < 0.6 ? 0.4 : up ? 0.05 : 0; look *= up ? 0 : 0.5; jay = true;
+      if (act === "ridesmoke") { lean = -0.24; al = 0.3; ll = lr = 0.24; }
+      if (u > 0.4 && u < 0.6 && Math.random() < this.dt * 44) this.smoke.add(x + Math.sin(a) * 0.35, y + 1.72 * S, d + Math.cos(a) * 0.35, Math.sin(a) * 0.9, 0.5, Math.cos(a) * 0.9);
+      else if (Math.random() < this.dt * 6) this.smoke.add(x + Math.sin(a) * 0.5, y + 1.2 * S, d + Math.cos(a) * 0.5, 0, 0.45, 0);
+    } else if (act === "pass") { ar = 1.45; zr = o.side > 0 ? 0.75 : -0.55; look = o.side > 0 ? -0.8 : 0.8; jay = true; }
+    else if (act === "sit") { ll = lr = 1.45; hop = 0; lean = -0.12 + 0.1 * Math.sin(t * 0.8 + k); al = ar = 0.75 + 0.05 * Math.sin(t + k); zl = zr = -0.05; nod = 0.25 * (o.puff || 0) * (1 + Math.sin(t * 0.9 + k)); look *= 0.7; }
     else if (act === "drinkski") { al = ar = 1.75; zl = zr = 0.1; const q = o.tip || 0; nod = -0.4 * q; }
     else if (act === "ride") { lean = -0.24; ar = 0.75; zr = -0.1; al = 0.3; ll = 0.24; lr = 0.24; }
     else if (act === "walk") { const b = t * 7.5 + k; ll = 0.5 * Math.sin(b); lr = -ll; al = -0.4 * Math.sin(b); ar = -al; hop = 0.04 * Math.abs(Math.cos(b)); lean = 0.1; look = 0; }
@@ -63,7 +73,9 @@ export class Crowd {
     this.T.compose(this.p.set(0, 0.8 + by, 0), this.q.setFromEuler(this.e.set(-lean, tw, sway)), this.s.set(1, 1, 1)).premultiply(B);
     const T = this.T;
     this._put("body", T, jc);
-    this._j("arm", T, -0.31, 0.58, 0, al, 0, -zl, jc); this._j("arm", T, 0.31, 0.58, 0, ar, 0, zr, jc);
+    const ac = o.bare ? pick(SKIN, seed, 13) : jc;
+    this._j("arm", T, -0.31, 0.58, 0, al, 0, -zl, ac); this._j("arm", T, 0.31, 0.58, 0, ar, 0, zr, ac);
+    if (jay) { this.J.set(0, -0.6, -0.09).applyEuler(this.e.set(ar, 0, zr)); this._j("jay", T, 0.31 + this.J.x, 0.58 + this.J.y, this.J.z, 0, 0, 0, W1); }
     this._j("face", T, 0, 0.7, 0, -nod, look, 0, pick(SKIN, seed, 13)); this._j("hat", T, 0, 0.7, 0, -nod, look, 0, o.hat || pick(HAT, seed, 14));
     if (act === "drink" || o.cup) this._j("cup", T, 0.31, 0.58 - 0.6 * Math.cos(ar), -0.6 * Math.sin(ar) - 0.05, 0, 0, 0, W1);
     if (g === "board") this._j("board", B, 0, 0.02, 0, 0, 0.35, 0, pick(HAT, seed, 15)); else if (g === "skis") this._j("skis", B, 0, 0.02, 0, 0, 0, 0, pick(HAT, seed, 15));
@@ -76,7 +88,34 @@ export class Crowd {
   }
   /* the nearest body within r, or -1 */
   near(x, d, r) { let b = -1, q = r * r; for (let i = 0; i < this.at.length; i += 3) { const e = (this.at[i] - x) ** 2 + (this.at[i + 1] - d) ** 2; if (e < q) { q = e; b = i; } } return b; }
-  end() { for (const k in this.m) { const m = this.m[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
+  end() { this.smoke.step(this.dt); for (const k in this.m) { const m = this.m[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
+}
+
+/* never bigger than this many pixels, however close to the lens it drifts */
+export const capSize = (m, px) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min( gl_PointSize, " + px + " );\n#include <logdepthbuf_vertex>"); }; m.customProgramCacheKey = () => "cap" + px; };
+/* Smoke: goes up slowly, spreads out, hangs about. */
+export class Puffs {
+  constructor(group, n = 420) {
+    this.n = n; this.i = 0; this.pos = new Float32Array(n * 3).fill(-9999); this.v = new Float32Array(n * 3); this.life = new Float32Array(n);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
+    this.pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x7f9098, size: 0.4, sizeAttenuation: true, transparent: true, opacity: 0.55, depthWrite: false, fog: true }));
+    capSize(this.pts.material, "6.0");
+    this.pts.frustumCulled = false; group.add(this.pts);
+  }
+  add(x, y, d, vx, vy, vd) {
+    const i = this.i, j = i * 3; this.i = (i + 1) % this.n; this.life[i] = 2.2 + 1.6 * Math.random();
+    this.pos[j] = x; this.pos[j + 1] = y; this.pos[j + 2] = -d; this.v[j] = vx + 0.4 * (Math.random() - 0.5); this.v[j + 1] = vy + 0.2 * Math.random(); this.v[j + 2] = -vd + 0.4 * (Math.random() - 0.5);
+  }
+  step(dt) {
+    const p = this.pos, v = this.v;
+    for (let i = 0; i < this.n; i++) {
+      if (this.life[i] <= 0) continue;
+      const j = i * 3; if ((this.life[i] -= dt) <= 0) { p[j + 1] = -9999; continue; }
+      const q = 1 - Math.min(1, dt * 1.3); v[j] = v[j] * q + 0.35 * dt; v[j + 2] *= q;
+      p[j] += v[j] * dt; p[j + 1] += v[j + 1] * dt; p[j + 2] += v[j + 2] * dt;
+    }
+    this.pts.geometry.attributes.position.needsUpdate = true;
+  }
 }
 
 /* Fires: three tongues each, never the same height twice, on a pool of their own light. */

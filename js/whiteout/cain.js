@@ -7,6 +7,7 @@ import * as THREE from "../vendor/three.module.min.js";
 import { OB, PAL, hash2, vnoise, paint, merge, box, flat, sstep } from "./world.js";
 import { LotWorld, RV_KICKERS } from "./lot.js";
 import { LiftWorld } from "./lift.js";
+import { NEST } from "./nest.js";
 import { loadedTree, loadedTreeFar, snowGhost, oldGrowth, parkProfile, railGeo, RAILS, KICKERS } from "./props.js";
 
 const S = 2.5; // metres between ridden height samples
@@ -41,8 +42,8 @@ function powTexture() {
   const cx = cv.getContext("2d"), img = cx.createImageData(N, N);
   for (let i = 0; i < N * N; i++) {
     const x = i % N, y = (i / N) | 0, k = Math.sin((x / N) * 6.283) * 0.5 + Math.sin((y / N) * 12.566 + Math.sin((x / N) * 6.283) * 1.4);
-    const v = 236 + k * 7 + hash2(x, y, 91) * 12 + (hash2(x, y, 92) < 0.02 ? 12 : 0);
-    img.data[i * 4] = v - 5; img.data[i * 4 + 1] = v; img.data[i * 4 + 2] = Math.min(255, v + 4); img.data[i * 4 + 3] = 255;
+    const v = 230 + k * 13 + hash2(x, y, 91) * 15 + (hash2(x, y, 92) < 0.03 ? 14 : 0) - (hash2(x >> 2, y >> 1, 93) < 0.07 ? 17 : 0);
+    img.data[i * 4] = v - 7; img.data[i * 4 + 1] = v; img.data[i * 4 + 2] = Math.min(255, v + 4); img.data[i * 4 + 3] = 255;
   }
   cx.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(cv);
@@ -93,6 +94,7 @@ export class CainWorld {
     this._signs();
     this._skinTracks();
     this._park();
+    this._wands();
     this.chunks = new Map();
     this.ready = true;
     return this;
@@ -206,8 +208,52 @@ export class CainWorld {
     });
     for (const [c, [r, y]] of best) G[c] += (y - G[c]) * (1 - sstep((r - 2.6) / 4.4));
     }
+    this._sideHits();
     // Stump & Jump earned its name
     for (const r of this.m.runs) if (r.n === "Stump & Jump") this._along(r.p, 13, (x, d, sn, cs, k) => { const s = (hash2(k, 1, 5) - 0.5) * 15; mound(x + cs * s, d - sn * s, 5.2, 1.3 + 0.8 * hash2(k, 2, 5)); });
+  }
+  /* Wind lips down the side of the runs, where a storm leaves them: ours, not surveyed. A pair
+     of wands marks each one. Never in the trees, on a corner, under a lift or in the village. */
+  _sideHits() {
+    const G = this.G, W = this.W, nx = this.m.near.nx, hits = (this.hits = []);
+    this.hitCell = new Map();
+    const lift = (x, d) => this.m.lifts.some((l) => { const a = l.p[0], b = l.p[l.p.length - 1], dx = b[0] - a[0], dd = b[1] - a[1], u = clamp(((x - a[0]) * dx + (d - a[1]) * dd) / (dx * dx + dd * dd), -0.1, 1.1); return Math.hypot(x - a[0] - dx * u, d - a[1] - dd * u) < 13; });
+    const pk = this.m.park.p[0];
+    this.m.runs.forEach((r, ri) => {
+      if (r.z || r.park || r.n === "Cat Track" || r.n === "Andy's Way") return;
+      const P = [];
+      this._along(r.p, 2, (x, d) => P.push([x, d]));
+      let next = 20, side = hash2(ri, 1, 61) < 0.5 ? 1 : -1;
+      for (let i = 4; i < P.length - 16; i++) {
+        if (i < next) continue;
+        const [x, d] = P[i], e = P[i + 6], f = P[i + 15], l1 = Math.hypot(e[0] - x, e[1] - d) || 1, sn = (e[0] - x) / l1, cs = (e[1] - d) / l1, l2 = Math.hypot(f[0] - x, f[1] - d) || 1;
+        if ((sn * (f[0] - x) + cs * (f[1] - d)) / l2 < 0.93) continue;
+        let q = null;
+        for (const off of [side * r.w * 0.42, -side * r.w * 0.42, 0]) {
+          const ax = x + cs * off, ad = d - sn * off, at = (s) => [ax + sn * s, ad + cs * s], fall = (this._bil(G, ...at(26)) - this._bil(G, ax, ad)) / 26;
+          if (fall > -0.1 || fall < -0.62) continue;
+          let ok = !lift(ax, ad) && !lift(...at(24)) && !this.inVillage(ax, ad) && Math.hypot(ax - pk[0], ad - pk[1]) > 60;
+          for (let s = -14; ok && s <= 34; s += 6) for (const o of [-3, 3]) { const X = ax + sn * s + cs * o, D = ad + cs * s - sn * o; if (this.cover[Math.floor(D / 10) * nx + Math.floor(X / 10)]) ok = false; }
+          if (ok && !hits.some((k) => Math.hypot(k.x - ax, k.d - ad) < 46)) { q = [ax, ad]; break; }
+        }
+        if (!q) continue;
+        side = -side; next = i + 34 + Math.round(16 * hash2(i, ri, 62));
+        const k = { x: q[0], d: q[1], sn, cs, h: 1.25 + 0.75 * hash2(i, ri, 63), ramp: 8, hw: 3.2 };
+        hits.push(k);
+        for (let j = Math.floor((k.d - 24) / S); j <= (k.d + 24) / S; j++) for (let m = Math.floor((k.x - 24) / S); m <= (k.x + 24) / S; m++) {
+          const X = m * S - k.x, D = j * S - k.d, t = X * sn + D * cs, o = X * cs - D * sn, w = 1 - sstep((Math.abs(o) - k.hw) / 2.6);
+          if (w <= 0 || t <= 0 || t > 20) continue;
+          G[j * W + m] += w * (t < k.ramp ? k.h * Math.pow(t / k.ramp, 1.8) : t > 11 ? -0.35 * Math.sin((Math.PI * (t - 11)) / 9) : 0);
+        }
+        const c = Math.floor((k.d + cs * 8) / 20) * 200 + Math.floor((k.x + sn * 8) / 20), a = this.hitCell.get(c);
+        if (a) a.push(k); else this.hitCell.set(c, [k]);
+      }
+    });
+  }
+  _wands() {
+    const M = new THREE.Matrix4(), m = new THREE.InstancedMesh(merge([box(0.09, 2.3, 0.09, 0, 0.9, 0, flat(new THREE.Color(0xc9a54a))), box(0.62, 0.42, 0.05, 0.34, 1.85, 0, flat(new THREE.Color(0xd9683a)))]), this.propMat, this.hits.length * 2);
+    this.hits.forEach((k, i) => [-1, 1].forEach((e, j) => { const o = e * (k.hw + 0.9), x = k.x + k.sn * 7.4 + k.cs * o, d = k.d + k.cs * 7.4 - k.sn * o; m.setMatrixAt(i * 2 + j, M.makeRotationY(-Math.atan2(k.sn, k.cs)).setPosition(x, this.heightAt(x, d), -d)); }));
+    m.computeBoundingSphere(); this.group.add(m);
   }
   _along(P, step, fn) {
     let left = 0, k = 0;
@@ -257,7 +303,7 @@ export class CainWorld {
     const gx = (G[o + 1] - G[o - 1]) / (2 * S), gd = (G[o + W] - G[o - W]) / (2 * S), sl = Math.hypot(gx, gd);
     // hollows hold blue shade, crests catch what light there is
     const curve = (G[o + 2] + G[o - 2] + G[o + 2 * W] + G[o - 2 * W]) / 4 - h;
-    c.copy(SNOW).lerp(SHADE, clamp(0.12 + curve * 0.6, 0, 0.85));
+    c.copy(SNOW).lerp(SHADE, clamp(0.12 + curve * 0.95, 0, 0.9));
     if (sl > 1.0) c.lerp(((h * 0.45) | 0) % 3 ? PAL.rock : PAL.rock2, clamp((sl - 1.0) * 3, 0, 0.92) * (0.45 + 0.55 * hash2(i, j, 21)));
     const p = this.powg[o] / 255;
     if (p < 0.6) c.lerp(PAL.ice, 0.16 + ((i + j) & 1) * 0.1); // groomer cord
@@ -335,6 +381,7 @@ export class CainWorld {
       if (h0 >= PILLOW) this.dens[q] = Math.min(9, this.dens[q] + 1);
       else continue;
       if (this.rv) { const [ro, rs] = this.rvAt(x, d); if (Math.abs(ro) < 7 && rs > -34 && rs < this.rv.L + 14) continue; } // the RV park cut its line out
+      if (Math.hypot(x - NEST[0], d - NEST[1]) < 9) continue;
       const h = h0 * 1.2, y = this.heightAt(x, d), old = i >= first;
       const kind = old ? 2 : hash2(i, 9, 3) < (y > 1500 ? 0.85 : y > 1400 ? 0.4 : 0.06) && h < 13 ? 1 : 0;
       const k = (Math.floor(d / 200) * 20 + Math.floor(x / 200)) * 3 + kind;
@@ -584,7 +631,14 @@ export class CainWorld {
     }
   }
   /* What a park lip throws you up at: the ground is sampled too coarsely to do it alone. */
-  lipAt(x, d) { return Math.max(this._lip(this.pk, KICKERS, x, d), this._lip(this.rv, RV_KICKERS, x, d)); }
+  lipAt(x, d) {
+    const cx = Math.floor(x / 20), cd = Math.floor(d / 20);
+    for (let j = cd - 1; j <= cd + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) for (const k of this.hitCell.get(j * 200 + i) || []) {
+      const X = x - k.x, D = d - k.d, t = X * k.sn + D * k.cs;
+      if (t > k.ramp - 3.2 && t < k.ramp + 3 && Math.abs(X * k.cs - D * k.sn) < k.hw + 0.8) return 2.6 + 1.5 * k.h;
+    }
+    return Math.max(this._lip(this.pk, KICKERS, x, d), this._lip(this.rv, RV_KICKERS, x, d));
+  }
   _lip(F, K, x, d) {
     const X = x - F.a[0], D = d - F.a[1], s = X * F.ux + D * F.ud, o = X * F.ud - D * F.ux;
     if (s < 0 || s > F.L || Math.abs(o) > 16) return -99;
@@ -655,7 +709,7 @@ export class CainWorld {
     }
     for (const m of this.treeCells) { const q = Math.hypot(m.userData.x - x, m.userData.d - d); m.visible = q < TREE_R + 60; if (m.userData.lite) m.geometry = q < 210 ? m.userData.full : m.userData.lite; }
     const dt = clamp(t - (this._lt ?? t), 0, 0.1); this._lt = t;
-    this.crowd.begin();
+    this.crowd.begin(dt);
     this._queues(dt, t, x, d);
     this._village(dt, t, x, d);
     this.crowd.end();
