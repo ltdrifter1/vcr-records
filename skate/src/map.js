@@ -10,6 +10,7 @@ import { island } from "./island.js";
 import { buildFerry } from "./ferry.js";
 import { SPOTS, START, WORLD, spotAt } from "./places.js";
 import { Traffic } from "./traffic.js";
+import { BREAKS, Break } from "./swell.js";
 
 const V = (x, y, z) => new Vector3(x, y, z);
 const CELL = 16, SEA = -2.45;
@@ -41,6 +42,10 @@ export function buildPark(only) {
   for (const s of b.solids) file(solids, s[0], s[1], s[2], s[3], s);
   const key = (p) => Math.floor(p.x / CELL) * 4096 + Math.floor(p.z / CELL);
 
+  /* Where you can surf. The tide comes and goes there, so being low down is not the same as being lost. */
+  const breaks = only === "lot" ? [] : BREAKS.map((q) => new Break(q)), breakAt = (p, pad = 0) => (p.x < -1380 ? breaks.find((q) => q.has(p, pad)) || null : null);
+  const dry = (p) => { const q = breakAt(p, 24); return !!q && p.y > q.level - 0.7; };
+
   return {
     col,
     chunks: b.chunks,
@@ -48,6 +53,8 @@ export function buildPark(only) {
     verts: b.verts,
     gates,
     traffic: only === "lot" ? null : new Traffic(col),
+    breaks,
+    breakAt,
     gaps: GAPS,
     spots: SPOTS,
     spawn: spawnAt(START),
@@ -63,7 +70,7 @@ export function buildPark(only) {
       const l = solids.get(key(p));
       return !!l && l.some((s) => p.x > s[0] && p.z > s[1] && p.x < s[2] && p.z < s[3] && p.y > s[4] - 0.4 && p.y < s[5] && (!s[6] || oval(p, s) < 0.9));
     },
-    lost: (p) => p.y < (LOT.has(p) ? -1 : SEA) || p.y > 90 || !(p.x > WORLD[0] + 4 && p.z > WORLD[1] + 4 && p.x < WORLD[2] - 4 && p.z < WORLD[3] - 4),
+    lost: (p) => (p.y < (LOT.has(p) ? -1 : SEA) && !dry(p)) || p.y > 90 || !(p.x > WORLD[0] + 4 && p.z > WORLD[1] + 4 && p.x < WORLD[2] - 4 && p.z < WORLD[3] - 4),
     /* Which way to point somebody who is stuck. */
     open(p, out) {
       if (LOT.has(p)) return out.set(-p.x, 0, -p.z);

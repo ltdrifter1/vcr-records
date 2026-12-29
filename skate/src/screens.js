@@ -4,7 +4,7 @@ import { C, fmt } from "./ui.js";
 import { GAP_NAMES, GOALS, TRICKS } from "./progress.js";
 import { SPOTS } from "./places.js";
 import { pin, you } from "./chart.js";
-import { FLIPS, GRABS, GRINDS, SPECIALS } from "./tricks.js";
+import { FLIPS, GRABS, GRINDS, SPECIALS, SURF } from "./tricks.js";
 import { DECKS, KITS } from "./wardrobe.js";
 import { MAX, cleanCode, cleanName, goodCode } from "./net.js";
 
@@ -53,6 +53,7 @@ export const title = {
     return [
       { label: "SKATE", note: "2 MINUTES", act: "run" },
       { label: "FREE SKATE", note: "NO CLOCK", act: "free" },
+      { label: "SURF", note: (g.surf.live ? "TODAY " : "ABOUT ") + g.surf.words(g.park.breaks[0]).size.toUpperCase(), act: "report" },
       { label: "WITH FRIENDS", note: "2 TO " + MAX, act: "friends" },
       { label: "THE MAP", act: "map", note: g.progress.spotCount + "/" + SPOTS.length },
       { label: "BOARDS + KIT", act: "boards", fresh: Object.keys(d.isNew).length > 0 },
@@ -70,7 +71,7 @@ export const title = {
     ui.text("SHRED", 20, 140, { face: "big", size: 47, col: C.aqua });
     const c = ui.x;
     c.save(); c.translate(159, 142); c.rotate(-0.09); ui.text("or die", 0, 0, { face: "pen", size: 24, col: C.rust, shadow: 1 }); c.restore();
-    list(g, this.items(g), 22, 177, { w: 204, step: 20, size: 18 });
+    list(g, this.items(g), 22, 174, { w: 204, step: 18.5, size: 17 });
 
     ui.text("VANCOUVER, B.C.", 22, H - 14, { size: 8, col: C.grey, shadow: 0 });
     const lw = ui.width("CLUBCOPY.CA", "ui", 9);
@@ -93,7 +94,7 @@ export const pause = {
     const f = g.friends, on = f.on;
     if (on && f.vs) return [{ label: "KEEP SKATING", act: "resume" }, { label: "THE MAP", act: "map" }, { label: "OPTIONS", act: "options" }, { label: "QUIT THE BATTLE", act: "room" }];
     if (on) return [{ label: "KEEP SKATING", act: "resume" }, { label: "MEET UP", act: "meet" }, { label: "START A BATTLE", act: "battle", note: f.watch ? "ONE IS ON" : "" }, { label: "THE MAP", act: "map" }, { label: "THE ROOM", act: "room", note: f.code }, { label: "OPTIONS", act: "options" }];
-    return [{ label: "KEEP SKATING", act: "resume" }, { label: "THE MAP", act: "map" }, { label: "START OVER", act: "restart" }, { label: "OPTIONS", act: "options" }, { label: "QUIT TO MENU", act: "title" }].map((i) => (g.mode === "free" && i.act === "restart" ? { ...i, label: "BACK TO", note: g.here ? g.here.n : "" } : i));
+    return [{ label: "KEEP SKATING", act: "resume" }, { label: "THE MAP", act: "map" }, ...(g.mode === "free" ? [{ label: "SURF REPORT", act: "report" }] : []), { label: "START OVER", act: "restart" }, { label: "OPTIONS", act: "options" }, { label: "QUIT TO MENU", act: "title" }].map((i) => (g.mode === "free" && i.act === "restart" ? { ...i, label: "BACK TO", note: g.here ? g.here.n : "" } : i));
   },
   count(g) { return this.items(g).length; },
   draw(g) {
@@ -133,7 +134,7 @@ export const results = {
       ["LONGEST GRIND", st.longestGrind.toFixed(1) + " m", ""],
       ["TRICKS LANDED", "" + st.tricks, ""],
       ["45s FOUND", st.records + " / 5", st.press ? "+ test pressing" : ""],
-      ["PLACES", Object.keys(st.spots).length + "", st.ferry ? "and a boat ride" : g.progress.spotCount + " of 31 all told"],
+      ["PLACES", Object.keys(st.spots).length + "", st.ferry ? "and a boat ride" : g.progress.spotCount + " of " + SPOTS.length + " all told"],
       ["BAILS", "" + st.bails, st.bails ? "" : st.tricks ? "clean" : ""],
     ];
     rows.forEach(([a, b, c], i) => {
@@ -235,11 +236,13 @@ export const boards = {
 
 const DIR = { "": "", u: "↑", d: "↓", l: "←", r: "→", ul: "↑ ←", ur: "↑ →", dl: "↓ ←", dr: "↓ →" };
 const line = (table, act) => Object.entries(table).filter(([, t], i, all) => all.findIndex(([, q]) => q.name === t.name) === i).map(([k, t]) => ({ name: t.name, pts: t.pts, how: (DIR[k] ? DIR[k] + " " : "") + act }));
+const SURF_HOW = { "Drop In": "↓ on a wave", "Late Drop": "at the last second", "Bottom Turn": "low, then up", "Top Turn": "high, then down", "Off the Lip": "hit the top", Snap: "hit it fast", Cutback: "turn back to the foam", Roundhouse: "and off the foam", "Layback 360": "all the way round", Floater: "Shift at the top", Punt: "Space at the top", "Hand Drag": "Shift", "Hang Five": "J, going straight", "Hang Ten": "keep holding", "Tube Ride": "Shift by the foam", "Spat Out": "out the front of one", "All the Way In": "ride to the sand" };
 const PAGES = [
   { name: "FLIPS", how: "In the air: a direction and [J]. Tap [J] again mid-flip to double it.", rows: () => [...line(FLIPS, "J"), { name: "Double Kickflip", pts: 260, how: "J J" }, { name: "Triple Kickflip", pts: 480, how: "J J J" }, { name: "Double Heelflip", pts: 280, how: "→ J J" }, { name: "Triple Heelflip", pts: 500, how: "→ J J J" }, { name: "360 Shove-It", pts: 220, how: "↓ J J" }, { name: "540 Shove-It", pts: 400, how: "↓ J J J" }] },
   { name: "GRABS", how: "In the air: a direction and hold [K]. Longer is worth more. Let go before you land.", rows: () => line(GRABS, "K") },
   { name: "GRINDS", how: "Hold [SHIFT] near a rail or ledge, with a direction. Turn sideways first to slide.", rows: () => [...line(GRINDS.along, "Shift"), ...line(GRINDS.across, "sideways")] },
   { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold J, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold J" }, { name: "Revert", pts: 100, how: "K off a ramp" }, { name: "Skitch", pts: 150, how: "Shift by a bumper" }, ...line(SPECIALS, "J+K red"), { name: "Locked Groove", pts: 1200, how: "J+K on a rail, red" }] },
+  { name: "SURF", how: "In the sea at Tofino or Ucluelet. Turns name themselves; the rest is [SHIFT], [J] and the top of the wave.", rows: () => Object.values(SURF).map((t) => ({ name: t.name, pts: t.pts, how: SURF_HOW[t.name] || "" })) },
   { name: "GAPS", gap: true, how: "Places to jump from and land on. Some take a rail.", rows: () => GAP_NAMES.map((n) => ({ name: n, how: "" })) },
 ];
 const BOOK = PAGES.map((p) => ({ ...p, rows: p.rows() }));
@@ -280,8 +283,8 @@ export const goals = {
     const row = (x, y, w, i, col) => ui.rect(x, y - 13, w, 19, col || (i % 2 ? C.ink : C.ink2), 0.9), w = Math.min(292, W / 2 - 30);
     if (!g.sel) {
       ui.text(`${g.progress.goalCount} of ${GOALS.length} done`, W - 24, 44, { size: 10, align: "right", col: C.paper });
-      const half = Math.ceil(GOALS.length / 2);
-      GOALS.forEach((q, i) => { const x = i < half ? 24 : W - 24 - w, y = 88 + (i % half) * 21, on = d.goals[q.id]; row(x, y, w, i % half); if (on) ui.tick(x + 8, y - 6, C.gold); else ui.rect(x + 9, y - 6, 7, 7, C.grey, 0.5); ui.text(q.name, x + 26, y + 1, { size: 10, col: on ? C.mist : C.white, shadow: 0, max: w - 32 }); });
+      const half = Math.ceil(GOALS.length / 2), step = Math.min(21, (ui.H - 162) / (half - 1)); // clear of the music
+      GOALS.forEach((q, i) => { const x = i < half ? 24 : W - 24 - w, y = 88 + (i % half) * step, on = d.goals[q.id]; row(x, y, w, i % half); if (on) ui.tick(x + 8, y - 6, C.gold); else ui.rect(x + 9, y - 6, 7, 7, C.grey, 0.5); ui.text(q.name, x + 26, y + 1, { size: 10, col: on ? C.mist : C.white, shadow: 0, max: w - 32 }); });
     } else {
       const L = 24, R = W - 24 - w;
       g.progress.table().slice(0, 10).forEach((e, i) => { const y = 88 + i * 20; row(L, y, w, i, e.house ? null : C.aquaD); ui.text(i + 1 + ".", L + 24, y + 1, { size: 10, align: "right", col: C.grey, shadow: 0 }); ui.text(e.name, L + 32, y + 1, { size: 10, col: e.house ? C.mist : C.white, shadow: 0 }); ui.text(fmt(e.score), L + w - 8, y + 2, { face: "big", size: 14, align: "right", col: e.house ? C.mist : C.gold }); });
@@ -294,11 +297,49 @@ export const goals = {
   back(g) { g.go("title"); },
 };
 
-/* The whole coast. Free skate can start from anywhere you have already been. */
+/* What the sea is doing, who says so, and a way into it. */
+const BEACHES = ["tofino", "ukee"], TAG = { MEASURED: "aqua", FORECAST: "gold", "OUR MATHS": "rust", AVERAGE: "mist", "NO DATA": "grey" };
+export const report = {
+  horizontal: true,
+  enter(g) { g.sel = g.here && g.here.id === "ukee" ? 1 : 0; if (g.surf.state !== "live") g.surf.ask(); },
+  count() { return 2; },
+  draw(g) {
+    const { ui } = g, { W, H } = ui, s = g.surf, X = 20, cw = Math.min(296, (W - 52) / 2), warn = s.warning;
+    head(g, "SURF REPORT", s.stamp());
+    g.park.breaks.forEach((b, i) => {
+      const x = X + i * (cw + 12), y = 68, w = s.words(b), on = i === g.sel, h = 108;
+      ui.panel(x, y, cw, h, { a: 0.93 }); ui.rect(x, y, cw, 20, on ? C.rust : C.aquaD);
+      ui.text(w.name, x + 9, y + 15, { face: "big", size: 15 }); ui.text(w.town.toUpperCase(), x + cw - 8, y + 13.5, { size: 9, align: "right", col: C.paper, shadow: 0 });
+      ui.text(w.size, x + 9, y + 57, { face: "big", size: 34, col: s.live ? C.white : C.mist });
+      const tx = x + 14 + ui.width(w.size, "big", 34) + 8;
+      ui.text("every " + w.swell, tx, y + 38, { size: 10, col: C.paper, shadow: 0 });
+      ui.text(w.face + ", " + w.shape, tx, y + 52, { size: 10, col: C.paper, shadow: 0, max: x + cw - tx - 6 });
+      ui.text("wind " + w.wind.replace(/^(no|calm)/, "$1"), x + 9, y + 74, { size: 10, col: C.mist, shadow: 0, max: cw - 16 });
+      const go = on && g.mode !== "run";
+      ui.panel(x + 8, y + 82, cw - 16, 21, { col: go ? C.rust : C.ink2, a: 1 }); ui.text(g.mode === "run" ? "THE CLOCK IS ON" : "PADDLE OUT", x + cw / 2, y + 98, { face: "big", size: 15, align: "center", col: g.mode === "run" ? C.grey : C.white });
+      ui.hit("br" + i, x, y, cw, h, `${w.name}, ${w.town}: ${w.size} every ${w.swell}, ${w.wind}. Paddle out`, () => { g.sel = i; this.ok(g); }, { hover: () => g.hover(i) });
+    });
+    let y = 192;
+    if (warn) { ui.rect(X, y - 10, cw * 2 + 12, 15, C.rust, 0.95); ui.text(warn.toUpperCase() + ", FROM ENVIRONMENT CANADA", X + 8, y + 1, { size: 9, shadow: 0, max: cw * 2 }); y += 18; }
+    const rows = s.rows(), step = Math.min(18, (H - 62 - y) / rows.length);
+    rows.forEach(([tag, a, b, c], i) => {
+      ui.rect(X, y - 11, cw * 2 + 12, step - 1, i % 2 ? C.ink : C.ink2, 0.9);
+      ui.text(tag, X + 7, y + 1, { size: 8, col: C[TAG[tag]], shadow: 0 }); ui.text(a, X + 70, y + 1, { size: 9, col: C.mist, shadow: 0 });
+      ui.text(b, X + 138, y + 1, { size: 9, col: C.white, shadow: 0, max: cw * 2 - 340 }); ui.text(c, X + cw * 2 + 5, y + 1, { size: 8, align: "right", col: C.mist, shadow: 0, max: 200 });
+      y += step;
+    });
+    ["Data: Government of Canada (ECCC, CHS, DFO), NOAA. Shoreline: OpenStreetMap contributors.", "This is a game. Check a real forecast before you surf."].forEach((t, i) => ui.text(t, X, H - 53 + i * 10, { size: 8, col: C.paper, shadow: 0, max: W - 256 }));
+    foot(g, (g.mode === "run" ? "" : "[ENTER] paddle out  [←][→] beach  ") + "[ESC] back");
+  },
+  ok(g) { if (g.mode === "run") { g.sfx.play("back"); return; } g.go("surf", SPOTS.find((s) => s.id === g.park.breaks[g.sel].spot)); },
+  back(g) { g.up(); },
+};
+
+/* The whole coast. Free skate can start from anywhere you have already been, and the beaches are always open. */
 export const map = {
   enter(g) { g.sel = Math.max(0, SPOTS.indexOf(g.here)); },
   count() { return SPOTS.length; },
-  can(g, s) { return g.mode !== "run" && (!!g.progress.d.spots[s.id] || s === SPOTS[0]); },
+  can(g, s) { return g.mode !== "run" && (!!g.progress.d.spots[s.id] || s === SPOTS[0] || BEACHES.includes(s.id)); },
   dir(g, a) {
     const s = SPOTS[g.sel], [dx, dz] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[a] || [0, 0];
     let best = -1, bd = Infinity;
@@ -326,7 +367,7 @@ export const map = {
     ui.panel(x, Y - 2, cw, h + 4, { a: 0.9 }); ui.rect(x, Y - 2, 3, h + 4, been ? C.gold : C.grey);
     let y = Y + 22;
     for (const t of ui.wrap(s.n, "big", 20, cw - 20)) { ui.text(t, x + 12, y, { face: "big", size: 20, col: been ? C.white : C.mist }); y += 19; }
-    for (const t of ui.wrap(s.s, "ui", 10, cw - 20)) { ui.text(t, x + 12, y - 4, { size: 10, col: C.mist, shadow: 0 }); y += 13; }
+    for (const t of ui.wrap(g.surf.line(s.id) || s.s, "ui", 10, cw - 20)) { ui.text(t, x + 12, y - 4, { size: 10, col: C.mist, shadow: 0 }); y += 13; }
     ui.tab(been ? "STAMPED" : "NOT FOUND YET", x + 12, y + 2, { bg: been ? C.aquaD : "#48534f", size: 9 });
     y = H - 128;
     for (const t of ui.wrap(can ? (g.mode === "free" ? "Go there now." : "Free skate from here.") : g.mode === "run" ? (been || s === SPOTS[0] ? "The clock is on. You can jump here in free skate." : "The clock is on. Skate there once and free skate can start from here.") : "Skate there once and you can start from here.", "ui", 10, cw - 20)) { ui.text(t, x + 12, y, { size: 10, col: C.paper, shadow: 0 }); y += 13; }
@@ -344,6 +385,7 @@ const KEYS = [
   ["[J] or [Z]", "flip. On the ground: hold to manual"],
   ["[K] or [X]", "grab. Landing a ramp: revert"],
   ["[SHIFT] or [L] [C]", "hold: grind a rail, skitch a truck"],
+  ["In the sea", "[↓] catch a wave, [SHIFT] dive or tube, [J] nose"],
   ["[R]", "start over"],
   ["[TAB] or [G]", "the map"],
   ["[ESC] or [P]", "pause"],
@@ -379,7 +421,7 @@ export const options = {
     });
     const x = 246, w = Math.min(400, W - x - 20);
     ui.panel(x, 72, w, 220, { a: 0.86 });
-    KEYS.forEach(([k, v], i) => { const y = 92 + i * 20.5; ui.keys(k, x + 10, y, { size: 9 }); ui.text(v, x + 112, y, { size: 10, col: C.paper, shadow: 0, max: w - 116 }); });
+    KEYS.forEach(([k, v], i) => { const y = 90 + i * 19; ui.keys(k, x + 10, y, { size: 9 }); ui.keys(v, x + 112, y, { size: 10, col: C.paper }); });
     foot(g, "[←][→] change  [ESC] back");
   },
   ok(g) { const it = this.items(g)[g.sel]; if (it.press) it.press(); else this.side(g, 1); },

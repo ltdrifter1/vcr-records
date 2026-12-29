@@ -6,6 +6,7 @@ import { Rig } from "./rig.js";
 import { DECKS, KITS } from "./wardrobe.js";
 import { AIR, GRIND, GROUND } from "./skater.js";
 import { C } from "./ui.js";
+import { DRY } from "./places.js";
 
 /* One each, in the order people turned up. */
 export const COLOURS = ["#93aed0", "#d9744f", "#d8b45c", "#a9bf7c", "#c2a3b8", "#efecdf"];
@@ -37,6 +38,7 @@ class Mate {
     if (!this.rig) this.rig = new Rig(atlas, g.rig.board.userData.deck.uniforms.map.value).addTo(g.world.scene);
     this.rig.mat.uniforms.map.value = this.rig.board.userData.mat.uniforms.map.value = atlas;
     this.rig.fit(kit);
+    this.kit = kit;
     g.deckFor(DECKS.find((q) => q.id === d)).then((t) => { if (this.look === look) this.rig.board.userData.deck.uniforms.map.value = t; }).catch(() => {});
   }
 
@@ -69,6 +71,9 @@ class Mate {
     if (ev === "bail") { rig.onBail(t); say("slam", 0.8, 1); say("clatter", 0.6, 1); if (this.far < 40) g.world.particles.emit(10, this.p, { vy: 1.8, spread: 2.2, g: 7, life: 0.5, size: 0.05, grow: 0.1, colours: DUST }); }
     if (t.state === GRIND && !this.was) say("clank", 0.55, 1);
     this.was = t.state === GRIND;
+    if (t.wet) t.wet.brk = g.park.breakAt(raw, 40);
+    this.suited = !!t.wet || (!!this.suited && raw.x < DRY);
+    rig.change(this.suited, !!t.wet, this.suited ? g.suitFor(this.kit) : null);
     if (dt) {
       rig.beat = g.rig.beat;
       rig.update(dt, t, this.p, g.park);
@@ -79,7 +84,7 @@ class Mate {
     if (this.shadeT <= 0) { this.shadeT = 0.2; const c = g.park.col; this.lit = c.ray(raw.x, raw.y + 0.9, raw.z, 0.05, 1, 0.02, 30, true) ? 0.6 : c.ray(raw.x, raw.y + 0.9, raw.z, -0.42, 0.74, 0.52, 30, true) ? 0.82 : 1.04; }
     this.light += (this.lit - this.light) * Math.min(1, dt * 8);
     rig.setLight(this.light);
-    g.world.placeShadow(raw, t.f, this.blob, this.p);
+    if (t.wet) this.blob.visible = false; else g.world.placeShadow(raw, t.f, this.blob, this.p);
   }
 
   /* On the back of a truck: the truck is where the timetable says it is now, so they had better be there too. */

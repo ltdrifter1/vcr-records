@@ -4,6 +4,7 @@
 import { SURF } from "./builder.js";
 import { V, bank, curve, field, flat, land, ribbon, roundRect, stairs } from "./shapes.js";
 import { bench, building, bus, car, card, drum, funbox, giant, globes, house, kick, lamp, ledge, log, planter, rail, sign, tree } from "./props.js";
+import { pacific } from "./pacific.js";
 import { block, pick, roads, seawall, signFor, terrace } from "./city.js";
 import { ISLAND, ISLETS, ROADS, SPOTS } from "./places.js";
 import { seeded } from "./tape.js";
@@ -21,7 +22,7 @@ export function island(b) {
   nanaimo(b);
   victoria(b);
   grove(b);
-  tofino(b);
+  pacific(b);
   cumberland(b);
   washington(b);
   river(b);
@@ -31,7 +32,7 @@ export function island(b) {
 
 const LINES = {};
 function highways(b) {
-  for (const n of ["Malahat", "Island Highway", "Oceanside Route", "Highway 4", "Mountain Road", "Inland Highway", "Highway 19"]) {
+  for (const n of ["Malahat", "Island Highway", "Oceanside Route", "Highway 4", "Pacific Rim Highway", "Mountain Road", "Inland Highway", "Highway 19"]) {
     const q = road(n), P = (LINES[n] = curve(q.p, 7)), high = P.some((p) => p[2] > 3);
     ribbon(b, P, { hw: q.w, edge: high ? "guard" : null, name: "guardrail", bank: true, slope: high ? "rock" : "grass", skip: (i) => i < 2 || i > P.length - 4 || P[i][2] < 1 || (n === "Highway 19" && Math.hypot(P[i][0] + 1138, P[i][1] + 574) < 17) });
   }
@@ -159,30 +160,6 @@ function grove(b) {
   b.box({ top: null, side: "plank" }, -1256, -0.1, -346, -1206, 0.22, -342, { surf: null, faces: "nsew", tile: 3, cell: 6 });
   b.at(-1230, 0.22, -344, 0, () => rail(b, 12, 0.5, { mat: "railYellow", name: "boardwalk rail" }));
   b.at(-1196, 0, -334.5, -0.3, () => sign(b, at("grove"), SPOTS.length));
-}
-
-function tofino(b) {
-  const r = seeded(1971);
-  land(b, "sand", [[-1390, -134], [-1334, -134], [-1334, -200], [-1334, -240], [-1334, -298], [-1402, -298], [-1410, -200]], 0.02, { surf: SURF.sand, cliff: null, tile: 7 });
-  flat(b, "planks", -1366, -240, -1330, -214, 0.06, { surf: SURF.deck, tile: 3, cell: 5 });
-  /* Surf shack and a mini ramp with a spine: the reason anyone comes in winter. */
-  b.at(-1338, 0.06, -206, 0, () => building(b, -6, -5, 6, 5, 0, 4.4, { wall: "corrAqua", tile: 4, storey: 4.4, shop: null, hvac: false }));
-  b.at(-1383, 0.03, -192, PI / 2, () => {
-    flat(b, "plywood", -7, 0, 7, 15, 0.03, { surf: SURF.wood, tile: 3, cell: 4 });
-    b.quarter(-7, 7, 2.1, { name: "surf shack mini", mat: "rampGreen" });
-    b.at(0, 0, 15, PI, () => b.quarter(-7, 7, 2.1, { name: "surf shack mini", mat: "rampGreen" }));
-  });
-  /* Boards stood up for a bench, boards laid down for a ledge. */
-  for (let i = 0; i < 5; i++) b.at(-1331.6, 0, -201 - i * 1.6, PI / 2, () => b.box("board" + (i % 3), -0.3, 0, -0.05, 0.3, 2.6, 0.05, { surf: null, tile: 3 }));
-  b.at(-1366, 0.06, -221, 0, () => ledge(b, 11, 0.9, 0.45, { name: "shack ledge" }));
-  b.at(-1366, 0.06, -234, 0, () => rail(b, 10, 0.5, { mat: "railYellow", name: "shack rail" }));
-  /* Driftwood, thrown up in lines. */
-  for (const [x, z, a, L] of [[-1378, -150, 1.5, 12], [-1366, -158, 1.7, 10], [-1352, -150, 1.4, 11], [-1382, -262, 1.6, 12], [-1366, -270, 1.45, 11], [-1352, -262, 1.6, 10], [-1392, -240, 1.55, 11], [-1380, -284, 0.1, 13], [-1350, -286, -0.08, 12], [-1362, -176, 0.12, 11]]) b.at(x, 0.02, z, a, () => log(b, L, 0.42, { name: "driftwood" }));
-  b.at(-1368, 0.03, -254, 0, () => kick(b, 2.6, 2.6, 0.9)); b.at(-1368, 0.03, -168, PI, () => kick(b, 2.6, 2.6, 0.9));
-  b.at(-1341, 0.02, -246, PI / 2, () => sign(b, at("tofino"), SPOTS.length));
-  /* Swell coming in: three long rollers of painted water, past where you can ride. */
-  for (let k = 0; k < 3; k++) for (let i = 0; i < 6; i++) { const x = -1420 - k * 11, z = -150 - i * 26 - k * 7; b.quad("foam", V(x, -2.5, z + 24), V(x, -2.5, z), V(x - 1.6, -1.7 + k * 0.1, z), V(x - 1.6, -1.7 + k * 0.1, z + 24), { surf: null, uv: [0, 0, 5, 1], cell: 12, bake: false }); }
-  for (let i = 0; i < 40; i++) card(b, "conifer" + (i % 3), -1328 + r() * 12, -0.1, -138 - r() * 160 > -236 && i % 2 ? -146 - r() * 40 : -250 - r() * 48, 9 + r() * 8, PI / 2 + (r() - 0.5) * 0.6, 0.84);
 }
 
 /* ---- north ---- */

@@ -3,6 +3,7 @@
 
 import { Vector3 } from "../vendor/three.min.js";
 import { TUNE as T } from "./config.js";
+import { seaTime, stepSea, wade } from "./surfer.js";
 import { FLIPS, UPGRADES, GRABS, GRINDS, MANUALS, SPECIALS, RAIL_SPECIAL, REVERT, SKITCH, dirKey } from "./tricks.js";
 
 export const GROUND = 0, AIR = 1, GRIND = 2, BAIL = 3;
@@ -90,6 +91,7 @@ export class Skater {
     this.towWait = 0;
     this.sling = 0; // the speed you were let go at, wearing off
     this.honkT = 0;
+    this.sea = null; // in the water, on the other board: see surfer.js
   }
 
   get heading() { return this.f; }
@@ -110,10 +112,11 @@ export class Skater {
     this.towWait = Math.max(0, this.towWait - dt); this.honkT = Math.max(0, this.honkT - dt);
     this.sling = Math.max(0, this.sling - dt * 2.2);
     if (this.state !== BAIL) {
-      if ((inp.flipP || inp.grabP) && (this.state !== GROUND || this.charging)) this.want = { flip: inp.flipP, key: dirKey(inp.x, inp.y), t: T.trickBuffer };
+      if ((inp.flipP || inp.grabP) && (this.state !== GROUND || this.charging) && (!this.sea || this.state === AIR || this.sea.q > 0.8)) this.want = { flip: inp.flipP, key: dirKey(inp.x, inp.y), t: T.trickBuffer };
       if (inp.jumpP) { this.charging = true; this.charge = 0; }
       if (this.charging) this.charge += dt;
     }
+    if (this.sea) { stepSea(this, dt, inp); return; }
     switch (this.state) {
       case GROUND: this.stepGround(dt, inp); break;
       case AIR: this.stepAir(dt, inp); break;
@@ -121,6 +124,7 @@ export class Skater {
       default: this.stepBail(dt, inp);
     }
     if (this.park.traffic && this.p.x < -1060 && this.state < GRIND && !this.tow) this.meet(inp);
+    if (this.p.x < -1400) { wade(this); if (this.sea) return; }
     if (this.offT > 0.45 || this.park.lost(this.p)) this.lose();
     else if (this.park.inside(this.p)) this.recover();
   }
@@ -603,7 +607,11 @@ export class Skater {
   /* How much faster than normal a flip has to turn to be caught before the ground arrives. */
   rush(def, t) { return (def.time * 0.8 - t) / Math.max(0.01, this.timeToLand()); }
 
+  /* What the rider model needs to know about the water. Riders from other computers have one of these too. */
+  get wet() { return this.sea; }
+
   timeToLand() {
+    if (this.sea) return seaTime(this);
     const { p, v } = this;
     if (this.vert) {
       const h = p.y - (this.vert.H - 0.4);

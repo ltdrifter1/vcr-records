@@ -69,7 +69,7 @@ const three = async () => {
   await until("the order settles", () => a.seats()[2] === c.id);
 
   a.set({ s: 4200, e: { i: 1, p: 9000 } });
-  await until("the score gets there", () => b.peers.get(a.id).info.s === 4200 && c.peers.get(a.id).info.e.p === 9000, 1500);
+  await until("the score gets there", () => b.peers.get(a.id).info.s === 4200 && (c.peers.get(a.id).info.e || {}).p === 9000, 1500);
   const n = wire.calls;
   await sleep(1500);
   assert.ok(wire.calls - n <= 6, "linked up, the server is hardly needed: " + (wire.calls - n));

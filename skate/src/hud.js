@@ -1,12 +1,13 @@
 /* Everything on screen during a run, plus the music strip, which is on screen always. */
 
 import { C, clock, fmt } from "./ui.js";
+import { SPOTS } from "./places.js";
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /* What went wrong, in words you can use next time. */
-const WHY = { flip: "too low for that flip", grab: "let go of the grab to land", angle: "landed sideways", grind: "lost your balance: steer against it", manual: "lost your balance: up and down against it", splash: "the ocean is not a landing", lost: "that was not a road" };
+const WHY = { flip: "too low for that flip", grab: "let go of the grab to land", angle: "landed sideways", grind: "lost your balance: steer against it", manual: "lost your balance: up and down against it", foam: "stay ahead of the white water", nose: "lost the nose: up and down against it", splash: "the ocean is not a landing", lost: "that was not a road" };
 
 export class Hud {
   constructor(ui) {
@@ -90,15 +91,24 @@ export class Hud {
     /* Hills are for numbers. */
     const kmh = g.sk.speed * 3.6;
     if (g.sk.state !== 3 && kmh > 65) { const hot = kmh > 74; ui.text(Math.round(kmh) + "", 96, H - 34, { face: "big", size: hot ? 24 : 20, col: hot ? C.gold : C.white, out: C.ink, outW: 5 }); ui.text("KM/H", 98, H - 24, { size: 8, col: C.paper, out: C.ink, outW: 3 }); }
+    this.sea(g, W / 2, H - 20);
     this.combo(g, W / 2, H - 77);
     this.balance(g);
     this.calls(g);
     if (this.why) { const t = this.why.t, a = clamp(t * 9) * clamp((1.7 - t) * 4); ui.text(this.why.text, W / 2, H * 0.36, { face: "pen", size: 17, align: "center", col: C.paper, out: C.ink, outW: 5, alpha: a }); }
     this.place(g, W / 2 - (g.friends.on && g.input.touched ? 30 : 0)); // room for the list
-    if (g.hint && !this.out && !this.card && !(this.flash && g.friends.racing)) { ui.panel(W / 2 - g.hintW / 2 - 10, H * 0.2 - 2, g.hintW + 20, 22, { a: 0.78 }); g.hintW = ui.keys(g.hint, W / 2, H * 0.2 + 13, { align: "center" }); }
+    if (g.hint && !this.out && !this.card && !(this.flash && (g.friends.racing || g.sk.sea))) { ui.panel(W / 2 - g.hintW / 2 - 10, H * 0.2 - 2, g.hintW + 20, 22, { a: 0.78 }); g.hintW = ui.keys(g.hint, W / 2, H * 0.2 + 13, { align: "center" }); }
     /* Thumb buttons have the right-hand edge to themselves: lists go to the left of them. */
     const thumb = g.input.touched, right = thumb ? W - 116 : W - 14, end = g.friends.on ? g.friends.roster(ui, right, thumb ? 22 : g.mode === "run" ? 66 : 54) : 0;
     this.drawFeed(right, Math.max(thumb ? 66 : 84, end + 4));
+  }
+
+  /* Lying out the back, the only question is what is next. */
+  sea(g, cx, y) {
+    const { ui } = this, s = g.sk.sea;
+    if (!s || s.mode !== "paddle") return;
+    const n = s.brk.next(0.45), w = n && n.w, big = w && w.H > s.brk.c.H * 1.15;
+    ui.text(!w ? "FLAT RIGHT NOW" : n.secs > 1 ? `${big ? "BIG ONE" : "NEXT WAVE"}  ${w.H.toFixed(1)} M  IN ${Math.ceil(n.secs)}` : `${w.H.toFixed(1)} M, HERE NOW`, cx, y, { size: 10, align: "center", col: big ? C.gold : C.paper, out: C.ink, outW: 3 });
   }
 
   /* You are here: drops in at the top, gets stamped if it is new, and goes. */
@@ -112,7 +122,7 @@ export class Hud {
     if (k.no && k.t > 0.3) {
       const q = clamp((k.t - 0.3) * 9), c = ui.x;
       c.save(); c.translate(x + w - 4, y + 38); c.rotate(-0.12); c.scale(2.4 - q * 1.4, 2.4 - q * 1.4); c.globalAlpha = q;
-      const t = "NEW  " + k.no + " / 31", tw = ui.width(t, "ui", 9) + 10; c.fillStyle = C.rust; c.fillRect(-tw / 2, -7, tw, 14); c.strokeStyle = C.paper; c.lineWidth = 1; c.strokeRect(-tw / 2 + 1.5, -5.5, tw - 3, 11);
+      const t = "NEW  " + k.no + " / " + SPOTS.length, tw = ui.width(t, "ui", 9) + 10; c.fillStyle = C.rust; c.fillRect(-tw / 2, -7, tw, 14); c.strokeStyle = C.paper; c.lineWidth = 1; c.strokeRect(-tw / 2 + 1.5, -5.5, tw - 3, 11);
       ui.text(t, 0, 3.5, { size: 9, align: "center", shadow: 0 }); c.restore(); c.globalAlpha = 1;
     }
     if (k.pts) ui.text("+" + fmt(k.pts), x + 2, y + 50, { size: 11, col: C.gold, out: C.ink, outW: 3 });
@@ -152,7 +162,7 @@ export class Hud {
       this.string(c.items, cx, y + 15, max, -1);
       /* On the ground with a combo: this is how long you have to link it. Gold while a jump will do it. */
       const sk = g.sk;
-      if (sk.state === 0 && !sk.manual && sk.linkT > 0) { const lw = 92 * clamp(sk.linkT / 0.34); ui.rect(cx - 47, y - 27, 94, 5, C.ink, 0.8); ui.rect(cx - lw / 2, y - 26, lw, 3, sk.canHop ? C.gold : C.grey); }
+      if (sk.state === 0 && !sk.manual && sk.linkT > 0) { const lw = 92 * clamp(sk.linkT / (sk.sea ? 2.6 : 0.34)); ui.rect(cx - 47, y - 27, 94, 5, C.ink, 0.8); ui.rect(cx - lw / 2, y - 26, lw, 3, sk.sea ? C.aqua : sk.canHop ? C.gold : C.grey); }
       else if (this.linked > 0) ui.text("LINKED", cx, y - 22, { size: 10, align: "center", col: C.gold, out: C.ink, outW: 3, alpha: clamp(this.linked * 5) });
     } else if (this.out) {
       const o = this.out, t = o.t;

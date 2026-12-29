@@ -156,7 +156,7 @@ node scripts/build-site.js && npx serve .
 
 ## Shred or Die
 
-`/skate` is a hand-written browser game with the catalogue as its soundtrack. The site build leaves the folder alone. How it works, and how the music is wired: [`skate/README.md`](skate/README.md). Test it with `node scripts/test-skate.mjs`, and the multiplayer with `node scripts/test-skate-room.js` and `node scripts/test-skate-friends.mjs`.
+`/skate` is a hand-written browser game with the catalogue as its soundtrack. The site build leaves the folder alone. How it works, and how the music is wired: [`skate/README.md`](skate/README.md). Test it with `node scripts/test-skate.mjs`, the multiplayer with `node scripts/test-skate-room.js` and `node scripts/test-skate-friends.mjs`, and the surfing with `node scripts/test-skate-surf.mjs`. The surf at Tofino and Ucluelet follows live Government of Canada buoy, tide and forecast data (`lib/surf-report.js`).
 
 ## Deploy
 

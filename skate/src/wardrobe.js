@@ -109,6 +109,42 @@ export function paintAtlas(kit, logos) {
 }
 const PI2 = Math.PI / 2;
 
+/* The same sheet again as a wetsuit: black rubber with the top's colour let into it. hood: the water is cold enough for one. */
+export function paintSuit(kit, logos, hood) {
+  const [c, x] = canvas(128, 128), r = rng(77), ink = kit.tee === "#2b302f" ? "#a4553f" : kit.tee; // night shift is black already
+  x.drawImage(paintAtlas(kit, logos), 0, 0);
+  const cell = (k, fn) => { const [a, b, w, h] = CELL[k]; const [c2, x2] = canvas(w, h); fn(x2, w, h); x.clearRect(a, b, w, h); x.drawImage(c2, a, b); };
+  const neo = (x, w, h) => coat(x, w, h, ["#1f2425", "#292f30", "#343b3b"], r, { contrast: 1.1 }), seam = "#454d4c";
+  cell("tee", (x, w, h) => {
+    neo(x, w, h);
+    x.fillStyle = ink; x.fillRect(0, 2, w, 9); x.fillStyle = shade(ink, 0.8); x.fillRect(0, 11, w, 1);
+    x.fillStyle = seam; x.fillRect(16, 12, 1, h); x.fillRect(48, 0, 1, h); x.fillRect(0, 12, 1, h); x.fillRect(32, 12, 1, h);
+    x.drawImage(stamp(logos.mark, 12, 7, "#d8d4c3"), 10, 14); x.drawImage(stamp(logos.mark, 22, 12, "#d8d4c3"), 37, 15);
+  });
+  for (const k of ["legs", "thigh", "shin", "sleeve", "cuff"]) cell(k, (x, w, h) => { neo(x, w, h); x.fillStyle = seam; x.fillRect(0, 0, 1, h); x.fillRect(w / 2, 0, 1, h); if (k === "shin") { x.fillStyle = "#4a5251"; x.fillRect(3, 0, 11, 9); x.fillStyle = "#161a1a"; x.fillRect(0, h - 8, w, 8); } if (k === "sleeve") { x.fillStyle = ink; x.fillRect(0, 0, w, 6); } if (k === "cuff") { x.fillStyle = "#161a1a"; x.fillRect(0, h - 5, w, 5); } });
+  cell("shoe", (x, w, h) => { neo(x, w, h); x.fillStyle = "#14181a"; x.fillRect(0, h - 5, w, 5); });
+  cell("phones", neo);
+  if (hood) {
+    const [a, b, w, h] = CELL.face, [c2, x2] = canvas(w, h);
+    neo(x2, w, h);
+    x2.fillStyle = seam; x2.beginPath(); x2.ellipse(16.5, 17, 10.6, 12.2, 0, 0, 7); x2.fill();
+    x2.save(); x2.beginPath(); x2.ellipse(16.5, 17, 9.6, 11.2, 0, 0, 7); x2.clip(); x2.drawImage(c, a, b, w, h, 0, 0, w, h); x2.restore();
+    x.drawImage(c2, a, b);
+    cell("hat", neo);
+  } else cell("hat", (x, w, h) => coat(x, w, h, ["#3b2c23", "#4b3a2f", "#594638"], r));
+  /* Foam, a stringer, wax where the feet go, and a band of colour at each end of it. */
+  cell("grip", (x, w, h) => {
+    coat(x, w, h, ["#d3d0c1", "#dedbcd", "#e8e5d8"], r, { contrast: 0.7 });
+    x.fillStyle = "rgba(246,245,236,.8)"; for (let i = 0; i < 90; i++) x.fillRect((3 + r() * (w - 6)) | 0, (22 + r() * 50) | 0, 2, 1);
+    x.fillStyle = "#a08a68"; x.fillRect(w / 2 - 1, 0, 1, h);
+    x.fillStyle = ink; x.fillRect(0, 15, w, 3); x.fillRect(0, h - 5, w, 5);
+    x.fillStyle = "#30383a"; x.fillRect(6, h - 17, w - 12, 9); x.fillStyle = "#4a5454"; for (let i = 0; i < 4; i++) x.fillRect(6, h - 16 + i * 2, w - 12, 1);
+  });
+  cell("ply", (x, w, h) => { coat(x, w, h, ["#cfccbd", "#dcd9cb"], r); x.fillStyle = ink; x.fillRect(0, 6, w, 4); });
+  cell("steel", (x, w, h) => coat(x, w, h, ["#2d3536", "#3d4748"], r));
+  return c;
+}
+
 /* 64x256 deck faces, nose up. */
 export async function paintDeck(deck, logos, coverOf) {
   const W = 64, H = 256;

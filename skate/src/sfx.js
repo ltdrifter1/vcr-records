@@ -100,6 +100,8 @@ export class Sfx {
     loop("stone", () => { const a = bp(700, 0.4), b = lp(0.7); return (t, i, n) => { const x = n(); return a(x) * 0.4 + b(x) * 0.4; }; });
     loop("wood", () => { const a = bp(430, 0.3), b = lp(0.4); return (t, i, n) => { const x = n(); return a(x) * 0.45 + b(x) * 0.4; }; });
     loop("motor", () => { const a = lp(0.09), b = lp(0.2); return (t, i, n) => { const f = 40, p = (t * f) % 1, q = (t * f * 1.5) % 1; return a((p < 0.3 ? 1 : -0.4) * 1.3 + (q < 0.2 ? 0.8 : -0.2) + n() * 0.7) * 1.1 + b(n()) * 0.12; }; });
+    loop("surf", () => { const a = lp(0.07), b = lp(0.3); return (t, i, n) => { const x = n(); return a(x) * 2.1 + b(x) * 0.35; }; });
+    loop("hiss", () => { const a = bp(1900, 0.6), b = lp(0.4); return (t, i, n) => { const x = n(); return a(x) * 0.45 + b(x) * 0.25; }; });
     loop("wind", () => { const a = lp(0.05); return (t, i, n) => a(n()) * 2.4; });
   }
 
@@ -127,12 +129,16 @@ export class Sfx {
   }
 
   /* Continuous sounds from the skater's state, once a frame. */
-  ride(sk, live, near) {
+  ride(sk, live, near, sea) {
     if (!this.loops) return;
+    /* The surf, from as far off as the road; loud and close when it is on top of you. */
+    this.set("surf", live && sea ? +sea.roar.toFixed(2) : 0, sea ? +sea.rate.toFixed(2) : 1);
+    const wet = live && sk.sea && sk.sea.mode === "ride" ? Math.min(1, sk.speed / 11) : 0;
+    this.set("hiss", wet ? +(0.05 + wet * 0.2 + Math.abs(sk.turn) * wet * 0.22).toFixed(2) : 0, +(0.7 + wet * 0.6).toFixed(2));
     /* A diesel or a flat four, whichever is closest. */
     const m = near && near.d < 40 ? near : null;
     this.set("motor", m && live ? +(0.62 * (1 - m.d / 40) ** 2).toFixed(2) : 0, m ? +((m.car.kind === "van" ? 1.15 : 0.7) + m.car.v * 0.022).toFixed(2) : 0);
-    const g = live && sk.state === 0 && sk.speed > 0.4, v = Math.min(1, sk.speed / 12);
+    const g = live && sk.state === 0 && !sk.sea && sk.speed > 0.4, v = Math.min(1, sk.speed / 12);
     const ply = g && sk.surf && sk.surf.id === "wood";
     const r = +(0.55 + v * 0.75).toFixed(2), vol = +(Math.pow(v, 1.2) * 0.4).toFixed(2);
     this.set("roll", g && !ply ? vol : 0, r);

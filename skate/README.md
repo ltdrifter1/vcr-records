@@ -1,6 +1,6 @@
 # Shred or Die
 
-`/skate`: a skate game set in a small, fast Vancouver, with the whole catalogue on shuffle. Two minutes on the clock, or free skate with no clock. You start at the downtown skate plaza and can roll to North Van, onto the ferry and from one end of the Island to the other without a loading screen. Up to six people can share a room, to skate together or to battle. Plain ES modules, no build step, no analytics, and one small endpoint so that players can find each other. `scripts/build-site.js` does not touch this folder. The After Hours menu links here (`navHtml` in `scripts/site/lib.js`).
+`/skate`: a skate game set in a small, fast Vancouver, with the whole catalogue on shuffle. Two minutes on the clock, or free skate with no clock. You start at the downtown skate plaza and can roll to North Van, onto the ferry and from one end of the Island to the other without a loading screen. At Tofino and Ucluelet you can surf, in whatever the sea is really doing that day. Up to six people can share a room, to skate together or to battle. Plain ES modules, no build step, no analytics, and one small endpoint so that players can find each other. `scripts/build-site.js` does not touch this folder. The After Hours menu links here (`navHtml` in `scripts/site/lib.js`).
 
 ## Play
 
@@ -27,7 +27,7 @@ Hops in a row need tighter timing and manuals in a row start more off balance, u
 
 An arcade map, not a survey: about 1.6 km by 1.1 km, everything in roughly the right direction from everything else, with the distances squeezed so that a straight push from the plaza to the boat takes about a minute. North is −z, east is +x, one unit is a metre, and the Rear Lot (the original level) sits at the origin.
 
-- `src/places.js` is the plan: coastlines, roads, the 31 named places with their boxes and start points, and the ferry berths. The ground, the map screen, the minimap and the tests all read it.
+- `src/places.js` is the plan: coastlines, roads, the 32 named places with their boxes and start points, and the ferry berths. The ground, the map screen, the minimap and the tests all read it.
 - `src/city.js`, `northshore.js` and `island.js` build what stands on it, out of `props.js` (cars, ledges, buildings, trees) and `shapes.js` (roads that climb, coastlines, bowls).
 - `src/map.js` puts it all together and lists the gaps outside the lot.
 - The first visit to a place stamps it on the map (1,000 points; 250 when you pass through again in a later run). Fall in the sea and you are put back where you last had solid ground.
@@ -36,6 +36,32 @@ An arcade map, not a survey: about 1.6 km by 1.1 km, everything in roughly the r
 - The world is lit and drawn in 64 metre squares, nearest first, so nothing has to load.
 
 Add a place: a row in `SPOTS`, a sign for it in `textures-city.js`, and something to skate. The boat carries no company's name or colours on purpose, and the shop signs are made up.
+
+## Surfing
+
+SURF on the title screen, or skate into the sea at Long Beach (Tofino) or Florencia Bay (Ucluelet). Up paddles out, Down catches a wave, Left and Right turn up and down the face. Shift dives under white water when you are paddling and stalls for the tube when you are riding. Space off the lip is an air, J walks to the nose. Ride one onto the sand and you are back on wheels with the combo still running. Free skate only: a timed run never gets that far.
+
+The surf is the real surf. `lib/surf-report.js` asks these, through `GET /api/skate-room?surf=1`, and one answer is shared by everybody for ten minutes:
+
+| | What | From |
+|---|---|---|
+| Measured | wave height, period and direction offshore, hourly | La Perouse Bank buoy 46206, Environment and Climate Change Canada (NOAA's copy if that is down). It is about 35 km out |
+| Measured | tide | Tofino gauge 08615, Canadian Hydrographic Service |
+| Forecast | up to three trains of waves, scaled to what the buoy measured | ECCC's GDWPS wave model |
+| Forecast | wind at each beach | ECCC's HRDPS model, 2.5 km |
+| Forecast | water temperature, which decides whether the wetsuit has a hood | ECCC's CIOPS-West ocean model |
+| Issued | gale and storm warnings | ECCC marine forecast |
+
+Nobody measures the waves on the beach itself, so that part is worked out, in `src/swell.js`:
+
+- **By published formulas.** The swell bends in towards a beach that faces 224° (Long Beach) or 215° (Florencia Bay), then breaks at the height Komar and Gaughan's formula gives. Single waves vary around that the way real ones do (Rayleigh), in sets. The gap between waves is the real one.
+- **By us.** How fast a wave peels and how hollow it is. They lean the right way (offshore wind, long swell and low tide make it hollower, onshore wind wrecks it) but no instrument says so. The sea bed is steeper than the real one so that the surf fits the map, no wave is taller than 5 m, and paddling out is quicker than it should be.
+
+The SURF REPORT screen marks every line MEASURED, FORECAST or OUR MATHS and gives its time. A source that does not answer is shown as NO DATA. If there is no report at all, or it is over six hours old, the game uses the usual sea for the month from 35 years of the same buoy's readings, and says that instead of "today". Keep it that way: never fill a gap quietly. It is a game, not a safety forecast, and the screen says that too.
+
+- `src/surf.js` fetches the report and puts it into words. The sea only changes when nobody at the keyboard is in it.
+- `src/swell.js` is the waves. They depend on the report and the clock and nothing else, so everyone in a room sees the same wave at the same moment.
+- `src/surfer.js` is paddling, riding, airs and wipeouts (`WAVE` is the tuning). `waves.js` draws the water, `surfrig.js` the poses, wetsuit and board, `pacific.js` the two beaches.
 
 ## Friends
 
@@ -71,6 +97,7 @@ Like the site player, music runs on plain `<audio>` elements (two, for the cross
 | `src/park.js` | the Rear Lot |
 | `src/builder.js`, `shapes.js`, `props.js`, `collision.js` | the kit everything is built from, and ray casts against it |
 | `src/traffic.js`, `rides.js` | trucks and vans, see above |
+| `src/surf.js`, `swell.js`, `surfer.js`, `waves.js`, `surfrig.js`, `pacific.js` | surfing, see above. The report itself is `lib/surf-report.js` |
 | `src/friends.js`, `net.js`, `motion.js`, `mates.js`, `versus.js` | playing with other people, see above |
 | `src/chart.js` | map screen and minimap |
 | `src/score.js`, `progress.js` | combos and the meter; saves, goals, unlocks |
@@ -104,7 +131,11 @@ node scripts/test-skate-room.js
 node scripts/test-skate-friends.mjs
 ```
 
-The first replays the demo, drives every road both ways, sails there and back, starts at all 31 places, mashes buttons all over the map, drives the trucks and vans and rides behind one of each, checks named gaps, scoring, saves, and that every track and file the game asks for exists. If you change physics on purpose the demo will drift off its line and the test says so. The second is the room endpoint. The third (about twenty seconds) puts up to six players in a room over pretend connections, breaks some of them, and checks that everyone agrees who is where and who won.
+```bash
+node scripts/test-skate-surf.mjs
+```
+
+The first replays the demo, drives every road both ways, sails there and back, starts at all 32 places, mashes buttons all over the map, drives the trucks and vans and rides behind one of each, checks named gaps, scoring, saves, and that every track and file the game asks for exists. If you change physics on purpose the demo will drift off its line and the test says so. The second is the room endpoint. The third (about twenty seconds) puts up to six players in a room over pretend connections, breaks some of them, and checks that everyone agrees who is where and who won. The fourth reads made-up reports in the shape of the real ones, with sources missing, checks the waves against the formulas, and has a robot surf both beaches on good, big, small, blown-out and flat days.
 
 ## Rebuild three.js
 
@@ -120,4 +151,4 @@ npx esbuild entry.js --bundle --minify --format=esm --legal-comments=eof --outfi
 
 ## Licences
 
-three.js is MIT (`vendor/three.LICENSE`). Changa One, Chakra Petch and Permanent Marker are open licensed, texts beside the files in `fonts/`.
+three.js is MIT (`vendor/three.LICENSE`). Changa One, Chakra Petch and Permanent Marker are open licensed, texts beside the files in `fonts/`. Surf data: Government of Canada (Environment and Climate Change Canada, Canadian Hydrographic Service, Fisheries and Oceans Canada) and NOAA. Which way the beaches face: © OpenStreetMap contributors. The report screen credits them, so leave that line in.
