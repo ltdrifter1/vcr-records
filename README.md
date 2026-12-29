@@ -194,8 +194,8 @@ through the village, on the North Shore above Vancouver, and along the logging r
   - Real: where the 52 trails go, the streets, houses and creeks, the shape of the land (10 m grid) and the height of the forest. The ladder bridges marked `real` in the code stand where a bridge is mapped.
   - Made for the game: every other ladder, skinny, log ride, teeter-totter, drop, jump and rock slab, and the 40 m sky bridge on Boogieman. What kind of thing is on a trail
     follows published descriptions of it; where it is and what it looks like is ours. So are the trucks at the bottom.
-  - Left out: trails that are officially closed (Pink Starfish, Lower Griffen Switchbacks, New Normal, Sexit), about 270 more named lines that are unsanctioned, not in the published listings or
-    not confirmed, and anything whose name does not belong in a game.
+  - Left out: trails that are officially closed (Pink Starfish, Lower Griffen Switchbacks, New Normal, Sexit), about 270 more mapped names we did not confirm
+    against a published listing, and anything whose name does not belong in a game. Being in the game does not mean a trail is open or sanctioned.
   - Grades: 36 of the 52 follow ratings published online (mostly Trailforks). The other 16 are estimated from how steep they are and say `(EST.)` on the map.
 - **Island data:** `data/washout/island/`, about 30 MB in 609 tiles of 8 km, streamed as you ride (the 9 to 16 around you). BC Albers metres.
   - Real, from the same sources: about 32,000 km of tracks, 8,800 km of logging mains and forest service roads, 5,900 km of residential and village
