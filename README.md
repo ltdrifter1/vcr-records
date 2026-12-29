@@ -66,7 +66,9 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 - **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
   `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;
   `rider.js` the rider (knees and elbows solved each frame, so grabs hold the board; poses on springs); `fx.js` the low-res render target, tape shader, snow and the slide;
-  `cain.js` is the real Mount Cain, `props.js` its trees and terrain park, `rigs.js` the parking lot, `tour.js` its three modes and
+  `cain.js` is the real Mount Cain, `props.js` its trees and terrain park, `rigs.js` the vehicles, `people.js` the crowd and fires,
+  `lot.js` the parking lot, RV park and lodge, `lift.js` the T-bars and their lines, `lodge.js` playing in the lodge and RV park, `tour.js` its three modes,
+  `dares.js` dares and the heater (all modes) and
   `lines.js` the medals, backcountry laps, skinning and rails (below);
   `sfx.js` synthesised effects (Web Audio); `music.js` the soundtrack; `ui.js` the HUD, menus and saved scores.
 - **three.js:** r170, vendored unmodified at `js/vendor/three.module.min.js` from the npm package
@@ -81,6 +83,12 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 - **Modes:** `day` (Mount Cain: a storm day, 10:00 to 4:00 at a minute a second, both T-bars, 20 named runs and the park),
   `tour` (West Bowl splitboard: Death Chute, The Chimney, Main Draw, 3 O'Clock Trees), `abel` (out the east rope to
   Dream Chute, Heaven and Hell) and `endless` (the original seeded mountain).
+- **Getting around:** W crouches (faster, lazier steering, a head start on a jump), S stands tall (slower, then an edge goes in). At a T-bar, E gets in line;
+  Space yells "single!" and whoever is riding alone waves you up; S leaves. T at the lower T-bar, or E at its door, goes into the lodge. Drinks there raise what tricks pay
+  and make the board wander until they wear off. E at the bottom of the RV park gets a tow back up. Close to the ground the game lets go of grabs and finishes a rotation
+  for you if it is nearly round ("HELD ON"), without the clean landing bonus.
+- **Dares and the heater:** the filmer, or whoever you rode up with, dares you to do something, harder each time. Tricks landed fill the heater; full, everything pays
+  double until it cools or you bail. Dares and RV park points count for the score but not toward a run's medal.
 - **The loop:** every named run and line keeps your best and a bronze, silver or gold (`medalAt` in `lines.js`; `L` opens
   the line book). In the two splitboard modes each extra lap pays half as much again, the slope gets easier to set off,
   and the clock runs: home before 4:30 PM doubles what your lines made, after dark you lose the bonus. Skinning is
@@ -103,10 +111,15 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
   - The terrain park is ours. The real hill has a bunny hill there and no park.
   - The parking lot sits on the open gravel along Mount Cain Road between the way in and the lower T-bar, campers on the uphill side
     with their tarps behind them, as the [hill's own parking rules](https://www.mountcain.com/) ask. Which rigs are there, and their spots, are ours.
-    Hitting one is a bail; clearing one in the air pays.
+    Hitting one is a bail; clearing one in the air pays. It fills and empties through the day (`DAY` in `lot.js`, plus a random mood per run):
+    rigs drive in and out, and fires, crowds and the length of the lift lines follow.
+  - The RV park is on the "Cabin/RV Park Lots" the hill's [parking lot map](https://www.mountcain.com/wp-content/uploads/2026/11/parking-lot-map-980x385-1.jpg)
+    marks beside the road just west of the lot. That it exists and roughly where is published; its layout, the trailers, the jumps, the box and the party are ours.
+  - The main lodge is where the same map and the [village map](https://www.mountcain.com/village-map/) put it. The inside, the shotski and the dance floor are ours.
+  - T-bar ride times are the real ones, on fast forward. The lines, and who is in them, are ours.
   - Not surveyed, made for the game: small relief under 10 m (wind texture, pillows, benches), run widths,
     which runs are groomed, rock placement, chute walls, the first aid huts, the up-tracks, tower spacing, and where the names of the slopes in the West Bowl begin.
-- **Tricks:** hold Space to load a jump and let go on the lip for a bigger one; X spins (A/D picks the way; a tap is a 180), W/S+X flips (wildcat, tamedog; add A/D for a rodeo or
+- **Tricks:** hold Space to load a jump and let go on the lip for a bigger one; X spins (A/D picks the way; a tap is a 180), W/S+X flips (wildcat, tamedog; C is a flip on its own key, back by default, W+C front, X+C a rodeo; add A/D for a rodeo or
   misty), Shift mid-spin tips it off axis (one cork per tap, and it has to come round before you land), Z grabs in
   nine directions. Names follow stance: frontside, backside, cab, switch backside. Rotation carries momentum:
   faster balled up on a grab, slower boned out. Land on a rail to grind it, A/D to boardslide.

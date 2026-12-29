@@ -373,3 +373,35 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .rec i, .btn-go span::before, .newbest, .boot span, .deck .dk-led { animation: none !important; }
 }
+
+/* the heater, dares, what people say, and the lodge games */
+.h-heat { margin-top: calc(var(--u) * 5); visibility: hidden; text-shadow: var(--u) var(--u) 0 var(--ink); }
+.h-heat.on { visibility: visible; }
+.h-heat > span:first-child::before { content: "HEATER"; }
+.h-heat .bar { margin-top: calc(var(--u) * 1); width: calc(var(--u) * 60); }
+.h-heat .bar i { background: var(--rust); }
+.h-heat.hot > span:first-child { color: var(--rust); }
+.h-heat.hot > span:first-child::before { content: "ON A HEATER  X2"; }
+.h-heat.hot .bar i { background: var(--straw); animation: wo-blink 0.24s steps(1) infinite; }
+.h-dare { display: none; position: absolute; left: calc(var(--u) * 10); bottom: calc(var(--u) * 54); max-width: calc(var(--u) * 190); text-shadow: var(--u) var(--u) 0 var(--ink); white-space: pre; }
+.h-dare.on { display: block; animation: wo-dare 0.5s steps(6); }
+.h-dare > * { display: block; font-style: normal; }
+.h-dare span { color: var(--ice); }
+.h-dare b { font-family: "Jersey 10", monospace; font-weight: 400; font-size: calc(var(--u) * 21); line-height: 0.85; margin: calc(var(--u) * 1) 0; color: var(--straw); }
+@keyframes wo-dare { 0% { transform: translateX(calc(var(--u) * -120)); } 100% { transform: none; } }
+.h-bubs { position: absolute; inset: 0; }
+.h-bubs > div { position: absolute; transform: translate(-50%, -100%); padding: calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * 2); background: var(--paper); color: var(--ink); font-family: "Jersey 10", monospace; font-size: calc(var(--u) * 20); line-height: 0.9; white-space: nowrap; box-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--ink); }
+.h-bubs > div::after { content: ""; position: absolute; left: 50%; top: 100%; width: calc(var(--u) * 4); height: calc(var(--u) * 4); margin-left: calc(var(--u) * -2); background: var(--paper); }
+.h-game { display: none; position: absolute; left: 50%; top: 78%; width: calc(var(--u) * 140); height: calc(var(--u) * 10); margin-left: calc(var(--u) * -70); background: var(--ink); border: var(--u) solid var(--ink); }
+.h-game.on { display: block; }
+.h-game b { position: absolute; left: 33%; width: 34%; top: 0; bottom: 0; background: var(--rust); }
+.h-game b::after { content: ""; position: absolute; left: 30%; width: 40%; top: 0; bottom: 0; background: var(--straw); }
+.h-game i { position: absolute; top: calc(var(--u) * -3); width: calc(var(--u) * 3); height: calc(var(--u) * 14); margin-left: calc(var(--u) * -1); background: var(--paper); }
+.h-game[data-m="dance"] b { left: 25%; width: 50%; }
+.h-game[data-m="dance"]::before, .h-game[data-m="dance"]::after { position: absolute; top: calc(var(--u) * -3); width: calc(var(--u) * 14); text-align: center; background: var(--slate); color: var(--paper); }
+.h-game[data-m="dance"]::before { content: "A"; left: calc(var(--u) * -20); }
+.h-game[data-m="dance"]::after { content: "D"; right: calc(var(--u) * -20); }
+.h-game[data-m="dance"][data-f="left"]::before, .h-game[data-m="dance"][data-f="right"]::after { background: var(--straw); color: var(--ink); }
+#ui[data-screen="pause"] :is(.h-dare, .h-bubs, .h-game, .h-heat) { visibility: hidden; }
+.h-step.pick:has(> :nth-child(4)) { top: 36%; left: 40%; font-size: calc(var(--u) * 22); gap: calc(var(--u) * 5); }
+.pot:not(:empty) ~ .h-dare { visibility: hidden; }

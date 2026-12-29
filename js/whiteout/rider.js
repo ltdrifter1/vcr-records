@@ -232,7 +232,7 @@ export class Rider {
        hands down by the pockets and nothing in a hurry. l is the leading hand, r the
        trailing one, both measured from the shoulder. */
     // left alone on a straight run he settles into it, and never the same way twice
-    const easy = !air && !crashed && Math.abs(st.steer) < 0.15 && st.v > 9 && !st.tuck && !st.duck && !st.butter && !st.rail && !(st.pre > 0) && sq < 0.05 && !(st.sketch > 0.01);
+    const easy = !air && !crashed && Math.abs(st.steer) < 0.15 && st.v > 9 && !st.tuck && !st.duck && !(st.stand > 0.2) && !st.bar && !st.butter && !st.rail && !(st.pre > 0) && sq < 0.05 && !(st.sketch > 0.01);
     this.idle = easy ? (this.idle || 0) + dt : 0;
     if (!easy && this.was) this.mood = ((this.mood || 0) + 1) % 4;
     this.was = easy;
@@ -282,6 +282,8 @@ export class Rider {
       T.hy -= ld * (ld > 0 ? 0.17 : 0.06); T.fold += ld * 0.16; T.ly += 0.05 * ld; T.ry += 0.05 * ld;
       if (st.v < 2.5 && !st.butter) { const q = 1 - st.v / 2.5; T.hy += 0.09 * q; T.fold -= 0.1 * q; T.tw -= 0.2 * q * D; T.look -= 0.5 * q * D * (0.6 + 0.4 * Math.sin(this.t * 0.6)); }
       if (st.tuck) { T.hy = 0.42; T.fold = 0.98; T.side = 0.24 * D; T.tw = 0.72 * D; T.lx = 0.3; T.ly = -0.22; T.lz = 0.16; T.rx = -0.36; T.ry = -0.12; T.rz = 0.0; T.nod = -0.12; T.kn = 0.25; }
+      if (st.stand > 0.02) { const e = st.stand, q = Math.sin(this.t * 5) * 0.05; for (const [n, v] of [["hy", 0.7], ["fold", -0.04], ["side", -0.14 * D], ["tw", 0.75 * D], ["lx", 0.3], ["ly", -0.02 + q], ["lz", 0.34], ["rx", -0.3], ["ry", -0.04 - q], ["rz", 0.34], ["nod", -0.1], ["kn", 0]]) T[n] = lerp(T[n], v, e); } // a sail
+      if (st.bar) { T.hy = 0.6; T.fold = 0.08; T.hz = -0.1 * D; T.lx = 0.24; T.ly = -0.12; T.lz = 0.2; T.rx = 0.12; T.ry = -0.4; T.rz = 0.16; T.nod = -0.05; }
       if (st.duck) { T.hy = 0.31; T.fold = 1.02; T.lx = 0.24; T.ly = -0.34; T.rx = 0.1; T.ry = -0.36; T.nod = -0.1; }
       if (st.butter) {
         // all the weight out over one foot, the other leg floating, arms wide and loose

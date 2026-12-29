@@ -183,7 +183,7 @@ export const LineMode = {
   /* --- steel ------------------------------------------------------------------------------------ */
   _railTry() {
     const st = this.st, W = this.world;
-    if (st.rail || !W.rails || st.x < 640 || st.x > 800 || st.d > 1500 || st.d < 1300 || this.run.time < st.railCd) return false;
+    if (st.rail || !W.rails || this.run.time < st.railCd || ((st.x < 640 || st.x > 800 || st.d > 1500 || st.d < 1300) && !W.inVillage(st.x, st.d))) return false;
     for (const r of W.rails) {
       const dx = st.x - r.x0, dd = st.d - r.d0, s = dx * r.sn + dd * r.cs, o = dx * r.cs - dd * r.sn;
       if (s < -0.8 || s > r.len - 1.2 || Math.abs(o) > 1.15 || Math.cos(st.ph) * r.cs + Math.sin(st.ph) * r.sn < 0.6) continue;
