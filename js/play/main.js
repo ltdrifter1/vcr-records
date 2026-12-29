@@ -1,11 +1,11 @@
-/* TRIPLE FEATURE — the shelf at /play. Arrows or a click to pick a tape, down for THE TRIPLE. */
+/* SHRED OR DIE — the shelf at /play. Arrows or a click to pick a tape, down for THE TRIPLE. */
 import { Link, KEYS, GAMES, progress, saved, tripStart, fmt } from "./link.js";
 import { Music } from "../whiteout/music.js";
 
 const $ = (id) => document.getElementById(id);
 const tapes = [...document.querySelectorAll(".tape")], triple = $("triple");
-const TIPS = ["THE GAMES HAVE DOORS. SKATE TO CUMBERLAND AND GRAB A BIKE.", "RIDE THE LOGGING ROADS TO MOUNT CAIN. THERE IS SNOW UP TOP.", "THE BOAT FROM NANAIMO GOES BACK TO THE CITY.", "MOUNT WASHINGTON HAS A VAN TO MOUNT CAIN.", "SKATE TO SEYLYNN AND THERE IS A BIKE UP TO FROMME."];
-const phone = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
+const TIPS = ["SURFING: W PADDLES OUT, S CATCHES THE WAVE BEHIND YOU.", "THE WAVES FOLLOW THE REAL FORECAST. READ THE SURF REPORT FIRST.", "THE GAMES HAVE DOORS. SKATE TO CUMBERLAND AND GRAB A BIKE.", "RIDE THE LOGGING ROADS TO MOUNT CAIN. THERE IS SNOW UP TOP.", "THE BOAT FROM NANAIMO GOES BACK TO THE CITY.", "MOUNT WASHINGTON HAS A VAN TO MOUNT CAIN.", "SKATE TO SEYLYNN AND THERE IS A BIKE UP TO FROMME."];
+const phone = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches, PHONE = new Set(["skate", "surf"]);
 
 const music = new Music();
 const link = new Link("shelf", { song: () => music.song() || (link.carry && link.carry.id ? link.carry : null), vol: () => (link.carry && link.carry.v) || null });
@@ -18,28 +18,29 @@ function paint() {
   for (const g of GAMES) {
     const q = p[g.id], d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span"), row = ([n, of, w]) => { const e = document.createElement("u"); e.textContent = Math.min(n, of) + "/" + of + " " + w; return e; };
     b.textContent = q.best ? fmt(q.best) : "NEW"; s.append(...[q.a, q.b].filter(Boolean).map(row));
-    const m = document.createElement("small"); m.textContent = phone && g.id !== "skate" ? "NEEDS A KEYBOARD" : q.best ? "YOUR BEST" : "NEVER RENTED"; s.prepend(m); d.append(b, s); $("tags").append(d);
+    const m = document.createElement("small"); m.textContent = phone && !PHONE.has(g.id) ? "NEEDS A KEYBOARD" : q.best ? "YOUR BEST" : "NEVER RENTED"; s.prepend(m); d.append(b, s); $("tags").append(d);
   }
   $("tripleBest").textContent = t.best ? "BEST " + fmt(t.best) : "";
-  $("tip").textContent = phone ? "ON A PHONE, START WITH SHRED OR DIE. THE OTHER TWO WANT A KEYBOARD." : TIPS[(Math.random() * TIPS.length) | 0];
+  $("tip").textContent = phone ? "SKATE AND SURF WORK ON A PHONE. SNOW AND BIKE WANT A KEYBOARD." : TIPS[(Math.random() * TIPS.length) | 0];
 }
 $("keys").append(...KEYS.map(([k, t]) => { const li = document.createElement("li"); for (const c of k.split(" ")) { const b = document.createElement("kbd"); b.textContent = c; li.append(b); } li.append(t); return li; }));
-if (phone) { document.body.classList.add("phone"); triple.disabled = true; tapes.slice(1).forEach((t) => t.classList.add("off")); }
+if (phone) { document.body.classList.add("phone"); triple.disabled = true; tapes.forEach((t) => t.classList.toggle("off", !PHONE.has(t.dataset.id))); }
 
-/* 0 1 2 are the tapes, 3 is the triple */
+/* the tapes in order, then the triple */
+const N = tapes.length;
 let sel = 0, last = 0;
-const pick = (i) => { sel = i; if (i < 3) last = i; tapes.forEach((t, k) => t.classList.toggle("on", k === i)); triple.classList.toggle("on", i === 3); };
-const go = (i) => { if (i < 3) return link.to(GAMES[i].url); if (triple.disabled) return; const u = tripStart(); link.to(u || GAMES[0].url); };
+const pick = (i) => { sel = i; if (i < N) last = i; tapes.forEach((t, k) => t.classList.toggle("on", k === i)); triple.classList.toggle("on", i === N); };
+const go = (i) => { if (i < N) return link.to(GAMES[i].url); if (triple.disabled) return; const u = tripStart(); link.to(u || GAMES[0].url); };
 tapes.forEach((t, i) => { t.addEventListener("pointerenter", () => pick(i)); t.addEventListener("focus", () => pick(i)); t.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(i); }); });
-triple.addEventListener("pointerenter", () => pick(3)); triple.addEventListener("focus", () => pick(3)); triple.addEventListener("click", () => go(3));
+triple.addEventListener("pointerenter", () => pick(N)); triple.addEventListener("focus", () => pick(N)); triple.addEventListener("click", () => go(N));
 window.addEventListener("pointerdown", wake);
 window.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.code === "Tab") return; const woke = wake(), k = e.code;
   const d = k === "ArrowRight" || k === "KeyD" ? 1 : k === "ArrowLeft" || k === "KeyA" ? -1 : 0;
-  if (d) { e.preventDefault(); pick(sel === 3 ? (last + d + 3) % 3 : (sel + d + 3) % 3); }
-  else if (k === "ArrowDown" || k === "KeyS") { e.preventDefault(); if (!triple.disabled) pick(3); }
-  else if (k === "ArrowUp" || k === "KeyW") { e.preventDefault(); if (sel === 3) pick(last); }
-  else if (k === "Digit1" || k === "Digit2" || k === "Digit3") go(+k[5] - 1);
+  if (d) { e.preventDefault(); pick(((sel === N ? last : sel) + d + N) % N); }
+  else if (k === "ArrowDown" || k === "KeyS") { e.preventDefault(); if (!triple.disabled) pick(N); }
+  else if (k === "ArrowUp" || k === "KeyW") { e.preventDefault(); if (sel === N) pick(last); }
+  else if (/^Digit[1-9]$/.test(k) && +k[5] <= N) go(+k[5] - 1);
   else if (k === "Enter" || k === "Space" || k === "NumpadEnter") { const a = document.activeElement; if (a && a.classList.contains("brand") && k === "Enter") return; e.preventDefault(); if (!e.repeat) go(sel); }
   else if (k === "KeyM" && !woke) music.toggle(); else if (k === "KeyN" && !woke) music.skip();
   if (document.activeElement && document.activeElement !== document.body && d) document.activeElement.blur();

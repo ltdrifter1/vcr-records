@@ -39,7 +39,7 @@ Add a place: a row in `SPOTS`, a sign for it in `textures-city.js`, and somethin
 
 ## Surfing
 
-SURF on the title screen, or skate into the sea at Long Beach (Tofino) or Florencia Bay (Ucluelet). Up paddles out, Down catches a wave, Left and Right turn up and down the face. X dives under white water when you are paddling. When you are riding it stalls for the tube beside the breaking part, holds a floater at the top, and walks to the nose out on the open face (Shift only stalls and Z only walks, if you want one of them for certain). Space off the lip is an air. Ride one onto the sand and you are back on wheels with the combo still running. Free skate only: a timed run never gets that far.
+The SURF tape on the shelf (`/skate?surf=1`), SURF on the title screen, or skate into the sea at Long Beach (Tofino) or Florencia Bay (Ucluelet). Up paddles out, Down catches a wave, Left and Right turn up and down the face. X dives under white water when you are paddling. When you are riding it stalls for the tube beside the breaking part, holds a floater at the top, and walks to the nose out on the open face (Shift only stalls and Z only walks, if you want one of them for certain). Space off the lip is an air. Ride one onto the sand and you are back on wheels with the combo still running. Free skate only: a timed run never gets that far.
 
 The surf is the real surf. `lib/surf-report.js` asks these, through `GET /api/skate-room?surf=1`, and one answer is shared by everybody for ten minutes:
 
