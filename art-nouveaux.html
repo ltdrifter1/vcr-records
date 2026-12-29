@@ -64,8 +64,8 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc75"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc75"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc77"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc77"/>
   <link rel="preload" as="image" href="/art-nouveaux-cover.webp" fetchpriority="high"/>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicAlbum","name":"art nouveaux","byArtist":{"@type":"MusicGroup","name":"art nouveaux","url":"https://www.clubcopy.ca/artists/art-nouveaux"},"albumReleaseType":"AlbumRelease","datePublished":"2026-12-03","image":"https://www.clubcopy.ca/art-nouveaux-cover.webp","recordLabel":{"@type":"Organization","name":"Club Copy"},"catalogNumber":"CC073","numTracks":4,"track":[{"@type":"MusicRecording","name":"Got To Do","position":1,"duration":"PT3M29S"},{"@type":"MusicRecording","name":"I Try","position":2,"duration":"PT5M32S"},{"@type":"MusicRecording","name":"Way Higher","position":3,"duration":"PT2M58S"},{"@type":"MusicRecording","name":"Thrill Is Gone","position":4,"duration":"PT5M2S"}],"offers":[{"@type":"Offer","price":"4.5","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"art nouveaux: Digital"}},{"@type":"Offer","price":"12","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"art nouveaux: Cassette"}},{"@type":"Offer","price":"15","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"art nouveaux: CD"}}]}</script>
 </head>
@@ -359,12 +359,12 @@
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>
-<script src="/js/site.js?v=cc75"></script>
-<script src="/js/cart.js?v=cc75"></script>
-<script src="/js/member.js?v=cc75"></script>
-<script src="/js/player.js?v=cc75"></script>
-<script src="/js/cc.js?v=cc75"></script>
-<script src="/js/release-bind.js?v=cc75"></script>
+<script src="/js/site.js?v=cc77"></script>
+<script src="/js/cart.js?v=cc77"></script>
+<script src="/js/member.js?v=cc77"></script>
+<script src="/js/player.js?v=cc77"></script>
+<script src="/js/cc.js?v=cc77"></script>
+<script src="/js/release-bind.js?v=cc77"></script>
 <script>VCRReleaseBind({"releaseId":"art-nouveaux","previewTrackId":"nsy-03","tracks":[{"id":"nsy-03","title":"Got To Do"},{"id":"nsy-04","title":"I Try"},{"id":"nsy-05","title":"Way Higher"},{"id":"nsy-01","title":"Thrill Is Gone"}]});
 (function(){var F={"cassette":{"sku":"cs-art-nouveaux","name":"art nouveaux: Cassette","price":12,"image":"/merch/formats/art-nouveaux_cassette.webp"},"cd":{"sku":"cd-art-nouveaux","name":"art nouveaux: CD","price":15,"image":"/merch/formats/art-nouveaux_cd.webp"},"digital":{"sku":"dg-art-nouveaux","name":"art nouveaux: Digital (Album)","price":4.5,"image":"/art-nouveaux-cover.webp"}};var P={"digital":{"src":"/art-nouveaux-cover.webp","alt":"art nouveaux cover"},"cassette":{"src":"/merch/formats/art-nouveaux_cassette.webp","alt":"art nouveaux cassette"},"cd":{"src":"/merch/formats/art-nouveaux_cd.webp","alt":"art nouveaux CD"}};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");function show(k){var p=P[k]||P.digital;if(!img||!p)return;img.src=p.src;img.alt=p.alt;if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");bind("buyCdBtn","cd");document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();</script>
 </body>

@@ -11,7 +11,7 @@ const byDateDesc = (a, b) => (b.date || "").localeCompare(a.date || "");
 /* Collage sheet is linked on Night Shift pages only, after the Mac window styles. */
 const ZINE_STYLES = [
   "https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Special+Elite&display=swap",
-  "/css/zine-collage.css?v=zc5",
+  "/css/zine-collage.css?v=zc6",
 ];
 function zinePage(o) {
   o.styles = ZINE_STYLES.concat(o.styles || []);

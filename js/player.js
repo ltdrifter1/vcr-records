@@ -736,39 +736,48 @@
     dock.setAttribute("role", "region");
     dock.setAttribute("aria-label", "Now playing");
     dock.innerHTML =
-      '<button type="button" class="vcr-player__stage-hit" aria-label="Open Now Playing"></button>' +
+      // The screen: a one-bit Mac window on an iPod display.
       '<div class="vcr-player__lcd">' +
-      '<p class="vcr-player__bug"><span class="vcr-player__led" data-lcd-led>STANDBY</span><span data-lcd-meta></span><span class="vcr-meter" data-lcd-meter hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></p>' +
+      '<button type="button" class="vcr-player__stage-hit" data-act="ipod-now" aria-label="Open Now Playing on the iPod"></button>' +
+      '<div class="vcr-player__bar">' +
+      '<button type="button" class="vcr-player__close" data-act="close" aria-label="Close player"></button>' +
+      '<i class="vcr-player__pin" aria-hidden="true"></i>' +
+      '<span class="vcr-player__led" data-lcd-led>Paused</span>' +
+      '<i class="vcr-player__pin" aria-hidden="true"></i>' +
+      '<i class="vcr-player__battery" aria-hidden="true"></i>' +
+      "</div>" +
       '<div class="vcr-player__face">' +
       '<div class="vcr-player__jewel jewel">' +
       '<img class="vcr-player__art" alt="" width="64" height="64" />' +
+      '<canvas class="vcr-player__dither" aria-hidden="true"></canvas>' +
       "</div>" +
       '<div class="vcr-player__copy">' +
       '<p class="vcr-player__title"></p>' +
       '<p class="vcr-player__by" data-lcd-by></p>' +
       '<p class="vcr-player__sub"></p>' +
-      '<p class="vcr-player__pos" data-lcd-pos></p>' +
+      '<p class="vcr-player__foot" data-lcd-foot><span class="vcr-player__pos" data-lcd-pos></span><span class="vcr-player__meta" data-lcd-meta></span></p>' +
       '<p class="vcr-player__err" data-player-err hidden></p>' +
       "</div>" +
       "</div>" +
       '<p class="vcr-player__upnext" data-upnext hidden></p>' +
-      '<div class="vcr-player__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
       '<div class="vcr-player__progress-wrap">' +
       '<canvas class="vcr-player__wave" aria-hidden="true"></canvas>' +
       '<input type="range" class="vcr-player__scrub" min="0" max="1000" value="0" aria-label="Seek" aria-valuetext="0:00 of 0:00" />' +
-      '<div class="vcr-player__times"><span data-cur>0:00</span><span data-dur>0:00</span></div>' +
+      '<i class="vcr-player__head" aria-hidden="true"></i>' +
+      '<div class="vcr-player__times"><span data-cur>0:00</span><span data-rem>-0:00</span></div>' +
       "</div>" +
-      "</div>" +
-      '<div class="vcr-player__controls">' +
-      '<button type="button" class="vcr-player__btn" data-act="prev" aria-label="Previous"><svg class="vcr-ico vcr-ico--prev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.2v12H6zm3.4 6 8.6 6.2V5.8z"/></svg></button>' +
-      '<button type="button" class="vcr-player__btn vcr-player__btn--play" data-act="toggle" aria-label="Play"><svg class="vcr-ico vcr-ico--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.2 12z"/></svg><svg class="vcr-ico vcr-ico--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zm6.6 0H17v14h-3.4z"/></svg></button>' +
-      '<button type="button" class="vcr-player__btn" data-act="next" aria-label="Next"><svg class="vcr-ico vcr-ico--next" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 6H18v12h-2.2zm-1.2 6L6 5.8v12.4z"/></svg></button>' +
-      "</div>" +
-      '<div class="vcr-player__actions">' +
-      '<button type="button" class="vcr-player__ipod" data-act="ipod">iPod</button>' +
       '<button type="button" class="vcr-player__buy" data-act="buy-vinyl" data-label="Add vinyl">Add vinyl</button>' +
       "</div>" +
-      '<button type="button" class="vcr-player__btn vcr-player__close" data-act="close" aria-label="Close player"><svg class="vcr-ico vcr-ico--close" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.1 6.2 8.2 5.1 12 8.9l3.8-3.8 1.1 1.1-3.8 3.8 3.8 3.8-1.1 1.1L12 11.1l-3.8 3.8-1.1-1.1 3.8-3.8z"/></svg></button>' +
+      // The click wheel. Each button is a quarter of the ring; the glyphs are
+      // the ones printed on the hardware.
+      '<div class="vcr-player__wheel" data-dock-wheel>' +
+      '<button type="button" class="vcr-player__key vcr-player__key--menu" data-act="ipod" aria-label="Menu, browse the iPod"><span>MENU</span></button>' +
+      '<button type="button" class="vcr-player__key vcr-player__key--prev" data-act="prev" aria-label="Previous"><span><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M0 .5h2.4v13H0zM12 .4 3.2 7l8.8 6.6zm11.6 0L14.8 7l8.8 6.6z"/></svg></span></button>' +
+      '<button type="button" class="vcr-player__key vcr-player__key--play" data-act="toggle" aria-label="Play"><span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M.8.7v12.6L10.2 7 .8.7zm12.1.5h2.5v11.6h-2.5zm4.1 0H20v11.6h-3z"/></svg></span></button>' +
+      '<button type="button" class="vcr-player__key vcr-player__key--next" data-act="next" aria-label="Next"><span><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M21.6.5H24v13h-2.4zM.4.4v13.2L9.2 7zm11.6 0v13.2L20.8 7z"/></svg></span></button>' +
+      // Same action as the play key, so it stays out of the tab order.
+      '<button type="button" class="vcr-player__center" data-act="toggle" tabindex="-1" aria-hidden="true"></button>' +
+      "</div>" +
       '<p class="vcr-sr" data-player-live aria-live="polite"></p>';
 
     var bumper = document.createElement("div");
@@ -876,6 +885,8 @@
       if (btn) handleAct(btn.getAttribute("data-act"), btn);
     });
     dock.querySelector(".vcr-player__scrub").addEventListener("input", onScrub);
+    dock.querySelector(".vcr-player__art").addEventListener("load", ditherCover);
+    bindDockWheel(dock);
     stage.querySelector(".vcr-stage__scrub").addEventListener("input", onScrub);
     stage.querySelector("[data-stage-formats]").addEventListener("click", function (e) {
       var fmt = e.target.closest("[data-act=\"buy-format\"]");
@@ -890,12 +901,6 @@
     return ui;
   }
 
-  function pad2(n) {
-    n = Math.floor(Number(n) || 0);
-    if (n < 0) n = 0;
-    return n < 10 ? "0" + n : String(n);
-  }
-
   function dockLcdMeta(track) {
     if (!track) return "";
     if (track.genre) return track.genre;
@@ -906,7 +911,7 @@
   function dockTrackPos(track) {
     var count = track ? Number(track.tracksCount) || 0 : 0;
     if (count < 2) return "";
-    return pad2(track.trackNum || 1) + " / " + pad2(count);
+    return (track.trackNum || 1) + " of " + count;
   }
 
   function paintDockIdentity(track) {
@@ -916,9 +921,166 @@
     var pos = ui.dock.querySelector("[data-lcd-pos]");
     var artist = (track && track.artist) || "";
     var album = track && track.releaseTitle && track.releaseTitle !== track.title ? track.releaseTitle : "";
-    if (by) by.textContent = artist;
-    if (sub) sub.textContent = album;
+    setLcdLine(ui.dock.querySelector(".vcr-player__title"), (track && track.title) || "");
+    setLcdLine(by, artist);
+    setLcdLine(sub, album);
     if (pos) pos.textContent = dockTrackPos(track);
+  }
+
+  // A line too long for the screen scrolls, the way the iPod's did.
+  function setLcdLine(el, text) {
+    if (!el) return;
+    if ((el.getAttribute("data-text") || "") !== text) {
+      el.setAttribute("data-text", text);
+      el.textContent = "";
+      if (text) {
+        var run = document.createElement("span");
+        run.textContent = text;
+        el.appendChild(run);
+      }
+    }
+    fitLcdLine(el);
+  }
+
+  function fitLcdLine(el) {
+    var run = el && el.firstElementChild;
+    if (!run) return;
+    el.classList.remove("is-long");
+    var over = Math.ceil(run.offsetWidth - el.clientWidth);
+    if (!el.clientWidth || over < 2) return;
+    el.style.setProperty("--run", -over + "px");
+    el.style.setProperty("--run-t", (4 + over / 18).toFixed(1) + "s");
+    el.classList.add("is-long");
+  }
+
+  function fitLcd() {
+    if (!ui || !ui.dock) return;
+    ui.dock.querySelectorAll(".vcr-player__title, .vcr-player__by, .vcr-player__sub").forEach(fitLcdLine);
+    var jewel = ui.dock.querySelector(".vcr-player__jewel");
+    var canvas = ui.dock.querySelector(".vcr-player__dither");
+    if (jewel && canvas && jewel.classList.contains("is-dithered") && canvas.width !== jewel.clientWidth) ditherCover();
+  }
+
+  // The cover in one bit, one dot per CSS pixel: Bill Atkinson's dither, the
+  // one MacPaint used. A cover from another host can't be read back, so that
+  // one stays a photo and the stylesheet greys it.
+  function ditherCover() {
+    if (!ui || !ui.dock) return;
+    var img = ui.dock.querySelector(".vcr-player__art");
+    var canvas = ui.dock.querySelector(".vcr-player__dither");
+    var jewel = img && img.parentElement;
+    if (!canvas || !jewel) return;
+    jewel.classList.remove("is-dithered");
+    var n = jewel.clientWidth;
+    if (!n || !img.naturalWidth) return;
+    canvas.width = n;
+    canvas.height = n;
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    var side = Math.min(img.naturalWidth, img.naturalHeight);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, n, n);
+    var px;
+    try { px = ctx.getImageData(0, 0, n, n); } catch (e) { return; }
+    var d = px.data;
+    var len = n * n;
+    var lum = new Float32Array(len);
+    var i;
+    for (i = 0; i < len; i++) lum[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+    // Stretch the tones first, or a dark cover comes out as a black square.
+    var ranked = lum.slice().sort();
+    var lo = ranked[Math.floor(len * 0.03)];
+    var span = Math.max(48, ranked[Math.floor(len * 0.97)] - lo);
+    for (i = 0; i < len; i++) lum[i] = ((lum[i] - lo) / span) * 255;
+    for (i = 0; i < len; i++) {
+      var on = lum[i] < 128;
+      var err = (lum[i] - (on ? 0 : 255)) / 8;
+      var x = i % n;
+      if (x + 1 < n) lum[i + 1] += err;
+      if (x + 2 < n) lum[i + 2] += err;
+      if (x > 0 && i + n - 1 < len) lum[i + n - 1] += err;
+      if (i + n < len) lum[i + n] += err;
+      if (x + 1 < n && i + n + 1 < len) lum[i + n + 1] += err;
+      if (i + n * 2 < len) lum[i + n * 2] += err;
+      d[i * 4] = 18;
+      d[i * 4 + 1] = 22;
+      d[i * 4 + 2] = 28;
+      d[i * 4 + 3] = on ? 255 : 0;
+    }
+    ctx.putImageData(px, 0, 0);
+    jewel.classList.add("is-dithered");
+  }
+
+  // Elapsed on the left, time left on the right, as the iPod counts it.
+  function paintDockTimes(cur, dur) {
+    if (!ui || !ui.dock) return;
+    var cEl = ui.dock.querySelector("[data-cur]");
+    var rEl = ui.dock.querySelector("[data-rem]");
+    if (cEl) cEl.textContent = fmt(cur);
+    if (rEl) rEl.textContent = "-" + fmt(dur ? Math.max(0, Math.floor(dur) - Math.floor(cur || 0)) : 0);
+  }
+
+  // Touch the wheel and the backlight comes on for a few seconds. At night
+  // the stylesheet leaves it on.
+  var backlightTimer = 0;
+
+  function dockBacklight() {
+    if (!ui || !ui.dock) return;
+    ui.dock.classList.add("is-lit");
+    clearTimeout(backlightTimer);
+    backlightTimer = setTimeout(function () {
+      ui.dock.classList.remove("is-lit", "is-scrubbing");
+    }, 4000);
+  }
+
+  // Pressing a quarter of the ring is an ordinary button click. Turning the
+  // ring moves through the track, 3 seconds a notch, same as the big iPod.
+  function bindDockWheel(dock) {
+    var wheel = dock.querySelector("[data-dock-wheel]");
+    var drag = null;
+    var turned = false;
+    wheel.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      turned = false;
+      dockBacklight();
+      if (e.target.closest(".vcr-player__center")) return;
+      var ang = ipodAngle(e, wheel);
+      drag = { last: ang, acc: 0, moved: 0, id: e.pointerId };
+      wheel.setAttribute("data-press", ipodZone(ang));
+    });
+    wheel.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var notches = turnWheel(drag, ipodAngle(e, wheel));
+      if (drag.moved > WHEEL_SLOP && !turned) {
+        turned = true;
+        wheel.removeAttribute("data-press");
+        wheel.classList.add("is-turning");
+        // Captured only now: capturing on press would steal the click.
+        if (wheel.setPointerCapture) wheel.setPointerCapture(e.pointerId);
+      }
+      if (!turned || !notches || !current()) return;
+      dock.classList.add("is-scrubbing");
+      dockBacklight();
+      ipodTick();
+      seekBy(notches * 3);
+    });
+    function release() {
+      drag = null;
+      wheel.removeAttribute("data-press");
+      wheel.classList.remove("is-turning");
+    }
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    wheel.addEventListener("click", function (e) {
+      if (turned) {
+        turned = false;
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (e.target.closest("[data-act]")) ipodTick();
+    }, true);
+    wheel.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   }
 
   function setScrubUi(ratio) {
@@ -947,10 +1109,7 @@
     if (!isFinite(dur) || dur < 0) dur = 0;
     if (!isFinite(cur) || cur < 0) cur = 0;
     if (dur && cur > dur) cur = dur;
-    var cEl = ui.dock.querySelector("[data-cur]");
-    var dEl = ui.dock.querySelector("[data-dur]");
-    if (cEl) cEl.textContent = fmt(cur);
-    if (dEl) dEl.textContent = fmt(dur);
+    paintDockTimes(cur, dur);
     var ratio = dur ? Math.round((cur / dur) * 1000) : 0;
     setScrubUi(ratio);
     var scrub = ui.dock.querySelector(".vcr-player__scrub");
@@ -962,20 +1121,19 @@
     if (!ui || !ui.dock) return;
     var meta = ui.dock.querySelector("[data-lcd-meta]");
     var led = ui.dock.querySelector("[data-lcd-led]");
-    var bug = ui.dock.querySelector(".vcr-player__bug");
     if (meta) meta.textContent = dockLcdMeta(track);
-    else if (bug) bug.textContent = dockLcdMeta(track);
     if (led) {
-      if (signalLost) led.textContent = "NO SIGNAL";
-      else if (tapResume && !playing) led.textContent = "PAUSED · TAP";
-      else led.textContent = playing ? "ON AIR" : "STANDBY";
+      if (signalLost) led.textContent = "No Signal";
+      else if (tapResume && !playing) led.textContent = "Press Play";
+      else led.textContent = playing ? "Now Playing" : "Paused";
     }
   }
 
   function measureDock() {
     if (!ui || !ui.dock) return;
     var h = ui.dock.offsetHeight;
-    if (h > 8) document.documentElement.style.setProperty("--dock-h", Math.ceil(h) + "px");
+    // 8px more than the box: the chrome rim is drawn outside it.
+    if (h > 8) document.documentElement.style.setProperty("--dock-h", Math.ceil(h) + 8 + "px");
   }
 
   var peakCache = {};
@@ -1070,10 +1228,6 @@
     }, 4200);
     var led = ui.dock && ui.dock.querySelector("[data-lcd-led]");
     if (led && isError) led.textContent = "Error";
-    else if (!led) {
-      var bug = ui.dock && ui.dock.querySelector(".vcr-player__bug");
-      if (bug && isError) bug.textContent = "Error";
-    }
   }
 
   function fmt(sec) {
@@ -1400,7 +1554,6 @@
     updateDockLcd(track, playing);
 
     dock.querySelector(".vcr-player__art").src = track.cover;
-    dock.querySelector(".vcr-player__title").textContent = track.title;
     paintDockIdentity(track);
     var dockUp = dock.querySelector("[data-upnext]");
     if (dockUp) {
@@ -1476,7 +1629,7 @@
   function paintSignal(track) {
     if (!ui || !ui.dock) return;
     var errEl = ui.dock.querySelector("[data-player-err]");
-    var lines = ui.dock.querySelectorAll("[data-lcd-by], .vcr-player__sub, [data-lcd-pos]");
+    var lines = ui.dock.querySelectorAll("[data-lcd-by], .vcr-player__sub, [data-lcd-foot]");
     if (!signalLost) {
       if (errEl) {
         errEl.hidden = true;
@@ -1490,14 +1643,14 @@
       var href = track && track.bandcampUrl ? track.bandcampUrl : "";
       errEl.hidden = false;
       errEl.innerHTML =
-        'Stream unavailable · <button type="button" data-act="retry">Retry</button>' +
+        'Stream unavailable<br><button type="button" data-act="retry">Retry</button>' +
         (href
-          ? ' · <a href="' + escAttr(href) + '" target="_blank" rel="noopener noreferrer">Bandcamp ↗</a>'
+          ? ' · <a href="' + escAttr(href) + '" target="_blank" rel="noopener noreferrer">Bandcamp</a>'
           : "");
     }
     setTogglePlaying(ui.dock.querySelector('[data-act="toggle"]'), false);
     var led = ui.dock.querySelector("[data-lcd-led]");
-    if (led) led.textContent = "NO SIGNAL";
+    if (led) led.textContent = "No Signal";
   }
 
   function onTime() {
@@ -1517,8 +1670,7 @@
     setScrubUi(ratio);
     ui.dock.querySelector(".vcr-player__scrub").value = String(ratio);
     ui.stage.querySelector(".vcr-stage__scrub").value = String(ratio);
-    ui.dock.querySelector("[data-cur]").textContent = fmt(cur);
-    ui.dock.querySelector("[data-dur]").textContent = fmt(dur);
+    paintDockTimes(cur, dur);
     var stageCur = ui.stage.querySelector("[data-stage-cur]");
     var stageDur = ui.stage.querySelector("[data-stage-dur]");
     if (stageCur) stageCur.textContent = fmt(cur);
@@ -1724,10 +1876,7 @@
       if (ui && ui.dock) {
         var scrub = ui.dock.querySelector(".vcr-player__scrub");
         if (scrub) scrub.value = String(ratio);
-        var cEl = ui.dock.querySelector("[data-cur]");
-        var dEl = ui.dock.querySelector("[data-dur]");
-        if (cEl) cEl.textContent = fmt(cur);
-        if (dEl) dEl.textContent = fmt(dur);
+        paintDockTimes(cur, dur);
       }
     });
     widget.bind(SC.Widget.Events.ERROR, function () {
@@ -1745,10 +1894,7 @@
     setScrubUi(ratio);
     var scrub = ui.dock.querySelector(".vcr-player__scrub");
     if (scrub) scrub.value = String(ratio);
-    var cEl = ui.dock.querySelector("[data-cur]");
-    var dEl = ui.dock.querySelector("[data-dur]");
-    if (cEl) cEl.textContent = fmt(cur);
-    if (dEl) dEl.textContent = fmt(dur);
+    paintDockTimes(cur, dur);
     paintScrubA11y(cur, dur);
     publishPosition(cur, dur);
     ipodClock();
@@ -1884,10 +2030,7 @@
     }
     if (ui && ui.dock && !restoreLock) {
       setScrubUi(0);
-      var cEl = ui.dock.querySelector("[data-cur]");
-      var dEl = ui.dock.querySelector("[data-dur]");
-      if (cEl) cEl.textContent = "0:00";
-      if (dEl) dEl.textContent = "0:00";
+      paintDockTimes(0, 0);
     }
     render();
     emit();
@@ -1948,7 +2091,7 @@
       errEl.hidden = true;
       errEl.textContent = "";
     }
-    ui.dock.querySelectorAll("[data-lcd-by], .vcr-player__sub, [data-lcd-pos]").forEach(function (el) {
+    ui.dock.querySelectorAll("[data-lcd-by], .vcr-player__sub, [data-lcd-foot]").forEach(function (el) {
       el.hidden = false;
     });
   }
@@ -2637,7 +2780,7 @@
 
   var ipodReturnFocus = null;
 
-  function openIpod() {
+  function openIpod(nowPlaying) {
     ensureUI();
     if (window.ClubCopy && typeof window.ClubCopy.closeDrawer === "function") window.ClubCopy.closeDrawer();
     if (!ipodOpen) ipodReturnFocus = document.activeElement;
@@ -2645,15 +2788,16 @@
     document.body.classList.add("vcr-ipod-open");
     ui.ipod.hidden = false;
     ipodStack = [ipodRootFrame()];
+    if (nowPlaying && current()) ipodStack.push({ title: "Now Playing", now: true, items: [] });
     paintIpod();
     var unit = ui.ipod.querySelector(".ipod__unit");
     if (unit && unit.focus) unit.focus({ preventScroll: true });
     if (!catalogCache) {
       loadCatalog().then(function () {
         if (!ipodOpen) return;
-        if (ipodStack.length === 1 && ipodStack[0].root) {
+        if (ipodStack[0] && ipodStack[0].root) {
           ipodStack[0] = ipodRootFrame();
-          paintIpod();
+          if (ipodStack.length === 1) paintIpod();
         }
       }).catch(function () {
         notify("Could not load the library.", true);
@@ -2692,6 +2836,20 @@
   // a stream of small deltas, so those are summed before each step.
   var IPOD_WHEEL_STEP = 36;
   var IPOD_DRAG_STEP = 0.27;
+  var WHEEL_SLOP = 0.18;
+
+  // Follow a finger round the ring. Returns how many notches it just passed.
+  function turnWheel(drag, ang) {
+    var delta = ang - drag.last;
+    if (delta > Math.PI) delta -= Math.PI * 2;
+    if (delta < -Math.PI) delta += Math.PI * 2;
+    drag.last = ang;
+    drag.moved += Math.abs(delta);
+    drag.acc += delta;
+    var notches = Math.trunc(drag.acc / IPOD_DRAG_STEP);
+    drag.acc -= notches * IPOD_DRAG_STEP;
+    return notches;
+  }
 
   function bindIpod(root) {
     var wheel = root.querySelector("[data-ipod-wheel]");
@@ -2766,22 +2924,10 @@
     });
     wheel.addEventListener("pointermove", function (e) {
       if (!ipodWheelDrag) return;
-      var ang = ipodAngle(e, wheel);
-      var delta = ang - ipodWheelDrag.last;
-      if (delta > Math.PI) delta -= Math.PI * 2;
-      if (delta < -Math.PI) delta += Math.PI * 2;
-      ipodWheelDrag.last = ang;
-      ipodWheelDrag.moved += Math.abs(delta);
-      if (ipodWheelDrag.moved > 0.18) wheel.removeAttribute("data-press");
-      ipodWheelDrag.acc += delta;
-      while (ipodWheelDrag.acc >= IPOD_DRAG_STEP) {
-        ipodWheelDrag.acc -= IPOD_DRAG_STEP;
-        ipodMove(1);
-      }
-      while (ipodWheelDrag.acc <= -IPOD_DRAG_STEP) {
-        ipodWheelDrag.acc += IPOD_DRAG_STEP;
-        ipodMove(-1);
-      }
+      var notches = turnWheel(ipodWheelDrag, ipodAngle(e, wheel));
+      if (ipodWheelDrag.moved > WHEEL_SLOP) wheel.removeAttribute("data-press");
+      for (; notches > 0; notches--) ipodMove(1);
+      for (; notches < 0; notches++) ipodMove(-1);
     });
     function releaseWheel() {
       ipodWheelDrag = null;
@@ -2792,7 +2938,7 @@
       if (!ipodWheelDrag) return;
       var drag = ipodWheelDrag;
       releaseWheel();
-      if (drag.moved > 0.18) return;
+      if (drag.moved > WHEEL_SLOP) return;
       var zone = ipodZone(drag.start);
       ipodTick();
       if (zone === "menu") ipodMenu();
@@ -3006,6 +3152,10 @@
       if (t && t.page) window.location.href = t.page;
     } else if (act === "ipod") {
       openIpod();
+    } else if (act === "ipod-now") {
+      // While the browser is waiting for a tap to resume, that tap is play.
+      if (tapResume) play();
+      else openIpod(true);
     }
   }
 
@@ -3576,8 +3726,6 @@
       art.src = absoluteAsset(saved.cover);
       art.alt = "";
     }
-    var title = dock.querySelector(".vcr-player__title");
-    if (title) title.textContent = saved.title || "";
     paintDockIdentity({
       artist: saved.artist,
       releaseTitle: saved.releaseTitle,
@@ -3593,13 +3741,10 @@
       });
     }
     var led = dock.querySelector("[data-lcd-led]");
-    if (led) led.textContent = saved.intent ? "ON AIR" : "STANDBY";
+    if (led) led.textContent = saved.intent ? "Now Playing" : "Paused";
     var dur = Number(saved.durationSec) || 0;
     var time = Number(saved.time) || 0;
-    var cur = dock.querySelector("[data-cur]");
-    var durEl = dock.querySelector("[data-dur]");
-    if (cur) cur.textContent = fmt(time);
-    if (durEl) durEl.textContent = fmt(dur);
+    paintDockTimes(time, dur);
     if (dur > 0) {
       dock.style.setProperty("--scrub", Math.max(0, Math.min(100, (time / dur) * 100)) + "%");
     }
@@ -3753,7 +3898,11 @@
     // Prefetch catalog so the first tap can start playback in-gesture on iOS.
     loadCatalog().catch(function () {});
     measureDock();
-    window.addEventListener("resize", measureDock);
+    window.addEventListener("resize", function () {
+      measureDock();
+      fitLcd();
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLcd);
     hydrateFromURL();
     var room = document.getElementById("room");
     if (!room || !room.hasAttribute("data-ipod")) {
