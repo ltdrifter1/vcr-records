@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render Club Copy cassette merch photos from the shared studio template.
+"""Render Club Copy cassette merch photos from the vertical studio template.
 
-Each release gets the clear Norelco case and the tape side by side.
-The J-card uses the release cover art. The tape label uses the catalog
-artist, title, and catalogue number exactly.
+The case and tape stand on their short sides, side by side. The J-card
+uses the release cover art, shown complete. The tape label uses the
+catalog artist, title, and catalogue number exactly.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "scripts" / "cassette-mockups" / "template.jpg"
+TEMPLATE = ROOT / "scripts" / "cassette-mockups" / "template-vertical.jpg"
 CATALOG = ROOT / "data" / "catalog.json"
 OUT_DIR = ROOT / "merch" / "formats"
 BANDCAMP_DIR = OUT_DIR / "bandcamp"
@@ -23,12 +23,11 @@ MASTER = 2400
 SITE = 1200
 THUMB = 480
 
-# Measured on the 1024 studio template.
-JCARD = (69, 358, 471, 651)
-FACE = (572, 402, 950, 600)
-LEFT_REEL = (662, 513, 30)
-RIGHT_REEL = (859, 513, 30)
-WINDOW = (696, 486, 826, 542)
+# Measured on the 1024 vertical studio template.
+JCARD = (136, 172, 476, 848)
+LABEL = (656, 210, 878, 832)
+# Top reel begins near y=338. Keep label type in the band above it.
+TEXT_BOTTOM = 328
 
 FONT_REG = "/usr/share/fonts/truetype/macos/Inter-Regular.ttf"
 FONT_MED = "/usr/share/fonts/truetype/macos/Inter-Medium.ttf"
@@ -37,12 +36,7 @@ FONT_BOLD = "/usr/share/fonts/truetype/macos/Inter-Bold.ttf"
 
 def cassette_releases():
     data = json.loads(CATALOG.read_text())
-    out = []
-    for rel in data["releases"]:
-        fmt = (rel.get("formats") or {}).get("cassette")
-        if fmt:
-            out.append(rel)
-    return out
+    return [rel for rel in data["releases"] if (rel.get("formats") or {}).get("cassette")]
 
 
 def sx(box, scale):
@@ -51,28 +45,29 @@ def sx(box, scale):
 
 def edge_color(cover: Image.Image, side: str) -> tuple[int, int, int]:
     arr = np.asarray(cover.convert("RGB"))
-    strip = arr[:, :8] if side == "left" else arr[:, -8:]
+    strip = arr[:8, :] if side == "top" else arr[-8:, :]
     med = np.median(strip.reshape(-1, 3), axis=0)
     return tuple(int(v) for v in med)
 
 
 def make_jcard(cover: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Fit the full square cover to the portrait case width. No crop."""
     w, h = size
     cover = cover.convert("RGB")
-    card = Image.new("RGB", (w, h), edge_color(cover, "left"))
+    card = Image.new("RGB", (w, h), edge_color(cover, "top"))
     draw = ImageDraw.Draw(card)
-    side = h
+    side = w
     art = cover.resize((side, side), Image.Resampling.LANCZOS)
-    x = (w - side) // 2
-    if side > w:
-        art = cover.resize((w, w), Image.Resampling.LANCZOS)
-        y = (h - w) // 2
-        card.paste(art, (0, max(y, 0)))
+    y = (h - side) // 2
+    if side > h:
+        art = cover.resize((h, h), Image.Resampling.LANCZOS)
+        x = (w - h) // 2
+        card.paste(art, (max(x, 0), 0))
         return card
-    if x > 0:
-        draw.rectangle((0, 0, x, h), fill=edge_color(cover, "left"))
-        draw.rectangle((x + side, 0, w, h), fill=edge_color(cover, "right"))
-    card.paste(art, (max(x, 0), 0))
+    if y > 0:
+        draw.rectangle((0, 0, w, y), fill=edge_color(cover, "top"))
+        draw.rectangle((0, y + side, w, h), fill=edge_color(cover, "bottom"))
+    card.paste(art, (0, max(y, 0)))
     return card
 
 
@@ -81,29 +76,34 @@ def apply_plastic(art: Image.Image, original: Image.Image) -> Image.Image:
     orig = np.asarray(original.convert("RGB")).astype(np.float32)
     lum = orig.mean(axis=2, keepdims=True)
     mean = float(lum.mean()) or 1.0
-    lighting = np.clip(lum / mean, 0.78, 1.16)
+    lighting = np.clip(lum / mean, 0.82, 1.14)
     lit = np.clip(art_a * lighting, 0, 255)
-    spec = np.clip((lum - 228.0) / 27.0, 0, 1)
-    lit = lit * (1.0 - spec * 0.28) + 255.0 * (spec * 0.28)
-    # faint diagonal glass sweep
+    spec = np.clip((lum - 214.0) / 30.0, 0, 1)
+    lit = lit * (1.0 - spec * 0.22) + 255.0 * (spec * 0.22)
     h, w = lum.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
-    sweep = np.clip(1.0 - np.abs((xx / w) * 0.65 + (yy / h) * 0.35 - 0.28) * 7.5, 0, 1)
-    lit = np.clip(lit + sweep[..., None] * 10.0, 0, 255)
+    sweep = np.clip(1.0 - np.abs((xx / w) * 0.55 + (yy / h) * 0.45 - 0.22) * 6.5, 0, 1)
+    lit = np.clip(lit + sweep[..., None] * 12.0, 0, 255)
     return Image.fromarray(lit.astype(np.uint8), "RGB")
 
 
-def cream_mask(region: Image.Image) -> np.ndarray:
+def paper_mask(region: Image.Image, loose: bool = False) -> np.ndarray:
     a = np.asarray(region.convert("RGB")).astype(np.int16)
     r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
-    return (r > 200) & (g > 188) & (b > 165) & (r > b + 6) & (g > b)
+    if loose:
+        mask = (r > 168) & (g > 154) & (b > 128) & (r > b + 4) & ((r + g + b) > 470)
+    else:
+        mask = (r > 188) & (g > 172) & (b > 145) & (r > b + 8) & (g > b + 2)
+    # Close small holes so shadowed paper stays part of the insert.
+    img = Image.fromarray((mask.astype(np.uint8) * 255), "L")
+    img = img.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+    return np.asarray(img) > 127
 
 
-def restore_plastic(canvas: Image.Image, original: Image.Image, box) -> Image.Image:
+def restore_nonpaper(canvas: Image.Image, original: Image.Image, box, loose: bool = False) -> Image.Image:
     l, t, r, b = box
     region = original.crop((l, t, r, b))
-    mask = cream_mask(region)
-    # Keep the printed card only where the blank insert was visible.
+    mask = paper_mask(region, loose=loose)
     base = np.array(canvas)
     src = np.array(original)
     sub = base[t:b, l:r]
@@ -131,69 +131,110 @@ def wrap_text(text, font, max_w, draw):
 
 def fit_lines(text, font_path, max_w, max_lines, start, draw):
     size = start
-    while size > 11:
+    while size > 12:
         font = ImageFont.truetype(font_path, size)
         lines = wrap_text(text, font, max_w, draw)
         if len(lines) <= max_lines and all(draw.textlength(line, font=font) <= max_w for line in lines):
             return font, lines
         size -= 1
-    font = ImageFont.truetype(font_path, 11)
+    font = ImageFont.truetype(font_path, 12)
     return font, wrap_text(text, font, max_w, draw)
 
 
-def draw_label(size, artist, title, catalogue) -> Image.Image:
+def paper_texture(size, base=(236, 226, 208)):
     w, h = size
-    img = Image.new("RGB", (w, h), (236, 226, 208))
-    noise = np.random.default_rng(7).integers(-6, 7, size=(h, w, 1), dtype=np.int16)
-    paper = np.clip(np.asarray(img).astype(np.int16) + noise, 0, 255).astype(np.uint8)
-    img = Image.fromarray(paper, "RGB")
+    rng = np.random.default_rng(11)
+    noise = rng.integers(-7, 8, size=(h, w, 1), dtype=np.int16)
+    fiber = rng.integers(-3, 4, size=(h, w, 1), dtype=np.int16)
+    img = np.clip(np.array(base, dtype=np.int16) + noise + fiber, 0, 255).astype(np.uint8)
+    return Image.fromarray(img, "RGB")
+
+
+def draw_label(size, artist, title, catalogue, text_bottom) -> Image.Image:
+    w, h = size
+    img = paper_texture((w, h))
     draw = ImageDraw.Draw(img)
     draw.rectangle((0, 0, w - 1, h - 1), outline=(206, 194, 174))
 
-    pad = int(w * 0.05)
+    pad = max(10, int(w * 0.07))
     max_w = w - pad * 2
-    cat_font = ImageFont.truetype(FONT_REG, max(12, int(h * 0.078)))
+    band = max(48, text_bottom - 8)
+    cat_font = ImageFont.truetype(FONT_REG, max(13, int(band * 0.12)))
     cat_w = draw.textlength(catalogue, font=cat_font)
     artist_font, artist_lines = fit_lines(
-        artist, FONT_MED, max(40, max_w - cat_w - int(w * 0.04)), 1, max(14, int(h * 0.095)), draw
+        artist, FONT_MED, max(36, max_w - cat_w - 8), 1, max(15, int(band * 0.15)), draw
     )
-    if len(artist_lines) > 1:
-        artist_font = ImageFont.truetype(FONT_MED, 12)
-        artist_lines = [artist]
-    title_font, title_lines = fit_lines(title, FONT_BOLD, max_w, 2, max(14, int(h * 0.112)), draw)
 
-    # Keep every line in the band above the reel windows.
-    y = int(h * 0.038)
+    # Shrink the title until artist, title, and catalogue all sit above the reel.
+    title_size = max(16, int(band * 0.18))
+    title_font = ImageFont.truetype(FONT_BOLD, title_size)
+    title_lines = wrap_text(title, title_font, max_w, draw)
+    while title_size > 12:
+        title_font = ImageFont.truetype(FONT_BOLD, title_size)
+        title_lines = wrap_text(title, title_font, max_w, draw)
+        block = (
+            int(artist_font.size * 1.16)
+            + len(title_lines) * int(title_font.size * 1.06)
+            + int(cat_font.size * 1.2)
+            + 10
+        )
+        if len(title_lines) <= 3 and block <= band and all(
+            draw.textlength(line, font=title_font) <= max_w for line in title_lines
+        ):
+            break
+        title_size -= 1
+
+    y = 8
     draw.text((pad, y), artist_lines[0], font=artist_font, fill=(48, 42, 36))
     draw.text((w - pad - cat_w, y + 1), catalogue, font=cat_font, fill=(78, 70, 62))
-    y += int(max(artist_font.size, cat_font.size) * 1.18)
+    y += int(max(artist_font.size, cat_font.size) * 1.2)
     for line in title_lines:
         draw.text((pad, y), line, font=title_font, fill=(24, 22, 20))
-        y += int(title_font.size * 1.05)
+        y += int(title_font.size * 1.06)
     return img
-
-
-def punch_from_source(canvas: Image.Image, source: Image.Image, scale: float) -> Image.Image:
-    arr = np.array(canvas)
-    src = np.array(source)
-    yy, xx = np.ogrid[: arr.shape[0], : arr.shape[1]]
-    for cx, cy, rad in (LEFT_REEL, RIGHT_REEL):
-        cx, cy, rad = cx * scale, cy * scale, rad * scale
-        mask = (xx - cx) ** 2 + (yy - cy) ** 2 <= rad ** 2
-        arr[mask] = src[mask]
-    out = Image.fromarray(arr)
-    wl, wt, wr, wb = sx(WINDOW, scale)
-    out.paste(source.crop((wl, wt, wr, wb)), (wl, wt))
-    return out
 
 
 def light_label(label: Image.Image) -> Image.Image:
     a = np.asarray(label).astype(np.float32)
     h, w = a.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
-    shade = 0.94 + 0.08 * (1.0 - yy / max(h - 1, 1)) + 0.03 * (1.0 - xx / max(w - 1, 1))
+    shade = 0.95 + 0.07 * (1.0 - yy / max(h - 1, 1)) + 0.025 * (1.0 - xx / max(w - 1, 1))
     a = np.clip(a * shade[..., None], 0, 255)
     return Image.fromarray(a.astype(np.uint8), "RGB")
+
+
+def reframe(image: Image.Image) -> Image.Image:
+    """Zoom the studio shot so the standing pair fills the square.
+
+    Cropping the pair and pasting it onto a new backdrop left a visible
+    rectangle. Scaling the original frame keeps the seamless gradient,
+    contact shadows, and edge lighting continuous.
+    """
+    if image.size != (MASTER, MASTER):
+        image = image.resize((MASTER, MASTER), Image.Resampling.LANCZOS)
+    scale = MASTER / 1024
+    # Template object bounds, including contact shadow.
+    left = 58 * scale
+    top = 132 * scale
+    right = 978 * scale
+    bottom = 910 * scale
+    margin = MASTER * 0.035
+    avail = MASTER - margin * 2
+    fit = min(avail / (right - left), avail / (bottom - top))
+    nw = int(round(MASTER * fit))
+    nh = int(round(MASTER * fit))
+    scaled = image.resize((nw, nh), Image.Resampling.LANCZOS)
+    cx = ((left + right) / 2) * fit
+    cy = ((top + bottom) / 2) * fit
+    x0 = int(round(cx - MASTER / 2))
+    y0 = int(round(cy - MASTER / 2))
+    x0 = max(0, min(x0, max(0, nw - MASTER)))
+    y0 = max(0, min(y0, max(0, nh - MASTER)))
+    if nw < MASTER or nh < MASTER:
+        canvas = Image.new("RGB", (MASTER, MASTER), scaled.getpixel((0, 0)))
+        canvas.paste(scaled, ((MASTER - nw) // 2, (MASTER - nh) // 2))
+        return canvas
+    return scaled.crop((x0, y0, x0 + MASTER, y0 + MASTER))
 
 
 def render_one(rel, template: Image.Image) -> Image.Image:
@@ -207,41 +248,29 @@ def render_one(rel, template: Image.Image) -> Image.Image:
     card = make_jcard(cover, (jr - jl, jb - jt))
     card = apply_plastic(card, source.crop(jbox))
     canvas.paste(card, (jl, jt))
-    canvas = restore_plastic(canvas, source, jbox)
+    canvas = restore_nonpaper(canvas, source, jbox, loose=True)
 
-    fl, ft, fr, fb = sx(FACE, scale)
-    label = light_label(draw_label((fr - fl, fb - ft), rel["artist"], rel["title"], rel["catalogue"]))
-    canvas.paste(label, (fl, ft))
-    canvas = punch_from_source(canvas, source, scale)
-    return canvas
+    lbox = sx(LABEL, scale)
+    ll, lt, lr, lb = lbox
+    text_bottom = int(round((TEXT_BOTTOM - LABEL[1]) * scale))
+    label = light_label(
+        draw_label((lr - ll, lb - lt), rel["artist"], rel["title"], rel["catalogue"], text_bottom)
+    )
+    canvas.paste(label, (ll, lt))
+    canvas = restore_nonpaper(canvas, source, lbox)
+    return reframe(canvas)
 
 
 def save_release(rel, master: Image.Image):
     rid = rel["id"]
     site = master.resize((SITE, SITE), Image.Resampling.LANCZOS)
     thumb = master.resize((THUMB, THUMB), Image.Resampling.LANCZOS)
-    site.save(OUT_DIR / f"{rid}_cassette.webp", "WEBP", quality=86, method=6)
-    thumb.save(OUT_DIR / f"{rid}_cassette-480.webp", "WEBP", quality=82, method=6)
+    site.save(OUT_DIR / f"{rid}_cassette.webp", "WEBP", quality=90, method=6)
+    thumb.save(OUT_DIR / f"{rid}_cassette-480.webp", "WEBP", quality=86, method=6)
     BANDCAMP_DIR.mkdir(parents=True, exist_ok=True)
     master.resize((1600, 1600), Image.Resampling.LANCZOS).save(
-        BANDCAMP_DIR / f"{rid}_cassette.jpg", "JPEG", quality=92, optimize=True, progressive=True
+        BANDCAMP_DIR / f"{rid}_cassette.jpg", "JPEG", quality=93, optimize=True, progressive=True
     )
-
-
-def contact_sheet(paths, dest: Path):
-    thumbs = [Image.open(p).convert("RGB").resize((360, 360), Image.Resampling.LANCZOS) for p in paths]
-    cols = 4
-    rows = (len(thumbs) + cols - 1) // cols
-    sheet = Image.new("RGB", (cols * 360 + 40, rows * 400 + 40), (236, 234, 232))
-    draw = ImageDraw.Draw(sheet)
-    font = ImageFont.truetype(FONT_MED, 16)
-    for i, (thumb, path) in enumerate(zip(thumbs, paths)):
-        r, c = divmod(i, cols)
-        x, y = 20 + c * 360, 20 + r * 400
-        sheet.paste(thumb, (x, y))
-        draw.text((x, y + 366), path.stem.replace("_cassette", ""), font=font, fill=(30, 30, 30))
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(dest, quality=90)
 
 
 def main():
@@ -249,15 +278,13 @@ def main():
     releases = cassette_releases()
     preview_dir = Path("/tmp/cassette-work/preview")
     preview_dir.mkdir(parents=True, exist_ok=True)
-    site_paths = []
     for rel in releases:
         master = render_one(rel, template)
         save_release(rel, master)
-        preview = preview_dir / f"{rel['id']}.jpg"
-        master.resize((1200, 1200), Image.Resampling.LANCZOS).save(preview, quality=90)
-        site_paths.append(OUT_DIR / f"{rel['id']}_cassette.webp")
+        master.resize((1200, 1200), Image.Resampling.LANCZOS).save(
+            preview_dir / f"{rel['id']}.jpg", quality=92
+        )
         print(f"rendered {rel['catalogue']} {rel['id']}")
-    contact_sheet(site_paths, Path("/tmp/cassette-work/contact-sheet.jpg"))
     print(f"done {len(releases)} cassettes")
 
 
