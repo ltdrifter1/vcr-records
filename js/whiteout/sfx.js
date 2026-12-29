@@ -41,6 +41,7 @@ export class Sfx {
       edge: loop("highpass", 2600, 0.4),
       glide: loop("lowpass", 240, 0.5),
       slide: loop("lowpass", 70, 0.9),
+      talk: loop("bandpass", 520, 1.6),
     };
   }
   setVolume(v) {
@@ -59,6 +60,33 @@ export class Sfx {
     L.slide.g.gain.setTargetAtTime(Math.min(1.4, danger * danger * 1.4), t, 0.15);
     L.slide.f.frequency.setTargetAtTime(55 + 90 * danger, t, 0.2);
   }
+  /* A crowd talking over each other, 0..1. */
+  murmur(k) {
+    if (!this.loops) return;
+    const t = this.ctx.currentTime, q = this.loops.talk;
+    q.g.gain.setTargetAtTime(k * k * (0.34 + 0.12 * Math.sin(t * 5.1) * Math.sin(t * 2.3)), t, 0.09);
+    q.f.frequency.setTargetAtTime(520 + 190 * Math.sin(t * 3.7) + 90 * Math.sin(t * 8.3), t, 0.06);
+  }
+  /* A voice: a buzz through two formants. seq is [start, length, pitch, formant 1, formant 2]. */
+  _voice(seq, gain) {
+    if (!this.ctx) return;
+    const c = this.ctx, t0 = c.currentTime;
+    for (const [at, dur, f0, a, b] of seq) {
+      const t = t0 + at, o = c.createOscillator(), g = c.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 0.88, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.03); g.gain.setValueAtTime(gain, t + dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      for (const [f, q, k] of [[a, 5, 1], [b, 9, 0.7]]) { const p = c.createBiquadFilter(), v = c.createGain(); p.type = "bandpass"; p.frequency.value = f; p.Q.value = q; v.gain.value = k; o.connect(p); p.connect(v); v.connect(g); }
+      g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+    }
+  }
+  yell() { this._burst("highpass", 5200, 4200, 0.1, 0.35, 0.8); this._voice([[0.08, 0.24, 270, 400, 2150], [0.33, 0.34, 235, 480, 950]], 1.5); }
+  hey() { this._voice([[0, 0.22, 170 + Math.random() * 90, 560, 1900]], 0.9); }
+  /* everybody at once */
+  crowd(k) {
+    for (let i = 0; i < 6; i++) { const f = 190 + Math.random() * 260; this._voice([[Math.random() * 0.22, 0.5 + Math.random() * 0.6, f, 650 + Math.random() * 200, 1200 + Math.random() * 500]], 0.3 * k); }
+    this._burst("bandpass", 1400, 900, 1.1, 0.5 * k, 0.7, 0.05);
+  }
+  sled() { this._tone("sawtooth", 70, 190, 0.7, 0.2); this._tone("square", 36, 96, 0.7, 0.14); }
   _tone(type, f0, f1, dur, gain, delay = 0) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime + delay;

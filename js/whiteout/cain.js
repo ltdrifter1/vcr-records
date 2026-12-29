@@ -5,7 +5,8 @@
    x is metres east, d is metres north, y is metres above sea level. */
 import * as THREE from "../vendor/three.module.min.js";
 import { OB, PAL, hash2, vnoise, paint, merge, box, flat, sstep } from "./world.js";
-import { makeRig, camp, boards, RIG_NAMES } from "./rigs.js";
+import { LotWorld, RV_KICKERS } from "./lot.js";
+import { LiftWorld } from "./lift.js";
 import { loadedTree, loadedTreeFar, snowGhost, oldGrowth, parkProfile, railGeo, RAILS, KICKERS } from "./props.js";
 
 const S = 2.5; // metres between ridden height samples
@@ -192,6 +193,7 @@ export class CainWorld {
     for (let j = 412; j < 460; j++) for (let i = 1036; i < 1110; i++) { const c = j * W + i; if (G[c] < 1444.6) G[c] = 1444.6; }
     this._parkGround();
     this._lotGround();
+    this._rvGround();
     // the up-tracks are stamped in: a steady grade on their own small bench
     for (const id in this.m.skins) {
     const pts = [];
@@ -332,6 +334,7 @@ export class CainWorld {
       const q = Math.floor(d / 10) * 330 + Math.floor(x / 10);
       if (h0 >= PILLOW) this.dens[q] = Math.min(9, this.dens[q] + 1);
       else continue;
+      if (this.rv) { const [ro, rs] = this.rvAt(x, d); if (Math.abs(ro) < 7 && rs > -34 && rs < this.rv.L + 14) continue; } // the RV park cut its line out
       const h = h0 * 1.2, y = this.heightAt(x, d), old = i >= first;
       const kind = old ? 2 : hash2(i, 9, 3) < (y > 1500 ? 0.85 : y > 1400 ? 0.4 : 0.06) && h < 13 ? 1 : 0;
       const k = (Math.floor(d / 200) * 20 + Math.floor(x / 200)) * 3 + kind;
@@ -418,28 +421,14 @@ export class CainWorld {
     this.bars.frustumCulled = false;
     this.group.add(this.bars);
   }
-  _bars(t) {
-    const M = this._bm || (this._bm = new THREE.Matrix4()), Q = this._bq || (this._bq = new THREE.Quaternion()), P = this._bp || (this._bp = new THREE.Vector3()), Z = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
-    let n = 0;
-    for (const L of this.lifts) {
-      if (L.tow) continue;
-      const v = L.n.startsWith("Upper") ? 2.7 : 2.4, gap = 20; // the real ride times: four and six minutes
-      Q.setFromAxisAngle(Y, -Math.atan2(L.sn, L.cs));
-      for (const s of [1, -1]) for (let q = (((s * v * t) % gap) + gap) % gap; q < L.len && n < 220; q += gap) {
-        const f = (q / L.len) * (L.pts.length - 1), i = Math.min(L.pts.length - 2, f | 0), a = L.pts[i], b = L.pts[i + 1], k = f - i;
-        P.set(a[0] + (b[0] - a[0]) * k + L.cs * 2 * s, a[1] + (b[1] - a[1]) * k - 0.1, -(a[2] + (b[2] - a[2]) * k - L.sn * 2 * s));
-        this.bars.setMatrixAt(n++, M.compose(P, Q, Z));
-      }
-    }
-    this.bars.count = n;
-    this.bars.instanceMatrix.needsUpdate = true;
-  }
   _buildings() {
     const parts = [], red = new THREE.Color(0xb8322a), white = new THREE.Color(0xe9ebe2);
     // the trail map shows first aid at the top of each T-bar; the huts themselves are not surveyed
     const aid = [{ n: "First Aid", x: 1772, y: 2181, l: 4.6, w: 3.4, a: 0.2 }, { n: "First Aid", x: 1074, y: 2094, l: 4.6, w: 3.4, a: -0.3 }];
+    // the hill's own parking map: the main lodge is the one across the road from the ticket booth
+    const main = this.m.buildings.find((q) => Math.hypot(q.x - 644.1, q.y - 1277.8) < 1); if (main) main.n = "Cain Lodge";
     for (const b of this.m.buildings.concat(aid)) {
-      const lodge = b.n === "Kapitany Lodge", wall = lodge ? 5.2 : b.l > 9 ? 3.8 : 2.9, y = this.heightAt(b.x, b.y), rise = b.w * 0.42;
+      const lodge = b.n === "Kapitany Lodge" || b.n === "Cain Lodge", wall = lodge ? 5.2 : b.l > 9 ? 3.8 : 2.9, y = this.heightAt(b.x, b.y), rise = b.w * 0.42;
       const g = [];
       g.push(box(b.l, wall + 2, b.w, 0, wall / 2 - 1, 0, (t, x, yy, z, cx, cy, cz) => t.copy(PAL.wood).lerp(PAL.wood2, hash2(Math.round(yy * 2.2), Math.round(cx * 3 + cz * 5), 3))));
       for (const s of [1, -1]) {
@@ -458,97 +447,6 @@ export class CainWorld {
       this._put({ t: OB.CABIN, x: b.x, d: b.y, y, hx: b.l / 2, hd: b.w / 2, a: b.a, r: Math.max(b.l, b.w) / 2, h: wall + rise * 0.5, flag: 0 });
     }
     this.group.add(new THREE.Mesh(merge(parts), this.propMat));
-  }
-  /* --- the parking lot -----------------------------------------------------------------
-     The open gravel along Mount Cain Road between the way in and the lower T-bar. The hill
-     puts campers on the uphill side, tight together, with tarps and cooking behind them, and
-     day traffic below. Who is parked there is ours. */
-  _lotLine() {
-    const L = [[628, 1300.4], [573.5, 1317], [521.2, 1327.9], [489.7, 1343], [472.8, 1346.6]], out = [];
-    let s = 0;
-    for (let i = 1; i < L.length; i++) {
-      const [ax, ad] = L[i - 1], dx = L[i][0] - ax, dd = L[i][1] - ad, q = Math.hypot(dx, dd);
-      out.push({ s, q, ax, ad, tx: dx / q, td: dd / q }); s += q;
-    }
-    this.lotLen = s;
-    return (this.lotSeg = out);
-  }
-  /* a spot s metres along the road from the lift end, o metres up the hill from its middle */
-  _lotAt(s, o) {
-    const g = this.lotSeg.find((q) => s <= q.s + q.q) || this.lotSeg[this.lotSeg.length - 1], u = s - g.s;
-    return { x: g.ax + g.tx * u + g.td * o, d: g.ad + g.td * u - g.tx * o, nx: g.td, nd: -g.tx };
-  }
-  /* Ploughed, so near enough level across, falling gently with the road. */
-  _lotGround() {
-    const G = this.G, W = this.W, seg = this._lotLine(), h = [];
-    for (let s = 0; s <= this.lotLen; s += 5) { const q = this._lotAt(s, 0); h.push(this.heightAt(q.x, q.d)); }
-    const road = (s) => { let a = 0, n = 0; const i = Math.round(s / 5); for (let k = Math.max(0, i - 4); k <= Math.min(h.length - 1, i + 4); k++) { a += h[k]; n++; } return a / n; };
-    const smooth = h.map((_, i) => road(i * 5)), at = (s) => { const f = clamp(s / 5, 0, smooth.length - 1.001), i = Math.floor(f); return smooth[i] + (smooth[i + 1] - smooth[i]) * (f - i); };
-    for (let j = 508; j <= 548; j++) for (let i = 180; i <= 258; i++) {
-      const x = i * S, d = j * S;
-      let bq = 1e9, bs = 0, bo = 0, end = 0;
-      for (const g of seg) {
-        const u = (x - g.ax) * g.tx + (d - g.ad) * g.td, c = clamp(u, 0, g.q), q = Math.hypot(x - g.ax - g.tx * c, d - g.ad - g.td * c);
-        if (q < bq) { bq = q; bs = g.s + c; bo = (x - g.ax) * g.td - (d - g.ad) * g.tx; end = Math.abs(u - c); }
-      }
-      const up = bs < 38 ? 5 : 15, m = (1 - sstep((bo > 0 ? bo - up : -bo - 13) / 7)) * (1 - sstep(end / 14));
-      if (m <= 0) continue;
-      const c = j * W + i;
-      G[c] += (at(bs) + bo * 0.045 - G[c]) * m;
-      this.powg[c] = Math.round(this.powg[c] * (1 - m) + 70 * m);
-    }
-  }
-  _lot() {
-    let k = 7;
-    const R = () => hash2(k++, 41, 5), group = (this.lot = new THREE.Group()), solid = [], glow = [];
-    this.rigs = []; this.chim = [];
-    const P = new THREE.Vector3(), N = new THREE.Vector3(), M = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
-    const park = (kind, s, side, live, out) => {
-      const r = makeRig(kind, R, live), o = side * (side > 0 ? 5.2 + r.L / 2 : 5 + r.L / 2) + (R() - 0.5) * 0.7, q = this._lotAt(s + r.W / 2, o), a = Math.atan2(-side * q.nd, -side * q.nx) + (R() - 0.5) * 0.09;
-      if (out) camp(r, R);
-      // sat on all four wheels: along the truck and across it
-      const c = Math.cos(a), n = Math.sin(a), h = (l, w) => this.heightAt(q.x + c * l - n * w, q.d + n * l + c * w), l = r.L * 0.3, w = r.W * 0.45;
-      const f = (h(l, 0) - h(-l, 0)) / (2 * l), e = (h(0, w) - h(0, -w)) / (2 * w), y = (h(l, w) + h(l, -w) + h(-l, w) + h(-l, -w)) / 4 - 0.1;
-      X.set(c, f, -n).normalize(); N.set(-n, e, -c).normalize(); Z.copy(N).negate(); Y.crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
-      M.makeBasis(X, Y, Z).setPosition(q.x, y, -q.d);
-      const g = merge(r.p); g.applyMatrix4(M); solid.push(g);
-      if (r.g.length) { const b = merge(r.g); b.applyMatrix4(M); glow.push(b); }
-      if (r.smoke && live) { P.fromArray(r.smoke).applyMatrix4(M); this.chim.push([P.x, P.y, P.z]); }
-      this.rigs.push(this._put({ t: OB.CABIN, n: RIG_NAMES[kind], rig: true, x: q.x, d: q.d, y, hx: r.L / 2, hd: r.W / 2, a, r: r.L / 2, h: r.H - 0.25, flag: 0 }));
-      return r.W;
-    };
-    // uphill, from the lift to the way in: the people who live here. The gap is Ridge Road.
-    let s = 66;
-    const row = "delica*! camper*! bus*! | oldvan*! sprinter* delica pickup camper* . cargo* sprinter*! suv oldvan* delica*! cargo pickup sprinter camper*! . oldvan suv cargo* delica sprinter* pickup camper* oldvan".split(" ");
-    const late = row.slice(row.indexOf("|") + 1), first = row.slice(0, row.indexOf("|"));
-    const lay = (list, side, gap, stop) => { for (const w of list) { if (w === ".") { s += 4; continue; } if (s > stop) break; s += park(w.replace(/[*!]/g, ""), s, side, w.includes("*"), w.includes("!")) + gap + R() * 0.7; } };
-    lay(first, 1, 1.1, 90); lay(late, 1, 0.9, this.lotLen - 3);
-    // below the road: drove up this morning
-    s = 6;
-    lay("pickup suv cargo . delica pickup oldvan suv . . sprinter pickup cargo suv delica . pickup cargo oldvan pickup suv . sprinter pickup".split(" "), -1, 1.5, this.lotLen - 8);
-    // boards stood in the bank behind the bus
-    for (const u of [58, 74, 96, 121]) { const q = this._lotAt(u, 17), b = merge(boards(R)); b.rotateY(Math.atan2(q.nd, q.nx) + Math.PI / 2); b.translate(q.x, this.heightAt(q.x, q.d), -q.d); solid.push(b); }
-    // a few at a time, so a glance at one end does not draw the other
-    for (let i = 0; i < solid.length; i += 9) group.add(new THREE.Mesh(merge(solid.slice(i, i + 9)), this.propMat));
-    this.glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: true });
-    group.add(new THREE.Mesh(merge(glow), this.glowMat));
-    // stoves are on
-    const n = this.chim.length * 9, g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    this.reek = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xaeb9bd, size: 0.85, sizeAttenuation: true, transparent: true, opacity: 0.42, depthWrite: false, fog: true }));
-    this.reek.frustumCulled = false;
-    group.add(this.reek);
-    this.group.add(group);
-  }
-  _lotLive(x, d, t) {
-    const on = Math.hypot(x - 550, d - 1325) < 620;
-    this.lot.visible = on;
-    if (!on) return;
-    const k = 0.62 + 0.38 * (this.dim || 0); // lamps look dull until the light goes
-    this.glowMat.color.setRGB(k, k, k);
-    const p = this.reek.geometry.attributes.position, a = p.array;
-    this.chim.forEach(([cx, cy, cz], c) => { for (let i = 0; i < 9; i++) { const u = (t * 0.17 + i / 9 + c * 0.31) % 1, o = (c * 9 + i) * 3; a[o] = cx + u * 3.4 + Math.sin(t * 0.9 + i * 2 + c) * 0.35 * u; a[o + 1] = cy + 0.15 + u * 2.9; a[o + 2] = cz + Math.cos(t * 0.7 + i * 3) * 0.4 * u; } });
-    p.needsUpdate = true;
   }
   /* --- the rope ---------------------------------------------------------------------- */
   _rope() {
@@ -686,14 +584,15 @@ export class CainWorld {
     }
   }
   /* What a park lip throws you up at: the ground is sampled too coarsely to do it alone. */
-  lipAt(x, d) {
-    const F = this.pk, X = x - F.a[0], D = d - F.a[1], s = X * F.ux + D * F.ud, o = X * F.ud - D * F.ux;
+  lipAt(x, d) { return Math.max(this._lip(this.pk, KICKERS, x, d), this._lip(this.rv, RV_KICKERS, x, d)); }
+  _lip(F, K, x, d) {
+    const X = x - F.a[0], D = d - F.a[1], s = X * F.ux + D * F.ud, o = X * F.ud - D * F.ux;
     if (s < 0 || s > F.L || Math.abs(o) > 16) return -99;
-    for (const k of KICKERS) if (Math.abs(o - k.o) < k.hw + 0.8 && s > k.s + k.ramp - 3.2 && s < k.s + k.ramp + 3) return 4.4 + 1.5 * k.h;
+    for (const k of K) if (Math.abs(o - k.o) < k.hw + 0.8 && s > k.s + k.ramp - 3.2 && s < k.s + k.ramp + 3) return 4.4 + 1.5 * k.h;
     return -99;
   }
   _park() {
-    this.rails = [];
+    this.rails = this.rvRail ? [this.rvRail] : [];
     const parts = [];
     for (const r of RAILS) {
       const F = this.pk, [x0, d0] = F.at(r.o, r.s), [x1, d1] = F.at(r.o, r.e), y0 = this.heightAt(x0, d0) + r.h, y1 = this.heightAt(x1, d1) + r.h * 0.9, len = Math.hypot(x1 - x0, d1 - d0);
@@ -755,7 +654,11 @@ export class CainWorld {
       if (Math.hypot((i + 0.5) * CM - x, (j + 0.5) * CM - d) > NEAR_R + 120) { this.group.remove(m); m.geometry.setIndex(null); m.geometry.dispose(); this.chunks.delete(k); this.coarse.get(k).visible = true; }
     }
     for (const m of this.treeCells) { const q = Math.hypot(m.userData.x - x, m.userData.d - d); m.visible = q < TREE_R + 60; if (m.userData.lite) m.geometry = q < 210 ? m.userData.full : m.userData.lite; }
-    this._bars(t);
-    this._lotLive(x, d, t);
+    const dt = clamp(t - (this._lt ?? t), 0, 0.1); this._lt = t;
+    this.crowd.begin();
+    this._queues(dt, t, x, d);
+    this._village(dt, t, x, d);
+    this.crowd.end();
   }
 }
+Object.assign(CainWorld.prototype, LotWorld, LiftWorld);

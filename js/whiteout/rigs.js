@@ -175,8 +175,31 @@ const KINDS = {
     r.snow(-0.8, 1.05, 2.86, W * 0.88, 0.24).snow(2.4, 2.95, 1.14, 1.6, 0.16);
     return Object.assign(r, { L: 6.4, H: 3.1 });
   },
+  // the RV park: these have not moved since the last owner
+  trailer(R, live) {
+    const r = new Rig(R), W = 2.2, col = pick(R, [0xd4cfba, 0xb9c2bd, 0xcdb98f, 0x9fb0ae]), st = pick(R, [0x3f7a72, 0xb5552c, 0xc79a35, 0x5a6f8c]);
+    r.body([[-2.9, 0.45], [2.6, 0.45], [3.0, 0.95], [2.9, 2.0], [2.45, 2.5], [-2.6, 2.5], [-3.0, 2.1]], W, col);
+    r.stripe(-2.94, 2.96, 1.05, 0.34, st).stripe(-2.94, 2.96, 1.32, 0.07, st);
+    r.glass([[[-2.3, 1.5], [-1.2, 1.5], [-1.2, 2.05], [-2.3, 2.05]], [[1.2, 1.5], [2.2, 1.5], [2.2, 2.05], [1.2, 2.05]]], live);
+    r.add(box(0.7, 1.7, W + 0.05, 0.1, 1.4, 0, flat(C(0xc4bda3))), box(0.9, 0.12, 0.12, 3.4, 0.5, 0, flat(BLACK)), box(0.12, 0.5, 0.12, 3.7, 0.25, 0, flat(STEEL)));
+    r.wheels([-0.2, -0.95], 0.36).rust(-2.6, 2.4, 0.5, 9);
+    // the roof leaks, so: tarp, tyres to hold it, and a dish that gets one channel
+    r.add(box(3.1, 0.06, W + 0.14, -0.9, 2.56, 0, flat(C(0x2f6fae))), box(0.5, 0.2, 0.5, -1.9, 2.68, 0.4, flat(BLACK)), box(0.5, 0.2, 0.5, -0.2, 2.68, -0.5, flat(BLACK)), box(0.05, 0.6, 0.05, 1.6, 2.8, 0.7, flat(STEEL)), box(0.1, 0.55, 0.55, 1.68, 3.05, 0.7, flat(C(0xb9bdb8))));
+    r.pipe(0.9, 2.5, -0.6).snow(0.6, 2.4, 2.5, W * 0.9, 0.4);
+    return Object.assign(r, { L: 6.4, H: 2.95 });
+  },
+  motorhome(R, live) {
+    const r = new Rig(R), W = 2.3, col = C(0xd6cfb8), a = pick(R, [0x7a4a26, 0x8a2f3c, 0x2f5a63]), b = pick(R, [0xcf7a2c, 0xd9a13a]);
+    r.body([[-3.6, 0.5], [2.9, 0.5], [3.5, 0.62], [3.6, 1.15], [2.75, 1.3], [2.3, 1.95], [3.05, 2.1], [3.2, 2.6], [2.8, 3.0], [-3.5, 3.0], [-3.65, 2.8]], W, col);
+    r.stripe(-3.62, 3.4, 0.86, 0.3, a).stripe(-3.62, 2.6, 1.16, 0.12, b).add(prof([[2.0, 2.2], [3.1, 2.2], [3.18, 2.42], [2.0, 2.42]], W + 0.04, a));
+    r.glass([[[1.5, 1.35], [2.6, 1.35], [2.2, 1.9], [1.5, 1.9]]]).glass([[[-0.9, 1.6], [0.7, 1.6], [0.7, 2.25], [-0.9, 2.25]], [[-3.1, 1.7], [-2.2, 1.7], [-2.2, 2.25], [-3.1, 2.25]]], live);
+    r.add(pane([2.76, 1.34], [2.34, 1.9], 2.0, GLASS), box(0.7, 0.24, 0.7, -1.2, 3.1, 0, flat(C(0xb9bdb8))));
+    r.wheels([2.5, -2.0], 0.42).ends(3.6, -3.68, 0.6, CHROME, 0.95).rust(-3.4, 3.2, 0.55, 8).ladder(-3.66, 0.9, 3.05, 0.7);
+    r.pipe(0.2, 3.0, 0.6).snow(-3.4, -1.7, 3.0, W * 0.92, 0.42).snow(-0.4, 2.8, 3.0, W * 0.92, 0.4);
+    return Object.assign(r, { L: 7.5, H: 3.4 });
+  },
 };
-export const RIG_NAMES = { delica: "DELICA", camper: "DODGE CAMPER", bus: "SCHOOL BUS", cargo: "CARGO VAN", suv: "OLD 4X4", pickup: "PICKUP", oldvan: "SHAG VAN", sprinter: "SPRINTER" };
+export const RIG_NAMES = { trailer: "OLD TRAILER", motorhome: "MOTORHOME", delica: "DELICA", camper: "DODGE CAMPER", bus: "SCHOOL BUS", cargo: "CARGO VAN", suv: "OLD 4X4", pickup: "PICKUP", oldvan: "SHAG VAN", sprinter: "SPRINTER" };
 export function makeRig(kind, R, live) { const r = KINDS[kind](R, live); r.W = r.W || r.w;
   // dark underneath, and a patch of shade so it sits on the snow
   r.add(box(r.L * 0.86, 0.42, r.W * 0.78, 0, 0.42, 0, flat(BLACK)), box(r.L * 1.04, 0.1, r.W + 0.5, 0, 0.13, 0, flat(UNDER)));

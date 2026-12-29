@@ -19,7 +19,7 @@
   <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="modulepreload" href="/js/vendor/three.module.min.js"/>
-  <link rel="stylesheet" href="/css/whiteout.css?v=4"/>
+  <link rel="stylesheet" href="/css/whiteout.css?v=5"/>
 </head>
 <body class="wo">
 <canvas id="view" aria-label="WHITEOUT: the mountain"></canvas>
@@ -35,6 +35,7 @@
       <div class="lbl">SCORE</div>
       <div class="num" id="hScore">0</div>
       <div class="combo" id="hCombo"><span id="hMult">x1</span><span class="bar"><i id="hComboBar"></i></span></div>
+      <div class="h-heat" id="hHeat"><span></span><span class="bar"><i id="hHeatBar"></i></span></div>
     </div>
     <div class="h-meta">
       <div class="num sm" id="hDist">0 M</div>
@@ -63,6 +64,9 @@
     <div class="toasts" id="hToasts"></div>
     <div class="h-att" id="hAtt"><span id="hAttN"></span><b id="hAttP"></b><span class="bar"><i id="hAttBar"></i></span><span id="hAttT"></span></div>
     <div class="h-card" id="hCard"></div>
+    <div class="h-dare" id="hDare"></div>
+    <div class="h-game" id="hGame"><b></b><i id="hGameT"></i></div>
+    <div class="h-bubs" id="hBubs"></div>
     <div class="warn" id="hWarn">SLIDE CLOSING</div>
   </div>
 
@@ -106,11 +110,11 @@
         <li><kbd>ESC</kbd>RESUME</li>
         <li><kbd>R</kbd>RESTART</li>
         <li><kbd>L</kbd>LINES</li>
-        <li><kbd>W</kbd><kbd>S</kbd>+<kbd>X</kbd>FLIP</li>
+        <li><kbd>W</kbd>LOW <kbd>S</kbd>TALL</li>
         <li><kbd>M</kbd>MUSIC</li>
         <li><kbd>N</kbd>SKIP</li>
       </ul>
-      <p class="hint">HOLD SPACE, LET GO ON THE LIP: BIG POP.<br>SPINNING, TAP SHIFT: CORK.&nbsp; TWICE: DOUBLE.<br>Z + ANY WAY, DIAGONALS TOO: 9 GRABS.<br>X ON SNOW: BUTTER.&nbsp; A/D IN AIR: SHIFTY.</p>
+      <p class="hint">HOLD SPACE, LET GO ON THE LIP: BIG POP.<br>C FLIP, W+C FRONT, X+C RODEO, X+SHIFT CORK.<br>Z + ANY WAY, DIAGONALS TOO: 9 GRABS.<br>X ON SNOW: BUTTER.&nbsp; A/D IN AIR: SHIFTY.</p>
       <p class="hint cr">UNOFFICIAL. A GAME, NOT A MAP TO TOUR BY.<br>MAP (C) OPENSTREETMAP CONTRIBUTORS.<br>LAND: NRCAN. TREES: META, WRI.</p>
     </div>
   </section>
@@ -146,6 +150,6 @@
   </div>
 </div>
 <noscript><p style="font:16px monospace;color:#eee;position:fixed;inset:0;display:grid;place-items:center;background:#58656b">WHITEOUT needs JavaScript.</p></noscript>
-<script type="module" src="/js/whiteout/main.js?v=6"></script>
+<script type="module" src="/js/whiteout/main.js?v=7"></script>
 </body>
 </html>

@@ -7,13 +7,17 @@
 import { OB } from "./world.js";
 import { fmt } from "./ui.js";
 import { LineMode, DARK } from "./lines.js";
+import { LiftMode } from "./lift.js";
+import { LodgeMode } from "./lodge.js";
+import { DOOR } from "./lot.js";
+import { COMBO_T } from "./dares.js";
 
 const PI = Math.PI, TAU = PI * 2;
 const G_SLOPE = 15, KD = 0.00775, V_REF = 23, GRAV = 21, JUMP_V = 9.6, STICK = 2.2;
 const OPEN = 600, CLOSE = 960; // ten till four, one minute a second
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const angDiff = (a, b) => { let d = a - b; while (d > PI) d -= TAU; while (d < -PI) d += TAU; return d; };
-const TOP = [1744, 2158], BASE = [640, 1326], LODGE = [688, 1299], EAST = [1836, 2112];
+const TOP = [1744, 2158], BASE = [640, 1326], LODGE = DOOR, EAST = [1836, 2112];
 const CELL = 3;
 const KEYCAP = { left: "A", right: "D", up: "W", down: "S" };
 const TO_SKINS = ["SPLIT IT", "SKINS ON", "CLICK IN"], TO_BOARD = ["SKINS OFF", "JOIN IT", "STRAP IN"];
@@ -23,7 +27,7 @@ const BOWL = [[1700, 2150], [1655, 2185], [1600, 2260], [1500, 2330], [1400, 239
 export const DAY_RUNS = 21;
 
 export const CainMode = {
-  ...LineMode,
+  ...LineMode, ...LiftMode, ...LodgeMode,
   _cainStart(attract) {
     const W = this.world, st = this.st, run = this.run;
     st.x = TOP[0]; st.d = TOP[1]; st.th = st.ph = this.mode === "abel" ? 2 : -1.75; st.v = 3; st.vyS = 0;
@@ -36,6 +40,7 @@ export const CainMode = {
       beacon: false, ducked: false, back: false, bowl: false, stress: 0, slabAt: 0.75 + Math.random() * 0.9, whumpf: false, slab: null, path: [], slabDone: false,
       steps: null, glide: 0, beat: 0, skinM: 0, topped: false, haul: 0, lap: 0, drops: 0, att: null, menu: null, ff: null, foot: "", fly: false, hint: "", hintT: 0, clock: OPEN, called: false, asp: {}, entry: 0, skinI: -1,
     });
+    W.room.visible = false; W.seq = 0; W.villageStart(OPEN); this._lv = this._rw = -1;
     this.rider.gear(this._bc(), "ride");
     W.skinMesh.visible = this._bc();
     W.setTrack(this.mode === "abel" ? "dream" : "west");
@@ -47,7 +52,7 @@ export const CainMode = {
   _goal() {
     const run = this.run, st = this.st;
     if (this.mode === "day") {
-      if (run.lift) return null;
+      if (run.lift || run.phase !== "ride") return null;
       if (run.clock >= CLOSE) return { t: "LODGE", x: LODGE[0], d: LODGE[1] };
       const a = this.world.lifts.filter((l) => !l.tow && this.world.heightAt(l.x0, l.d0) < st.y + 12);
       a.sort((p, q) => Math.hypot(p.x0 - st.x, p.d0 - st.d) - Math.hypot(q.x0 - st.x, q.d0 - st.d));
@@ -78,7 +83,7 @@ export const CainMode = {
     run.time += h;
     run.hintT -= h;
     if (this.mode === "day") {
-      run.clock = Math.min(CLOSE + 60, run.clock + h);
+      run.clock = Math.min(CLOSE + 60, run.clock + h * (run.phase === "lodge" ? 0.25 : 1));
       if (run.clock >= CLOSE && !run.called && !this.attract) { run.called = true; this.ui.pop("LAST CHAIR", "", "4:00  LIFTS CLOSED. RIDE OUT TO THE LODGE", "perfect"); this.sfx.warn(); }
       if (run.clock >= CLOSE + 60 && !this.attract) return this._cainOver("CAUGHT OUT AFTER DARK", 0);
     }
@@ -88,6 +93,8 @@ export const CainMode = {
       if (run.clock >= DARK) return this._cainOver("CAUGHT OUT AFTER DARK", 0);
     }
     if (run.lift) return this._ride(h);
+    if (run.phase === "line") return this._lineStep(h);
+    if (run.phase === "lodge") return this._lodgeStep(h);
     if (run.phase === "pick") return this._pickStep();
     if (run.phase === "ff") return this._ffStep(h);
     if (run.slab) { this._slabStep(h); if (this.state !== "run" && !this.attract) return; }
@@ -100,11 +107,16 @@ export const CainMode = {
     this._charge(h);
     const raw = (K.right ? 1 : 0) - (K.left ? 1 : 0);
     st.steer += (raw - st.steer) * Math.min(1, h * (raw === 0 ? 11 : 17));
+    if (run.buzz > 0) {
+      // it seemed like a good idea in there
+      run.buzz = Math.max(0, run.buzz - h * 0.022);
+      if (st.grounded && st.v > 6) st.steer = clamp(st.steer + 1.5 * h * Math.min(4, run.buzz) * Math.sin(run.time * 1.9) * (0.6 + 0.4 * Math.sin(run.time * 0.83)), -1, 1);
+    }
     const x0 = st.x, d0 = st.d, y0 = st.y;
     const pow = W.powAt(st.x, st.d);
 
     if (st.grounded) {
-      st.tuck = !!K.tuck;
+      const drag = this._stance(h, st.v < 5);
       const sn = Math.sin(st.ph), cs = Math.cos(st.ph);
       const gE = (W.heightAt(st.x + 1.6, st.d) - W.heightAt(st.x - 1.6, st.d)) / 3.2, gN = (W.heightAt(st.x, st.d + 1.6) - W.heightAt(st.x, st.d - 1.6)) / 3.2;
       const ga = gE * sn + gN * cs, gl = gE * cs - gN * sn, steep = Math.hypot(gE, gN);
@@ -112,7 +124,7 @@ export const CainMode = {
       const vf = Math.min(1, st.v / V_REF);
       this._groundStyle(h, vf, st.v / V_REF);
       // steering: quick when slow, long arcs at speed, a touch lazier in deep snow
-      const rate = (3.3 - 1.3 * vf) * (st.tuck ? 0.55 : 1) * (st.butter ? 0.45 : 1) * (1 - 0.1 * pow);
+      const rate = (3.3 - 1.3 * vf) * (st.tuck ? 0.7 : 1) * (st.butter ? 0.45 : 1) * (1 - 0.1 * pow);
       st.th += st.steer * rate * h;
       st.th += clamp(-gl * 0.75, -0.8, 0.8) * h * (1 - 0.6 * Math.abs(st.steer)) * (st.v < 6 ? 1.8 : 1) * (st.duck ? 0 : 1);
       // nose uphill and out of speed: the board swings back round to the fall line
@@ -121,15 +133,17 @@ export const CainMode = {
 
       const float = clamp(1 - st.v / 9, 0, 1);
       const glide = 1 + 0.6 * clamp(1 + ga / 0.26, 0, 1); // mellow pitches still run
-      let acc = G_SLOPE * -ga * (ga < 0 ? glide : 1) - KD * (1 + 0.95 * pow) * st.v * st.v * (st.tuck ? 0.62 : 1) - 0.25 - 0.15 * pow - pow * float * 0.35 - 1.0 * Math.abs(st.steer) * rate * (st.v / 20);
+      let acc = G_SLOPE * -ga * (ga < 0 ? glide : 1) - KD * (1 + 0.95 * pow) * st.v * st.v * drag - 0.25 - 0.15 * pow - pow * float * 0.35 - 1.0 * Math.abs(st.steer) * rate * (st.v / 20);
+      if (st.tuck && ga < -0.05) acc += 1.3; // pumping it
       if (ga < -0.04 && st.v < 9) acc += (9 - st.v) * Math.min(1, -ga * 3);
       // the park is cut to be ridden at one speed: it holds you there
       const inPark = W.runAt(st.x, st.d);
       if (inPark >= 0 && W.m.runs[inPark].park && !K.down && Math.cos(st.ph) < -0.5 && st.v < 16.5) acc += (16.5 - st.v) * 1.8;
+      if (run.rvLine > st.v && !K.down) acc += (run.rvLine - st.v) * 2.2;
       // by the rope, S is a duck: stay low and keep sliding
       st.duck = this._bc() && K.down && W.ropeDist(st.x, st.d) < 24;
       if (st.duck) { if (st.v < 5) acc = Math.max(acc, 8); else if (st.v > 9) acc -= 8; }
-      else if (K.down && !st.butter) acc -= 12;
+      else acc -= this._scrub();
       if (st.butter) acc -= 1.2;
       if (K.up && st.v < 4.6 && !K.spin) acc = Math.max(acc, (Math.max(2.2, 4.6 * (1 - Math.max(0, ga))) - st.v) * 6); // one foot out, or boots in the snow
       st.v = Math.max(0, st.v + acc * h);
@@ -216,10 +230,15 @@ export const CainMode = {
     if (this._bc()) this._tour(h);
     else {
       // bottom of a lift: slide in and grab the bar
-      const l = W.lifts.find((q) => Math.hypot(q.x0 - st.x, q.d0 - st.d) < (q.tow ? 21 : 17));
+      const l = this._liftNear(), low = l && l.n.startsWith("Lower"), door = Math.hypot(st.x - DOOR[0], st.d - DOOR[1]) < 15;
       run.at = l && run.clock < CLOSE ? l : null;
-      if (run.at) { this._hint(run.at.tow ? "E  TOW UP: PARK LAP" : "E  GRAB THE T-BAR", 0.2); if (this.acts.lift && st.grounded) this._load(run.at); }
-      if (run.clock >= CLOSE && Math.hypot(st.x - LODGE[0], st.d - LODGE[1]) < 42) return this._cainOver("LAST ONE OFF THE HILL", 3000);
+      if (run.at) {
+        this._hint(run.at.tow ? "E  TOW UP: PARK LAP" : low ? "E  GET IN LINE      T  THE LODGE" : "E  GET IN LINE", 0.2);
+        if (this.acts.lift && st.grounded) return this._load(run.at);
+        if (low && this.acts.split && st.grounded) return this._enterLodge();
+      } else if (door && run.clock < CLOSE) { this._hint("E  INTO THE LODGE", 0.2); if (this.acts.lift && st.grounded) return this._enterLodge(); }
+      else this._rvStep();
+      if (run.clock >= CLOSE && Math.hypot(st.x - LODGE[0], st.d - LODGE[1]) < 42) { this._cainOver("LAST ONE OFF THE HILL", 3000); return this._lastCall(); }
     }
     // bogged down on the flat
     run.stuckT = st.v < 1.2 && st.grounded && !run.at ? run.stuckT + h : 0;
@@ -257,7 +276,7 @@ export const CainMode = {
       const k = W.runAt(st.x, st.d), low = k >= 0 && !W.m.runs[k].z, end = low && W.m.runs[k].n === "Andy's Way" && Math.hypot(st.x - 358.7, st.d - 1362.9) < 45;
       if (end) this._hint("E  CATCH A RIDE BACK UP", 0.2);
       const hitch = end && this.acts.lift;
-      run.outT = W.inside(st.x, st.d) || low ? 0 : run.outT + 1 / 120;
+      run.outT = W.inside(st.x, st.d) || low || W.inVillage(st.x, st.d) ? 0 : run.outT + 1 / 120;
       if (run.outT > 5 || hitch) {
         this._endChain(false); this._tally(); run.runN = "";
         run.outT = 0; run.clock += hitch ? 5 : 10;
@@ -278,35 +297,6 @@ export const CainMode = {
       if (run.phase === "skin") { run.back = true; this._award("BACK IN BOUNDS", 1000, { quality: this.mode === "abel" ? "SKINNED HOME" : "SKINNED OUT OF THE WEST BOWL", link: true }); this.ui.ff(false); run.fly = false; this._startSteps(TO_BOARD, "ride"); }
       else if (!run.bowl) run.ducked = false;
       else { run.back = true; }
-    }
-  },
-
-  /* --- the T-bar --------------------------------------------------------------------------- */
-  _load(l) {
-    const st = this.st, run = this.run;
-    this._endChain(false);
-    this._tally();
-    run.lift = l; run.liftS = 0; run.laps += l.n.startsWith("Lower") ? 1 : 0;
-    st.v = 0; st.steer = 0; st.butter = null; st.bspin = 0; st.sink = 0; st.th = st.ph = Math.atan2(l.sn, l.cs);
-    this.trail.add(st.x, st.y, -st.d, l.sn, -l.cs, false, 0.1);
-    this.ui.zone(l.n.toUpperCase(), -1); this.sfx.grab(); this.ui.ff(true);
-  },
-  /* Real ride times on the clock, with the tape on fast forward: one minute a second. */
-  _ride(h) {
-    const st = this.st, run = this.run, l = run.lift, T = l.tow ? 2.4 : l.n.startsWith("Upper") ? 4 : 6;
-    run.liftS += h / T;
-    const k = clamp(run.liftS, 0, 1);
-    st.x = l.x0 + (l.x1 - l.x0) * k + l.cs * 2; st.d = l.d0 + (l.d1 - l.d0) * k - l.sn * 2;
-    st.y = this.world.heightAt(st.x, st.d); st.v = 9; st.grounded = true; st.steer = 0; st.slope = 0.3;
-    if (k >= 1) {
-      run.lift = null; run.runN = ""; run.outT = 0;
-      const up = l.n.startsWith("Upper"), p = this.world.m.park.p;
-      if (l.tow) { st.x = p[0][0]; st.d = p[0][1] + 5; st.th = st.ph = Math.atan2(p[1][0] - p[0][0], p[1][1] - p[0][1]); }
-      else { st.x = up ? TOP[0] : 1068; st.d = up ? TOP[1] : 2072; st.th = st.ph = up ? -1.75 : 2.6; } st.v = 4; st.vyS = 0; st.y = this.world.heightAt(st.x, st.d);
-      st.invuln = 1;
-      this.world.reset();
-      this.ui.ff(false); this.sfx.ui();
-      if (l.tow) { st.v = 9; this.path = [p[1]]; this.pathI = 0; } else { this._route(this._pick()); if (!this.attract) this._suggest(); }
     }
   },
 
@@ -436,8 +426,9 @@ export const CainMode = {
   _collideCain() {
     const st = this.st, W = this.world, live = st.invuln <= 0;
     const lists = W.near(st.d, this._near, st.x), sn = Math.sin(st.ph), cs = Math.cos(st.ph);
+    if (!this.attract && this._bump(live)) return;
     for (const a of lists) for (const o of a) {
-      if (o.flag & 4) continue;
+      if (o.flag & 4 || o.off) continue;
       const dx = o.x - st.x, dd = o.d - st.d, q = dx * dx + dd * dd, up = st.y - o.y;
       if (o.t === OB.CABIN) {
         const c = Math.cos(o.a), s = Math.sin(o.a), lx = Math.abs(-dx * c - dd * s), ld = Math.abs(dx * s - dd * c);
@@ -458,6 +449,28 @@ export const CainMode = {
       } else if (q < (o.r + 1.7) ** 2 && !(o.flag & 1) && st.v > 11) { o.flag |= 1; if (live) { this.sfx.whoosh(); if (o.t === OB.TREE && !o.pole) this._bomb(o); } }
     }
   },
+  /* things that move: rigs on their way in or out, and people */
+  _bump(live) {
+    const st = this.st, W = this.world;
+    for (const r of W.movers) {
+      const dx = st.x - r.x, dd = st.d - r.d;
+      if (dx * dx + dd * dd > 60) continue;
+      const c = Math.cos(r.a), s = Math.sin(r.a);
+      if (Math.abs(dx * c + dd * s) > r.r.L / 2 + 0.4 || Math.abs(dd * c - dx * s) > r.r.W / 2 + 0.4) continue;
+      if (st.y > r.y + r.r.H - 0.25) { if (!st.grounded && !(this.run.overCd > this.run.time)) { this.run.overCd = this.run.time + 3; if (live) this._award("OVER A MOVING " + r.n, 2500, { trick: true }); } continue; }
+      if (live && st.v > 5) { this._crash("HIT THE " + r.n, this._pot()); return true; }
+      const m = Math.hypot(dx, dd) || 1; st.x += (dx / m) * 0.7; st.d += (dd / m) * 0.7;
+    }
+    const b = W.crowd.near(st.x, st.d, 0.85), at = W.crowd.at;
+    if (b < 0 || st.y > at[b + 2] + 1.7) return false;
+    const line = W.lifts.find((l) => !l.tow && W.lineAt(l, st.x, st.d) < 4);
+    if (line) line.flinch = 1.2;
+    if (live && st.v > 13) { this._crash(line ? "TOOK OUT THE LINEUP" : "TOOK OUT THE PARTY", this._pot()); return true; }
+    const dx = st.x - at[b], dd = st.d - at[b + 1], m = Math.hypot(dx, dd) || 1;
+    st.x += (dx / m) * 0.12; st.d += (dd / m) * 0.12; st.v = Math.min(st.v, 6);
+    if (!(this.run.sorryCd > this.run.time)) { this.run.sorryCd = this.run.time + 4; this._bubble("WATCH IT", at[b], at[b + 2] + 2.6, at[b + 1], 1); this.sfx.hey(); }
+    return false;
+  },
   _recoverCain() {
     const st = this.st, W = this.world;
     st.crash = 0;
@@ -467,7 +480,7 @@ export const CainMode = {
     for (let k = 0; k < 40; k++) {
       const r = k * 0.45, a = k * 2.4, x = st.x + Math.sin(a) * r, d = st.d + Math.cos(a) * r;
       let ok = W.inside(x, d) === W.inside(st.x, st.d);
-      if (ok) for (const l of W.near(d, this._near, x)) for (const o of l) if (Math.hypot(o.x - x, o.d - d) < o.r + 2) ok = false;
+      if (ok) for (const l of W.near(d, this._near, x)) for (const o of l) if (!o.off && Math.hypot(o.x - x, o.d - d) < o.r + 2) ok = false;
       if (ok) { best = [x, d]; break; }
     }
     st.x = best[0]; st.d = best[1]; st.y = W.heightAt(st.x, st.d);
@@ -527,11 +540,13 @@ export const CainMode = {
   },
   _botCain() {
     const st = this.st, K = this.keys, W = this.world, run = this.run;
-    for (const k of ["left", "right", "up", "down", "tuck", "spin", "grab"]) K[k] = false;
+    for (const k of ["left", "right", "up", "down", "tuck", "spin", "grab", "flip"]) K[k] = false;
     if (run.lift) return;
     if (this.attract && (run.time > 70 || run.phase !== "ride" || (this.pathI >= this.path.length - 1 && run.time > 8 && st.v < 3))) { this._spawn(0); this.st.invuln = 1e9; return; }
     if (run.phase === "steps") { this._bt = (this._bt || 0) + 1; if (this._bt % 14 === 0) this.pressed[run.steps[run.stepI].k] = true; return; }
     if (run.phase === "ff") return;
+    if (run.phase === "line") { if (run.lt > 0.6) this.pressed.jump = true; return; }
+    if (run.phase === "lodge") { this.pressed.down = true; return; }
     if (run.phase === "pick") { const o = run.menu, home = (run.lap || 0) >= 2 || run.clock > 800, u = o.find((q) => q.n === "SKIN HOME"); this.pressed[(u ? (home ? u : o[Math.random() * (o.length - 1) | 0]) : o[Math.random() * o.length | 0]).k] = true; return; }
     if (run.phase === "skin") { if (run.beat > 0.27) this.pressed[run.foot === "left" ? "right" : "left"] = true; return; }
     if (run.back && !this._backR) { this._backR = true; this._route("Ridge"); let b = 0, m = 1e9; const r = W.m.runs.find((q) => q.n === "Ridge" && q.d === 0).p; r.forEach((q, i) => { const e = Math.hypot(q[0] - st.x, q[1] - st.d); if (e < m) { m = e; b = i; } }); this.path = r.slice(b + 1).concat([LODGE]); this.pathI = 0; }
@@ -560,18 +575,20 @@ export const CainMode = {
   /* --- picture ------------------------------------------------------------------------------------------- */
   _cameraCain(dt) {
     const st = this.st, W = this.world, c = this.cam, cam = this.camera, run = this.run;
+    if (run.phase === "lodge") return this._lodgeCam(dt);
     const sf = Math.min(1.35, st.v / V_REF), lift = !!run.lift || run.phase === "ff", walk = run.phase !== "ride";
     let yawT = st.ph;
     if (this.attract) yawT += Math.sin(this.t * 0.17) * 1.1;
     if (run.lift) yawT += Math.PI * 0.86; // look back down the lift line at where you have been
     if (this.state === "over") yawT = c.yaw + 0.5;
     if (run.phase === "steps" || run.phase === "pick") yawT = st.ph + 2.3;
+    if (run.phase === "line") yawT = st.ph + 0.75; // over your shoulder, up the line
     c.yaw += angDiff(yawT, c.yaw) * Math.min(1, dt * (this.state === "over" ? 0.5 : lift ? 1.6 : walk ? 2.2 : 3.4));
     const big = !st.grounded && st.alt > 1.4 && st.air > 0.22 && st.crash <= 0;
     c.airB += ((big ? 1 : 0) - c.airB) * Math.min(1, dt * (big ? 4.5 : 7));
     c.y += (st.y - c.y) * Math.min(1, dt * (lift ? 30 : st.grounded ? 12 : 5));
     c.sty += ((1 - this.slow) / 0.45 - c.sty) * Math.min(1, dt * 5);
-    const far = this.attract ? 2.5 : this.state === "over" ? 5 : lift ? 5 : walk ? 0.8 : 0;
+    const far = this.attract ? 2.5 : this.state === "over" ? 5 : lift ? (run.lift && run.lift.mate ? 2.2 : 5) : walk ? 0.8 : 0;
     const dist = (6.6 + far + 1.9 * sf - 2.0 * c.airB - 1.0 * st.lay - 2.0 * c.sty) * (1 - 0.35 * c.lift);
     const hgt = 2.9 + far * 0.4 + 0.5 * sf - 1.3 * c.airB - 0.7 * st.lay - 1.4 * c.sty + Math.sin(this.t * 2.3) * 0.05;
     const orbit = c.yaw + c.side * (c.airB * 0.75 + c.sty * 0.75);
@@ -592,16 +609,27 @@ export const CainMode = {
     const sh = c.shake * 0.5 + danger * danger * 0.22, shx = (Math.random() - 0.5) * sh, shy = (Math.random() - 0.5) * sh;
     cam.position.set(cx + shx, cy + shy, -cd);
     cam.lookAt(st.x + ys * ahead, ty, -(st.d + yc * ahead));
+    if (run.buzz > 0.1) cam.rotateZ(Math.sin(this.t * 1.1) * 0.022 * Math.min(4, run.buzz));
     cam.rotateZ(-st.steer * (0.05 + 0.06 * st.lay) * (st.grounded ? 1 : 0.3) * (walk ? 0.3 : 1) + Math.sin(this.t * 1.7) * 0.011 + Math.sin(this.t * 2.9 + 1) * 0.007 + (Math.random() - 0.5) * sh * 0.05);
-    const fovT = 66 + 15 * Math.min(1.2, sf) + (st.tuck ? 6 : 0) + 15 * c.airB + (lift ? 14 : 0) - 14 * c.sty;
+    const fovT = 66 + 15 * Math.min(1.2, sf) + (st.tuck ? 6 : 0) - 4 * st.stand + 15 * c.airB + (lift ? 14 : 0) - 14 * c.sty;
     c.fov += (fovT - c.fov) * Math.min(1, dt * 5);
     if (Math.abs(cam.fov - c.fov) > 0.05) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
     const fishT = 0.11 + 0.05 * sf + 0.3 * c.airB + 0.16 * c.sty + 0.1 * st.lay + (st.crash > 0 ? 0.25 : 0);
     c.fish += (fishT - c.fish) * Math.min(1, dt * 6);
   },
+  /* how lively it is down there, said and heard */
+  _scene() {
+    const st = this.st, W = this.world, run = this.run, far = Math.hypot(st.x - 600, st.d - 1320), lv = W.level > 0.78 ? 2 : W.level < 0.42 ? 0 : 1, rw = W.wild > 0.72 ? 1 : 0;
+    if (far < 230 && lv !== this._lv && run.phase !== "lodge") { if (this._lv >= 0 || lv !== 1) this.ui.toast(["THE LOT'S GONE QUIET", "THE LOT'S FILLING UP", "THE LOT IS GOING OFF"][lv], ""); this._lv = lv; }
+    if (run.rvIn && rw !== this._rw) { this.ui.toast(rw ? "PARTY'S ON" : "HAIR OF THE DOG", ""); this._rw = rw; }
+    let m = run.phase === "lodge" ? 0.6 + 0.4 * W.level : 0;
+    if (!m) for (const g of W.groups) { const q = Math.hypot(g.x - st.x, g.d - st.d); if (q < 75) m = Math.max(m, (1 - q / 75) * Math.min(1, g.k) * (0.5 + 0.1 * Math.min(5, g.P.length / 4))); }
+    this.sfx.murmur(m);
+  },
   /* Everything per frame that is particular to this mountain. */
   _frameCain(dt, sdt) {
     const st = this.st, W = this.world, run = this.run;
+    W.clock = run.clock;
     W.update(st.x, st.d, run.lift || run.phase === "ff" || run.fly ? 6 : 2, this.t);
     const sn = Math.sin(st.ph), cs = Math.cos(st.ph), pow = W.powAt(st.x, st.d);
     // storm snow boils off the board all the time, and over your head when you lean
@@ -620,10 +648,14 @@ export const CainMode = {
     this.white = Math.max(0, (this.white || 0) - dt * 1.5);
     fog.color.copy(this.fogBase).lerp(this.fogWhite, 0.42 + danger * 0.45);
     // and out of bounds the afternoon goes blue on you
-    const dusk = this._bc() && !this.attract ? clamp((run.clock - 850) / (DARK - 850), 0, 1) : 0;
+    const dusk = this.attract ? 0 : this._bc() ? clamp((run.clock - 850) / (DARK - 850), 0, 1) : clamp((run.clock - 885) / 95, 0, 1);
     if (dusk) fog.color.lerp(this.dusk || (this.dusk = this.fogBase.clone().setHex(0x2c4256)), dusk * 0.72);
     W.dim = dusk;
+    this.backdrop.sky.material.color.setRGB(1.4 - 0.98 * dusk, 1.4 - 0.88 * dusk, 1.4 - 0.72 * dusk);
+    const inn = run.phase === "lodge";
     this.lights[0].intensity = 2.75 - 1.45 * dusk; this.lights[1].intensity = 1.9 - 1.5 * dusk;
+    if (inn) { const b = this.t * 6.6; this.lights[0].intensity = 1.9 + 0.45 * Math.max(0, Math.sin(b)); this.lights[1].intensity = 0.8; this.lights[0].color.setHSL((this.t * 0.07) % 1, 0.5, 0.72); } else this.lights[0].color.setHex(0xe3eaee);
+    if (!this.attract) this._scene();
     fog.near = 34 - 16 * danger; fog.far = (340 + 230 * gust) * (1 - 0.45 * danger);
     this.renderer.setClearColor(fog.color, 1);
     this.backdrop.follow(this.camera, this.camera.position.y - 120);
@@ -641,11 +673,12 @@ export const CainMode = {
     let g = null;
     if (goal) { const dx = goal.x - st.x, dd = goal.d - st.d; g = { t: goal.t, m: goal.m || Math.hypot(dx, dd), a: angDiff(Math.atan2(dx, dd), this.cam.yaw) }; }
     this.ui.cain({
-      mode: this.mode, score: run.score, vert: run.vert, kmh: run.lift ? 0 : Math.abs(st.v) * 3.6, speedFrac: st.v / (V_REF * 1.27), chain: run.chain, comboT: st.grounded ? run.comboT / 3.6 : 1,
+      mode: this.mode, score: run.score, vert: run.vert, kmh: run.lift || run.phase !== "ride" ? 0 : Math.abs(st.v) * 3.6, speedFrac: st.v / (V_REF * 1.27), chain: run.chain, comboT: st.grounded ? run.comboT / COMBO_T : 1,
       clock: run.clock, time: run.time, runs: Object.keys(run.runsDone).length, goal: g, hint: run.steps || run.menu ? "" : run.hintT > 0 ? run.hint : "",
       beacon: this._bc() ? run.beacon : null, haul: run.haul, lap: run.lap, menu: run.menu,
       att: run.att && run.phase === "ride" ? { n: run.att.n, p: run.score - run.att.s0, at: run.att.at, b: run.att.best } : null, slab: run.slab ? run.slab.gap : -1, blink: this.t,
       step: run.steps ? { n: run.steps[run.stepI].n, k: KEYCAP[run.steps[run.stepI].k], i: run.stepI, of: run.steps.length } : null,
+      game: run.lg && run.lg.m !== "menu" ? run.lg : null,
       stride: run.phase === "skin" ? Math.min(1, run.beat / 0.67) : -1, glide: run.glide, foot: run.foot,
     });
     this.ui.map(st.x, st.d, st.ph, W, this.mode);
