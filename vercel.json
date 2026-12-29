@@ -28,6 +28,9 @@
     "api/bandcamp-stream.js": {
       "maxDuration": 60
     },
+    "api/skate-room.js": {
+      "maxDuration": 10
+    },
     "api/preview.js": {
       "maxDuration": 10
     },

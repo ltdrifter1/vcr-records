@@ -31,6 +31,9 @@ export class Input {
 
     target.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      /* Typing a name is typing, not skating. */
+      const box = document.activeElement;
+      if (box && box.tagName === "INPUT") { if (e.code !== "Escape" && e.code !== "Enter" && e.code !== "NumpadEnter") return; box.blur(); e.preventDefault(); if (e.code !== "Escape") this.command("typed"); return; }
       /* Leave real links and buttons their Enter key; the game never needs focus to work. */
       const onControl = document.activeElement && document.activeElement.matches && document.activeElement.matches("a, button");
       if (onControl && !this.playing && (e.code === "Enter" || e.code === "Space")) return;

@@ -13,6 +13,8 @@ body { font: 700 14px/1.4 Chakra, monospace; user-select: none; -webkit-user-sel
 
 #hits { position: fixed; inset: 0; pointer-events: none; }
 #hits > * { position: absolute; display: block; margin: 0; padding: 0; border: 0; background: none; color: transparent; pointer-events: auto; cursor: pointer; border-radius: 0; }
+#hits > input { font: 700 16px Chakra, monospace; caret-color: transparent; cursor: text; user-select: text; -webkit-user-select: text; appearance: none; }
+#hits > input::selection { color: transparent; background: none; }
 #hits > :focus { outline: none; }
 #hits > :focus-visible { outline: 2px solid #d8b45c; outline-offset: 1px; }
 

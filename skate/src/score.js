@@ -21,7 +21,7 @@ export class Score {
     this.meter = 0;
     this.red = false;
     this.air = [];
-    this.stats = { bestCombo: 0, bestCount: 0, bestName: "", grind: 0, longestGrind: 0, tricks: 0, bails: 0, records: 0, press: false, spots: {}, ferry: 0, air: 0, spin: 0, pipe: 0, gaps: {}, names: {} };
+    this.stats = { bestCombo: 0, bestCount: 0, bestName: "", grind: 0, longestGrind: 0, tricks: 0, bails: 0, records: 0, press: false, spots: {}, ferry: 0, air: 0, spin: 0, pipe: 0, skitch: 0, gaps: {}, names: {} };
     this.sk.red = false;
   }
 
@@ -116,6 +116,7 @@ export class Score {
       case "grindEnd":
         this.stats.longestGrind = Math.max(this.stats.longestGrind, d.travel);
         break;
+      case "tow": this.stats.skitch += d; break;
       case "bank": this.bank(); break;
       case "hop": if (this.combo) this.say("hop", d); break;
       case "bail": this.bail(d); break;

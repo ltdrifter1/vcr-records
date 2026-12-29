@@ -88,7 +88,7 @@ export const SPOTS = [
   { id: "victoria", n: "VICTORIA", s: "the Inner Harbour", box: [-1240, 316, -1096, 440], go: [-1168, 0, 330, 0, 1], isle: 1 },
   { id: "grove", n: "CATHEDRAL GROVE", s: "older than the city", box: [-1272, -350, -1196, -296], go: [-1204, 0.7, -326, -1, 0], isle: 1 },
   { id: "tofino", n: "LONG BEACH", s: "next stop, Japan", box: [-1412, -300, -1330, -130], go: [-1350, 0, -214, 0, 1], isle: 1 },
-  { id: "cumberland", n: "CUMBERLAND", s: "home of Club Copy", box: [-1264, -440, -1150, -390], go: [-1170, 0, -415, -1, 0], isle: 1 },
+  { id: "cumberland", n: "CUMBERLAND", s: "coal town, once", box: [-1264, -440, -1150, -390], go: [-1170, 0, -415, -1, 0], isle: 1 },
   { id: "washington", n: "MOUNT WASHINGTON", s: "first chair", box: [-1320, -590, -1230, -536], go: [-1294, 34, -558, 0.934, -0.356], isle: 1 },
   { id: "river", n: "CAMPBELL RIVER", s: "off the pier", box: [-1170, -542, -1064, -506], go: [-1140, 0, -525, 1, 0], isle: 1 },
   { id: "scott", n: "CAPE SCOTT", s: "end of the road", box: [-1262, -696, -1190, -644], go: [-1211, 0, -650, 0.6, -0.8], isle: 1 },

@@ -184,6 +184,9 @@ const P = {
   slashToe: { py_: 0.6, px: 0.16, pp: 0.62, tp: 0.5, hp: -0.6, ty: 0.1, tr: -0.1, gl: 0, gr: 1, gpx: -0.62, gpy: 0.06, gpz: -0.12, hlx: 0.46, hly: 0.16, hlz: -0.2, kb: 0.6 },
   slashHeel: { py_: 0.56, px: 0.26, pp: -0.18, tp: 0.12, ty: 0.75, tr: 0.32, hp: -0.1, gr: 1, gpx: 0.72, gpy: 0.05, gpz: -0.34, hlx: 0.44, hly: 0.12, hlz: 0.16, kf: 0.2, kb: 0.5 },
 
+  /* On the back of a truck: low, weight back, front hand on the bumper, back hand trailing. */
+  skitch: { py_: 0.68, pz: -0.2, py: 0.24, pp: 0.3, pr: 0.2, ty: 0.62, tp: 0.4, tr: -0.12, hy: 0.7, hp: -0.4, px: 0.08, gl: 1, gpx: -0.04, gpy: 0.62, gpz: 0.6, hrx: -0.56, hry: -0.02, hrz: -0.26, kf: 0.35, kb: 0.25 },
+
   pop: { by: 0.13, bp: -0.68, py_: 1.13, pz: 0.02, pp: 0.12, pr: -0.02, tp: 0.12, hp: -0.02, hlx: 0.52, hly: 0.0, hlz: 0.24, hrx: -0.6, hry: 0.06, hrz: -0.02, kf: 0.2, kb: 0.1 },
   ollie: { by: 0.22, bp: 0.05, py_: 0.95, pp: 0.3, tp: 0.3, hp: -0.2, ...LOOSE, kf: 0.65, kb: 0.15 },
   fall: { by: 0.05, bp: 0.06, py_: 1.0, pp: 0.14, tp: 0.2, hp: 0.0, ...LOOSE, hly: -0.16, hry: -0.02, kf: 0.5, kb: 0.25 },
@@ -321,14 +324,15 @@ export class Rig {
     const c = this.cur, st = sk.state;
     let pose = P.ride, rate = 15, tweak = null, tk = 0;
     const fk = sk.fakie ? -1 : 1;
-    const cruising = st === GROUND && !sk.manual && !sk.charging && !sk.pushing && this.landT > 0.2;
+    const cruising = st === GROUND && !sk.manual && !sk.charging && !sk.pushing && !sk.tow && this.landT > 0.2;
 
     /* Lean on a turn at speed and he gets right down into it. */
     const hard = cruising && sk.n.y > 0.9 && sk.speed > 8 && Math.abs(sk.turn) > 0.85;
     this.carve = hard ? this.carve + dt : 0;
 
     if (st === GROUND) {
-      if (sk.manual) pose = sk.manual.nose === (fk > 0) ? P.nosemanual : P.manual;
+      if (sk.tow) { pose = P.skitch; rate = 11; }
+      else if (sk.manual) pose = sk.manual.nose === (fk > 0) ? P.nosemanual : P.manual;
       else if (sk.charging) pose = P.crouch;
       else if (this.landT < 0.2) { pose = P.land; rate = 24; }
       else if (sk.n.y < 0.75) pose = P.tuckdown;
@@ -373,6 +377,7 @@ export class Rig {
       const a = sk.turn * fk; // + leans to the toes
       if (this.carve <= 0.42) { t.py_ -= Math.abs(a) * 0.11; t.pp += a * -0.16; t.tr += a * 0.16; t.hly += Math.max(0, a) * 0.2 + Math.max(0, -a) * 0.1; t.hry += Math.abs(a) * 0.24; t.hrx -= Math.abs(a) * 0.1; t.kb += Math.abs(a) * 0.15; }
     }
+    if (sk.tow && st === GROUND) { const b = Math.sin(this.time * 17) * 0.012; t.py_ += b - (sk.charging ? 0.14 : 0); t.tr -= sk.turn * 0.18; t.px += sk.turn * -0.06; t.hry += Math.abs(sk.turn) * 0.2 + b * 2; t.hrz -= sk.turn * 0.12; }
     if (st === GROUND && sk.charging) t.ty += sk.turn * 0.45; // wind up against the spin
 
     /* Look where you are going, whichever way that is. The lead hand is always the one in front. */

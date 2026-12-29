@@ -47,6 +47,7 @@ export class ChaseCam {
       rate = sk.n.y > 0.8 ? 5.2 : 3.2;
       pitch = 0.16 - Math.max(-0.35, Math.min(0.5, sk.f.y)) * 0.42;
       dist = 3.55 + sp * 0.05;
+      if (sk.tow) { want += sk.tow.side < 0 ? 0.3 : -0.3; dist = 4.7; pitch += 0.05; } // look past the shoulder at what is pulling you
     } else if (sk.state === GRIND) {
       want = Math.atan2(sk.f.x, sk.f.z) + (sk.grind && sk.grind.cross ? 0.42 * (sk.slideSide || 1) : 0.32);
       rate = 4; dist = 3.5; pitch = 0.1;
