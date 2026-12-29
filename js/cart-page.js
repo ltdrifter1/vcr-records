@@ -28,9 +28,9 @@
     return sku.indexOf('dg-') === 0 || sku.indexOf('club-') === 0;
   }
 
-  function isCassetteOrCd(item) {
+  function isPhysicalMusic(item) {
     var sku = String(item.sku || '').toLowerCase();
-    return sku.indexOf('cs-') === 0 || sku.indexOf('cd-') === 0;
+    return sku.indexOf('cs-') === 0 || sku.indexOf('cd-') === 0 || sku.indexOf('lp-') === 0;
   }
 
   var creditState = {
@@ -189,7 +189,7 @@
     }
     document.getElementById('sumTotal').textContent = VCRCart.money(total);
     var allDigital = items.length > 0 && items.every(function (i) { return isDigital(i); });
-    var musicShip = items.some(isCassetteOrCd);
+    var musicShip = items.some(isPhysicalMusic);
     var shipEl = document.getElementById('sumShipping');
     var noteEl = document.getElementById('checkoutNote');
     if (shipEl) {

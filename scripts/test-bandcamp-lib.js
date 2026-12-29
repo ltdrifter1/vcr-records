@@ -215,8 +215,8 @@ assert.deepStrictEqual(
     return [r.catalogue, r.title, r.artistId, r.released, r.page, r.formats.digital.price, r.formats.digital.sku, r.bandcampUrl, t.id, t.duration, t.bandcampTrackId, products[r.formats.digital.sku].unitAmount];
   }),
   [
-    ["CC040", "Ninajirachi - iPod Touch (Archie's Garage Bootleg)", "archie", "2026-11-09", "/ipod-touch", 0, "dg-ipod-touch", "https://archie4ever.bandcamp.com/track/ninajirachi-ipod-touch-archies-garage-bootleg", "ipt-01", 232, 3733824340, 0],
-    ["CC039", "Jhené Aiko - So Good (Archie Bootleg)", "archie", "2026-11-09", "/so-good", 0, "dg-so-good", "https://archie4ever.bandcamp.com/track/jhen-aiko-so-good-archie-bootleg", "sgd-01", 218, 2796235860, 0],
+    ["CC040", "Ninajirachi - iPod Touch (Archie's Garage Bootleg)", "art-nouveaux", "2026-11-09", "/ipod-touch", 0, "dg-ipod-touch", "https://artnouveaux.bandcamp.com/track/ninajirachi-ipod-touch-archies-garage-bootleg", "ipt-01", 232, 2837258747, 0],
+    ["CC039", "Jhené Aiko - So Good (Archie Bootleg)", "art-nouveaux", "2026-11-09", "/so-good", 0, "dg-so-good", "https://artnouveaux.bandcamp.com/track/jhen-aiko-so-good-archie-bootleg", "sgd-01", 218, 2565876489, 0],
   ]
 );
 
@@ -264,11 +264,11 @@ assert.deepStrictEqual(
     return [r.catalogue, r.title, r.artistId, r.kind, r.released, r.page, r.formats.digital.price, r.formats.digital.sku, r.bandcampUrl, t.id, t.duration, t.bandcampTrackId, products[r.formats.digital.sku].unitAmount];
   }),
   [
-    ["CC053", "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version)", "archie", "Single", "2026-11-10", "/st-germain-rose-rouge", 0, "dg-st-germain-rose-rouge", "https://archie4ever.bandcamp.com/track/st-germain-rose-rouge-mollys-hazy-edit-jorja-smith-version", "srr-01", 237, 3125623343, 0],
-    ["CC051", "All Mad Here", "archie", "Single", "2026-11-09", "/were-all-mad-here", 1.5, "dg-were-all-mad-here", "https://archie4ever.bandcamp.com/track/all-mad-here", "wamh-01", 282, 63309943, 150],
-    ["CC049", "Mr. Mac", "archie", "Single", "2026-11-06", "/wake-up-mr-mac", 1.5, "dg-wake-up-mr-mac", "https://archie4ever.bandcamp.com/track/mr-mac", "wum-01", 188, 4002056174, 150],
+    ["CC053", "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version)", "art-nouveaux", "Single", "2026-11-10", "/st-germain-rose-rouge", 0, "dg-st-germain-rose-rouge", "https://artnouveaux.bandcamp.com/track/st-germain-rose-rouge-mollys-hazy-edit-jorja-smith-version", "srr-01", 237, 426781577, 0],
+    ["CC051", "All Mad Here", "art-nouveaux", "Single", "2026-11-09", "/were-all-mad-here", 1.5, "dg-were-all-mad-here", "https://artnouveaux.bandcamp.com/track/all-mad-here", "wamh-01", 282, 1940092441, 150],
+    ["CC049", "Mr. Mac", "art-nouveaux", "Single", "2026-11-06", "/wake-up-mr-mac", 1.5, "dg-wake-up-mr-mac", "https://artnouveaux.bandcamp.com/track/mr-mac", "wum-01", 188, 2383595154, 150],
     ["CC048", "LT Invades Blue Note: Tracks From Shades of Blue", "lt-drifta", "Album", "2026-11-06", "/lt-invades-blue-note", 3, "dg-lt-invades-blue-note", "https://ltdrifta.bandcamp.com/album/lt-invades-blue-note-tracks-from-shades-of-blue", "lbn-01", 292, 108853771, 300],
-    ["CC047", "Outta Tha Woods", "archie", "Single", "2026-11-09", "/outta-tha-woods", 1.5, "dg-outta-tha-woods", "https://archie4ever.bandcamp.com/track/outta-tha-woods", "otw-01", 286, 1458289628, 150],
+    ["CC047", "Outta Tha Woods", "art-nouveaux", "Single", "2026-11-09", "/outta-tha-woods", 1.5, "dg-outta-tha-woods", "https://artnouveaux.bandcamp.com/track/outta-tha-woods", "otw-01", 286, 3336356316, 150],
   ]
 );
 assert.ok(!catalog.releases.some((r) => r.id === "skin-to-skin" || r.catalogue === "CC044"));
@@ -280,13 +280,23 @@ assert.ok(!products["dg-some-kinda-heaven"]);
 const madHere = catalog.releases.find((r) => r.id === "were-all-mad-here");
 assert.deepStrictEqual(
   [madHere.catalogue, madHere.title, madHere.artistId, madHere.kind, madHere.genre, madHere.released, madHere.page, madHere.formats.digital.price, madHere.formats.digital.sku, madHere.bandcampUrl, madHere.tracks[0].id, madHere.tracks[0].duration, madHere.tracks[0].bandcampTrackId, products[madHere.formats.digital.sku].unitAmount],
-  ["CC051", "All Mad Here", "archie", "Single", "UK Garage", "2026-11-09", "/were-all-mad-here", 1.5, "dg-were-all-mad-here", "https://archie4ever.bandcamp.com/track/all-mad-here", "wamh-01", 282, 63309943, 150]
+  ["CC051", "All Mad Here", "art-nouveaux", "Single", "UK Garage", "2026-11-09", "/were-all-mad-here", 1.5, "dg-were-all-mad-here", "https://artnouveaux.bandcamp.com/track/all-mad-here", "wamh-01", 282, 1940092441, 150]
 );
 assert.ok(!catalog.releases.some((r) => r.catalogue === "CC054"));
+assert.ok(!catalog.releases.some((r) => r.artistId === "archie"));
+assert.ok(!catalog.artists.some((a) => a.id === "archie" || a.name === "Archie"));
+assert.ok(!JSON.stringify(catalog).includes("archie4ever"));
 assert.deepStrictEqual(
-  catalog.releases.filter((r) => r.artistId === "archie").map((r) => r.id),
-  ["say-it", "st-germain-rose-rouge", "were-all-mad-here", "wake-up-mr-mac", "outta-tha-woods", "ipod-touch", "so-good"]
+  catalog.releases.filter((r) => ["say-it", "st-germain-rose-rouge", "were-all-mad-here", "wake-up-mr-mac", "outta-tha-woods", "ipod-touch", "so-good"].includes(r.id)).map((r) => r.artistId),
+  ["art-nouveaux", "art-nouveaux", "art-nouveaux", "art-nouveaux", "art-nouveaux", "art-nouveaux", "art-nouveaux"]
 );
+const vercel = require("../vercel.json");
+for (const source of ["/artists/archie", "/artists/archie/", "/artists/archie.html"]) {
+  const hit = (vercel.redirects || []).find((r) => r.source === source);
+  assert.ok(hit, source);
+  assert.strictEqual(hit.destination, "/artists/art-nouveaux");
+  assert.strictEqual(hit.permanent, true);
+}
 assert.ok(!catalog.releases.some((r) => r.id === "w-h-a-t-s-l-u-v" || r.catalogue === "CC055"));
 assert.ok(!products["dg-w-h-a-t-s-l-u-v"]);
 assert.ok(!catalog.releases.some((r) => r.catalogue === "CC057"));
@@ -297,7 +307,7 @@ assert.ok(!products["dg-b-o-t-a"]);
 const sayIt = catalog.releases.find((r) => r.id === "say-it");
 assert.deepStrictEqual(
   [sayIt.catalogue, sayIt.title, sayIt.artistId, sayIt.kind, sayIt.genre, sayIt.released, sayIt.page, sayIt.formats.digital.price, sayIt.formats.digital.sku, sayIt.bandcampUrl, sayIt.tracks[0].id, sayIt.tracks[0].duration, sayIt.tracks[0].bandcampTrackId, products[sayIt.formats.digital.sku].unitAmount],
-  ["CC065", "say it", "archie", "Single", "UK Garage", "2026-11-26", "/say-it", 1.5, "dg-say-it", "https://archie4ever.bandcamp.com/track/say-it-2", "say-01", 257, 2118311274, 150]
+  ["CC065", "say it", "art-nouveaux", "Single", "UK Garage", "2026-11-26", "/say-it", 1.5, "dg-say-it", "https://artnouveaux.bandcamp.com/track/say-it", "say-01", 257, 3157338982, 150]
 );
 const lionsGate = catalog.releases.find((r) => r.id === "lions-gate");
 assert.deepStrictEqual(
@@ -321,11 +331,11 @@ const artNouveaux = catalog.artists.find((a) => a.id === "art-nouveaux");
 assert.ok(artNouveaux);
 assert.strictEqual(artNouveaux.name, "art nouveaux");
 assert.strictEqual(artNouveaux.bandcamp, "https://artnouveaux.bandcamp.com");
-assert.strictEqual(artNouveaux.photo, "artists/art-nouveaux.webp?v=bc4");
+assert.strictEqual(artNouveaux.photo, "artists/art-nouveaux.webp?v=bc5");
 assert.ok(!catalog.artists.some((a) => a.id === "neighbourhood-spy" || a.name === "Neighbourhood Spy"));
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "art-nouveaux").map((r) => r.id),
-  ["my-favorite-things", "most-gutter", "art-nouveaux", "art-nouveaux-2", "modern-sounds", "you-dont-know-me"]
+  ["my-favorite-things", "most-gutter", "art-nouveaux", "art-nouveaux-2", "modern-sounds", "you-dont-know-me", "say-it", "st-germain-rose-rouge", "were-all-mad-here", "wake-up-mr-mac", "outta-tha-woods", "ipod-touch", "so-good"]
 );
 const modernSounds = catalog.releases.find((r) => r.id === "modern-sounds");
 assert.deepStrictEqual(

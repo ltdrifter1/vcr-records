@@ -8,8 +8,10 @@ module.exports = function release(rel, data) {
   const digital = rel.formats && rel.formats.digital;
   const cassette = rel.formats && rel.formats.cassette;
   const cd = rel.formats && rel.formats.cd;
+  const vinyl = rel.formats && rel.formats.vinyl;
   const cassetteOut = cassette && (cassette.stock === 0 || cassette.soldOut);
   const cdOut = cd && (cd.stock === 0 || cd.soldOut);
+  const vinylOut = vinyl && (vinyl.stock === 0 || vinyl.soldOut);
   const tracks = rel.tracks || [];
   const total = clock(L.releaseSeconds(rel));
   const others = catalog.releases
@@ -36,20 +38,24 @@ module.exports = function release(rel, data) {
   const coverSrc = asset(rel.cover);
   const cassetteSrc = cassette && cassette.image ? asset(cassette.image) : coverSrc;
   const cdSrc = cd && cd.image ? asset(cd.image) : coverSrc;
+  const vinylSrc = vinyl && vinyl.image ? asset(vinyl.image) : coverSrc;
   const formats = {};
   if (cassette && cassette.sku) formats.cassette = { sku: cassette.sku, name: rel.title + ": Cassette", price: cassette.price, image: cassetteSrc };
   if (cd && cd.sku) formats.cd = { sku: cd.sku, name: rel.title + ": CD", price: cd.price, image: cdSrc };
+  if (vinyl && vinyl.sku) formats.vinyl = { sku: vinyl.sku, name: rel.title + ": Vinyl LP", price: vinyl.price, image: vinylSrc };
   if (digital && digital.sku && !free) formats.digital = { sku: digital.sku, name: rel.title + ": Digital (" + rel.kind + ")", price: digital.price, image: coverSrc };
 
   const binds = ["bind(\"buyDigitalBtn\",\"digital\")", "bind(\"buyBtn\",\"cassette\")"];
   if (cd && cd.sku) binds.push("bind(\"buyCdBtn\",\"cd\")");
+  if (vinyl && vinyl.sku) binds.push("bind(\"buyVinylBtn\",\"vinyl\")");
   const preview = {
     digital: { src: coverSrc, alt: rel.title + " cover" },
     cassette: cassette && cassette.sku ? { src: cassetteSrc, alt: rel.title + " cassette" } : null,
     cd: cd && cd.sku ? { src: cdSrc, alt: rel.title + " CD" } : null,
+    vinyl: vinyl && vinyl.sku ? { src: vinylSrc, alt: rel.title + " vinyl" } : null,
   };
   const inline = `VCRReleaseBind(${JSON.stringify(bind)});
-(function(){var F=${JSON.stringify(formats)};var P=${JSON.stringify(preview)};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");function show(k){var p=P[k]||P.digital;if(!img||!p)return;img.src=p.src;img.alt=p.alt;if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}${binds.join(";")};document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();`;
+(function(){var F=${JSON.stringify(formats)};var P=${JSON.stringify(preview)};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");function show(k){var p=P[k]||P.digital;if(!img||!p)return;img.src=p.src;img.alt=p.alt;if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}${binds.join(";")};document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();`;
 
   const main = `
 <section class="lead lead--release" aria-label="${attr(rel.title)}" data-release="${attr(rel.id)}" style="--lead-size:${L.leadSize(rel.title, rel.artist)[0]};--lead-size-s:${L.leadSize(rel.title, rel.artist)[1]}">
@@ -70,6 +76,7 @@ module.exports = function release(rel, data) {
             digital && digital.sku ? (free ? `<a class="btn" href="${attr(downloadHref(rel))}">Free download</a>` : `<button type="button" class="btn" id="buyDigitalBtn">Digital · $${money(digital.price)}</button>`) : "",
             cassette && cassette.sku ? `<button type="button" class="btn" id="buyBtn"${cassetteOut ? " disabled" : ""}>${cassetteOut ? "Cassette · Sold out" : "Cassette · $" + money(cassette.price)}</button>` : "",
             cd && cd.sku ? `<button type="button" class="btn" id="buyCdBtn"${cdOut ? " disabled" : ""}>${cdOut ? "CD · Sold out" : "CD · $" + money(cd.price)}</button>` : "",
+            vinyl && vinyl.sku ? `<button type="button" class="btn" id="buyVinylBtn"${vinylOut ? " disabled" : ""}>${vinylOut ? "Vinyl LP · Sold out" : "Vinyl LP · $" + money(vinyl.price)}</button>` : "",
           ].filter(Boolean).join("\n          ")}
         </div>
         <div class="ra-tracks hero-tracks" role="list" aria-label="Tracks">
@@ -83,10 +90,11 @@ module.exports = function release(rel, data) {
       <img id="artworkImg" src="${coverSrc}" alt="${attr(rel.title + " cover")}" width="1200" height="1200" fetchpriority="high"/>
       <button type="button" class="listen-sleeve-hit" id="ipPlay" aria-label="Play / pause"><span class="listen-glyph"><svg class="i-play glyph-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><svg class="i-pause glyph-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></span></button>
     </div>
-    ${cassette || cd ? `<div class="format-preview" role="group" aria-label="Format preview">
+    ${cassette || cd || vinyl ? `<div class="format-preview" role="group" aria-label="Format preview">
       <button type="button" class="format-chip is-active" data-format-preview="digital" aria-pressed="true">Digital</button>
       ${cassette && cassette.sku ? `<button type="button" class="format-chip" data-format-preview="cassette" aria-pressed="false">Cassette</button>` : ""}
       ${cd && cd.sku ? `<button type="button" class="format-chip" data-format-preview="cd" aria-pressed="false">CD</button>` : ""}
+      ${vinyl && vinyl.sku ? `<button type="button" class="format-chip" data-format-preview="vinyl" aria-pressed="false">Vinyl</button>` : ""}
     </div>` : ""}
     </div>
   </div>
@@ -107,6 +115,7 @@ ${others.length ? `<section class="sec" aria-labelledby="also-title">${L.section
   if (digital && digital.price != null) offers.push({ "@type": "Offer", price: String(digital.price), priceCurrency: "CAD", availability: "https://schema.org/InStock", itemOffered: { "@type": "Product", name: rel.title + ": Digital" } });
   if (cassette && cassette.price != null) offers.push({ "@type": "Offer", price: String(cassette.price), priceCurrency: "CAD", availability: cassetteOut ? "https://schema.org/SoldOut" : "https://schema.org/InStock", itemOffered: { "@type": "Product", name: rel.title + ": Cassette" } });
   if (cd && cd.price != null) offers.push({ "@type": "Offer", price: String(cd.price), priceCurrency: "CAD", availability: cdOut ? "https://schema.org/SoldOut" : "https://schema.org/InStock", itemOffered: { "@type": "Product", name: rel.title + ": CD" } });
+  if (vinyl && vinyl.price != null) offers.push({ "@type": "Offer", price: String(vinyl.price), priceCurrency: "CAD", availability: vinylOut ? "https://schema.org/SoldOut" : "https://schema.org/InStock", itemOffered: { "@type": "Product", name: rel.title + ": Vinyl LP" } });
 
   return L.page({
     title: `${rel.title} — ${rel.artist}`,

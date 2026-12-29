@@ -625,6 +625,21 @@
       "permanent": true
     },
     {
+      "source": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/artists/archie/",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/artists/archie.html",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
       "source": "/artists/neighbourhood-spy",
       "destination": "/artists/art-nouveaux",
       "permanent": true
@@ -746,32 +761,32 @@
     },
     {
       "source": "/whats-luv",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/whats-luv/",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/whats-luv.html",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/w-h-a-t-s-l-u-v",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/w-h-a-t-s-l-u-v/",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/w-h-a-t-s-l-u-v.html",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
@@ -791,17 +806,17 @@
     },
     {
       "source": "/b-o-t-a",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/b-o-t-a/",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/b-o-t-a.html",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
@@ -821,17 +836,17 @@
     },
     {
       "source": "/get-u-now-album",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/get-u-now-album/",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/get-u-now-album.html",
-      "destination": "/artists/archie",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
