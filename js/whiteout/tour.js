@@ -441,8 +441,10 @@ export const CainMode = {
       const dx = o.x - st.x, dd = o.d - st.d, q = dx * dx + dd * dd, up = st.y - o.y;
       if (o.t === OB.CABIN) {
         const c = Math.cos(o.a), s = Math.sin(o.a), lx = Math.abs(-dx * c - dd * s), ld = Math.abs(dx * s - dd * c);
+        // over somebody's home and not through it
+        if (o.rig && !st.grounded && up >= o.h && lx < o.hx && ld < o.hd && !(o.flag & 2)) { o.flag |= 2; if (live && !this.attract) this._award("OVER THE " + o.n, o.n === "SCHOOL BUS" ? 3000 : 1200, { trick: true }); }
         if (lx < o.hx + 0.4 && ld < o.hd + 0.4 && up < o.h) {
-          if (st.v > 7 && live) return this._crash("CABIN", this._pot());
+          if (st.v > 7 && live) return this._crash(o.rig ? "HIT THE " + o.n : "CABIN", this._pot());
           const m = Math.sqrt(q) || 1; st.x -= (dx / m) * 0.5; st.d -= (dd / m) * 0.5; st.v *= 0.9; if (st.grounded) { st.y = W.heightAt(st.x, st.d); st.vyS = 0; }
         }
         continue;
@@ -620,6 +622,7 @@ export const CainMode = {
     // and out of bounds the afternoon goes blue on you
     const dusk = this._bc() && !this.attract ? clamp((run.clock - 850) / (DARK - 850), 0, 1) : 0;
     if (dusk) fog.color.lerp(this.dusk || (this.dusk = this.fogBase.clone().setHex(0x2c4256)), dusk * 0.72);
+    W.dim = dusk;
     this.lights[0].intensity = 2.75 - 1.45 * dusk; this.lights[1].intensity = 1.9 - 1.5 * dusk;
     fog.near = 34 - 16 * danger; fog.far = (340 + 230 * gust) * (1 - 0.45 * danger);
     this.renderer.setClearColor(fog.color, 1);
