@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Render Club Copy cassette merch photos from the vertical studio template.
 
-The case and tape stand on their short sides, side by side. The J-card
-uses the release cover art, shown complete. The tape label uses the
-catalog artist, title, and catalogue number exactly.
+The case and tape stand on their short sides, side by side. Releases
+with a designed cassette J-card use that portrait card. Other releases
+use the album cover, shown complete. The tape label uses the catalog
+artist, title, and catalogue number exactly.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "scripts" / "cassette-mockups" / "template-vertical.jpg"
 CATALOG = ROOT / "data" / "catalog.json"
+JCARD_DIR = ROOT / "merch" / "cassette-jcards"
 OUT_DIR = ROOT / "merch" / "formats"
 BANDCAMP_DIR = OUT_DIR / "bandcamp"
 
@@ -241,11 +243,17 @@ def render_one(rel, template: Image.Image) -> Image.Image:
     scale = MASTER / 1024
     canvas = template.resize((MASTER, MASTER), Image.Resampling.LANCZOS)
     source = canvas.copy()
-    cover = Image.open(ROOT / rel["cover"])
-
     jbox = sx(JCARD, scale)
     jl, jt, jr, jb = jbox
-    card = make_jcard(cover, (jr - jl, jb - jt))
+    designed = JCARD_DIR / f"{rel['id']}.webp"
+    if designed.exists():
+        # Portrait cassette J-card, already composed for the case.
+        card = Image.open(designed).convert("RGB").resize(
+            (jr - jl, jb - jt), Image.Resampling.LANCZOS
+        )
+    else:
+        cover = Image.open(ROOT / rel["cover"])
+        card = make_jcard(cover, (jr - jl, jb - jt))
     card = apply_plastic(card, source.crop(jbox))
     canvas.paste(card, (jl, jt))
     canvas = restore_nonpaper(canvas, source, jbox, loose=True)
