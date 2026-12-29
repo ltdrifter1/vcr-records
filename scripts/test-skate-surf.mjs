@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = (f) => import(path.join(ROOT, "skate/src", f)), need = createRequire(import.meta.url);
 const { report, swob, ndbc, warn } = need(path.join(ROOT, "lib/surf-report.js"));
-const [S, { SurfReport }, { buildPark, spawnAt }, { SPOTS, WORLD }, { Skater, IDLE, GROUND, BAIL }, { Score }, { seeded }, { Track, pack, valid }, { SURF, allTricks }] =
-  await Promise.all(["swell.js", "surf.js", "map.js", "places.js", "skater.js", "score.js", "tape.js", "motion.js", "tricks.js"].map(src));
+const [S, { SurfReport }, { buildPark, spawnAt }, { SPOTS, WORLD }, { Skater, IDLE, GROUND, BAIL }, { Score }, { seeded }, { Track, pack, valid }, { SURF, allTricks }, { trick }] =
+  await Promise.all(["swell.js", "surf.js", "map.js", "places.js", "skater.js", "score.js", "tape.js", "motion.js", "tricks.js", "simple.js"].map(src));
 const close = (a, b, e, m) => assert.ok(Math.abs(a - b) <= e, `${m || ""} ${a} is not within ${e} of ${b}`);
 
 /* ---- reading the sources ---- */
@@ -140,7 +140,15 @@ const STYLE = {
   tube: (sk, s) => ({ grind: s.t > 0.6, y: s.ahead > 2.2 ? -1 : s.ahead < -1 ? 1 : 0 }),
   nose: (sk, s) => ({ flip: s.t > 1, y: sk.manual ? (sk.manual.bal > 0.1 ? -1 : sk.manual.bal < -0.1 ? 1 : 0) : 0 }),
 };
+/* The same with nothing but the stick, jump and the one trick button. */
+Object.assign(STYLE, {
+  xtube: (sk, s) => ({ trick: s.tube > 0 || (s.t > 0.6 && s.ahead < 4.5), y: s.ahead > 2.2 ? -1 : s.ahead < -1 ? 1 : 0 }),
+  xnose: (sk, s) => ({ trick: s.t > 1, y: STYLE.nose(sk, s).y }),
+  xfloat: (sk, s) => ({ ...STYLE.lips(sk, s), trick: s.float > 0 || (s.q > 0.86 && Math.sin(s.phi) > 0.5) }),
+  xfly: (sk, s) => (s.mode === "air" ? { trick: s.vy > -4 } : STYLE.fly(sk, s)),
+});
 function session(q, id, style, secs, seed = 5) {
+  const one = style[0] === "x", easy = {};
   for (const b of park.breaks) b.tune(S.atBeach(q, b));
   const brk = park.breaks.find((b) => b.id === id), ev = [], r = seeded(seed), out = { ev, names: {}, sent: 0 };
   let sc = null, t = 1000 + seed * 137, was = {}, mode = null;
@@ -163,7 +171,9 @@ function session(q, id, style, secs, seed = 5) {
     }
     const inp = { ...IDLE, ...k };
     for (const b of ["jump", "flip", "grab", "grind"]) { inp[b] = !!k[b]; inp[b + "P"] = !!k[b] && !was[b]; }
+    if (one) { inp.trick = !!(k.trick || k.grind); inp.trickP = inp.trick && !was.trick; inp.grind = inp.grindP = false; k.trick = inp.trick; }
     inp.jumpR = !k.jump && !!was.jump; was = { ...k };
+    if (one) trick(inp, sk, easy);
     sk.step(1 / 120, inp); sc.tick(1 / 120);
     const { p } = sk;
     assert.ok([p.x, p.y, p.z, sk.speed, sk.f.x, sk.n.y].every(Number.isFinite), `${style} ${i}: not a number`);
@@ -198,6 +208,11 @@ function session(q, id, style, secs, seed = 5) {
   r = go(small, "long", "nose", 200); assert.ok(r.names["Hang Ten"] && !r.names["Tube Ride"], "no tubes in small onshore surf");
   go(solid, "long", "lips", 150); go(junk, "long", "lips", 120);
   for (const [q, id, seed] of [[solid, "long", 11], [junk, "florencia", 12], [small, "florencia", 13], [clean, "long", 14]]) go(q, id, "mash", 100, seed);
+  /* One button does all of it, and which thing it does is the one you meant. */
+  r = go(solid, "long", "xtube", 120); assert.ok(r.names["Tube Ride"] && r.n("ducked") >= 1 && !r.names["Hang Five"], "X by the foam: " + Object.keys(r.names));
+  r = go(small, "long", "xnose", 200); assert.ok(r.names["Hang Ten"] && !r.names["Hand Drag"], "X on the open face: " + Object.keys(r.names));
+  r = go(clean, "long", "xfly", 150); assert.ok(r.names.Punt && r.stats.waves >= 2, "X in the air: " + Object.keys(r.names)); assert.ok(Object.keys(r.names).some((n) => allTricks().some((t) => t.name === n) && !Object.values(SURF).some((t) => t.name === n)), "a flip or a grab off the lip: " + Object.keys(r.names));
+  r = go(solid, "long", "xfloat", 200, 6); assert.ok(r.names.Floater, "X at the top: " + Object.keys(r.names));
   assert.ok(seen["bail:foam"], "the white water gets somebody");
   r = go(day(0.08, 6, 280), "long", "trim", 120); assert.strictEqual(r.stats.waves, 0, "flat is flat");
   assert.strictEqual(park.breaks[0].next(), null);

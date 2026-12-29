@@ -209,6 +209,8 @@ kbd {
 .lnk { font: inherit; color: var(--paper); background: none; border: 0; margin-top: calc(var(--u) * 7); position: relative; cursor: pointer; pointer-events: auto; text-shadow: var(--u) var(--u) 0 var(--ink); }
 .lnk:hover, .lnk:focus-visible { color: var(--straw); outline: 0; }
 .lnk kbd { margin-right: calc(var(--u) * 5); }
+[data-hop] { color: var(--straw); pointer-events: auto; cursor: pointer; }
+.hint b { font-weight: 400; color: var(--straw); }
 #over.is-good .presents { color: var(--ice); }
 #ui:not([data-mode="day"]):not([data-mode="tour"]):not([data-mode="abel"]) .cr { display: none; }
 #title .logo { font-size: calc(var(--u) * 68); }

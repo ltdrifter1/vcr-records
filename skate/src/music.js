@@ -53,6 +53,9 @@ export class Music {
       this.tracks.push({ id: t.id, title: t.title, artist: t.artist || r.artist, release: r, n: r.tracks.indexOf(t) + 1, duration: t.duration || 0, urls, cover: "/" + String(r.coverThumb || r.cover).replace(/^\//, ""), page: r.page });
     }
     this.shuffle();
+    /* Came in from another tape: same song, same place. */
+    const c = this.carry, i = c ? this.order.findIndex((t) => t.id === c.id) : -1;
+    if (i >= 0) { this.order.unshift(this.order.splice(i, 1)[0]); this.seek = c.at; if (!c.on) this.want = false; }
     this.set(this.tracks.length ? "idle" : "dead");
   }
 
@@ -77,6 +80,7 @@ export class Music {
     d.track = track; d.src = 0; d.ok = false; d.gain = d.to = 0;
     d.el.volume = 0;
     d.el.src = track.urls[0];
+    if (this.seek) { const s = this.seek, el = d.el; this.seek = 0; el.addEventListener("loadedmetadata", () => { try { if (s < el.duration - 8) el.currentTime = s; } catch (e) { /* cannot seek: from the top */ } }, { once: true }); }
     d.el.load();
   }
 
@@ -235,6 +239,9 @@ export class Music {
     const base = pk && pk.length ? pk[Math.min(pk.length - 1, Math.floor((t / Math.max(len, 1)) * pk.length))] : 0.6;
     return Math.min(1, base * (0.55 + 0.45 * Math.abs(Math.sin(t * 6.9)) + 0.15 * Math.sin(time * 31)));
   }
+
+  /* What is on, for whichever tape plays next. */
+  song() { const { el, track: t } = this.a; return t ? { id: t.id, at: el.currentTime || 0, on: this.state === "playing" } : null; }
 
   /* Leaving for the shop: hand the song to the site's own player so it carries on there. */
   handoff(store) {

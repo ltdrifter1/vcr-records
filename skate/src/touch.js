@@ -1,9 +1,9 @@
-/* Thumb controls for phones and tablets: a floating stick on the left, four buttons on the right. */
+/* Thumb controls for phones and tablets: a floating stick on the left, two buttons on the right. */
 
-const BUTTONS = [["grind", "GRIND"], ["grab", "GRAB"], ["flip", "FLIP"], ["jump", "OLLIE"]];
+const BUTTONS = [["trick", "TRICK"], ["jump", "JUMP"]];
 
-/* The same four buttons, in the water. */
-const WATER = { paddle: ["DIVE", "GRAB", "FLIP", "UP"], ride: ["TUBE", "GRAB", "NOSE", "POP"], air: ["TUBE", "GRAB", "FLIP", "POP"] };
+/* The same two, in the water. */
+const WATER = { paddle: ["DIVE", "UP"], ride: ["TRICK", "POP"], air: ["TRICK", "POP"] };
 
 export class Touch {
   constructor(root, input) {

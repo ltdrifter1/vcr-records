@@ -19,7 +19,7 @@
   <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="modulepreload" href="/js/vendor/three.module.min.js"/>
-  <link rel="stylesheet" href="/css/whiteout.css?v=7"/>
+  <link rel="stylesheet" href="/css/whiteout.css?v=8"/>
 </head>
 <body class="wo">
 <canvas id="view" aria-label="WHITEOUT: the mountain"></canvas>
@@ -145,14 +145,14 @@
       <button type="button" class="btn btn-go" id="btnResume"><span>KEEP RIDING</span></button>
       <button type="button" class="lnk" id="btnQuit"><kbd>Q</kbd>MODES</button>
       <ul class="keys" aria-label="More controls">
-        <li><kbd>ESC</kbd>RESUME</li>
+        <li data-hop><kbd>H</kbd>SWAP TAPES</li>
         <li><kbd>R</kbd>RESTART</li>
         <li><kbd>L</kbd>LINES</li>
-        <li><kbd>W</kbd>LOW <kbd>S</kbd>TALL</li>
+        <li><kbd>E</kbd>T-BAR, DOORS</li>
         <li><kbd>M</kbd>MUSIC</li>
         <li><kbd>N</kbd>SKIP</li>
       </ul>
-      <p class="hint">HOLD SPACE, LET GO ON THE LIP: BIG POP.<br>C FLIP, W+C FRONT, X+C RODEO, X+SHIFT CORK.<br>Z + ANY WAY, DIAGONALS TOO: 9 GRABS.<br>X ON SNOW: BUTTER.&nbsp; A/D IN AIR: SHIFTY.</p>
+      <p class="hint"><b>X DOES THE TRICKS.</b> IN THE AIR: X+A/D SPIN,<br>X+W/S FLIP, HOLD X GRAB. ON SNOW: BUTTER.<br>HOLD SPACE, LET GO ON THE LIP: BIG POP.<br>MORE: Z PICKS A GRAB, X+C RODEO, SHIFT CORK.</p>
       <p class="hint cr">UNOFFICIAL. A GAME, NOT A MAP TO TOUR BY.<br>MAP (C) OPENSTREETMAP CONTRIBUTORS.<br>LAND: NRCAN. TREES: META, WRI.</p>
     </div>
   </section>
@@ -188,6 +188,6 @@
   </div>
 </div>
 <noscript><p style="font:16px monospace;color:#eee;position:fixed;inset:0;display:grid;place-items:center;background:#58656b">WHITEOUT needs JavaScript.</p></noscript>
-<script type="module" src="/js/whiteout/main.js?v=9"></script>
+<script type="module" src="/js/whiteout/main.js?v=10"></script>
 </body>
 </html>

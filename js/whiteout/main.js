@@ -13,6 +13,7 @@ import { Rider, GRABS } from "./rider.js";
 import { Tape, Backdrop, Snowfall, Spray, Trail, Slide } from "./fx.js";
 import { Sfx } from "./sfx.js";
 import { Music } from "./music.js";
+import { Link, LEG } from "../play/link.js";
 import { UI, Store, fmt } from "./ui.js";
 
 const PI = Math.PI, TAU = PI * 2;
@@ -28,6 +29,7 @@ const CORK_V = 1.45, CORK_TIP = 1.95; // dips per second, and how far past sidew
 const CORKS = ["", "CORK", "DOUBLE CORK", "TRIPLE CORK", "QUAD CORK"], TIMES = ["", "", "DOUBLE ", "TRIPLE "];
 const TWEAK_T = 0.45, BONE_T = 0.85, BUTTER_V = 5.4;
 const MAX_GAP = 200;
+const EASY = ["indy", "method", "melon", "stale", "tail", "nose", "japan"]; // what X picks for you
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const angDiff = (a, b) => { let d = a - b; while (d > PI) d -= TAU; while (d < -PI) d += TAU; return d; };
@@ -35,7 +37,7 @@ const approach = (v, target, step) => (v < target ? Math.min(target, v + step) :
 
 const KEYMAP = {
   KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down",
-  Space: "jump", KeyZ: "grab", KeyX: "spin", KeyC: "flip", ShiftLeft: "tuck", ShiftRight: "tuck",
+  Space: "jump", KeyZ: "grab", KeyX: "spin", KeyJ: "spin", KeyC: "flip", ShiftLeft: "tuck", ShiftRight: "tuck",
 };
 
 const MODES = ["day", "tour", "abel", "endless"];
@@ -44,6 +46,8 @@ const CAM_SWING = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5];
 class Game {
   constructor() {
     this.store = new Store();
+    this.link = new Link("snow", { pause: () => this.pause(true), song: () => this.music.song(), vol: () => ({ m: this.store.data.music / 10, s: this.store.data.sfx / 10 }) });
+    const was = this.link.carry; if (was && was.v) { this.store.data.music = Math.round(was.v.m * 10); this.store.data.sfx = Math.round(was.v.s * 10); this.store.save(); }
     this.ui = new UI(this.store);
     const canvas = document.getElementById("view");
     try {
@@ -82,7 +86,7 @@ class Game {
 
     this.sfx = new Sfx();
     this.sfx.vol = this.store.data.sfx / 10;
-    this.music = new Music();
+    this.music = new Music(); if (was && was.id) this.music.carry = was;
     this.music.setVolume(this.store.data.music / 10);
     this.music.on((m) => this.ui.music(m));
     this.ui.music(this.music);
@@ -111,7 +115,7 @@ class Game {
     this._loadCain();
     this.last = performance.now();
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    ready.then(() => { this.ui.screen("title"); if (this.crew.invite) this._crewOpen(); });
+    ready.then(() => { this.ui.screen("title"); if (this.crew.invite) this._crewOpen(); else if (this.link.direct) this.startRun(); });
     requestAnimationFrame((n) => this._frame(n));
   }
 
@@ -142,7 +146,7 @@ class Game {
   /* First touch of any key or button: browsers only allow sound after it. */
   _gesture() {
     this.sfx.unlock();
-    if (!this.music.want) { this.music.start(); this._musicAt = performance.now(); }
+    if (!this.music.want || this.music.status === "blocked") { this.music.start(); this._musicAt = performance.now(); }
   }
   /* True when this same press is what just started the music. */
   _justWoke() { return performance.now() - (this._musicAt || -1e9) < 600; }
@@ -275,6 +279,7 @@ class Game {
     this.slow = 1; this.hitstop = 0;
   }
   toTitle() {
+    if (this.link.trip && !this.link.over && this.state === "run") return this.link.to("/play");
     this.state = "title"; this.crew.hold = false;
     this.attract = true;
     clearTimeout(this._overTimer);
@@ -324,9 +329,15 @@ class Game {
     this.ui.screen(on ? "pause" : "hud");
     this.sfx.ui();
   }
+  /* two minutes are up: the next tape */
+  _legOver() {
+    if (this.state !== "run") return; this._endChain(false); if (this.run.att) this._tally();
+    this.state = "over"; this.overT = 0; this.result = { mode: this.mode, good: true }; this.store.save(); this.ui.ff(false); this.ui.clearHud(); this.ui.flash(0.5, 400); this.sfx.best(); this.link.done(this.run.score);
+  }
   buried() {
     const run = this.run, st = this.st;
     if (this.state !== "run") return;
+    if (this.link.trip) return this._legOver();
     this._endChain(false);
     this.state = "over";
     this.overT = 0;
@@ -665,11 +676,19 @@ class Game {
     // spins and flips
     if (!K.up || P.up) st.noU = false;
     if (!K.down || P.down) st.noD = false;
-    const up = K.up && !st.noU, dn = K.down && !st.noD, turn = K.spin || K.flip;
+    const up = K.up && !st.noU, dn = K.down && !st.noD;
     // how long until you are down: near the end the rider lets go and brings it round for you
     const left = st.alt < 0 ? 0 : (st.vy + Math.sqrt(Math.max(0, st.vy * st.vy + 2 * GRAV * st.alt))) / GRAV, late = !this.attract && !this.botRun && st.air > 0.3 && left < 0.3;
+    // X on its own: a tap is a 180, held it is a grab, a different one each time. X with a direction spins or flips
+    const way = K.left || K.right || up || dn || K.flip; let tap = false;
+    if (st.tk) {
+      if (!K.spin) { tap = st.tk < 0.17 && !st.grab; st.tk = 0; }
+      else if (way && !st.grab) { st.tk = 0; P.spin = true; }
+      else st.tk += h;
+    } else if (armed && K.spin && !way && !late && !st.rot && !st.grab && !this.attract && !this.botRun && (P.spin || !st.rotUsed) && Math.abs(st.steer) < 0.35) { st.tk = 1e-4; st.tkN = (st.tkN || 0) + 1; }
+    const held = st.tk >= 0.17, turn = (K.spin && !st.tk) || K.flip || tap;
     if (late && turn && st.rot) { st.saved = true; st.rot = null; st.rotUsed = true; }
-    if (armed && turn && !late && !st.rot && (P.spin || P.flip || !st.rotUsed)) {
+    if (armed && turn && !late && !st.rot && (P.spin || P.flip || tap || !st.rotUsed)) {
       st.rotUsed = true;
       if (K.flip || up || dn) { st.rot = "flip"; st.flipDir = up ? 1 : -1; st.byC = !!K.flip; if (K.flip && K.spin) st.spinDir = K.left ? -1 : K.right ? 1 : st.spinDir; }
       else {
@@ -687,7 +706,7 @@ class Game {
     if (!turn) st.rotUsed = false;
     // momentum: it winds up, whips round when you are balled up on a grab, and hangs when you open out
     const ball = st.grab ? 1.2 - 0.42 * st.bone : 1;
-    let spinning = K.spin && st.rot === "spin", flipping = turn && st.rot === "flip";
+    let spinning = (K.spin || tap) && !st.tk && st.rot === "spin", flipping = turn && st.rot === "flip";
     if (flipping && (K.left || K.right || (st.byC && K.spin))) { spinning = true; if (K.left || K.right) st.spinDir = K.left ? -1 : 1; }
     if (spinning) {
       st.w += (st.spinDir * SPIN_V * ball * (st.cork < st.corkN ? 1.12 : 1) * (flipping ? 0.85 : 1) - st.w) * Math.min(1, h * 14);
@@ -707,9 +726,9 @@ class Game {
     const n = Math.round(Math.abs(st.spin) / PI) + Math.round(Math.abs(st.flip) / TAU) * 2 + Math.round(st.cork);
     if (n !== st.tickN) { if (n > st.tickN) this.sfx.tick(n); st.tickN = n; }
     // grabs
-    if (armed && K.grab && !st.grab && !(late && left < 0.16)) {
+    if (armed && (K.grab || held) && !st.grab && !(late && left < 0.16)) {
       st.grab = true; st.grabT = 0;
-      st.grabType = up ? (K.left ? "melon" : K.right ? "weddle" : "nose") : dn ? (K.left ? "japan" : K.right ? "roast" : "tail") : K.left ? "method" : K.right ? "stale" : "indy";
+      st.grabType = up ? (K.left ? "melon" : K.right ? "weddle" : "nose") : dn ? (K.left ? "japan" : K.right ? "roast" : "tail") : K.left ? "method" : K.right ? "stale" : held ? EASY[st.tkN % EASY.length] : "indy";
       this.sfx.grab();
     }
     if (st.grab) {
@@ -718,7 +737,7 @@ class Game {
       st.bone = clamp((st.grabT - 0.28) / 0.55, 0, 1);
       const lvl = st.grabT >= BONE_T ? 2 : st.grabT >= TWEAK_T ? 1 : 0;
       if (lvl > st.boneLvl) { st.boneLvl = lvl; this.sfx.tick(3 + lvl * 2); }
-      if (!K.grab || (late && left < 0.13)) {
+      if (!(K.grab || held) || (late && left < 0.13)) {
         if (st.grabT >= 0.18) {
           st.grabs[st.grabType] = (st.grabs[st.grabType] || 0) + st.grabT;
           st.grabHold[st.grabType] = Math.max(st.grabHold[st.grabType] || 0, st.grabT);
@@ -755,7 +774,7 @@ class Game {
     const air = st.air;
 
     st.y = gh; st.grounded = true; st.vyS = ga * st.v; st.alt = 0; st.slope = ga;
-    st.grab = false; st.rot = null; st.bone = 0; st.shifty = 0;
+    st.grab = false; st.rot = null; st.bone = 0; st.shifty = 0; st.tk = 0;
     if (worth.nSpin % 2) st.sw = !st.sw;
     st.spin = 0; st.flip = 0; st.w = st.fw = st.cork = st.corkN = st.tip = 0;
     st.bspin = off; st.bsettle = true; st.bn = 0; // short or long: the board slides round the rest
@@ -1111,6 +1130,7 @@ class Game {
     }
     this.pressed = {}; this.acts = {};
     if (this.state === "run") this._extras(dt, sdt);
+    if (this.link.trip) { this.ui.leg = this.link.clock; if (this.state === "run" && this.link.tick(dt) && (this.st.grounded || this.link.t > LEG + 3)) this._legOver(); }
     this._crewFrame(dt);
     if (this.cain) {
       st.nE = (W.heightAt(st.x + 1.5, st.d) - W.heightAt(st.x - 1.5, st.d)) / 3; st.nN = (W.heightAt(st.x, st.d + 1.5) - W.heightAt(st.x, st.d - 1.5)) / 3;

@@ -71,7 +71,9 @@ export class Music {
       this.tracks = local && withFile.length ? withFile : out;
       if (!this.tracks.length) throw new Error("no playable tracks");
       this._shuffle();
-      if (this.want) this._next();
+      const c = this.carry, i = c ? this.deck.findIndex((t) => t.id === c.id) : -1; // came in from another tape: same song, same place
+      if (i >= 0) { this.deck.unshift(this.deck.splice(i, 1)[0]); this.want = true; this.fails = 0; this._next(c.at, !c.on); }
+      else if (this.want) this._next();
       else this._emit();
     } catch (e) {
       this.error = String((e && e.message) || e);
@@ -96,9 +98,10 @@ export class Music {
     try { a.referrerPolicy = "no-referrer"; } catch (e) {}
     a.addEventListener("ended", () => this._next());
     a.addEventListener("error", () => this._fail());
+    a.addEventListener("loadedmetadata", () => { try { if (this.seek && this.seek < a.duration - 8) a.currentTime = this.seek; } catch (e) {} });
     a.addEventListener("playing", () => {
       if (this.cur && this.srcIdx > 0 && String(this.cur.srcs[this.srcIdx]).indexOf(HOME) === 0) this.noApi = true;
-      this.fails = 0; clearTimeout(this._stall); this._set("playing"); });
+      this.fails = 0; this.seek = 0; clearTimeout(this._stall); this._set("playing"); });
     a.addEventListener("pause", () => { if (!a.ended && this.status === "playing") this._set("paused"); });
     if ("mediaSession" in navigator) {
       try {
@@ -108,7 +111,8 @@ export class Music {
       } catch (e) {}
     }
   }
-  _next() {
+  _next(at = 0, held = false) {
+    this.seek = at; this.held = held;
     if (!this.tracks.length) return;
     if (!this.deck.length) this._shuffle();
     this.cur = this.deck.shift();
@@ -122,6 +126,7 @@ export class Music {
     this._set("loading");
     a.src = t.srcs[this.srcIdx];
     clearTimeout(this._stall);
+    if (this.held) { this.held = false; return this._set("paused"); } // it was paused over there: it stays paused
     this._stall = setTimeout(() => { if (this.status === "loading") this._fail(); }, 20000);
     const p = a.play();
     if (p && p.catch) {
@@ -168,6 +173,8 @@ export class Music {
     if (play) { const p = a.play(); if (p && p.catch) p.catch(() => {}); if (this.status === "paused") this._set("loading"); }
     else { a.pause(); this._set("paused"); }
   }
+  /* what is on, for whoever plays next */
+  song() { return this.cur && this.audio ? { id: this.cur.id, at: this.audio.currentTime || 0, on: !this.audio.paused } : null; }
   skip() {
     if (!this.tracks.length) return;
     this.want = true;

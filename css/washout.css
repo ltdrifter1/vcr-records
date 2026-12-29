@@ -1,0 +1,58 @@
+/* WASHOUT — on top of whiteout.css: the same tape, left out in the rain. */
+.wo.ww { --ink: #12160f; --paper: #f0ecdf; --ice: #b9cf8e; --straw: #e6c35c; --slate: #2c3a26; background: #4b5642; }
+html:has(.ww) { background: #4b5642; }
+.ww .logo span::after { background: linear-gradient(to bottom, var(--paper) 0 52%, var(--ice) 52% 66%, #8a6b45 66% 100%); -webkit-background-clip: text; background-clip: text; }
+.ww .deck { box-shadow: calc(var(--u) * 3) calc(var(--u) * 3) 0 var(--ink), inset 0 0 0 var(--u) #56683f; }
+.ww .dk-led { background: #56683f; }
+.ww .dk-vol input { background: repeating-linear-gradient(to right, var(--ink) 0 calc(var(--u) * 4), transparent calc(var(--u) * 4) calc(var(--u) * 5.6)), #56683f; }
+.ww .boot, .ww .nogl { background: #4b5642; }
+.ww .flash { background: #f6f1e2; }
+.ww .bk li[data-m="-1"] { color: #c6cdb4; }
+.ww #ui[data-screen="book"]::before, .ww #ui[data-screen="pause"]::before, .ww #ui[data-screen="over"]::before { background: rgba(28, 38, 22, 0.55); }
+
+/* the menu: four and one across the bottom */
+.ww .mode.wide { grid-column: 1 / -1; justify-self: center; }
+.ww #ui#ui .cr { display: block; } /* the map credits show in every mode */
+.ww #pause .hint { margin-top: calc(var(--u) * 3); }
+
+/* in a run */
+.ww #ui .h-slide { display: none; }
+.ww #ui .h-slide.on { display: flex; }
+.ww #ui:not([data-mode="endless"]) .rec i { display: none; }
+.ww #ui:not([data-mode="endless"]) .h-map { display: block; right: calc(var(--u) * 10); bottom: calc(var(--u) * 9); width: calc(var(--u) * 76); height: calc(var(--u) * 68); image-rendering: pixelated; }
+.ww #ui:not([data-mode="endless"]) .h-slide { bottom: calc(var(--u) * 80); }
+.ww #ui:not([data-mode="endless"]) .gauge { width: calc(var(--u) * 46); }
+.ww #ui:not([data-mode="endless"]) .gauge b { display: none; }
+.ww #ui:not([data-mode="endless"]) .h-slide .lbl:last-child { min-width: 0; }
+.ww .zone[data-d="2"]::before, .ww .zone[data-d="3"]::before { content: ""; background: var(--ink); transform: rotate(45deg); box-shadow: 0 0 0 var(--u) var(--paper); }
+.ww .zone[data-d="3"]::before { background: var(--rust); }
+.ww #ui .h-step.pick { top: 33%; left: 27%; font-size: calc(var(--u) * 24); gap: calc(var(--u) * 6); white-space: nowrap; }
+.ww .h-step.pick i { margin-left: calc(var(--u) * 8); font-size: calc(var(--u) * 18); }
+.ww #ui:is([data-screen="pause"], [data-screen="atlas"]) :is(.h-map, .h-slide) { visibility: hidden; }
+
+/* trail book: a dot for how hard it is, a colour for the medal */
+.ww #book.screen { display: none; padding: calc(var(--u) * 5) 0 calc(var(--u) * 4); flex-flow: row wrap; align-content: center; column-gap: calc(var(--u) * 12); }
+.ww #ui[data-screen="book"] #book { display: flex; }
+.ww #book .best, .ww #book .lnk { margin: 0; letter-spacing: 0; white-space: pre; }
+.ww #book .bk { columns: 3; column-gap: calc(var(--u) * 10); width: min(calc(var(--u) * 436), 96vw); max-width: none; margin: calc(var(--u) * 4) 0 0; line-height: 0.94; order: 9; }
+.ww .bk li span { overflow: hidden; }
+.ww .bk li b { padding-left: calc(var(--u) * 4); }
+.ww .bk li[data-g] span::before, .ww .h-step span[data-g]::before { content: ""; display: inline-block; width: calc(var(--u) * 5); height: calc(var(--u) * 5); margin: 0 calc(var(--u) * 4) calc(var(--u) * 1) calc(var(--u) * 1); }
+.ww .h-step span[data-g]::before { width: calc(var(--u) * 7); height: calc(var(--u) * 7); margin-right: calc(var(--u) * 6); }
+.ww [data-g="0"] span::before, .ww span[data-g="0"]::before { background: #6cbf72; border-radius: 50%; }
+.ww [data-g="1"] span::before, .ww span[data-g="1"]::before { background: #6aa6d8; }
+.ww :is([data-g="2"], [data-g="3"]) span::before, .ww span:is([data-g="2"], [data-g="3"])::before { background: var(--ink); transform: rotate(45deg); }
+.ww [data-g="3"] span::before, .ww span[data-g="3"]::before { background: var(--rust); }
+
+/* the map */
+.ww #ui[data-screen="atlas"] #atlas { display: flex; }
+.ww #atlas.screen { padding: calc(var(--u) * 8) calc(var(--u) * 10) calc(var(--u) * 7); background: rgba(18, 22, 15, 0.78); justify-content: space-between; gap: calc(var(--u) * 5); }
+.ww #ui[data-screen="atlas"] :is(.deck, .osd) { display: none; }
+.at-top { display: flex; width: 100%; align-items: center; gap: calc(var(--u) * 9); text-align: left; min-height: calc(var(--u) * 24); text-shadow: var(--u) var(--u) 0 var(--ink); }
+.at-top b { font-family: "Jersey 10", monospace; font-weight: 400; font-size: calc(var(--u) * 26); line-height: 0.8; color: var(--straw); white-space: nowrap; flex: 1; }
+.at-top .btn { text-shadow: none; }
+.at-top .btn[hidden] { display: none; }
+.at-map { position: relative; flex: 1; min-height: 0; width: 100%; }
+#atS { position: absolute; left: 50%; bottom: calc(var(--u) * 6); transform: translateX(-50%); padding: calc(var(--u) * 2) calc(var(--u) * 6); background: var(--slate); box-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--ink); white-space: pre; pointer-events: none; }
+#atlasCv { position: absolute; inset: 0; height: 100%; width: 100%; image-rendering: pixelated; cursor: crosshair; touch-action: none; box-shadow: 0 0 0 var(--u) var(--ink); }
+.ww #atlas .keys { margin: 0; grid-template-columns: repeat(5, auto); }
