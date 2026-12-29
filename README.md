@@ -7,7 +7,7 @@ Static site for Club Copy, an independent record label from the Pacific Northwes
 Black ground, one grotesk, hairlines. The catalogue is the site. Direction and research in [`docs/redesign-2026-10.md`](docs/redesign-2026-10.md).
 
 - Type: **Archivo** (variable width; expanded for display, normal for body) and **IBM Plex Mono** for catalogue data. No second display face.
-- Ground: the paper colour. Night `#CFC6B8`, day `#F3EFE6`, ink `#1A1C1E`. The tooth is in the colour (`css/paper.webp`, overlaid). Signal `#E23B10` is state (on air, active row, focus).
+- Ground: the paper colour. Night `#CFC6B8`, day `#F3EFE6`, ink `#1A1C1E`. The tooth is in the colour (`css/paper.webp`, overlaid). Signal is state (on air, active row, focus).
 - Layout: full-width rows separated by one hairline; release rows put the text left and the cover right; the Library is a dense list with genre and artist filters and a sleeves view.
 - One stylesheet: `css/cc.css`. The paper is the only texture. No stamp shadows, gel highlights, or a second typeface.
 
@@ -34,7 +34,7 @@ Page scripts keep their DOM contracts: `js/player.js` (dock, Now Playing, stream
 
 ### Player
 
-The dock (`js/player.js`, styled in `css/mac.css` under "Player dock") is an iPod on its side with a one-bit Mac screen. Day is the white iPod, night (`data-theme="night"`) the black one with its backlight on; the hardware colours are the `--pod-*` and `--lcd-*` properties. There is no signal orange in it.
+The dock (`js/player.js`, styled in `css/mac.css` under "Player dock") is an iPod on its side with a one-bit Mac screen. Day is the white iPod, night (`data-theme="night"`) the black one with its backlight on; the hardware colours are the `--pod-*` and `--lcd-*` properties. The site's night accent, `--signal`, is the same backlight blue; errors use `--error`.
 
 - Wheel: MENU opens the full-screen iPod, ⏮ ⏭ and ▶❙❙ do what they say, the centre also plays and pauses, and turning the ring seeks 3 seconds a notch. Clicks follow Settings → Clicker on the iPod.
 - Screen: tap it for Now Playing on the full-screen iPod. The close box is top left. Lines too long for the screen scroll while music plays, unless reduced motion is on.

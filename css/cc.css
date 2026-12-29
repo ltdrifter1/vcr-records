@@ -15,8 +15,8 @@
   --line: rgba(26, 28, 30, .16);
   --line-2: rgba(26, 28, 30, .32);
   --rule: var(--ink);
-  --signal: #e23b10;
-  --signal-ink: #1a1c1e;
+  --signal: #a6ccff;
+  --signal-ink: #0b1220;
   --sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -43,8 +43,8 @@ html[data-theme="day"] {
   --line: rgba(26, 28, 30, .14);
   --line-2: rgba(26, 28, 30, .28);
   --rule: var(--ink);
-  --signal: #d23c10;
-  --signal-ink: #1a1c1e;
+  --signal: #000;
+  --signal-ink: #fff;
   color-scheme: light;
 }
 html:has(.sky) {

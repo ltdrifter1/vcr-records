@@ -4961,7 +4961,8 @@ html.mac body.about #win .about-words .about-fine {
 /* After Hours -------------------------------------------------------------
    Night is the same Mac with the display inverted to one bit: black paper,
    white rules, no bevels. One colour, --signal, marks state: what is
-   playing, what is selected, where you are, what has focus.
+   playing, what is selected, where you are, what has focus. It is the
+   blue of the iPod's backlight. Errors have their own, --error.
    Everything above this line is Day and is not changed by this block.
    The theme is chosen in the page head (scripts/site/lib.js) and in
    js/site.js: Day, Night, or Auto, which follows the sun in Cumberland. */
@@ -4989,8 +4990,9 @@ html.mac[data-theme="night"] {
   --hair-4: #2a2a2a;
   --fill: #fff;
   --on-fill: #000;
-  --signal: #ff4a1c;
-  --signal-ink: #000;
+  --signal: #a6ccff;     /* the iPod's backlight: lit means on */
+  --signal-ink: #0b1220;
+  --error: #ff8f9c;
   --tide: #fff;
   --hi: transparent;
   --lo: transparent;
@@ -5012,7 +5014,7 @@ html.mac[data-theme="night"] :is(.is-air, .is-playing, .is-now-playing, .is-acti
   --fill: var(--signal);
   --on-fill: var(--signal-ink);
 }
-html.mac[data-theme="night"] ::selection { background: #ff4a1c; color: #000; }
+html.mac[data-theme="night"] ::selection { background: var(--signal); color: var(--signal-ink); }
 html.mac[data-theme="night"] :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 
 /* Chrome */
@@ -5067,8 +5069,11 @@ html.mac[data-theme="night"] #win .seg[data-filter="artist"] button {
   box-shadow: 0 0 0 1px var(--rule);
 }
 html.mac[data-theme="night"] #win :is(input, textarea, select):focus { outline-color: var(--signal); }
-html.mac[data-theme="night"] #win :is(.is-error, .pdp-error, .join-status.is-error) { color: var(--signal); }
+html.mac[data-theme="night"] #win :is(.is-error, .pdp-error, .join-status.is-error, .summary-error) { color: var(--error); }
 html.mac[data-theme="night"] #win :is(.prose, .page-lede, .footer-fact, .bio) a:visited { color: var(--ink-4); }
+
+/* The cover's own play button: lit while it plays, or the icon is black on black. */
+html.mac[data-theme="night"] #win .lead .listen-sleeve-hit:is(.is-playing, .on) .listen-glyph { background: var(--signal); border-color: var(--signal); }
 
 /* Footer */
 html.mac[data-theme="night"] #win .footer { --foot-bg: #000; background: #000; }
@@ -5084,8 +5089,7 @@ html.mac[data-theme="night"] #win .footer-links a[aria-current="page"] { backgro
 html.mac[data-theme="night"] #win .footer-wordmark img { filter: invert(1); }
 html.mac[data-theme="night"] #win .footer-wordmark:hover img { filter: none; }
 
-/* Player: the black iPod, with the backlight left on. No signal colour in
-   here; the light is the state. */
+/* Player: the black iPod, with the backlight left on. */
 html.mac[data-theme="night"] .vcr-player {
   --pod-shell: linear-gradient(180deg, #2a2b2e 0%, #17181a 30%, #0c0d0e 100%);
   --pod-rim: 0 0 0 1px #000, 0 0 0 2px #d3d6da, 0 0 0 3px #7c8086, 0 0 0 4px #000;

@@ -553,7 +553,7 @@ html.mac[data-theme="night"] body.news-listing {
 html.mac[data-theme="night"] body.news-listing #winBody { background-image: none; color: #fff; }
 html.mac[data-theme="night"] body.news-listing #winBody::before { content: none; }
 html.mac[data-theme="night"] body.news-listing #win :is(.zine-title, .front-cover-art, .story-hero, .issue-spread-figure)::before,
-html.mac[data-theme="night"] body.news-listing #win :is(.zine-title, .front-cover-art)::after {
+html.mac[data-theme="night"] body.news-listing #win :is(.zine-title, .front-cover-art, .front-card .row-art)::after {
   border-color: #777;
   box-shadow: none;
 }
