@@ -2,12 +2,15 @@
    timing game, the floor is a rhythm game, and both follow you back out the door: a few
    drinks make everything pay more and the board a lot less sure of itself. */
 import { DOOR } from "./lot.js";
+import { NestMode } from "./nest.js";
 
 const PI = Math.PI;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const W0 = (g) => { g.world.nest.visible = false; };
 const BEAT = 0.46, BARS = 12;
 
 export const LodgeMode = {
+  ...NestMode,
   _enterLodge() {
     const run = this.run, st = this.st, W = this.world;
     this._endChain(false); this._tally(); run.runN = "";
@@ -46,14 +49,15 @@ export const LodgeMode = {
   _lodgeStep(h) {
     const run = this.run, g = run.lg, P = this.pressed, L = this.world.lg;
     L.hype = Math.max(0, L.hype - h);
-    if (run.clock >= 960) { this._leaveLodge(true); this.st.x = DOOR[0]; this.st.d = DOOR[1]; return; } // last call: the day ends here
+    if (g.m === "sauna" && run.clock < 960) return this._saunaStep(h);
+    if (run.clock >= 960) { W0(this); this._leaveLodge(true); this.st.x = DOOR[0]; this.st.d = DOOR[1]; return; } // last call: the day ends here
     if (g.m === "menu") { for (const o of run.menu || []) if (P[o.k]) { this.sfx.ui(); this.pressed = {}; run.menu = null; o.go(); return; } return; }
     g.t += h;
     this._hint(g.done ? "" : g.m === "shot" ? "SPACE  TIP IT IN THE MIDDLE" : "A  D  A  D  ON THE BEAT", 0.2);
     if (g.m === "shot") {
       if (g.done) {
         g.tip = clamp(g.tip + (g.t < 0.9 ? 1 : -1) * h * 4, 0, 1); L.tip = g.ok ? g.tip : 0.4 * g.tip;
-        if (g.t > 1.7) { run.clock += 3; this._lodgeMenu(); }
+        if (g.t > 1.7) { run.clock += 3; this._lodgeMenu(); if (g.ok && !this.store.data.cain.nest && !run.psst) { run.psst = true; this.ui.popNext("PSST", "", "THERE'S SOMETHING OUT BACK. FOLLOW THE LANTERNS", "perfect"); this.sfx.hey(); } }
         return;
       }
       // the mark swings: tip it when it crosses the middle and all four go down together
@@ -81,6 +85,7 @@ export const LodgeMode = {
     }
   },
   _lodgeCam(dt) {
+    if (this.world.nest.visible) return this._nestCam();
     const [x, y, d] = this.world.RO, t = this.t, cam = this.camera, lg = this.run.lg || {}, close = lg.m === "shot" ? 1 : 0;
     this._lz = (this._lz || 0) + (close - (this._lz || 0)) * Math.min(1, dt * 4);
     const z = this._lz;

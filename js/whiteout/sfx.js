@@ -80,6 +80,8 @@ export class Sfx {
     }
   }
   yell() { this._burst("highpass", 5200, 4200, 0.1, 0.35, 0.8); this._voice([[0.08, 0.24, 270, 400, 2150], [0.33, 0.34, 235, 480, 950]], 1.5); }
+  cough() { for (const t of [0.05, 0.3]) this._burst("bandpass", 900, 420, 0.13, 0.55, 1.6, t); }
+  hiss(k) { this._burst("highpass", 3200, 1500, 1.5, 0.55 * k, 0.5); this._burst("bandpass", 700, 240, 0.7, 0.4 * k, 1.2); }
   hey() { this._voice([[0, 0.22, 170 + Math.random() * 90, 560, 1900]], 0.9); }
   /* everybody at once */
   crowd(k) {

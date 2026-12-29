@@ -7,6 +7,8 @@ import { hash2 } from "./world.js";
 const PI = Math.PI, GAP = 20, Q0 = 13; // bars every 20 m; you load 13 m up from the wheel, clear of the building
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const LANE = 4.8, STEP = 2.05; // the line starts 4.8 m off the lift line and runs away from it
+/* one in four or so has something lit */
+export const smokes = (id) => id > 0 && hash2(id, 5, 3) < 0.26;
 const YES = ["UP HERE!", "YEP! HOP ON", "OVER HERE!", "RIDE WITH ME", "LET'S GO!"];
 
 export const LiftWorld = {
@@ -61,9 +63,9 @@ export const LiftWorld = {
         const face = up - PI / 2;
         for (const p of L.line) {
           if (p.me) continue;
-          const mv = p.s % 1 > 0.05 && p.s % 1 < 0.95, act = L.flinch > 0 ? "flinch" : p.wave > 0 ? "wave" : mv ? "walk" : hash2(p.a, 2, 3) < 0.2 ? "drink" : "stand", o = { gear: "any" };
-          let [px, pd] = this._spot(L, p.s, p.b ? 0.52 : 0); C.add(px, this.heightAt(px, pd), pd, face + 0.25 * (hash2(p.a, 1, 3) - 0.5), p.a, t, act, o);
-          if (p.b && p.b !== "me") { [px, pd] = this._spot(L, p.s, -0.52); C.add(px, this.heightAt(px, pd), pd, face + 0.25 * (hash2(p.b, 1, 3) - 0.5), p.b, t, act, o); }
+          const mv = p.s % 1 > 0.05 && p.s % 1 < 0.95, act = L.flinch > 0 ? "flinch" : p.wave > 0 ? "wave" : mv ? "walk" : "", idle = (id) => act || (smokes(id) ? "smoke" : hash2(id, 2, 3) < 0.2 ? "drink" : "stand"), o = { gear: "any" };
+          let [px, pd] = this._spot(L, p.s, p.b ? 0.52 : 0); C.add(px, this.heightAt(px, pd), pd, face + 0.25 * (hash2(p.a, 1, 3) - 0.5), p.a, t, idle(p.a), o);
+          if (p.b && p.b !== "me") { [px, pd] = this._spot(L, p.s, -0.52); C.add(px, this.heightAt(px, pd), pd, face + 0.25 * (hash2(p.b, 1, 3) - 0.5), p.b, t, idle(p.b), o); }
         }
       }
       // the bars: loaded ones pulled down behind two people, empty ones riding high
@@ -75,7 +77,7 @@ export const LiftWorld = {
         const [bx, bd] = this._liftAt(L, q, 2), y = wire(q), p = L.on.get(i), gy = this.heightAt(bx, bd);
         this.bars.setMatrixAt(n++, M.compose(P.set(bx, y, -bd), Q, Z.set(1, p ? clamp((y - gy - 0.95) / 5.2, 0.6, 2.4) : 1, 1)));
         if (p && Math.hypot(bx - x, bd - d) < 190) {
-          const lat = q < Q0 + 5 ? 2 + (LANE - 2) * (1 - (q - Q0) / 5) : 2, put = (id, o) => { const [px, pd] = this._liftAt(L, q + 0.35, lat + o); C.add(px, this.heightAt(px, pd), pd, up, id, t, "ride", { gear: "any" }); };
+          const lat = q < Q0 + 5 ? 2 + (LANE - 2) * (1 - (q - Q0) / 5) : 2, put = (id, o) => { const [px, pd] = this._liftAt(L, q + 0.35, lat + o); C.add(px, this.heightAt(px, pd), pd, up, id, t, smokes(id) ? "ridesmoke" : "ride", { gear: "any" }); };
           if (!p.me) put(p.a, p.b ? -0.42 : 0);
           if (p.b && p.b !== "me") put(p.b, 0.42);
         }
@@ -163,7 +165,7 @@ export const LiftMode = {
     if (run.phase === "line") run.phase = "ride";
     run.at = null;
     this._endChain(false); this._tally();
-    run.lift = l; run.liftS = 0; run.laps += l.n.startsWith("Lower") ? 1 : 0;
+    run.lift = l; run.liftS = 0; run.liftN = (run.liftN || 0) + 1; run.laps += l.n.startsWith("Lower") ? 1 : 0;
     st.v = 0; st.steer = 0; st.butter = null; st.bspin = 0; st.sink = 0; st.th = st.ph = Math.atan2(l.sn, l.cs);
     this.trail.add(st.x, st.y, -st.d, l.sn, -l.cs, false, 0.1);
     this.ui.zone(l.n.toUpperCase(), -1); this.sfx.grab(); this.ui.ff(true);
@@ -181,6 +183,12 @@ export const LiftMode = {
       const q = l.ph - l.me * GAP, lat = q < Q0 + 5 ? 2 + (LANE - 2) * (1 - (q - Q0) / 5) : 2;
       k = q / (l.len - 1); [st.x, st.d] = W._liftAt(l, Math.min(q, l.len) + 0.35, lat + (l.mate ? 0.42 : 0));
       run.liftS += h; if (run.liftS > 14) k = 1;
+    }
+    if (l.mate && smokes(l.mate) && k < 0.94 && run.liftS > 0.9 && !this.attract) {
+      if (run.pulled !== run.liftN) {
+        this._hint("Z  TAKE A PULL", 0.2);
+        if (this.pressed.grab) { run.pulled = run.liftN; this._mellow(50); this._bubble(["EASY NOW", "PASS IT BACK", "GOOD, EH"][(Math.random() * 3) | 0], 0, 0, 0, 1.6, true); this._award("PUFF PUFF PASS", 420, { small: true, link: true }); }
+      }
     }
     st.y = W.heightAt(st.x, st.d); st.v = 0.1; st.grounded = true; st.steer = 0; st.slope = 0.3; st.bar = 1;
     if (k < 1) return;

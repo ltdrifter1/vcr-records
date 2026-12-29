@@ -7,7 +7,7 @@ const POST_FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D tScene;
 uniform vec2 uRes;
-uniform float uTime, uFish, uChroma, uWhite, uNoise, uAspect, uDim;
+uniform float uTime, uFish, uChroma, uWhite, uNoise, uAspect, uDim, uRush;
 varying vec2 vUv;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -36,6 +36,14 @@ void main(){
   col.r = texture2D(tScene, px + vec2(ca, 0.0)).r;
   col.g = texture2D(tScene, px).g;
   col.b = texture2D(tScene, px - vec2(ca, 0.0)).b;
+  // going fast: the edges of the frame stream away from where you are headed
+  float rush = uRush * smoothstep(0.05, 0.42, r2);
+  if (rush > 0.02) {
+    vec2 dir = (uv - vec2(0.5, 0.56)) * rush;
+    vec3 acc = col;
+    for (int i = 1; i < 5; i++) acc += texture2D(tScene, (floor((uv - dir * float(i) * 0.034) * uRes) + 0.5) / uRes).rgb;
+    col = mix(col, acc / 5.0, min(1.0, rush * 1.6));
+  }
   // chroma is smeared along the line, luma stays sharp
   vec3 w = vec3(0.299, 0.587, 0.114);
   vec3 l1 = texture2D(tScene, px - vec2(1.0 / uRes.x, 0.0)).rgb;
@@ -76,7 +84,7 @@ export class Tape {
     });
     this.u = {
       tScene: { value: this.rt.texture }, uRes: { value: new THREE.Vector2(320, 240) }, uTime: { value: 0 },
-      uFish: { value: 0.05 }, uChroma: { value: 0.6 }, uWhite: { value: 0 }, uNoise: { value: 1 }, uAspect: { value: 1.6 }, uDim: { value: 1 },
+      uFish: { value: 0.05 }, uChroma: { value: 0.6 }, uWhite: { value: 0 }, uNoise: { value: 1 }, uAspect: { value: 1.6 }, uDim: { value: 1 }, uRush: { value: 0 },
     };
     this.scene = new THREE.Scene();
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -249,23 +257,22 @@ export class Spray {
   clear() { this.life.fill(0); for (let i = 0; i < this.n; i++) this.pos[i * 3 + 1] = -99999; this.points.geometry.attributes.position.needsUpdate = true; }
 }
 
-/* The line the board leaves in the snow. */
+/* The line the board leaves in the snow: a cut in shade with the snow it threw heaped either side. */
 export class Trail {
   constructor(scene, len = 90) {
     this.len = len;
     this.k = 0.55;
     this.gap = 0.7; // metres between samples
     this.pts = []; // {x,y,z,nx,nz,a}
-    this.pos = new Float32Array(len * 2 * 3);
-    this.col = new Float32Array(len * 2 * 4);
+    this.pos = new Float32Array(len * 6 * 3);
+    this.col = new Float32Array(len * 6 * 4);
     const idx = [];
-    for (let i = 0; i < len - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    for (let i = 0; i < len - 1; i++) for (const k of [0, 2, 4]) { const a = i * 6 + k; idx.push(a, a + 1, a + 6, a + 1, a + 7, a + 6); }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
     g.setAttribute("color", new THREE.BufferAttribute(this.col, 4));
     g.setIndex(idx);
-    const c = new THREE.Color(0x8fa3ad);
-    this.c = c;
+    this.c = new THREE.Color(0x8ba4b3); this.b = new THREE.Color(0xffffff);
     this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1;
@@ -285,18 +292,20 @@ export class Trail {
     this._write();
   }
   _write() {
-    const P = this.pts, n = P.length, pos = this.pos, col = this.col, c = this.c;
+    const P = this.pts, n = P.length, pos = this.pos, col = this.col;
     for (let i = 0; i < this.len; i++) {
       const q = P[Math.min(i, n - 1)];
-      const j = i * 6, k = i * 8;
-      if (!q) { pos.fill(0, j, j + 6); col.fill(0, k, k + 8); continue; }
-      pos[j] = q.x + q.nx * q.w; pos[j + 1] = q.y; pos[j + 2] = q.z + q.nz * q.w;
-      pos[j + 3] = q.x - q.nx * q.w; pos[j + 4] = q.y; pos[j + 5] = q.z - q.nz * q.w;
+      const j = i * 18, k = i * 24;
+      if (!q) { pos.fill(0, j, j + 18); col.fill(0, k, k + 24); continue; }
       const fade = i < n ? q.a * Math.min(1, i / 12) * this.k : 0;
       const prev = P[Math.min(Math.max(i - 1, 0), n - 1)];
       const a = prev && prev.a === 0 ? 0 : fade;
-      col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; col[k + 3] = a;
-      col[k + 4] = c.r; col[k + 5] = c.g; col[k + 6] = c.b; col[k + 7] = a;
+      const w = q.w, e = w + 0.16 + w * 0.5;
+      for (let m = 0; m < 6; m++) {
+        const o = [e, w * 0.92, w, -w, -w * 0.92, -e][m], c = m === 2 || m === 3 ? this.c : this.b, z = j + m * 3, y = k + m * 4;
+        pos[z] = q.x + q.nx * o; pos[z + 1] = q.y + (m === 1 || m === 4 ? 0.07 : 0); pos[z + 2] = q.z + q.nz * o;
+        col[y] = c.r; col[y + 1] = c.g; col[y + 2] = c.b; col[y + 3] = m === 0 || m === 5 ? 0 : m === 1 || m === 4 ? a * 1.5 : a;
+      }
     }
     this.mesh.geometry.attributes.position.needsUpdate = true;
     this.mesh.geometry.attributes.color.needsUpdate = true;

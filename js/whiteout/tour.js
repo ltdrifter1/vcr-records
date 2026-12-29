@@ -30,7 +30,7 @@ export const CainMode = {
   ...LineMode, ...LiftMode, ...LodgeMode,
   _cainStart(attract) {
     const W = this.world, st = this.st, run = this.run;
-    st.x = TOP[0]; st.d = TOP[1]; st.th = st.ph = this.mode === "abel" ? 2 : -1.75; st.v = 3; st.vyS = 0;
+    st.x = TOP[0]; st.d = TOP[1]; st.th = st.ph = this.mode === "abel" ? 2 : -1.75; st.v = attract ? 3 : 10; st.vyS = 0;
     st.y = W.heightAt(st.x, st.d); st.sink = 0;
     this.cam.yaw = st.th; this.cam.y = st.y; this.cam.sl = -0.2;
     if (!this.freshG) this.freshG = new Uint8Array(Math.ceil(W.w / CELL) * Math.ceil(W.l / CELL));
@@ -40,7 +40,7 @@ export const CainMode = {
       beacon: false, ducked: false, back: false, bowl: false, stress: 0, slabAt: 0.75 + Math.random() * 0.9, whumpf: false, slab: null, path: [], slabDone: false,
       steps: null, glide: 0, beat: 0, skinM: 0, topped: false, haul: 0, lap: 0, drops: 0, att: null, menu: null, ff: null, foot: "", fly: false, hint: "", hintT: 0, clock: OPEN, called: false, asp: {}, entry: 0, skinI: -1,
     });
-    W.room.visible = false; W.seq = 0; W.villageStart(OPEN); this._lv = this._rw = -1;
+    W.room.visible = W.nest.visible = false; W.seq = 0; W.villageStart(OPEN); this._lv = this._rw = -1;
     this.rider.gear(this._bc(), "ride");
     W.skinMesh.visible = this._bc();
     W.setTrack(this.mode === "abel" ? "dream" : "west");
@@ -129,11 +129,11 @@ export const CainMode = {
       st.th += clamp(-gl * 0.75, -0.8, 0.8) * h * (1 - 0.6 * Math.abs(st.steer)) * (st.v < 6 ? 1.8 : 1) * (st.duck ? 0 : 1);
       // nose uphill and out of speed: the board swings back round to the fall line
       if (st.v < 3 && !st.duck && steep > 0.07 && ga > -0.05 && !K.up) st.th += Math.sign(angDiff(Math.atan2(-gE, -gN), st.th) || 1) * 2.6 * h;
-      st.ph += angDiff(st.th, st.ph) * Math.min(1, h * 11);
+      const slip = this._edge(h, vf);
 
       const float = clamp(1 - st.v / 9, 0, 1);
       const glide = 1 + 0.6 * clamp(1 + ga / 0.26, 0, 1); // mellow pitches still run
-      let acc = G_SLOPE * -ga * (ga < 0 ? glide : 1) - KD * (1 + 0.95 * pow) * st.v * st.v * drag - 0.25 - 0.15 * pow - pow * float * 0.35 - 1.0 * Math.abs(st.steer) * rate * (st.v / 20);
+      let acc = G_SLOPE * -ga * (ga < 0 ? glide : 1) - KD * (1 + 0.95 * pow) * st.v * st.v * drag - 0.25 - 0.15 * pow - pow * float * 0.35 - slip * Math.abs(st.steer) * rate * (st.v / 20);
       if (st.tuck && ga < -0.05) acc += 1.3; // pumping it
       if (ga < -0.04 && st.v < 9) acc += (9 - st.v) * Math.min(1, -ga * 3);
       // the park is cut to be ridden at one speed: it holds you there
@@ -237,7 +237,7 @@ export const CainMode = {
         if (this.acts.lift && st.grounded) return this._load(run.at);
         if (low && this.acts.split && st.grounded) return this._enterLodge();
       } else if (door && run.clock < CLOSE) { this._hint("E  INTO THE LODGE", 0.2); if (this.acts.lift && st.grounded) return this._enterLodge(); }
-      else this._rvStep();
+      else if (!this._nestNear()) { this._rvStep(); this._circle(); }
       if (run.clock >= CLOSE && Math.hypot(st.x - LODGE[0], st.d - LODGE[1]) < 42) { this._cainOver("LAST ONE OFF THE HILL", 3000); return this._lastCall(); }
     }
     // bogged down on the flat
@@ -486,6 +486,9 @@ export const CainMode = {
     st.x = best[0]; st.d = best[1]; st.y = W.heightAt(st.x, st.d);
     const e = 5, gE = W.heightAt(st.x + e, st.d) - W.heightAt(st.x - e, st.d), gN = W.heightAt(st.x, st.d + e) - W.heightAt(st.x, st.d - e);
     if (Math.hypot(gE, gN) > 0.6) st.th = st.ph = Math.atan2(-gE, -gN);
+    // and never back into whatever you just hit
+    const open = (a) => { for (const q of [4, 8, 12]) { const x = st.x + Math.sin(a) * q, d = st.d + Math.cos(a) * q; for (const l of W.near(d, this._near, x)) for (const o of l) if (!o.off && Math.hypot(o.x - x, o.d - d) < o.r + 1) return false; } return true; };
+    for (const a of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.1, -2.1, PI]) if (open(st.th + a)) { st.th = st.ph = st.th + a; break; }
     st.v = 6; st.vy = 0; st.vyS = -2; st.grounded = true; st.spin = 0; st.flip = 0; st.grabs = {}; st.invuln = 1.5;
   },
 
@@ -504,6 +507,7 @@ export const CainMode = {
         ? [["RUNS", runs + " OF " + DAY_RUNS], ["VERTICAL", fmt(run.vert) + " M"], ["FRESH TRACKS", fmt(run.freshM) + " M"], ["BEST TRICK", run.bestTrick ? run.bestTrick.name : "-"]]
         : [["LINES", String(run.drops || 0)], [good ? "HAUL, BANKED" : "HAUL, LOST", fmt(run.haul)], ["VERTICAL", fmt(run.vert) + " M"], ["BEST TRICK", run.bestTrick ? run.bestTrick.name : "-"]],
     };
+    this.result.near = run.near; this.result.was = this.store.of(this.mode).best;
     this.rec = this.store.record(this.result);
     this.ui.ff(false); this.ui.clearHud(); this.slide.mesh.visible = false; run.slab = null;
     if (!good) { this.sfx.buried(); this.ui.flash(1, 1100); this.cam.shake = 1; this.rider.show(head.startsWith("BURIED") ? false : true); }
@@ -622,7 +626,7 @@ export const CainMode = {
     const st = this.st, W = this.world, run = this.run, far = Math.hypot(st.x - 600, st.d - 1320), lv = W.level > 0.78 ? 2 : W.level < 0.42 ? 0 : 1, rw = W.wild > 0.72 ? 1 : 0;
     if (far < 230 && lv !== this._lv && run.phase !== "lodge") { if (this._lv >= 0 || lv !== 1) this.ui.toast(["THE LOT'S GONE QUIET", "THE LOT'S FILLING UP", "THE LOT IS GOING OFF"][lv], ""); this._lv = lv; }
     if (run.rvIn && rw !== this._rw) { this.ui.toast(rw ? "PARTY'S ON" : "HAIR OF THE DOG", ""); this._rw = rw; }
-    let m = run.phase === "lodge" ? 0.6 + 0.4 * W.level : 0;
+    let m = W.nest.visible ? 0.25 : run.phase === "lodge" ? 0.6 + 0.4 * W.level : 0;
     if (!m) for (const g of W.groups) { const q = Math.hypot(g.x - st.x, g.d - st.d); if (q < 75) m = Math.max(m, (1 - q / 75) * Math.min(1, g.k) * (0.5 + 0.1 * Math.min(5, g.P.length / 4))); }
     this.sfx.murmur(m);
   },
@@ -654,14 +658,15 @@ export const CainMode = {
     this.backdrop.sky.material.color.setRGB(1.4 - 0.98 * dusk, 1.4 - 0.88 * dusk, 1.4 - 0.72 * dusk);
     const inn = run.phase === "lodge";
     this.lights[0].intensity = 2.75 - 1.45 * dusk; this.lights[1].intensity = 1.9 - 1.5 * dusk;
-    if (inn) { const b = this.t * 6.6; this.lights[0].intensity = 1.9 + 0.45 * Math.max(0, Math.sin(b)); this.lights[1].intensity = 0.8; this.lights[0].color.setHSL((this.t * 0.07) % 1, 0.5, 0.72); } else this.lights[0].color.setHex(0xe3eaee);
+    if (inn && W.nest.visible) { const q = run.lg ? run.lg.x : 0.3; this.lights[0].intensity = 1.7 + 0.12 * Math.sin(this.t * 9); this.lights[1].intensity = 0.75; this.lights[0].color.setRGB(1, 0.72 - 0.22 * q, 0.46 - 0.26 * q); }
+    else if (inn) { const b = this.t * 6.6; this.lights[0].intensity = 1.9 + 0.45 * Math.max(0, Math.sin(b)); this.lights[1].intensity = 0.8; this.lights[0].color.setHSL((this.t * 0.07) % 1, 0.5, 0.72); } else this.lights[0].color.setHex(0xe3eaee);
     if (!this.attract) this._scene();
     fog.near = 34 - 16 * danger; fog.far = (340 + 230 * gust) * (1 - 0.45 * danger);
     this.renderer.setClearColor(fog.color, 1);
     this.backdrop.follow(this.camera, this.camera.position.y - 120);
     if (run.slab && run.slab.x) this.slide.at(this.t, W, run.slab.x, run.slab.d, run.slab.th);
     const u = this.tape.u, ff = run.lift || run.phase === "ff" || run.fly ? 1 : 0;
-    u.uFish.value = this.cam.fish;
+    u.uFish.value = this.cam.fish; this._rush(dt, run.phase === "ride" && !run.lift ? st.v / V_REF : 0);
     u.uChroma.value = 0.7 + 1.6 * this.cam.airB + this.cam.shake * 2.5 + danger * 0.8 + (1 - this.slow) * 2.2 + ff * 1.8;
     u.uNoise.value = 1 + danger * 1.6 + this.cam.shake * 2 + ff * 2.2;
     const whiteT = (this.state === "over" ? 0.45 : danger * danger * 0.3) + this.white;

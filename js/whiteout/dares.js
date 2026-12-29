@@ -13,7 +13,7 @@ const DARES = [
 
 export const DareMode = {
   _newDare(from, x2) {
-    const run = this.run, n = run.dareN || 0, lv = Math.min(3, Math.floor(n / 2) + (x2 && n > 0 ? 1 : 0)), set = DARES[lv].filter((q) => q[0] !== run.lastDare), q = set[(Math.random() * set.length) | 0];
+    const run = this.run, n = run.dareN || 0, lv = Math.min(3, Math.floor(n / 2) + (x2 && n > 0 ? 1 : 0)), set = DARES[lv].filter((q) => q[0] !== run.lastDare), D = this.store.data, first = n === 0 && (D.taught || 0) < DARES[0].length ? DARES[0][D.taught || 0] : null, q = first || set[(Math.random() * set.length) | 0]; // new here: one move at a time, in order
     run.lastDare = q[0];
     run.dare = { t: q[0], how: q[1], ok: q[2], pts: Math.min(12000, (800 + 700 * lv) * (1 + 0.5 * n) * (x2 ? 2 : 1)), from };
     this.ui.dare(run.dare, n); this.sfx.click(5);
@@ -30,6 +30,23 @@ export const DareMode = {
     if (riding && this.st.crash <= 0) { this._heatStep(sdt); this._dareTick(sdt); }
     this._bubbles(dt);
     this.ui.heat(run.heat || 0, run.hot);
+    for (const k of ["loose", "mellow"]) if (run[k] > 0 && riding && (run[k] -= dt) <= 0) { run[k] = 0; this.ui.toast(k === "loose" ? "COOLED DOWN" : "BACK TO EARTH", ""); }
+    this.ui.buff([run.buzz > 0.3 ? "BUZZED X" + (1 + 0.15 * Math.min(4, run.buzz)).toFixed(1) : "", run.loose > 0 ? "LOOSE " + Math.ceil(run.loose) : "", run.mellow > 0 ? "MELLOW " + Math.ceil(run.mellow) : ""].filter(Boolean).join("\n"));
+  },
+  /* the air slows down and the heater takes its time */
+  _mellow(s) {
+    const run = this.run, was = run.mellow > 0;
+    run.mellow = Math.max(run.mellow || 0, s);
+    if (!was) this.ui.toast("MELLOW", "AIR SLOWS DOWN");
+    this.sfx.cough();
+  },
+  /* ride through the cloud behind the bus */
+  _circle() {
+    const st = this.st, g = this.world.groups.find((q) => q.circle), run = this.run;
+    if (!g || run.contact > run.time || Math.hypot(g.x - st.x, g.d - st.d) > 5.5) return;
+    run.contact = run.time + 25; this._mellow(30);
+    this._bubble("SAFETY BREAK!", g.x, g.y + 2.8, g.d, 1.6);
+    this._award("CONTACT HIGH", 420, { small: true, link: true });
   },
   /* land it in front of people and they let you know */
   _watched() {
@@ -41,13 +58,17 @@ export const DareMode = {
   },
   _dareTick(h) {
     const run = this.run;
-    if (run.dare || this.attract) return;
+    if (this.attract) return;
+    // stuck on it? they think of something else
+    if (run.dare && (run.dare.age = (run.dare.age || 0) + h) > 38 && run.dare.from === "THE FILMER") { run.dare = null; run.dareT = 1.5; this.ui.dare(null); }
+    if (run.dare) return;
     run.dareT = (run.dareT ?? 5) - h;
     if (run.dareT <= 0) this._newDare("THE FILMER");
   },
   _dareCheck(label) {
     const run = this.run, d = run.dare;
     if (!d || !d.ok(label, this)) return;
+    if (d.t === (DARES[0][this.store.data.taught || 0] || [])[0]) { this.store.data.taught = (this.store.data.taught || 0) + 1; this.store.save(); }
     run.dare = null; run.dareT = 4; run.dareN = (run.dareN || 0) + 1;
     this.ui.dare(null);
     this._heat(0.3);
@@ -67,7 +88,7 @@ export const DareMode = {
   _heatStep(h) {
     const run = this.run;
     if (!run.heat) return;
-    run.heat = Math.max(0, run.heat - h * (run.hot ? 0.075 : 0.012));
+    run.heat = Math.max(0, run.heat - h * (run.hot ? 0.075 : 0.012) * (run.mellow > 0 ? 0.6 : 1));
     if (run.hot && run.heat <= 0) { run.hot = false; this.ui.toast("COOLED OFF", ""); }
   },
   /* --- things people say ------------------------------------------------------------------------------- */
