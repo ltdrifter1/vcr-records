@@ -4,7 +4,7 @@ import { Music } from "../whiteout/music.js";
 
 const $ = (id) => document.getElementById(id);
 const tapes = [...document.querySelectorAll(".tape")], triple = $("triple");
-const TIPS = ["THE GAMES HAVE DOORS. SKATE TO CUMBERLAND AND GRAB A BIKE.", "RIDE THE LOGGING ROADS TO MOUNT CAIN. THERE IS SNOW UP TOP.", "THE BOAT FROM NANAIMO GOES BACK TO THE CITY.", "MOUNT WASHINGTON HAS A VAN TO MOUNT CAIN."];
+const TIPS = ["THE GAMES HAVE DOORS. SKATE TO CUMBERLAND AND GRAB A BIKE.", "RIDE THE LOGGING ROADS TO MOUNT CAIN. THERE IS SNOW UP TOP.", "THE BOAT FROM NANAIMO GOES BACK TO THE CITY.", "MOUNT WASHINGTON HAS A VAN TO MOUNT CAIN.", "SKATE TO SEYLYNN AND THERE IS A BIKE UP TO FROMME."];
 const phone = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
 
 const music = new Music();

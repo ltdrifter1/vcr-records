@@ -7,6 +7,7 @@ import * as THREE from "../vendor/three.module.min.js";
 import { K as KC, C } from "./kit.js"; // first: it repaints the palette the rest is built from
 import { Cumberland } from "./cumberland.js";
 import { Island } from "./island.js";
+import { ShoreMode } from "./shoremode.js";
 import { World, PAL } from "../whiteout/world.js";
 import { Tape, Backdrop, Spray, Trail, Slide } from "../whiteout/fx.js";
 import { Music } from "../whiteout/music.js";
@@ -43,7 +44,7 @@ class Game {
 
     this.backdrop = new Backdrop(this.scene);
     this.cumb = this.ui.W = new Cumberland(this.scene);
-    this.isle = new Island(this.scene);
+    this.isle = new Island(this.scene); this.shores = {}; this.hillId = this._hillFirst();
     this.hill = new World(this.scene);
     this.world = this.hill;
     this.trail = new Trail(this.scene, 160); this.trail.gap = 0.8; this.trail.c.set(0x33261a); this.trail.b.set(0x6b5640); this.trail.k = 0.5;
@@ -73,7 +74,7 @@ class Game {
     requestAnimationFrame((n) => this._frame(n));
   }
   get endless_() { return this.mode === "endless"; }
-  get here() { return this.mode === "island" ? this.isle : this.mode === "endless" ? this.hill : this.cumb; }
+  get here() { return this.mode === "shore" ? this.hillNow : this.mode === "island" ? this.isle : this.mode === "endless" ? this.hill : this.cumb; }
 
   /* --- input --------------------------------------------------------------------------------------- */
   _bind() {
@@ -109,9 +110,10 @@ class Game {
     if (scr === "atlas") { e.preventDefault(); if (!e.repeat || k) this.atlas.key(e.code, k); return; }
     if (k) { if (inField && this.state !== "run" && e.code.startsWith("Arrow")) return; e.preventDefault(); if (!e.repeat) { this.keys[k] = true; this.pressed[k] = true; } }
     if (e.repeat) return;
+    if (scr === "book" && this.mode === "shore" && (k === "left" || k === "right")) { this.pressed = {}; this.ui.book(true, k === "left" ? -1 : 1); this.sfx.ui(); return; }
     if (scr === "book" && e.code !== "KeyL" && e.code !== "KeyM" && e.code !== "KeyN") { this.ui.book(false); this.sfx.ui(); this.pressed = {}; if (e.code !== "KeyR") return; }
     if (this.state === "title" && (k === "up" || k === "down" || k === "left" || k === "right")) {
-      const i = MODES.indexOf(this.pick), wide = i === 4; this.setPick(MODES[k === "left" || k === "right" ? (i + (k === "left" ? 4 : 1)) % 5 : k === "down" ? (wide ? 0 : i < 2 ? i + 2 : 4) : wide ? 2 : i < 2 ? 4 : i - 2]);
+      const i = MODES.indexOf(this.pick); this.setPick(MODES[(i + { left: 5, right: 1, up: 4, down: 2 }[k]) % 6]); // two across, three down
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.sfx.ui();
     }
     const go = this.state === "title" || (this.state === "over" && this.overT > 0.6);
@@ -122,7 +124,7 @@ class Game {
       case "KeyV": this.acts.swap = true; break;
       case "KeyG": case "Tab": e.preventDefault(); if (this.state === "run" && !this.paused && this.mode !== "endless") this.atlas.open(); break;
       case "KeyL": if (this.state !== "run" || this.paused) { this.ui.book(this.ui.screenName !== "book"); this.sfx.ui(); } break;
-      case "Digit1": case "Digit2": case "Digit3": case "Digit4": case "Digit5": if (this.state === "title") this.setPick(MODES[+e.code.slice(5) - 1]); break;
+      case "Digit1": case "Digit2": case "Digit3": case "Digit4": case "Digit5": case "Digit6": if (this.state === "title") this.setPick(MODES[+e.code.slice(5) - 1]); break;
       case "KeyQ": if (this.paused) this._quit(); else if (this.state === "over" && this.overT > 0.6) this.toTitle(); break;
       case "Enter": case "NumpadEnter": if (e.target && e.target.tagName === "BUTTON") break; if (this.paused) this.pause(false); else if (go) this.startRun(); break;
       case "Space": if (this.paused) this.pause(false); else if (go) this.startRun(); break;
@@ -143,7 +145,7 @@ class Game {
   _newRun() { return { score: 0, chain: 0, comboT: 0, comboTotal: 0, bestCombo: 0, bestTrick: null, time: 0, dist: 0, avD: -130, topV: 0, heat: 0, hot: false, dare: null, dareN: 0, crashes: 0, seen: {}, phase: "ride", hint: "", hintT: 0, warned: false, lastSec: -1, rain: 0 }; }
   /* fetch whatever a mode needs before it can be ridden */
   _load(m) {
-    const W = m === "island" ? this.isle : m === "endless" ? null : this.cumb; if (!W) return Promise.resolve(true);
+    const W = m === "island" ? this.isle : m === "shore" ? this.hillNow : m === "endless" ? null : this.cumb; if (!W) return Promise.resolve(true);
     if (W.ready && !this._need(m)) return Promise.resolve(true);
     return W.load().then(() => (m === "island" ? this._islandWarm() : 0)).then(() => { if (this.state === "title" && this.pick === m && this.mode !== m) this.toTitle(); return true; }).catch((e) => { console.warn(e); return false; });
   }
@@ -153,10 +155,11 @@ class Game {
     if (this.state !== "title") return;
     if (m === "endless" || (this._ready(m))) { if (this.mode !== m) { clearTimeout(this._pickT); this._pickT = setTimeout(() => { if (this.state === "title" && this.pick === m) this.toTitle(); }, 120); } } else this._load(m);
   }
-  _ready(m) { return m === "endless" || (m === "island" ? this.isle.ready && this.isle.warm : this.cumb.ready); }
+  _ready(m) { return m === "endless" || (m === "island" ? this.isle.ready && this.isle.warm : m === "shore" ? this.hillNow.ready : this.cumb.ready); }
   _setMode(mode) {
     this.mode = mode; const W = (this.world = this.here);
-    this.cumb.group.visible = W === this.cumb; this.isle.group.visible = W === this.isle; this.hill.group.visible = W === this.hill;
+    this.cumb.group.visible = W === this.cumb; this.isle.group.visible = W === this.isle; this.hill.group.visible = W === this.hill; for (const k in this.shores) this.shores[k].group.visible = W === this.shores[k];
+    this.ui.W = mode === "shore" ? W : this.cumb;
     this.backdrop.rings.visible = mode === "endless"; this.slide.mesh.visible = false;
     this.camera.far = mode === "island" ? 62000 : mode === "endless" ? 2400 : 16000; this.camera.near = mode === "island" ? 0.6 : 0.5; this.camera.updateProjectionMatrix();
     this.ui.mode(mode); this.cat.show(false); this.tapes.clear(); this.marker.show(false); this.lamp.on(false);
@@ -286,6 +289,7 @@ class Game {
     if (this.mode === "island") { W.rv = st.crash > 0 ? 0 : st.v; W.rp = st.ph; } if (end) W.update(st.d, 1); else W.update(st.x, st.d, this.st.v > 20 ? 4.5 : 3, this.t, dt);
 
     const groundY = W.heightAt(st.x, st.d), sn = Math.sin(st.ph), cs = Math.cos(st.ph); st.nE = (W.heightAt(st.x + 1, st.d) - W.heightAt(st.x - 1, st.d)) / 2; st.nN = (W.heightAt(st.x, st.d + 1) - W.heightAt(st.x, st.d - 1)) / 2;
+    if (W.ry !== undefined && st.grounded) { W.heightAt(st.x, st.d); if (W.on) { st.nE = st.slope * sn; st.nN = st.slope * cs; } }
     this.rider.pose(st, sdt, groundY, st.grounded ? Math.atan(st.slope) : 0);
     this._dirt(sdt, sn, cs); this.spray.update(sdt); this.dust.update(sdt, 0.8);
     this.trail.add(st.x, groundY, -st.d, sn, -cs, st.grounded && st.crash <= 0 && !st.pv, 0.045 + Math.abs(st.skid || 0) * 0.07 + (this.moto ? 0.03 : 0));
@@ -303,4 +307,5 @@ class Game {
 }
 
 Object.assign(Game.prototype, BikeDares, RideMode, EndlessMode, ModeMode);
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(ShoreMode));
 window.__ww = new Game();

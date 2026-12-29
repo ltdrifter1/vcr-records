@@ -50,6 +50,8 @@ const DOORS = {
   cumberland: ["[E] grab a bike: Cumberland's trails", "/washout?mode=day&go=1"],
   river: ["[E] dirt bikes: every logging road on the Island", "/washout?mode=island&at=CAMPBELL%20RIVER&go=1"],
   washington: ["[E] the van to Mount Cain: snow", "/whiteout?mode=day&go=1"],
+  seylynn: ["[E] grab a bike: up to Mount Fromme", "/washout?mode=shore&at=fromme&go=1"],
+  horseshoe: ["[E] grab a bike: up to Cypress", "/washout?mode=shore&at=cypress&go=1"],
 };
 
 const STAIRS = new Set(["Stair Set", "Plaza Set", "Sail Steps", "Thirteen Down"]);

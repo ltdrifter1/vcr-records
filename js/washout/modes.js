@@ -1,5 +1,6 @@
-/* WASHOUT — what there is to do. Five modes on three maps:
+/* WASHOUT — what there is to do. Six modes on four maps:
    day      THE FOREST   the real trail network, named trails, medals, a shuttle, sunset
+   shore    THE SHORE    Fromme, Seymour and Cypress, a van between them, wood and rock
    town     TAPE RUN     the village: deliver tapes to front porches against the clock
    night    NIGHT RIDE   a headlamp, a battery, a haul to get home with, and a cat
    endless  ENDLESS      one hill, no bottom, and it is coming down behind you
@@ -13,7 +14,7 @@ import { fmt } from "../whiteout/ui.js";
 import { clamp, angDiff, PI } from "./ride.js";
 import { COMBO_T } from "./dares.js";
 
-export const MODES = ["day", "town", "night", "endless", "island"];
+export const MODES = ["day", "shore", "town", "night", "endless", "island"];
 const CLOSE = 20 * 60, SHIFT = 80, BAG = 6;
 const pick = (a) => a[(Math.random() * a.length) | 0], cap = (s) => String(s).toUpperCase();
 /* Places on the island that are a way into another tape: where, what it says, where it goes, how close. */
@@ -40,9 +41,10 @@ export const ModeMode = {
   _begin(attract) {
     const run = this.run, st = this.st, W = this.world, m = this.mode; st.v = 6;
     if (m === "endless") return this._beginEndless();
-    run.rain = attract ? 0 : m === "night" ? (Math.random() < 0.4 ? 0.7 : 0) : m === "day" && Math.random() < 0.22 ? 1 : 0;
+    run.rain = attract ? 0 : m === "night" ? (Math.random() < 0.4 ? 0.7 : 0) : (m === "day" && Math.random() < 0.22) || (m === "shore" && Math.random() < 0.4) ? 1 : 0;
     if (this.params.has("rain")) run.rain = 1;
     if (m === "island") { this._setBike(this.store.data.ride || "moto"); run.clock = 9 * 60; run.batt = 100; run.new = 0; run.km = {}; if (attract) this._setBike("moto"); return this._islandAt(attract); }
+    if (m === "shore") return this._shoreBegin(attract);
     this._setBike("mtb");
     if (m === "day") { run.clock = 14 * 60; run.done = {}; const t = this._first(attract); this._put(t, 1.5); run.quiet = false; }
     else if (m === "night") { run.batt = 100; run.lap = 0; run.crumbs = []; run.catT = 28 + Math.random() * 22; this.lamp.on(true); run.done = {}; this._put(pick(this._nightTrails(0)), 1.5); this._lampFor(); }
@@ -60,14 +62,14 @@ export const ModeMode = {
   _hello() {
     const m = this.mode, W = this.st.way, r = this.run.rain;
     if (m === "island") return;
-    const [t, q] = m === "day" ? ["DROP IN", (W ? cap(W.n) + ".  " : "") + (r ? "GREASY OUT" : "2:00 PM") + ".  RIDE TILL SUNSET"] : m === "town" ? ["TAPE RUN", "RIDE UP CLOSE, PRESS E TO THROW"] : m === "night" ? ["LIGHTS ON", "GET YOUR HAUL TO THE VILLAGE"] : ["DROP IN", "DO NOT STOP"];
+    const [t, q] = m === "shore" ? [W.n.toUpperCase(), (r ? "WET ROOTS" : "2:00 PM") + ".  THREE MOUNTAINS BEFORE DARK"] : m === "day" ? ["DROP IN", (W ? cap(W.n) + ".  " : "") + (r ? "GREASY OUT" : "2:00 PM") + ".  RIDE TILL SUNSET"] : m === "town" ? ["TAPE RUN", "RIDE UP CLOSE, PRESS E TO THROW"] : m === "night" ? ["LIGHTS ON", "GET YOUR HAUL TO THE VILLAGE"] : ["DROP IN", "DO NOT STOP"];
     this.ui.pop(t, "", q, "perfect");
   },
 
   /* --- every step --------------------------------------------------------------------------------- */
   _modeStep(h) {
     const run = this.run, m = this.mode; run.hintT -= h;
-    if (m === "day") this._dayStep(h); else if (m === "town") this._townStep(h); else if (m === "night") this._nightStep(h); else if (m === "island") this._islandStep(h);
+    if (m === "day" || m === "shore") this._dayStep(h); else if (m === "town") this._townStep(h); else if (m === "night") this._nightStep(h); else if (m === "island") this._islandStep(h);
   },
   _say(t, s = 3) { this.run.hint = t; this.run.hintT = s; },
   /* which trail or street this is, and whether a run on it has started or finished */
@@ -75,7 +77,7 @@ export const ModeMode = {
     const st = this.st, run = this.run, w = st.on || !st.grounded ? st.way : null; if (this.attract) return;
     if (w !== run.wAt) { run.wAt = w; run.wT = 0; } else run.wT += h;
     if (w && w.n && run.wT > 0.45) { const Z = (run.zn = run.zn || {}), was = Z[w.n] ?? -99; if (run.road !== w.n && run.time - was > 20) this.ui.zone(cap(w.n) + (w.kind === "trail" && w.est ? "" : ""), w.kind === "trail" ? w.g : undefined); run.road = w.n; Z[w.n] = run.time; }
-    if (this.mode !== "day" && this.mode !== "night") return;
+    if (this.mode !== "day" && this.mode !== "night" && this.mode !== "shore") return;
     let a = run.att;
     if (w && w.kind === "trail" && st.dir > 0 && run.wT > 0.2 && st.ws < w.len * 0.35 && (!a || a.w !== w)) { if (a) this._tally(a.p > a.w.len * 0.8); a = run.att = { w, n: w.n, s0: run.score, p: st.ws, off: 0, at: medalAt(w.len), best: this.store.line(w.n).b, t0: run.time }; }
     if (!a) return;
@@ -86,7 +88,7 @@ export const ModeMode = {
     const run = this.run, a = run.att; run.att = null; if (!a || !ok || this.attract) return;
     const L = a.w.len; if (!a.fell && L > 150) this._award("CLEAN RUN", Math.round((200 + L * 0.8) / 10) * 10, { link: true, small: true });
     const pts = Math.round(run.score - a.s0); let m = 0; for (let i = 0; i < 3; i++) if (pts >= a.at[i]) m = i + 1;
-    const was = this.store.line(a.n), res = this.store.lineDone(a.n, pts, m); run.done && (run.done[a.n] = 1); run.trails = (run.trails || 0) + 1; run.medals = (run.medals || 0) + (m > was.m ? 1 : 0);
+    const was = this.store.line(a.n), res = this.store.lineDone(a.n, pts, m); run.done && (run.done[a.n] = 1); run.trails = (run.trails || 0) + 1; if (this.mode === "shore") this._peak(); run.medals = (run.medals || 0) + (m > was.m ? 1 : 0);
     const next = m < 3 ? MEDALS[m + 1] + " " + fmt(a.at[m] - pts) + " AWAY" : "";
     if (m < 3) { const q = 1 - pts / a.at[m]; if (!run.near || q < run.near.q) run.near = { q, n: cap(a.n), m: m + 1, by: a.at[m] - pts }; } else if (run.near && run.near.n === cap(a.n)) run.near = null;
     this.ui.card(cap(a.n), pts, m, res.best && was.b > 0, res.best ? next : "BEST " + fmt(was.b)); if (m > was.m) this.sfx.best(); else if (res.best) this.sfx.start();
@@ -113,11 +115,12 @@ export const ModeMode = {
   /* --- THE FOREST ----------------------------------------------------------------------------------- */
   _dayStep(h) {
     const run = this.run, st = this.st; run.clock += h;
-    if (run.clock >= CLOSE - 60 && !run.called) { run.called = true; this.ui.pop("LAST LIGHT", "", "AN HOUR OF SUN. FINISH IN THE VILLAGE", "perfect"); this.sfx.warn(); }
-    if (run.clock >= CLOSE && st.grounded) { const home = this.world.town_(st.x, st.d); if (run.att) this._tally(run.att.p > run.att.w.len * 0.8); if (home) this._award("HOME FOR SUNSET", 2500, { trick: true }); return this.finish(home ? "SUNSET. IN THE VILLAGE WITH EVERYBODY ELSE" : "SUNSET. WALK IT OUT IN THE DARK", true, [["TRAILS", String(run.trails || 0)], ["NEW MEDALS", String(run.medals || 0)], ["DISTANCE", (run.dist / 1000).toFixed(1) + " KM"], ["TOP SPEED", Math.round(run.topV * 3.6) + " KM/H"], ["BEST TRICK", run.bestTrick ? run.bestTrick.name + "  " + fmt(run.bestTrick.pts) : "-"]]); }
-    if (this.acts.use && st.grounded) return this._shuttle();
+    if (run.clock >= CLOSE - 60 && !run.called) { run.called = true; this.ui.pop("LAST LIGHT", "", "AN HOUR OF SUN. FINISH AT " + this.world.home.n, "perfect"); this.sfx.warn(); }
+    if (run.clock >= CLOSE && st.grounded) { const home = this.world.town_(st.x, st.d); if (run.att) this._tally(run.att.p > run.att.w.len * 0.8); if (home) this._award("HOME FOR SUNSET", 2500, { trick: true }); return this.finish(home ? (this.mode === "shore" ? "SUNSET. TAILGATES DOWN IN THE LOT" : "SUNSET. IN THE VILLAGE WITH EVERYBODY ELSE") : "SUNSET. WALK IT OUT IN THE DARK", true, [["TRAILS", String(run.trails || 0)], ["NEW MEDALS", String(run.medals || 0)], ["DISTANCE", (run.dist / 1000).toFixed(1) + " KM"], ["TOP SPEED", Math.round(run.topV * 3.6) + " KM/H"], ["BEST TRICK", run.bestTrick ? run.bestTrick.name + "  " + fmt(run.bestTrick.pts) : "-"]]); }
+    if (this.mode === "shore") this._shoreStep(h);
+    if (this.acts.use && st.grounded) return this.mode === "shore" ? this._van() : this._shuttle();
     if (this.acts.back && st.grounded) { const a = run.att, w = a ? a.w : st.way && st.way.kind === "trail" ? st.way : null; if (w) { run.att = null; this._ff(() => this._put(w, 1.5), Math.ceil(4 + (w.len / 60) * 0.8)); } else { st.invuln = 0; this._recover(); } return; }
-    if (!run.att && !st.way && st.grounded && run.hintT <= 0 && run.time > 4) this._say("E  SHUTTLE     G  TRAIL MAP", 0.5);
+    if (!run.att && !st.way && st.grounded && run.hintT <= 0 && run.time > 4) this._say(this.mode === "shore" ? "E  VAN     G  MAP     V  E-BIKE" : "E  SHUTTLE     G  TRAIL MAP", 0.5);
   },
 
   /* --- TAPE RUN ------------------------------------------------------------------------------------- */
@@ -211,7 +214,7 @@ export const ModeMode = {
     if (this.mode === "town") return run.bag <= 0 && !run.flying ? to("THE SQUARE", SQUARE.x, SQUARE.d) : run.cust ? to(run.cust.n, run.cust.x, run.cust.d) : null;
     if (this.mode === "island") return run.next ? to(cap(run.next.n), run.next.x - this.isle.ox, run.next.d - this.isle.od) : null;
     if (this.mode === "night") return run.att ? null : to("THE VILLAGE", VILLAGE.x, VILLAGE.d);
-    if (run.att) return null; if (run.clock > CLOSE - 60) return to("THE VILLAGE", VILLAGE.x, VILLAGE.d);
+    if (run.att) return null; if (run.clock > CLOSE - 60) return to(W.home.n, W.home.x, W.home.d);
     if (!run.gT || run.time - run.gT > 1 || !run.gB) { run.gT = run.time; let b = null, q = 1e9; for (const t of W.trails) if (!run.done[t.n] && t.len > 180) { const m = Math.hypot(t.X[0] - st.x, t.D[0] - st.d); if (m < q) { q = m; b = t; } } run.gB = b; }
     return run.gB ? to(cap(run.gB.n), run.gB.X[0], run.gB.D[0]) : null;
   },
@@ -222,10 +225,11 @@ export const ModeMode = {
     const run = this.run, st = this.st, m = this.mode, end = m === "endless", danger = this._danger(), rain = this.state === "over" ? run.rain : run.rain || 0;
     // the hour
     const L = (this._look = this._look || { fog: C(0), sun: C(0), sky: C(0), dir: [0, 0, 0] }); let A, B, k = 0;
-    if (m === "night") A = B = NIGHT; else { const h = m === "day" ? clamp(((run.clock || 840) - 840) / 360, 0, 1) : m === "island" ? clamp(((run.clock || 540) - 720) / 510, 0, 1) : m === "town" ? 0.7 : 0.25; let i = 0; while (i < LOOK.length - 2 && LOOK[i + 1][0] < h) i++; A = LOOK[i][1]; B = LOOK[i + 1][1]; k = clamp((h - LOOK[i][0]) / (LOOK[i + 1][0] - LOOK[i][0]), 0, 1); }
+    if (m === "night") A = B = NIGHT; else { const h = m === "day" || m === "shore" ? clamp(((run.clock || 840) - 840) / 360, 0, 1) : m === "island" ? clamp(((run.clock || 540) - 720) / 510, 0, 1) : m === "town" ? 0.7 : 0.25; let i = 0; while (i < LOOK.length - 2 && LOOK[i + 1][0] < h) i++; A = LOOK[i][1]; B = LOOK[i + 1][1]; k = clamp((h - LOOK[i][0]) / (LOOK[i + 1][0] - LOOK[i][0]), 0, 1); }
     const w = m === "night" ? 0 : this.rain.k * 0.85, mix = (n) => { const v = A[n] + (B[n] - A[n]) * k; return v + (WET[n] - v) * w; }; for (const n of ["fog", "sun", "sky"]) L[n].copy(A[n]).lerp(B[n], k).lerp(WET[n], w);
     const [hemi, sun] = this.lights; hemi.color.copy(L.sky); hemi.intensity = mix("hi"); sun.color.copy(L.sun); sun.intensity = mix("si"); for (let i = 0; i < 3; i++) L.dir[i] = A.dir[i] + (B.dir[i] - A.dir[i]) * k; sun.position.set(...L.dir);
-    const fog = this.scene.fog; let near = mix("near"), far = mix("far"); if (m === "island") { near *= 4; far *= 11; } if (end) { near = 60 - 42 * danger; far = 290 - 140 * danger; L.fog.lerp(this._mud || (this._mud = C(0x8a7a64)), danger * 0.7); }
+    const fog = this.scene.fog; let near = mix("near"), far = mix("far"); if (m === "island") { near *= 4; far *= 11; } if (m === "shore") { near *= 1.4 - 0.7 * w; far *= 7 - 5.8 * w; // dry, you can see downtown. Wet, you can see the next tree
+      L.fog.lerp(this._mist || (this._mist = C(0x9fb3ad)), 0.3); L.sky.lerp(this._mist, 0.25); hemi.color.copy(L.sky); } if (end) { near = 60 - 42 * danger; far = 290 - 140 * danger; L.fog.lerp(this._mud || (this._mud = C(0x8a7a64)), danger * 0.7); }
     fog.color.copy(L.fog); fog.near = near; fog.far = far; this.renderer.setClearColor(L.fog, 1); const s = this.backdrop.sky.material.color, F = PAL.fog; s.setRGB(L.fog.r / F.r, L.fog.g / F.g, L.fog.b / F.b);
     this.backdrop.follow(this.camera, this.camera.position.y - (end ? 120 : 60)); this.rain.update(dt, this.camera, rain);
     if (m === "night") { const b = run.batt ?? 100, f = b < 20 && Math.random() < 0.12 * (1 - b / 20) + 0.02 ? 0.25 : 1; this.lamp.at(st, (0.35 + 0.65 * Math.min(1, b / 30)) * f); }
@@ -243,7 +247,7 @@ export const ModeMode = {
   _hud(dt) {
     const run = this.run, st = this.st, m = this.mode, D = this.store.data; let big = "", sub = "", gauge = null;
     if (m === "endless") { big = fmt(run.dist) + " M"; sub = Math.floor(run.time / 60) + ":" + String(Math.floor(run.time % 60)).padStart(2, "0"); const g = st.d - run.avD; gauge = { l: "MUDSLIDE", k: g / 200, t: Math.max(0, Math.round(g)) + " M", near: g < 60, warn: g < 45 ? "SLIDE CLOSING" : "" }; }
-    else if (m === "day") { const t = run.clock, h = Math.floor(t / 60); big = (((h + 11) % 12) + 1) + ":" + String(Math.floor(t % 60)).padStart(2, "0") + " PM"; sub = "TRAILS " + (run.trails || 0); }
+    else if (m === "day" || m === "shore") { const t = run.clock, h = Math.floor(t / 60); big = (((h + 11) % 12) + 1) + ":" + String(Math.floor(t % 60)).padStart(2, "0") + " PM"; sub = "TRAILS " + (run.trails || 0); if (m === "shore") { sub += "  HILLS " + Object.keys(run.hills || {}).length + "/3"; if (this.bike === "ebike") gauge = { l: "BATTERY", k: run.batt / 100, t: Math.ceil(run.batt) + "%", near: run.batt < 15, warn: "" }; } }
     else if (m === "town") { big = Math.max(0, Math.ceil(run.left)) + " S"; sub = "TAPES " + run.bag; gauge = { l: "SHIFT", k: run.left / SHIFT, t: run.out + " OUT", near: run.left < 10, warn: "" }; }
     else if (m === "night") { big = "HAUL X" + (1 + 0.5 * run.lap); sub = "LAP " + (run.lap + 1); gauge = run.cat ? { l: "COUGAR", k: run.cat.gap / 50, t: Math.max(0, Math.round(run.cat.gap)) + " M", near: true, warn: run.cat.gap < 13 ? "RIGHT BEHIND YOU" : "" } : { l: "LAMP", k: run.batt / 100, t: Math.max(0, Math.ceil(run.batt)) + "%", near: run.batt < 20, warn: "" }; }
     else { big = (run.dist / 1000).toFixed(1) + " KM"; sub = "PLACES " + Object.keys(D.found || {}).length + "/" + this.isle.m.places.length; if (this.bike === "ebike") gauge = { l: "BATTERY", k: run.batt / 100, t: Math.ceil(run.batt) + "%", near: run.batt < 15, warn: "" }; }

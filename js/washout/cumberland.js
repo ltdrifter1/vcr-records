@@ -28,9 +28,9 @@ export const DROPS = [ // where the shuttle will leave you
 ];
 
 export class Cumberland {
-  constructor(scene) {
-    this.ready = false; this.name = "cumberland"; this.sea = C(0x4d6a68); this.block = false;
-    this.world = new Land(scene, this, { hs: 32 });
+  constructor(scene, o = {}) {
+    this.ready = false; this.name = "cumberland"; this.title = "CUMBERLAND"; this.url = "/data/washout/cumberland"; this.home = { n: "THE VILLAGE", x: VILLAGE.x, d: VILLAGE.d }; this.W = W; this.L = L; this.sea = C(0x4d6a68); this.block = false;
+    this.world = new Land(scene, this, { hs: 32, ...o });
     this.group = this.world.group;
     this.live = new THREE.Group(); this.group.add(this.live);
     this.crowd = new Crowd(this.live, this.world.propMat);
@@ -40,14 +40,14 @@ export class Cumberland {
     if (this.ready) return;
     if (this._p) return this._p;
     this._p = (async () => {
-      const [m, b] = await Promise.all([fetch("/data/washout/cumberland.json?v=1").then((r) => { if (!r.ok) throw 0; return r.json(); }), fetch("/data/washout/cumberland.bin?v=1").then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })]);
+      const [m, b] = await Promise.all([fetch(this.url + ".json?v=1").then((r) => { if (!r.ok) throw 0; return r.json(); }), fetch(this.url + ".bin?v=1").then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })]);
       this._make(m, b); this.ready = true;
     })();
     this._p.catch(() => { this._p = null; });
     return this._p;
   }
   _make(m, buf) {
-    this.m = m; const N = m.near, F = m.far, cn = m.can; let o = 0;
+    this.m = m; this.W = (m.near.nx - 1) * 10; this.L = (m.near.ny - 1) * 10; const N = m.near, F = m.far, cn = m.can; let o = 0;
     const nr = new Uint16Array(buf, 0, N.nx * N.ny), fr = new Uint16Array(buf, (o = nr.byteLength), F.n * F.n), pk = new Uint8Array(buf, o + fr.byteLength, (cn.nx * cn.ny) / 2);
     this.G = new Float32Array(nr.length); for (let i = 0; i < nr.length; i++) this.G[i] = nr[i] / N.k + N.off;
     this.F = new Float32Array(fr.length); for (let i = 0; i < fr.length; i++) this.F[i] = fr[i] / F.k;
@@ -55,16 +55,16 @@ export class Cumberland {
     // the lake sits flat, a little under its shore
     const un = (p) => p.map((v) => v / 2);
     this.lake = un(m.lake); this.ponds = m.ponds.map(un);
-    this.waters = [this.lake, ...this.ponds].map((P) => { let lo = 1e9, x0 = 1e9, x1 = -1e9, d0 = 1e9, d1 = -1e9; for (let i = 0; i < P.length; i += 2) { lo = Math.min(lo, this._grid(P[i], P[i + 1])); x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); d0 = Math.min(d0, P[i + 1]); d1 = Math.max(d1, P[i + 1]); } return { P, y: lo - 0.15, x0, x1, d0, d1 }; });
+    this.waters = [this.lake, ...this.ponds].filter((P) => P.length).map((P) => { let lo = 1e9, x0 = 1e9, x1 = -1e9, d0 = 1e9, d1 = -1e9; for (let i = 0; i < P.length; i += 2) { lo = Math.min(lo, this._grid(P[i], P[i + 1])); x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); d0 = Math.min(d0, P[i + 1]); d1 = Math.max(d1, P[i + 1]); } return { P, y: lo - 0.15, x0, x1, d0, d1 }; });
     for (const w of this.waters) for (let j = Math.max(0, Math.floor(w.d0 / 10)); j <= Math.min(N.ny - 1, w.d1 / 10 + 1); j++) for (let i = Math.max(0, Math.floor(w.x0 / 10)); i <= Math.min(N.nx - 1, w.x1 / 10 + 1); i++) if (inPoly(w.P, i * 10, j * 10)) this.G[j * N.nx + i] = w.y - 2.2;
     this._buildings(m);
     // roads first, so the trails know where not to put a jump
     const Wd = this.world, add = (k, n, p, q) => Wd.add(new Way(k, n, un(p), Wd, q));
-    this.streets = m.streets.map((s) => { const w = add(s.c === 2 ? "avenue" : "street", s.n, s.p, { walk: s.n === DUNS && this._down(s.p) }); w.st = 1; return w; });
+    this.streets = m.streets.map((s) => { const w = add(s.c === 3 ? "highway" : s.c === 2 ? "avenue" : "street", s.n, s.p, { walk: s.n === DUNS && this._down(s.p) }); w.st = 1; return w; });
     this.streets.forEach((w) => { if (w.o.walk) w.hw = 4.6; });
     m.alleys.forEach((p) => add("alley", "", p)); this.tracks = m.tracks.map((s) => add("track", s.n, s.p));
     this.creeks = m.creeks.map((p) => add("creek", "", p));
-    this.trails = m.trails.map((t) => { const w = add("trail", t.n, t.p, { g: t.g, z: t.z, est: t.e }); w.g = t.g; w.z = t.z; w.est = t.e; this.medLen[t.n] = w.len; return w; });
+    this.trails = m.trails.map((t) => { const w = add("trail", t.n, t.p, { g: t.g, z: t.z, est: t.e, f: t.f, b: t.b }); w.g = t.g; w.z = t.z; w.est = t.e; this.medLen[t.n] = w.len; return w; });
     this.paths = m.paths.map((t) => add("path", t.n, t.p));
     this._water(); this._signs();
     this.town = this._cars();
@@ -72,14 +72,14 @@ export class Cumberland {
   _down(p) { let x = 0; for (let i = 0; i < p.length; i += 2) x += p[i] / 2; x /= p.length / 2; return x > 2320 && x < 3060; }
 
   /* --- what the ground engine asks ---------------------------------------------------------------- */
-  _grid(x, d) { return cubic(this.G, 361, 411, x / 10, d / 10); }
+  _grid(x, d) { return cubic(this.G, this.m.near.nx, this.m.near.ny, x / 10, d / 10); }
   _far(x, d) { const F = this.m.far; return cubic(this.F, F.n, F.n, (x - F.x0) / F.step, (d - F.y0) / F.step); }
   base(x, d) {
-    const e = Math.min(x, W - x, d, L - d); if (e < 0) { const k = sstep(-e / 260); return this._far(x, d) * k + this._grid(clamp(x, 0, W), clamp(d, 0, L)) * (1 - k); }
+    const { W, L } = this, e = Math.min(x, W - x, d, L - d); if (e < 0) { const k = sstep(-e / 260); return this._far(x, d) * k + this._grid(clamp(x, 0, W), clamp(d, 0, L)) * (1 - k); }
     const y = this._grid(x, d); return y + 0.55 * (vnoise(x / 11, d / 11, 3) - 0.5) * (this.lawn(x, d) ? 0.15 : 1);
   }
   can(x, d) {
-    if (x < 0 || d < 0 || x >= W || d >= L) return this._far(x, d) > 1150 ? 3 : 9 + 9 * vnoise(x / 180, d / 180, 7);
+    if (x < 0 || d < 0 || x >= this.W || d >= this.L) return this._far(x, d) > 1150 ? 3 : 9 + 9 * vnoise(x / 180, d / 180, 7);
     const c = this.m.can; return this.Cn[Math.min(c.ny - 1, (d / 6) | 0) * c.nx + Math.min(c.nx - 1, (x / 6) | 0)];
   }
   tree(x, d, can, r) { return can > 2.6 ? can * (0.8 + 0.34 * r) : can > 1 && r < 0.4 ? 2.2 + 2 * r : 0; }
@@ -208,9 +208,10 @@ export class Cumberland {
     const seen = {}; for (const w of this.streets) { if (!w.n || seen[w.n]) continue; seen[w.n] = 1; for (const s of [6, w.len / 2, w.len - 6]) { const p = w.at(s, {}), sn = Math.sin(p.th), cs = Math.cos(p.th); T.push({ t: w.n.toUpperCase().replace("STREET", "ST").replace("AVENUE", "AVE").replace("ROAD", "RD"), g: -1, bg: "#1f5a3c", x: p.x + cs * (w.hw + 1.6), d: p.d - sn * (w.hw + 1.6), sn, cs, w: 1, up: 2.3 }); } }
     this.group.add(boards(T, (x, d) => this.world.heightAt(x, d), this.world.propMat, C(0x4a5450)));
   }
+  _drives() { return this.streets.filter((w) => w.len > 180 && w.X[0] > 1900); }
   /* cars that crawl round the village, a truck with a bench seat, and people about */
   _cars() {
-    const Wd = this.world, list = [], ok = this.streets.filter((w) => w.len > 180 && w.X[0] > 1900), kinds = ["pickup", "suv", "delica", "oldvan", "sprinter", "camper"];
+    const Wd = this.world, list = [], ok = this._drives(), kinds = ["pickup", "suv", "delica", "oldvan", "sprinter", "camper"];
     ok.sort((a, b) => (b.n === DUNS) - (a.n === DUNS) || b.len - a.len);
     for (let i = 0; i < 12; i++) { const w = ok[i % Math.min(ok.length, 9)], r = rig(kinds[i % 6], 80 + i), m = new THREE.Mesh(merge(r.p), Wd.propMat); this.live.add(m); list.push({ w, s: (w.len * ((i * 0.37) % 1)), dir: i % 2 ? 1 : -1, v: 6 + (i % 4), m, r, o: { t: WALL, x: 0, d: 0, y: 0, hx: r.L / 2, hd: r.W / 2, cs: 1, sn: 0, h: r.H, r: 3, s: 1, flag: 0, car: 1, live: 1 } }); }
     const sh = shuttle(); this.van = new THREE.Mesh(sh.geo, Wd.propMat); this.van.visible = false; this.live.add(this.van);
@@ -218,7 +219,7 @@ export class Cumberland {
     return list;
   }
   update(x, d, ms, t, dt = 0.016) {
-    this.world.update(x, d, ms, t === 0); const o = this._p2 || (this._p2 = {}), near = this.town_(x, d) || Math.hypot(x - VILLAGE.x, d - VILLAGE.d) < 1100;
+    this.world.update(x, d, ms, t === 0); const o = this._p2 || (this._p2 = {}), near = this._busy(x, d);
     for (const c of this.town) {
       c.s += c.dir * c.v * dt * (c.hold > 0 ? 0 : 1); c.hold = Math.max(0, (c.hold || 0) - dt); if (c.s > c.w.len - 4 || c.s < 4) c.dir *= -1; c.s = clamp(c.s, 3, c.w.len - 3);
       c.m.visible = near; if (!near) continue;
@@ -227,6 +228,7 @@ export class Cumberland {
     }
     this._folk(x, d, t || 0, dt, near);
   }
+  _busy(x, d) { return this.town_(x, d) || Math.hypot(x - VILLAGE.x, d - VILLAGE.d) < 1100; }
   /* who is out: on the sidewalk, round the square, and a few at the trailheads */
   _folk(x, d, t, dt, near) {
     const cr = this.crowd; if (!this.folk) this._cast();

@@ -24,6 +24,16 @@ const data = (f) => JSON.parse(readFileSync(new URL("../data/" + f, import.meta.
 const places = data("washout/island/island.json").places;
 assert.equal(p.bike.b[1], places.length);
 assert.ok(["Nanaimo", "Mount Cain", "Cumberland"].every((n) => places.some((q) => q.n === n)), "every door is on the map");
+/* and the North Shore's trail book is what is on its maps */
+const { BOOK } = await import("../js/washout/shore.js"), book = new Set(data("washout/cumberland.json").trails.map((t) => t.n)), cumb = book.size;
+let shore = 0;
+for (const [hill, rows] of Object.entries(BOOK)) {
+  const m = data("washout/shore/" + hill + ".json");
+  assert.deepEqual(rows.map((r) => [r[0], r[1], r[2]]), m.trails.map((t) => [t.n, t.g, t.e]), hill);
+  for (const [n, g, , len] of rows) { assert.ok(!book.has(n), n + " is in the book once"); book.add(n); shore++; assert.ok(g >= 0 && g < 4 && len > 150, n); }
+  assert.ok(m.home.x > 0 && m.home.d > 0 && m.home.x < (m.near.nx - 1) * 10 && m.home.d < (m.near.ny - 1) * 10, "the lot is on the map");
+}
+assert.equal(p.bike.a[1], cumb + shore);
 const cain = data("whiteout/cain.json");
 assert.equal(p.snow.a[1], new Set([...cain.runs, cain.park, ...cain.lines].map((r) => r.n).filter((n) => n && n !== "Cat Track")).size);
 

@@ -4,10 +4,12 @@ import { UI, fmt } from "../whiteout/ui.js";
 import { MEDALS } from "../whiteout/lines.js";
 import { KEYS } from "../play/link.js";
 import { roadish, paved } from "./land.js";
+import { BOOK, HILLS, ORDER } from "./shore.js";
 
 const KEY = "cc.washout.v1";
 const MODE_TXT = {
   day: ["39 REAL TRAILS, 2 PM TO SUNSET", [...KEYS, ["E", "SHUTTLE"], ["G", "MAP"], ["H", "SWAP TAPES"]]],
+  shore: ["FROMME, SEYMOUR AND CYPRESS", [...KEYS, ["E", "VAN"], ["G", "MAP"], ["V", "E-BIKE"], ["H", "SWAP TAPES"]]],
   town: ["TAPES TO PORCHES IN THE VILLAGE", [...KEYS, ["E", "THROW"], ["G", "MAP"], ["H", "SWAP TAPES"]]],
   night: ["HOME BEFORE THE LAMP DIES", [...KEYS, ["G", "MAP"], ["L", "TRAIL BOOK"], ["H", "SWAP TAPES"]]],
   endless: ["ONE HILL, NO BOTTOM. OUTRUN THE MUD", [...KEYS, ["R", "RESTART"], ["H", "SWAP TAPES"]]],
@@ -53,10 +55,13 @@ export class BikeUI extends UI {
     const px = w / 2, py = h / 2, sn = Math.sin(st.ph), cs = Math.cos(st.ph); c.fillStyle = "#12160f"; c.beginPath(); c.arc(px, py, 4.4, 0, 7); c.fill(); c.fillStyle = "#e6c35c"; c.beginPath(); c.moveTo(px + sn * 4.4, py - cs * 4.4); c.lineTo(px - cs * 2.7 - sn * 2.8, py - sn * 2.7 + cs * 2.8); c.lineTo(px + cs * 2.7 - sn * 2.8, py + sn * 2.7 + cs * 2.8); c.fill();
   }
   /* the trail book: what you have ridden, and what is still up there */
-  book(on) {
-    if (!on) { this.screen(this.behind || "title"); this.behind = null; return; } this.behind = this.screenName; const e = this.el, W = this.W; e.bkList.textContent = ""; if (!W || !W.ready) { e.bkSum.textContent = "LOADING THE MAP"; return this.screen("book"); }
+  book(on, turn = 0) {
+    if (!on) { this.screen(this.behind || "title"); this.behind = null; return; } if (!turn) this.behind = this.screenName; const e = this.el, W = this.W, shore = W && !!W.teeters; e.bkList.textContent = ""; if (!W || (!W.ready && !shore)) { e.bkSum.textContent = "LOADING THE MAP"; return this.screen("book"); }
     let sum = 0, tot = 0; const put = (t, c, v, m, g) => { const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b"); li.className = c; if (m !== undefined) li.dataset.m = m; if (g !== undefined) li.dataset.g = g; a.textContent = t; b.textContent = v; li.append(a, b); e.bkList.appendChild(li); };
-    for (const [g, n] of [[0, "GREEN"], [1, "BLUE"], [2, "BLACK"], [3, "DOUBLE BLACK"]]) { const L = W.trails.filter((t) => t.g === g).sort((a, b) => a.n.localeCompare(b.n)); if (!L.length) continue; put(n, "hd", ""); for (const t of L) { tot += 3; const l = this.store.line(t.n); sum += l.m; put(t.n.toUpperCase(), "", l.b ? (l.b < 1000 ? String(l.b) : (l.b / 1000).toFixed(l.b < 9950 ? 1 : 0) + "K") : "", l.b ? l.m : -1, g); } }
-    const D = this.store.data; e.bkSum.textContent = "MEDALS " + sum + " OF " + tot + "   ISLAND PLACES " + Object.keys(D.found).length + "   " + (D.km || 0).toFixed(0) + " KM"; this.screen("book");
+    // the Shore has a page for each mountain, whether or not you have been; Cumberland has one, by colour
+    const at = shore ? (this.page = this.page && turn ? ORDER[(ORDER.indexOf(this.page) + turn + 3) % 3] : W.id) : "", pages = shore ? [[HILLS[at], BOOK[at].map(([n, g]) => ({ n, g }))]] : ["GREEN", "BLUE", "BLACK", "DOUBLE BLACK"].map((n, g) => [n, W.trails.filter((t) => t.g === g)]);
+    for (const [n, P] of pages) { const L = P.sort((a, b) => a.g - b.g || a.n.localeCompare(b.n)); if (!L.length) continue; put(n, "hd", ""); for (const t of L) { tot += 3; const l = this.store.line(t.n); sum += l.m; put(t.n.toUpperCase(), "", l.b ? (l.b < 1000 ? String(l.b) : (l.b / 1000).toFixed(l.b < 9950 ? 1 : 0) + "K") : "", l.b ? l.m : -1, t.g); } }
+    const D = this.store.data; if (shore) { let a = 0, b = 0; for (const h of ORDER) for (const [n] of BOOK[h]) { a += this.store.line(n).m; b += 3; } e.bkSum.textContent = "MEDALS " + sum + " OF " + tot + "   ALL " + a + " OF " + b + "   A D  NEXT PAGE"; return this.screen("book"); }
+    e.bkSum.textContent = "MEDALS " + sum + " OF " + tot + "   ISLAND PLACES " + Object.keys(D.found).length + "   " + (D.km || 0).toFixed(0) + " KM"; this.screen("book");
   }
 }

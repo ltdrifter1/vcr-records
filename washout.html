@@ -4,13 +4,13 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>WASHOUT · Club Copy</title>
-  <meta name="description" content="WASHOUT: a mountain bike game from Club Copy. The real trails and streets of Cumberland, BC, the mapped logging roads of all of Vancouver Island by dirt bike, mountain bike or e-bike, and a soundtrack shuffled from the label's catalogue."/>
+  <meta name="description" content="WASHOUT: a mountain bike game from Club Copy. The real trails and streets of Cumberland, BC, Fromme, Seymour and Cypress on the North Shore, the mapped logging roads of all of Vancouver Island by dirt bike, mountain bike or e-bike, and a soundtrack shuffled from the label's catalogue."/>
   <meta name="theme-color" content="#5f6b52"/>
   <link rel="canonical" href="https://www.clubcopy.ca/washout"/>
   <meta property="og:site_name" content="Club Copy"/>
   <meta property="og:type" content="website"/>
   <meta property="og:title" content="WASHOUT · Club Copy"/>
-  <meta property="og:description" content="Ride the real trails of Cumberland, BC, deliver tapes round the village, or take a dirt bike down every mapped logging road on Vancouver Island."/>
+  <meta property="og:description" content="Ride the real trails of Cumberland and the North Shore, BC, deliver tapes round the village, or take a dirt bike down every mapped logging road on Vancouver Island."/>
   <meta property="og:url" content="https://www.clubcopy.ca/washout"/>
   <meta property="og:image" content="https://www.clubcopy.ca/hero-vhs.jpg"/>
   <meta name="twitter:card" content="summary_large_image"/>
@@ -20,7 +20,7 @@
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="modulepreload" href="/js/vendor/three.module.min.js"/>
   <link rel="stylesheet" href="/css/whiteout.css?v=8"/>
-  <link rel="stylesheet" href="/css/washout.css?v=2"/>
+  <link rel="stylesheet" href="/css/washout.css?v=3"/>
 </head>
 <body class="wo ww">
 <canvas id="view" aria-label="WASHOUT: the trail"></canvas>
@@ -79,10 +79,11 @@
     <div class="menu">
       <div class="modes" id="modes" role="group" aria-label="Choose a mode">
         <button type="button" class="mode" data-mode="day">THE FOREST</button>
+        <button type="button" class="mode" data-mode="shore">NORTH SHORE</button>
         <button type="button" class="mode" data-mode="town">TAPE RUN</button>
         <button type="button" class="mode" data-mode="night">NIGHT RIDE</button>
         <button type="button" class="mode" data-mode="endless">ENDLESS</button>
-        <button type="button" class="mode wide" data-mode="island">THE WHOLE ISLAND</button>
+        <button type="button" class="mode" data-mode="island">THE ISLAND</button>
       </div>
       <p class="tag" id="modeTxt"></p>
       <p class="best">PERSONAL BEST <b id="tBest">0</b></p>
@@ -161,6 +162,6 @@
   </div>
 </div>
 <noscript><p style="font:16px monospace;color:#eee;position:fixed;inset:0;display:grid;place-items:center;background:#4b5642">WASHOUT needs JavaScript.</p></noscript>
-<script type="module" src="/js/washout/main.js?v=2"></script>
+<script type="module" src="/js/washout/main.js?v=3"></script>
 </body>
 </html>

@@ -73,7 +73,7 @@ export class Way {
       this.Kv[i] = q / (m * k.st);
     }
     this.fx = [];
-    if (kind === "trail" || kind === "path") this._build(o.g ?? 1, land); else if (kind === "track" && land.o.wide) this._bars(land);
+    if (kind === "trail" && land.src.crew) { this._berms(1); land.src.crew(this, land); } else if (kind === "trail" || kind === "path") this._build(o.g ?? 1, land); else if (kind === "track" && land.o.wide) this._bars(land);
   }
   /* waterbars: humps across an old grade to throw the water off it. More of them where it is steep */
   _bars(land) {
@@ -81,9 +81,10 @@ export class Way {
     while (i < this.N - 50 / st) { const g = Math.abs(this.Y[Math.min(this.N - 1, i + 8)] - this.Y[i]) / (8 * st); let b = 0; for (let j = Math.max(0, i - 6); j < Math.min(this.N, i + 10); j++) b = Math.max(b, Math.abs(this.Kv[j])); if (b < 0.03) { const h = 0.5 + 0.35 * R(); this.Y[i] += h; this.Y[i + 1] += h * 0.45; this.Y[i - 1] += h * 0.42; if (i > 2) this.Y[i - 2] -= 0.12; this.fx.push({ s: this.S[i], k: "bar", h }); } i += Math.round((g > 0.07 ? 55 + 70 * R() : 130 + 190 * R()) / st); }
   }
   /* what the trail crew added: berms on the corners, rollers, tables, drops */
+  _berms(k) { const n = this.N, B = this.B, m = Math.round(2 / this.k.st); for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = Math.max(0, i - m); j <= Math.min(n - 1, i + m); j++) { s += this.Kv[j]; c++; } B[i] = clamp((s / c) * 5.5, -0.5, 0.5) * k; } }
   _build(g, land) {
-    const n = this.N, st = this.k.st, B = this.B, m = Math.round(2 / st), R = mulberry32(((this.X[0] * 13 + this.D[0] * 7 + this.len) | 0) >>> 0), named = this.kind === "trail";
-    for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = Math.max(0, i - m); j <= Math.min(n - 1, i + m); j++) { s += this.Kv[j]; c++; } B[i] = clamp((s / c) * 5.5, -0.5, 0.5) * (named ? 1 : 0.6); }
+    const n = this.N, st = this.k.st, R = mulberry32(((this.X[0] * 13 + this.D[0] * 7 + this.len) | 0) >>> 0), named = this.kind === "trail";
+    this._berms(named ? 1 : 0.6);
     if (!named) return;
     const slope = (i, l) => { const a = Math.min(n - 1, i + Math.round(l / st)); return (this.Y[a] - this.Y[i]) / Math.max(1, this.S[a] - this.S[i]); };
     const bend = (i, l) => { let q = 0; for (let j = i; j < Math.min(n, i + l / st); j++) q = Math.max(q, Math.abs(this.Kv[j])); return q; };
@@ -277,7 +278,8 @@ export class Land {
   _chunk(ci, cj) {
     const x0 = ci * CS, d0 = cj * CS, src = this.src, g = new THREE.Group(), c = { i: ci, j: cj, g, tr: [], un: [], keys: [], lod: -1, x0, d0 };
     g.position.set(x0, 0, -d0);
-    // ground
+    // ground. Nothing that is built on stilts counts until the rider gets there
+    this.low = true;
     const n = GN + 1, P = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), H = new Float32Array(n * n), T = new Float32Array(n * n), col_ = new THREE.Color(), idx = new Uint16Array(GN * GN * 6);
     for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) {
       const x = x0 + i * STEP, d = d0 + j * STEP; let y = this.heightAt(x, d); const w = Q.way, at = Math.abs(Q.t), t = src.can(x, d);
@@ -290,6 +292,7 @@ export class Land {
     const m = new THREE.Mesh(geo, this.groundMat); m.own = true; g.add(m);
     this._ribbons(c); this._grow(c, T);
     if (src.decor) src.decor(c, this);
+    this.low = false;
     this.group.add(g);
     return c;
   }
@@ -350,7 +353,7 @@ export class Land {
       }
       const z = hash2(I, J, 25);
       if (src.lawn && src.lawn(x, d)) continue;
-      if (z < 0.028 && under && low) { if (clear(1.5)) { const k = 0.7 + 0.5 * r; put("stump", x + 2, this.heightAt(x + 2, d) - 0.1, d, k, k * (0.8 + 0.5 * a), k, r * 6.28); if (clear(1.3 * k)) this._ob(c, { t: STUMP, x: x + 2, d, y: y0, r: 1.05 * k, h: 1.5 * k, s: 1, flag: 0 }); } }
+      if (z < (src.stumps || 0.028) && under && low) { if (clear(1.5)) { const k = 0.7 + 0.5 * r; put("stump", x + 2, this.heightAt(x + 2, d) - 0.1, d, k, k * (0.8 + 0.5 * a), k, r * 6.28); if (clear(1.3 * k)) this._ob(c, { t: STUMP, x: x + 2, d, y: y0, r: 1.05 * k, h: 1.5 * k, s: 1, flag: 0 }); } }
       else if (z < 0.09 && !under && src.block) { if (clear(0.5)) { put("cut", x, y0, d, 0.8 + r, 0.8 + a, 0.8 + r, r * 6); this._ob(c, { t: STUMP, x, d, y: y0, r: 0.4, h: 0.55, s: 1, flag: 0 }); } }
       else if (z < 0.13) {
         const L = 4 + 9 * r, sn = Math.sin(a * 6.28), cs = Math.cos(a * 6.28), X = x + sn * L * 0.5, D = d + cs * L * 0.5; let ok = true;

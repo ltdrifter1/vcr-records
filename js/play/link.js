@@ -6,7 +6,7 @@
 export const GAMES = [
   { id: "skate", n: "SKATE", t: "SHRED OR DIE", s: "VANCOUVER TO CAPE SCOTT", url: "/skate", leg: "/skate?trip=1" },
   { id: "snow", n: "SNOW", t: "WHITEOUT", s: "THE REAL MOUNT CAIN", url: "/whiteout", leg: "/whiteout?trip=1&mode=day" },
-  { id: "bike", n: "BIKE", t: "WASHOUT", s: "CUMBERLAND AND THE LOGGING ROADS", url: "/washout", leg: "/washout?trip=1&mode=day" },
+  { id: "bike", n: "BIKE", t: "WASHOUT", s: "CUMBERLAND, SHORE AND ISLAND", url: "/washout", leg: "/washout?trip=1&mode=day" },
 ];
 /* the same five things on the same keys, whatever is under your feet */
 export const KEYS = [["A D", "STEER"], ["W", "GO"], ["S", "BRAKE"], ["SPACE", "JUMP"], ["X", "TRICK"]];
@@ -26,7 +26,7 @@ export function progress(get = (k) => read("localStorage", k)) {
   return {
     skate: { best: best(s.pb), a: [size(s.spots), 31, "PLACES"], b: [size(s.goals), 19, "GOALS"] },
     snow: { best: best(w.best, obj(c.day).best, obj(c.tour).best, obj(c.abel).best), a: [size(c.lines, medal), 28, "MEDALS"], b: null },
-    bike: { best: best(b.best, ...Object.values(obj(b.modes)).map((m) => obj(m).best)), a: [size(b.lines, medal), 39, "MEDALS"], b: [size(b.found), 183, "PLACES"] },
+    bike: { best: best(b.best, ...Object.values(obj(b.modes)).map((m) => obj(m).best)), a: [size(b.lines, medal), 91, "MEDALS"], b: [size(b.found), 183, "PLACES"] },
   };
 }
 export const saved = () => { const d = obj(read("localStorage", SAVE)); return { best: +d.best || 0, legs: Array.isArray(d.legs) ? d.legs : [], runs: +d.runs || 0, n: d.n || 0 }; };

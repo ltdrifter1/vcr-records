@@ -65,7 +65,8 @@ crew links included. `scripts/build-site.js` leaves this page alone.
 
 - **`js/play/link.js`** is the thread. All three games import it:
   - *Swap tapes:* `H` in any game, or the button on its title and pause screens.
-  - *Doors:* `E` where the game says so. Skate into Cumberland or Campbell River for the bikes, or Mount Washington for the van to Mount Cain. In WASHOUT's
+  - *Doors:* `E` where the game says so. Skate into Cumberland or Campbell River for the bikes, or Mount Washington for the van to Mount Cain, and Seylynn
+    or Horseshoe Bay for Fromme or Cypress. In WASHOUT's
     island mode, Nanaimo has the boat to Horseshoe Bay (skate), Mount Cain has the snow and Cumberland has its trails. At Mount Cain, the truck in the lot drives down to Cumberland.
   - *The song and the volume* come with you (`cc.song` in `sessionStorage`; the players' `carry`).
   - *THE TRIPLE:* two minutes of skate, snow, then bike for one score (`cc.trip` in `sessionStorage`, best in `cc.play.v1`). `?trip=1` starts a leg.
@@ -170,22 +171,32 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 ## WASHOUT
 
 `washout.html` is WHITEOUT's sibling (`/washout`, linked from `/play`): mountain biking on Cumberland's trails and
-through the village, and riding the logging roads of Vancouver Island by dirt bike, mountain bike or e-bike. It is not built by
+through the village, on the North Shore above Vancouver, and along the logging roads of Vancouver Island by dirt bike, mountain bike or e-bike. It is not built by
 `scripts/build-site.js`. It uses WHITEOUT's tape shader, music and menus unchanged and has its own everything else. It needs a keyboard.
 
 - **Code:** `js/washout/` and `css/washout.css` (on top of `css/whiteout.css`). `main.js` is the game loop, scoring and camera;
   `ride.js` the bike physics; `bike.js` the bikes and rider; `land.js` the ground engine (terrain, roads and trails with a grade, forest);
-  `cumberland.js` the trails and village; `island.js` the streamed island; `endless.js` the seeded mountain; `modes.js` the five modes;
+  `cumberland.js` the trails and village; `island.js` the streamed island; `endless.js` the seeded mountain; `modes.js` the six modes;
+  `shore.js` Fromme, Seymour and Cypress (built on `cumberland.js`: woodwork you can ride, slabs, the skyline) and `shoremode.js` the afternoon on them;
   `atlas.js` the map screen; `dares.js`, `fx.js`, `sfx.js`, `ui.js`, `kit.js` as in WHITEOUT.
-- **Modes:** `day` THE FOREST (39 named trails, 2 PM to sunset, shuttle between runs), `town` TAPE RUN (deliver tapes round the village),
-  `night` NIGHT RIDE (headlamp, battery, a cougar, get the haul home), `endless` (outrun a mudslide), `island` THE WHOLE ISLAND.
+- **Modes:** `day` THE FOREST (39 named trails, 2 PM to sunset, shuttle between runs), `shore` NORTH SHORE
+  (52 named trails on three mountains, a van between them, a bonus for riding all three before dark), `town` TAPE RUN (deliver tapes round the village),
+  `night` NIGHT RIDE (headlamp, battery, a cougar, get the haul home), `endless` (outrun a mudslide), `island` THE ISLAND.
 - **Keys:** A/D steer, W pedal or throttle, S brake, Space hop (hold and let go on the lip), X tricks (+A/D spin, +W/S flip, hold for a style, tap for a barspin, manual on the ground),
-  Z + direction picks the style, C flips, Shift tuck or tailwhip, E shuttle or throw a tape, T back up, V swap rides, G or Tab map, L trail book, R restart, Q modes, Esc pause.
+  Z + direction picks the style, C flips, Shift tuck or tailwhip, E shuttle, van or throw a tape, T back up, V swap rides (island, Shore), Tab next mountain on the Shore's map, G or Tab map, L trail book, R restart, Q modes, Esc pause.
 - **Rides (island):** the dirt bike is fast and loud; the mountain bike has the best tricks; the e-bike flattens hills, helps up to 32 km/h
   (the [BC limit](https://www2.gov.bc.ca/gov/content/transportation/driving-and-cycling/cycling/cycling-regulations-restrictions-rules/e-bikes)) and charges in towns.
   The top speeds and the battery range are the game's.
 - **Cumberland data:** `data/washout/cumberland.json` + `.bin`, true scale, metres. Trails, streets, buildings, businesses and creeks: OpenStreetMap contributors
   (ODbL) and others via Overture Maps 2026-12-16.0. Terrain: NRCan CDEM via AWS Terrain Tiles. Forest height: Meta / WRI 1 m canopy (CC BY 4.0, imagery © 2016 Maxar).
+- **North Shore data:** `data/washout/shore/`, one `.json` + `.bin` per mountain in the same format and from the same sources as Cumberland, loaded when you first go there.
+  `skyline.json` is every downtown tower mapped at 55 m or taller, where it stands and as tall as mapped.
+  - Real: where the 52 trails go, the streets, houses and creeks, the shape of the land (10 m grid) and the height of the forest. The ladder bridges marked `real` in the code stand where a bridge is mapped.
+  - Made for the game: every other ladder, skinny, log ride, teeter-totter, drop, jump and rock slab, and the 40 m sky bridge on Boogieman. What kind of thing is on a trail
+    follows published descriptions of it; where it is and what it looks like is ours. So are the trucks at the bottom.
+  - Left out: trails that are officially closed (Pink Starfish, Lower Griffen Switchbacks, New Normal, Sexit), about 270 more named lines that are unsanctioned, not in the published listings or
+    not confirmed, and anything whose name does not belong in a game.
+  - Grades: 36 of the 52 follow ratings published online (mostly Trailforks). The other 16 are estimated from how steep they are and say `(EST.)` on the map.
 - **Island data:** `data/washout/island/`, about 30 MB in 609 tiles of 8 km, streamed as you ride (the 9 to 16 around you). BC Albers metres.
   - Real, from the same sources: about 32,000 km of tracks, 8,800 km of logging mains and forest service roads, 5,900 km of residential and village
     streets and 2,400 km of highway and avenues, with their names, 3,262 bridges, 3,329 lakes and the shape of the land (40 m grid).
@@ -193,15 +204,15 @@ through the village, and riding the logging roads of Vancouver Island by dirt bi
     Where forest stands and how tall it is: the canopy map, averaged to 40 m. Newer cutblocks may still show as forest.
   - Places: 182 towns, villages and big lakes with a mapped road inside the circle that counts as there, plus Mount Cain, whose spot comes from WHITEOUT's data. Electoral areas and roadless lakes are left out.
 - **Not surveyed, made for the game:** every individual tree, stump and rock; anything smaller than the terrain grid; road surface, width, banking, ruts and
-  waterbars; roadside signs and kilometre boards; what bridges look like; island houses; traffic; on the Cumberland trails, the jumps, berms and rollers.
+  waterbars; roadside signs and kilometre boards; what bridges look like; island houses; traffic; on the Cumberland and North Shore trails, the jumps, berms and rollers.
   Gates, closures, washouts and private land are not modelled. **It is a game, not a map to ride by.**
 - **Trail grades:** seven were checked against published ratings: black for Bucket of Blood, Bear Buns, That Dam Trail and Truffle Shuffle, double black for
   Sphagnum P.I., blue for Teapot and Steam Donkey. The rest are estimated from how steep they are and say `(EST.)` on the map.
 - **Rebuilding the data:** `scripts/washout/` (Python: numpy, scipy, shapely, pyproj, rasterio, pyarrow, pillow, requests), run from that folder. Release in `rel.txt`.
-  Cumberland: `ov.py` (one call per theme), `terr.py`, `terr2.py`, `can.py`, `pack.py`. Island: `iov.py`, `idem.py`, `isat.py`, `ican.py`, `imos.py`, `iways.py`, `ipack.py`,
+  Cumberland: `ov.py` (one call per theme), `terr.py`, `terr2.py`, `can.py`, `pack.py`. North Shore: `shore/`, the same steps for the three boxes in `hills.py`, then `sky.py`. Island: `iov.py`, `idem.py`, `isat.py`, `ican.py`, `imos.py`, `iways.py`, `ipack.py`,
   `iidx.py`, `iplaces.py`. They are the working scripts, kept for the record; only the last two have been re-run from there.
 - **Saved data:** `localStorage` key `cc.washout.v1` (scores, trail book, places found, last ride and where you left it).
-- **Debug:** `?mode=day|town|night|endless|island`, `?seed=N`, `?trail=Name`, `?bot`, `?rain`.
+- **Debug:** `?mode=day|shore|town|night|endless|island`, `?at=fromme|seymour|cypress` with `shore`, `?seed=N`, `?trail=Name`, `?bot`, `?rain`.
 
 ## Develop
 

@@ -38,7 +38,7 @@ export const RideMode = {
     if (run.phase === "ff") return this._ffStep(h);
     run.time += h;
     if (st.crash > 0) { this._stepCrash(h); return this.attract ? 0 : this._modeStep(h); }
-    this._timers(h);
+    this._timers(h); if (this.world.ry !== undefined) this.world.ry = st.y;
     const d0 = st.d, x0 = st.x;
     if (st.rail) this._railStep(h);
     else {
@@ -56,6 +56,7 @@ export const RideMode = {
     }
     this._collide();
     if (st.crash > 0) return;
+    if (this.world.teeters) this._deckStep(h);
     this._where(h);
     if (!this.attract) this._modeStep(h);
   },
@@ -76,22 +77,23 @@ export const RideMode = {
     st.ws = f.s; st.wt = f.t;
     const c = Math.cos(angDiff(f.th, st.ph)); if (Math.abs(c) > 0.3) st.dir = c > 0 ? 1 : -1;
     if (Math.abs(c) < 0.45) return 0;
-    const single = !roadish(w.kind), look = single ? 2.6 + 0.42 * st.v : 5 + 0.75 * st.v, o = w.at(clamp(f.s + st.dir * look, 0, w.len), this._o), keep = single ? f.t * 0.2 : clamp(f.t, -w.hw * 0.62, w.hw * 0.62), tx = o.x + Math.cos(o.th) * keep, td = o.d - Math.sin(o.th) * keep;
+    const single = !roadish(w.kind), look = single ? (this.world.teeters ? 2.2 + 0.34 * st.v : 2.6 + 0.42 * st.v) : 5 + 0.75 * st.v, o = w.at(clamp(f.s + st.dir * look, 0, w.len), this._o), keep = single ? f.t * 0.2 : clamp(f.t, -w.hw * 0.62, w.hw * 0.62), tx = o.x + Math.cos(o.th) * keep, td = o.d - Math.sin(o.th) * keep;
     const e = angDiff(Math.atan2(tx - st.x, td - st.d), st.ph), k = (1 - 0.94 * Math.min(1, Math.abs(st.steer))) * (this.mode === "town" ? 0.55 : 1) * clamp((Math.abs(c) - 0.45) * 5, 0, 1);
     return ((2 * Math.max(3, st.v) * Math.sin(clamp(e, -1.2, 1.2))) / look) * k;
   },
   /* feather the brakes for a corner that will not go at this speed */
   _corner(grip) {
     const st = this.st, w = st.way; if (!w || w.N < 6) return 0;
-    const step = w.k.st, a = Math.round((0.25 * st.v) / step), b = Math.round((1 * st.v + 3) / step); let vs = 99;
-    for (let i = a; i <= b; i += Math.max(1, Math.round(1.6 / step))) { const j = st.wi + st.dir * i; if (j < 0 || j >= w.N) break; const k = Math.abs(w.Kv[j]); if (k > 0.012) vs = Math.min(vs, Math.sqrt((grip + BERM * Math.abs(w.B[j])) / k)); }
+    const step = w.k.st, a = Math.round((0.25 * st.v) / step), b = Math.round(((this.world.teeters ? 1.5 : 1) * st.v + 3) / step); let vs = 99; // the Shore is all switchbacks: look further round them
+    for (let i = a; i <= b; i += Math.max(1, Math.round(1.6 / step))) { const j = st.wi + st.dir * i; if (j < 0 || j >= w.N) break; const k = Math.abs(w.Kv[j]); if (k > 0.012) vs = Math.min(vs, Math.sqrt((grip + (k > 0.13 && this.world.teeters ? 0 : BERM * Math.abs(w.B[j]))) / k)); }
     return vs;
   },
 
   _ground(h) {
     const st = this.st, W = this.world, K = this.keys, P = this.pressed, B = this.B, run = this.run, moto = this.moto;
     let sn = Math.sin(st.ph), cs = Math.cos(st.ph); const e = 0.9;
-    const gE = (W.heightAt(st.x + e, st.d) - W.heightAt(st.x - e, st.d)) / (2 * e), gN = (W.heightAt(st.x, st.d + e) - W.heightAt(st.x, st.d - e)) / (2 * e), ga = clamp(gE * sn + gN * cs, -1.6, 1.6);
+    const gE = (W.heightAt(st.x + e, st.d) - W.heightAt(st.x - e, st.d)) / (2 * e), gN = (W.heightAt(st.x, st.d + e) - W.heightAt(st.x, st.d - e)) / (2 * e); let ga = clamp(gE * sn + gN * cs, -1.6, 1.6);
+    if (W.ry !== undefined) { W.heightAt(st.x, st.d); if (W.on) ga = clamp((W.heightAt(st.x + sn * e, st.d + cs * e) - W.heightAt(st.x - sn * e, st.d - cs * e)) / (2 * e), -0.5, 0.6); } // on boards: along them, not off the sides
     st.slope += (ga - st.slope) * Math.min(1, h * 20);
     W.heightAt(st.x, st.d); const q = W.q, way = q.way, on = !!way && way.kind !== "creek" && Math.abs(q.t) < way.hw + 0.5, pv = on && paved(way.kind);
     st.on = on; st.pv = pv; st.kind = on ? way.kind : "bush";
@@ -112,11 +114,11 @@ export const RideMode = {
     const empty = run.batt !== undefined && this.bike === "ebike" && run.batt <= 0, sprint = empty ? 9.5 : B.sprint, push = empty ? 4.4 : B.assist && st.v > B.assist ? 5.2 : B.push, cruise = B.cruise, low = K.tuck && !st.man && !brake;
     st.tuck = low; st.pedal = K.up && !brake && !low && st.v < sprint * 1.05 && !(st.man < 0);
     const climb = empty ? 1.9 : B.climb || 1.35;
-    const vs = this._corner(grip), hot = st.v - vs; // into a corner too fast: ease off, whatever the thumb says
+    const vs = this._corner(grip), hot = st.v - vs, steep = this.world.teeters ? 2.2 : 1; // into a corner too fast: ease off, whatever the thumb says
     let acc = -G_SLOPE * ga * (ga > 0 ? climb : 1) - (pv ? 0.25 : on ? 0.45 : 1.3 + 0.2 * st.v * (this.moto ? 0.6 : 1)) - KD * B.drag * (low ? 0.6 : 1) * st.v * st.v;
     if (st.pedal) acc += push * Math.max(0, 1 - Math.pow(st.v / (sprint * 1.12), 2)) * (st.man ? 0.7 : 1) * (hot > 0 ? Math.max(0, 1 - hot / (moto ? 1.5 : 4)) : 1);
     else if (!brake && st.v < cruise) acc += Math.min(3.4, (cruise - st.v) * 1.7) * clamp(1 - Math.max(0, ga) * 7, 0, 1);
-    if (hot > 0 && !brake) acc -= Math.min(moto ? 12 : K.up ? 4.5 : 9, hot * (moto ? 3.6 : K.up ? 1.5 : 3.4));
+    if (hot > 0 && !brake) acc -= Math.min(moto ? 12 : (K.up ? 4.5 : 9) * steep, hot * (moto ? 3.6 : (K.up ? 1.5 : 3.4) * steep));
     if (low && ga < -0.03) acc += 1.1;
     if (brake) acc -= (pv ? 13 : 11) * (st.v > 0.5 ? 1 : st.v * 2);
     acc -= Math.min(5, over * 3.2) + Math.abs(st.skid) * 2.4;
@@ -127,10 +129,11 @@ export const RideMode = {
     st.rpm += ((K.up ? 0.55 + 0.45 * Math.min(1, st.v / sprint) : 0.12 + 0.3 * Math.min(1, st.v / sprint)) - st.rpm) * Math.min(1, h * 6);
     this._style(h, berm, lat, on);
     // --- up and down
-    const nx = st.x + sn * st.v * h, nd = st.d + cs * st.v * h, gh = W.heightAt(nx, nd), vyG = (gh - st.y) / h;
-    if (st.jumpBuf > 0) {
+    const nx = st.x + sn * st.v * h, nd = st.d + cs * st.v * h, gh = W.heightAt(nx, nd), vyG = (gh - st.y) / h, bd = W.on || null, lip = bd !== (st.board || null) && Math.abs(gh - st.y) < (bd ? 0.6 : 0.2); st.board = bd;
+    if (lip && !(st.jumpBuf > 0)) { st.y = gh; st.vyS = st.slope * st.v; st.load += (0.4 - st.load) * 0.3; } // wheels roll up onto boards, and down off them
+    else if (st.jumpBuf > 0) {
       st.jumpBuf = 0; st.vy = Math.max(st.vyS, Math.min(vyG, st.vyS + 6), -12) + JUMP_V * B.pop * st.popK; st.y = Math.max(gh, st.y + st.vy * h); this._takeoff(true);
-    } else if (st.v > 5 && st.vyS - GRAV * h - vyG > STICK) {
+    } else if ((st.v > 5 || gh < st.y - 0.3) && st.vyS - GRAV * h - vyG > STICK) {
       st.vy = st.vyS - GRAV * h; st.y = Math.max(gh, st.y + st.vy * h); this._takeoff(false); this._lipPop(JUMP_V * B.pop);
     } else {
       st.y = gh; const ld = clamp((vyG - st.vyS) * 0.5, -1, 1); st.load += (ld - st.load) * Math.min(1, h * 16); st.vyS += (vyG - st.vyS) * 0.42;
@@ -404,7 +407,7 @@ export const RideMode = {
   },
   /* set the bike down on a line, this far along it */
   _put(w, s, dir = 1, t = 0) {
-    const st = this.st, W = this.world, o = w.at(s, this._o);
+    const st = this.st, W = this.world, o = w.at(s, this._o); if (W.ry !== undefined) W.ry = 1e9;
     st.x = o.x + Math.cos(o.th) * t; st.d = o.d - Math.sin(o.th) * t; st.th = st.ph = o.th + (dir < 0 ? PI : 0); st.way = w; st.wi = o.i; st.dir = dir; st.ws = s;
     const e = 1.5; st.y = W.heightAt(st.x, st.d); st.slope = (W.heightAt(st.x + Math.sin(st.ph) * e, st.d + Math.cos(st.ph) * e) - st.y) / e; st.vyS = st.slope * st.v; st.vy = 0; st.grounded = true; st.alt = 0; st.yaw = st.lean = 0; st.man = 0; st.rail = null; st.revert = 0;
     st.safe = { w, s, dir, t };
