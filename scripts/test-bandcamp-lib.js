@@ -401,7 +401,7 @@ const deletedFromBandcamp = [
   ["for-my-sins", "CC038"], ["02-just-cant-take", "CC050"], ["three-4-zone", "CC014"], ["high-low", "CC037"], ["links", "CC031"], ["doomsday", "CC067"],
   ["tell-me-more", "CC076"],
   ["shaolin-style", "CC075"],
-  ["snowday", "CC077"], ["ep1", "CC008"],
+  ["snowday", null], ["ep1", "CC008"],
 ];
 const mostGutter = catalog.releases.find((r) => r.id === "most-gutter");
 assert.strictEqual(mostGutter.catalogue, "CC074");
@@ -416,7 +416,7 @@ assert.deepStrictEqual(
   ]
 );
 for (const [id, cc] of deletedFromBandcamp) {
-  assert.ok(!catalog.releases.some((r) => r.id === id || r.catalogue === cc), id);
+  assert.ok(!catalog.releases.some((r) => r.id === id || (cc && r.catalogue === cc)), id);
   for (const f of ["dg-", "cs-", "cd-"]) assert.ok(!products[f + id], f + id);
 }
 assert.ok(!catalog.releases.some((r) => (r.tracks || []).some((t) => t.title === "Corner Store")));
@@ -447,6 +447,29 @@ assert.deepStrictEqual(
     [2, "mft-02", "To Keep Me Warm", 241, 3365277763],
   ]
 );
+const timeIs = catalog.releases.find((r) => r.id === "time-is");
+assert.deepStrictEqual(
+  [timeIs.catalogue, timeIs.title, timeIs.artistId, timeIs.kind, timeIs.genre, timeIs.released, timeIs.page, timeIs.formats.digital.price, timeIs.formats.digital.sku, timeIs.bandcampUrl, timeIs.previewTrackId, timeIs.tracks.length, products[timeIs.formats.digital.sku].unitAmount, products[timeIs.formats.digital.sku].name],
+  ["CC077", "Time Is", "dw", "Album", "Downtempo", "2026-12-18", "/time-is", 4.5, "dg-time-is", "https://dw1990.bandcamp.com/album/time-is", "tis-01", 4, 450, "Time Is: Digital (Album)"]
+);
+assert.deepStrictEqual(
+  timeIs.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
+  [
+    [1, "tis-01", "Time Is", 200, 990533168],
+    [2, "tis-02", "Greensleeves", 237, 499608003],
+    [3, "tis-03", "Snowday", 250, 1814140100],
+    [4, "tis-04", "That Song", 227, 53590489],
+  ]
+);
+assert.strictEqual(timeIs.formats.cassette.sku, "cs-time-is");
+assert.strictEqual(timeIs.formats.cassette.price, 12);
+assert.strictEqual(timeIs.formats.cd.sku, "cd-time-is");
+assert.strictEqual(timeIs.formats.cd.price, 15);
+assert.ok(!timeIs.formats.vinyl);
+assert.strictEqual(products["cs-time-is"].unitAmount, 1200);
+assert.strictEqual(products["cd-time-is"].unitAmount, 1500);
+assert.ok(!catalog.releases.some((r) => r.id === "snowday"));
+assert.ok(!products["dg-snowday"] && !products["cs-snowday"] && !products["cd-snowday"]);
 assert.strictEqual(products["dg-wake-up-mr-mac"].name, "Mr. Mac: Digital (Single)");
 assert.strictEqual(catalog.releases.find((r) => r.id === "outta-tha-woods").catalogue, "CC047");
 

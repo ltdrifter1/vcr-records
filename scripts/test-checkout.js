@@ -180,6 +180,21 @@ assert.strictEqual(raindrops.artist, "art nouveaux");
 assert.strictEqual(raindrops.formats.cassette.image, "merch/formats/my-favorite-things_cassette.webp");
 assert.strictEqual(raindrops.formats.cd.image, "merch/formats/my-favorite-things_cd.webp");
 assert.ok(!raindrops.formats.vinyl);
+const timeIs = findCat("CC077");
+assert.strictEqual(timeIs.id, "time-is");
+assert.strictEqual(timeIs.title, "Time Is");
+assert.strictEqual(timeIs.page, "/time-is");
+assert.strictEqual(timeIs.formats.digital.price, 4.5);
+assert.strictEqual(timeIs.formats.digital.sku, "dg-time-is");
+assert.strictEqual(PRODUCTS["dg-time-is"].unitAmount, 450);
+assert.strictEqual(timeIs.tracks.length, 4);
+assert.strictEqual(timeIs.tracks[0].title, "Time Is");
+assert.strictEqual(timeIs.tracks[3].title, "That Song");
+assert.strictEqual(timeIs.bandcampUrl, "https://dw1990.bandcamp.com/album/time-is");
+assert.strictEqual(timeIs.artist, "DW");
+assert.strictEqual(timeIs.formats.cassette.image, "merch/formats/time-is_cassette.webp");
+assert.strictEqual(timeIs.formats.cd.image, "merch/formats/time-is_cd.webp");
+assert.ok(!timeIs.formats.vinyl);
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.formats && r.formats.vinyl).map((r) => r.id).sort(),
   VINYL_IDS.slice().sort()
