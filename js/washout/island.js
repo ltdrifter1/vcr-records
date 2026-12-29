@@ -92,7 +92,7 @@ export class Island {
     L.sort((a, b) => a[0] - b[0]); let n = 0;
     for (const [, w] of L) {
       const p = new Array(w.P.length); for (let i = 0; i < p.length; i += 2) { p[i] = w.P[i] - this.ox; p[i + 1] = w.P[i + 1] - this.od; }
-      const k = w.river ? "creek" : KINDS[w.k], y = new Way(k, w.n, p, this.world, w.river ? { hw: w.r ? 7 : 1.4 } : { resi: w.k === 7, hw: w.k === 7 ? 3.1 : w.k === 4 ? 2 + 0.7 * hash2(p[0] | 0, p[1] | 0, 3) : 0 }); w.w = y; y.raw = w; this.world.add(y); n++;
+      const k = w.river ? "creek" : KINDS[w.k], o = w.river ? { hw: w.r ? 7 : 1.4 } : { resi: w.k === 7, hw: w.k === 7 ? 3.1 : w.k === 4 ? 2 + 0.7 * hash2(p[0] | 0, p[1] | 0, 3) : 0 }, y = new Way(k, w.n, p, this.world, this.opt ? this.opt(w, o) : o); w.w = y; y.raw = w; if (this.made) this.made(y); this.world.add(y); n++;
       if (w.k === 7 || w.k === 1) for (let i = 0; i < y.N; i += 8) { const a = Math.floor(y.X[i] / 48), b = Math.floor(y.D[i] / 48); for (let q = -1; q <= 1; q++) for (let e = -1; e <= 1; e++) this.town.add((a + q) * 65536 + b + e); }
       if (!w.river) this._sign(y);
       if (performance.now() - t0 > ms) break;
@@ -202,7 +202,7 @@ export class Island {
       const Wd = this.world; if (Wd.ways.length > 60 && Wd.ways.filter((w) => w.dead || Math.max(w.raw.x0 - gx, gx - w.raw.x1, w.raw.d0 - gd, gd - w.raw.d1) > 1800).length > Wd.ways.length * 0.45) this._prune(gx, gd);
       this._ways(x, d, 5);
     }
-    this.world.update(x, d, ms, t === 0); this.ocean.position.set(x, 0, -d); this._traffic(x, d, dt);
+    this.world.update(x, d, ms, t === 0); this.ocean.position.set(x, 0, -d); if (!this.quiet) this._traffic(x, d, dt);
   }
   _prune(gx, gd) { const keep = []; for (const w of this.world.ways) { if (!w.dead && Math.max(w.raw.x0 - gx, gx - w.raw.x1, w.raw.d0 - gd, gd - w.raw.d1) < 1500) keep.push(w); else { w.raw.w = null; w.dead = true; const s = this.signs.get(w); if (s) { this.group.remove(s); this.signs.delete(w); } } } this.world.clearWays(); for (const w of keep) this.world.add(w); }
   /* the closest bit of road to a point on the map: that is where you get dropped */

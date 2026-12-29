@@ -67,7 +67,7 @@ export class Cumberland {
     this.trails = m.trails.map((t) => { const w = add("trail", t.n, t.p, { g: t.g, z: t.z, est: t.e, f: t.f, b: t.b }); w.g = t.g; w.z = t.z; w.est = t.e; this.medLen[t.n] = w.len; return w; });
     this.paths = m.paths.map((t) => add("path", t.n, t.p));
     this._water(); this._signs();
-    this.town = this._cars();
+    this.town = this.closed ? [] : this._cars();
   }
   _down(p) { let x = 0; for (let i = 0; i < p.length; i += 2) x += p[i] / 2; x /= p.length / 2; return x > 2320 && x < 3060; }
 
@@ -187,7 +187,7 @@ export class Cumberland {
       if ((s / 13) % 2 < 1) { at(box(0.14, 5, 0.14, 0, 2.5, 0, flat(C(0x2c3a33)))); const l = box(0.9, 0.12, 0.3, -e * 0.4, 5, 0, flat(C(0x2c3a33))); l.rotateY(-p.th); at(l); land._ob(c, { t: TREE, x, d, y, r: 0.12, h: 5, s: 1, w: 0.2, up: 9, flag: 0 }); }
       else if (k === 1) { const g = parkedBike([0xc9512f, 0x2f7f8a, 0xdcb24a][(s | 0) % 3]); g.rotateY(-p.th + Math.PI / 2); at(g); }
       else if (k === 2) { const g = merge([box(1.3, 0.55, 0.6, 0, 0.27, 0, flat(K.plank2)), box(1.1, 0.4, 0.45, 0, 0.7, 0, flat(K.leaf2))]); g.rotateY(-p.th + Math.PI / 2); at(g); }
-      if (k > 3 && w.o.walk) { const o2 = e * (w.hw - 1.05), cx = p.x + cs * o2, cd = p.d - sn * o2; if (cx >= c.x0 && cx < c.x0 + CS && cd >= c.d0 && cd < c.d0 + CS) this._park(c, land, P, rig(["pickup", "suv", "delica", "sprinter", "oldvan"][(hash2(s | 0, e + 3, 9) * 5) | 0], 60 + ((s | 0) % 6)), cx, cd, Math.atan2(cs, sn) + (e > 0 ? 0 : Math.PI)); }
+      if (k > 3 && w.o.walk && !this.closed) { const o2 = e * (w.hw - 1.05), cx = p.x + cs * o2, cd = p.d - sn * o2; if (cx >= c.x0 && cx < c.x0 + CS && cd >= c.d0 && cd < c.d0 + CS) this._park(c, land, P, rig(["pickup", "suv", "delica", "sprinter", "oldvan"][(hash2(s | 0, e + 3, 9) * 5) | 0], 60 + ((s | 0) % 6)), cx, cd, Math.atan2(cs, sn) + (e > 0 ? 0 : Math.PI)); }
     }
   }
   /* wood on the trails: ladder bridges over the wet bits, and skinny logs beside the line */

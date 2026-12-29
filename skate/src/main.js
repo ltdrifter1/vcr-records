@@ -127,7 +127,7 @@ class Game {
     this.surf = new SurfReport(this.park);
     this.surf.changed = () => this.world.chalk(this.surf);
     this.surf.changed();
-    this.surf.ask();
+    if (this.link.comp) { this.surf.tick = () => {}; this.surf.read(this.link.comp.from); this.surf.tune(); } else this.surf.ask(); // the comp is held in the same sea for everybody: a usual one for the month
     this.chart = new Chart();
     this.sk = new Skater(this.park, (n, v) => this.on(n, v));
     this.score = new Score(this.sk, (n, v) => this.said(n, v));
@@ -163,7 +163,7 @@ class Game {
     this.demo();
     this.go("title");
     if (this.friends.invited) this.go("friends");
-    else if (this.link.trip) this.go("run");
+    else if (this.link.comp) this.heat();
     else if (this.link.go_) this.go("free", SPOTS.find((s) => s.id === this.link.at) || null);
     this.last = performance.now();
     document.body.classList.add("ready");
@@ -199,9 +199,9 @@ class Game {
   /* ---------------- getting around ---------------- */
 
   go(act, spot) {
-    if (this.link.trip && !this.link.over && this.mode === "run" && this.playing) { // a leg of the triple: one go, and out is back to the shelf
+    if (this.link.comp && !this.link.over && this.mode === "run" && this.playing) { // in the comp: from the top as often as you like, and out is back to the shelf
       if (act === "title") return this.link.to("/play");
-      if (act === "restart" || act === "free" || act === "run") return this.link.say("NO DO-OVERS ON THE TRIPLE");
+      if (act === "restart" || act === "free" || act === "run") return this.link.to(this.link.comp.url);
     }
     switch (act) {
       case "surf": this.goSurf(spot); return;
@@ -250,6 +250,15 @@ class Game {
     this.suited = true;
   }
 
+  /* An event in the comp: two minutes of city, or three of sea starting on the sand. */
+  heat() {
+    this.go("run");
+    if (this.link.id !== "surf") return;
+    const spot = SPOTS.find((s) => s.id === this.park.breaks[0].spot), b = this.park.breaks[0], x = b.edge + 7;
+    this.sk.reset({ p: this.sk.p.clone().set(x, b.floor(x), b.mid), f: this.sk.f.clone().set(-1, 0, 0) });
+    this.arrive(); this.suited = true; this.here = spot; this.ferry.reset("b"); this.clock = 180; this.sailed = 2; this.aim = null;
+  }
+
   /* Say it for anyone who is listening rather than looking. */
   tell(s) { $("live").textContent = s; }
 
@@ -278,7 +287,7 @@ class Game {
     const s = this.screen;
     if (this.link.open || this.link.gone) return this.link.nav(c);
     if (c === "use") { const d = this.door(); if (d) this.link.to(d[1]); return; }
-    if (c === "restart" && this.link.trip) return;
+    if (c === "restart" && this.link.comp && !this.link.over) return this.link.to(this.link.comp.url);
     if (c === "music") { if (performance.now() - (this.wokeAt || -1e4) > 700) this.music.toggle(); return; }
     if (c === "next") return this.music.next(true);
     if (c === "sfx") { const q = this.progress.d.set; q.sfxOn = !this.sfx.on; if (q.sfxOn && !q.sfx) q.sfx = 0.7; this.sfx.setVolume(q.sfx); this.sfx.setOn(q.sfxOn); this.progress.save(); this.sfx.play("ok"); return; }
@@ -391,7 +400,7 @@ class Game {
     this.screen = vs ? screens.standings : screens.results;
     this.screenT = 0;
     this.playing = false;
-    if (this.link.trip) this.link.done(s.score);
+    if (this.link.comp) this.link.done(s.score);
     document.body.classList.remove("playing");
     this.tell(`Run over. Score ${s.score}. ${r.pb ? "New personal best." : "Best " + this.progress.d.pb + "."} ${vs ? "Waiting for the others." : "Press R to go again."}`);
   }
@@ -544,6 +553,7 @@ class Game {
     const { hud, sfx, run } = this;
     switch (name) {
       case "bank":
+        if (this.link.comp && this.link.id === "surf" && !d.combo.items.some((i) => i.kind === "surf")) { this.score.score -= d.total; break; } // the surf event is surfing
         hud.bank(d);
         this.friends.bank(d.total);
         if (d.combo.items.some((i) => i.kind === "surf")) this.progress.d.surf = Math.max(this.progress.d.surf, d.total);

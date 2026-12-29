@@ -59,24 +59,52 @@ See `docs/stripe-integration-plan.md` for the full plan.
 
 ## SHRED OR DIE
 
-`/play` (`play.html`, `css/play.css`, `js/play/`) is the one way in to all of it: SKATE (`/skate`), SURF (`/skate?surf=1`), SNOW (WHITEOUT, `/whiteout`)
-and BIKE (WASHOUT, `/washout`). Surfing lives inside the skate game; that address opens it at the surf report, and backing out of the report goes to the shelf.
+`/play` (`play.html`, `css/play.css`, `js/play/`) is the one way in to all of it: SKATE (`/skate`), SURF (`/skate?surf=1`), SNOW (WHITEOUT, `/whiteout`),
+BIKE (WASHOUT, `/washout`) and RALLY (DUSTOUT, `/rally`). Surfing lives inside the skate game; that address opens it at the surf report, and backing out of the report goes to the shelf.
 The After Hours menu links here. Each game is still its own page and its own address still works, room and
 crew links included. `scripts/build-site.js` leaves this page alone.
 
-- **`js/play/link.js`** is the thread. Every game imports it, and `GAMES` is the list of tapes (`play.html` has the same four in the same order):
+- **`js/play/link.js`** is the thread. Every game imports it, and `GAMES` is the list of tapes (`play.html` has the same five in the same order):
   - *Swap tapes:* `H` in any game, or the button on its title and pause screens.
   - *Doors:* `E` where the game says so. Skate into Cumberland or Campbell River for the bikes, or Mount Washington for the van to Mount Cain, and Seylynn
     or Horseshoe Bay for Fromme or Cypress. In WASHOUT's
     island mode, Nanaimo has the boat to Horseshoe Bay (skate), Mount Cain has the snow and Cumberland has its trails. At Mount Cain, the truck in the lot drives down to Cumberland.
   - *The song and the volume* come with you (`cc.song` in `sessionStorage`; the players' `carry`).
-  - *THE TRIPLE:* two minutes of skate, snow, then bike for one score (`cc.trip` in `sessionStorage`, best in `cc.play.v1`). `?trip=1` starts a leg.
+  - *THE COMP:* one online competition across all of them, below. `?comp=1` on any game's address starts its event.
   - *Progress* on the shelf is read out of each game's own save. Nothing is copied, so there is nothing to keep in step.
 - **Address parameters:** `?go=1` skips the title, `&at=` picks a place (`/skate?go=1&at=horseshoe`, `/washout?mode=island&go=1&at=NANAIMO`).
 - **One set of keys:** A/D or left/right steer, W go, S brake, Space jump, X (or J) tricks, E when prompted. X does the obvious thing for where you are;
   a direction picks which one. In the air it is a flip or spin, or a grab if you hold it (it lets go before you land), and on the ground a manual, a wheelie or a butter.
   In skate it also grinds, tows and does specials (`skate/src/simple.js`). The older separate keys still work.
 - **Test:** `node scripts/test-play.mjs`.
+
+### The comp
+
+Six events (skate, surf, snow, bike, rally, drift), one board, a new one every Monday at 08:00 UTC. Everybody gets the same course: the week picks the sea, the seeds, the
+rally stage and the street. As many goes as you like and the best one counts. Each event is worth about 1,000 points for a good run and the total is the sum.
+
+- **`js/play/comp.js`** is the weeks, events, points and the browser's own copy (`cc.comp.v1`). `js/play/link.js` runs the clock and the card at the end, `js/play/main.js` draws the board.
+- **`lib/comp.js`** is the server, reached at `/api/skate-room?comp=1` because the site is at its limit of twelve functions. It keeps the best of each event per player, turns away impossible numbers and
+  never shows anybody another player's key. Names are three letters.
+- **How long the board lasts.** With `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or the `UPSTASH_REDIS_REST_` pair) set in Vercel it is kept in Redis. Without them it falls back to Vercel's runtime cache, which is
+  kept per region and can be emptied at any time; every browser sends its own scores again when it next looks, so the board refills as people come back. Set the two variables before running a comp for a prize.
+- **Scores are the browser's word.** The server checks that a score is possible, not that it happened.
+- **Test:** `node scripts/test-comp.mjs`.
+
+## DUSTOUT
+
+`rally.html` is a standalone rally and drift game (`/rally`), on WASHOUT's Vancouver Island. It needs a keyboard. `scripts/build-site.js` does not touch it.
+
+- **RALLY** is six stages on real logging mainlines, about three kilometres each, against the clock, with a co-driver and your own ghost. **DRIFT** is ninety seconds on a main street for points:
+  Dunsmuir Avenue in Cumberland, First Avenue in Ladysmith, Commercial Street in Nanaimo and Main Street in Tofino.
+- **Keys:** W gas, S brake (and reverse), A/D steer, Space handbrake, T back on the road, C camera, V co-driver, R again, P pause.
+- **Code:** `js/rally/`. `car.js` is the car (four springs, a grip circle at each axle), `notes.js` reads corners off the road for the co-driver and works out the time to beat, `world.js` lays a stage or a street
+  over the Island, `body.js` the car you see, `drift.js` the scoring, `sfx.js` engine, tyres and voice (the browser's own speech), `ui.js` menus and saves (`cc.dustout.v1`), `main.js` the loop. The rest is WASHOUT's engine.
+- **Real:** which road, where it goes and how the land rises and falls, from the same OpenStreetMap and terrain data as WASHOUT's Island (`scripts/rally/build.mjs` writes `data/rally/stages.json`).
+  The Island engine rounds the map's points into curves, so the road you drive is usually within a metre of the stored line on the stages and up to 15 m off it in the odd bend; Tofino's Main Street, which has only seven points, is up to 18 m off.
+- **Ours:** the crests are added for air, every stage is the same eight metres wide, the weather is chosen per stage, and the shopfronts outside Cumberland are made up. Nothing here says a rally was ever run on
+  these roads. They are working industrial roads; do not drive them like this.
+- **Test:** `node scripts/test-rally.mjs`.
 
 ## WHITEOUT
 

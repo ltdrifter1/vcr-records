@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>DUSTOUT · Club Copy</title>
+  <meta name="description" content="DUSTOUT: a rally game from Club Copy. Six stages on the real logging roads of Vancouver Island against the clock, and four real main streets to go sideways down, with a soundtrack shuffled from the label's catalogue."/>
+  <meta name="theme-color" content="#7a6a52"/>
+  <link rel="canonical" href="https://www.clubcopy.ca/rally"/>
+  <meta property="og:site_name" content="Club Copy"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="DUSTOUT · Club Copy"/>
+  <meta property="og:description" content="Rally the real logging roads of Vancouver Island, or go sideways down main street in Cumberland, Ladysmith, Nanaimo and Tofino."/>
+  <meta property="og:url" content="https://www.clubcopy.ca/rally"/>
+  <meta property="og:image" content="https://www.clubcopy.ca/hero-vhs.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" href="/apple-touch-icon.png"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="modulepreload" href="/js/vendor/three.module.min.js"/>
+  <link rel="stylesheet" href="/css/whiteout.css?v=8"/>
+  <link rel="stylesheet" href="/css/rally.css?v=1"/>
+</head>
+<body class="wo rl">
+<canvas id="view" aria-label="DUSTOUT: the road"></canvas>
+
+<div id="ui" data-screen="boot">
+  <!-- camcorder on-screen display -->
+  <div class="osd osd-mode" aria-hidden="true"><span id="osdMode">PLAY</span><i class="osd-tri"></i></div>
+  <div class="osd osd-date" id="osdDate" aria-hidden="true"></div>
+
+  <!-- in-run display -->
+  <div id="hud" aria-live="off">
+    <div class="h-score">
+      <div class="lbl" id="hLbl">TIME</div>
+      <div class="num" id="hScore">0</div>
+      <div class="h-delta" id="hDelta"></div>
+      <div class="combo" id="hCombo"><span id="hMult">x1</span><span class="bar"><i id="hComboBar"></i></span></div>
+      <div class="h-heat" id="hHeat"><span></span><span class="bar"><i id="hHeatBar"></i></span></div>
+      <div class="h-buff" id="hBuff"></div>
+    </div>
+    <div class="h-meta">
+      <div class="num sm" id="hDist">0 M</div>
+      <div class="rec"><i></i><span id="hTime">0:00</span></div>
+    </div>
+    <div class="h-speed">
+      <div class="gear" id="hGear">1</div>
+      <div class="num" id="hSpeed">0</div>
+      <div class="lbl">KM/H</div>
+      <div class="bar wide"><i id="hSpeedBar"></i></div>
+    </div>
+    <div class="h-slide" id="hSlide">
+      <div class="lbl" id="hSlideL"></div>
+      <div class="gauge"><i id="hGap"></i><b></b></div>
+      <div class="lbl" id="hGapN">200 M</div>
+    </div>
+    <canvas class="h-map" id="hMap" width="152" height="136" aria-hidden="true"></canvas>
+    <div class="h-beacon" id="hBeacon">BEACON OFF</div>
+    <div class="h-goal" id="hGoal"><i id="hArrow"></i><span id="hGoalT"></span></div>
+    <div class="h-hint" id="hHint"></div>
+    <div class="h-step" id="hStep"></div>
+    <div class="h-stride" id="hStride"><b></b><i id="hTick"></i><u id="hGlide"></u></div>
+    <canvas class="h-notes" id="hNotes" width="152" height="68" aria-hidden="true"></canvas>
+    <div class="h-ang" id="hAng" aria-hidden="true"><i></i></div>
+    <div class="h-count" id="hCount"></div>
+    <div class="zone" id="hZone"></div>
+    <div class="pot" id="hPot"></div>
+    <div class="pops" id="hPops"></div>
+    <div class="toasts" id="hToasts"></div>
+    <div class="h-att" id="hAtt"><span id="hAttN"></span><b id="hAttP"></b><span class="bar"><i id="hAttBar"></i></span><span id="hAttT"></span></div>
+    <div class="h-card" id="hCard"></div>
+    <div class="h-dare" id="hDare"></div>
+    <div class="h-game" id="hGame"><b></b><i id="hGameT"></i></div>
+    <div class="h-bubs" id="hBubs"></div>
+    <div class="warn" id="hWarn"></div>
+  </div>
+
+  <!-- title -->
+  <section id="title" class="screen" aria-label="Title">
+    <a class="brand" href="/" aria-label="Club Copy home"><canvas id="brandLogo" width="96" height="45"></canvas></a>
+    <h1 class="logo" aria-label="DUSTOUT"><span data-t="DUSTOUT">DUSTOUT</span></h1>
+    <div class="menu">
+      <div class="modes" id="modes" role="group" aria-label="Rally or drift">
+        <button type="button" class="mode" data-mode="rally">RALLY</button>
+        <button type="button" class="mode" data-mode="drift">DRIFT</button>
+      </div>
+      <div class="st"><button type="button" id="stL" aria-label="Last road">&lt;</button><button type="button" id="btnGo"><span id="stN">COMOX LAKE</span></button><button type="button" id="stR" aria-label="Next road">&gt;</button></div>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <p class="tag" id="modeTxt">LOADING THE ROAD</p>
+      <p class="best">YOUR BEST <b id="tBest">-</b></p>
+      <ul class="keys" id="keysT" aria-label="Controls"></ul>
+    </div>
+  </section>
+
+  <!-- result -->
+  <section id="over" class="screen" aria-label="Result">
+    <p class="presents" id="oHead"></p>
+    <p class="final" id="oScore">0</p>
+    <p class="med" id="oMed"></p>
+    <p class="newbest" id="oNew">NEW PERSONAL BEST</p>
+    <p class="best" id="oBestRow">YOUR BEST <b id="oBest">0</b></p>
+    <p class="next" id="oNext"></p>
+    <dl class="stats" id="stats"></dl>
+    <button type="button" class="btn btn-go" id="btnRetry"><span>AGAIN</span></button>
+    <button type="button" class="lnk" id="btnMenu"><kbd>Q</kbd>ROADS</button>
+  </section>
+
+  <!-- pause -->
+  <section id="pause" class="screen" aria-label="Paused">
+    <p class="logo sm"><span data-t="PAUSED">PAUSED</span></p>
+    <div class="menu">
+      <button type="button" class="btn btn-go" id="btnResume"><span>KEEP DRIVING</span></button>
+      <button type="button" class="lnk" id="btnQuit"><kbd>Q</kbd>ROADS</button>
+      <ul class="keys" aria-label="More controls">
+        <li data-hop><kbd>H</kbd>SWAP TAPES</li>
+        <li><kbd>R</kbd>RESTART</li>
+        <li><kbd>T</kbd>BACK ON ROAD</li>
+        <li><kbd>C</kbd>CAMERA</li>
+        <li><kbd>V</kbd>CO-DRIVER</li>
+        <li><kbd>M</kbd>MUSIC <kbd>N</kbd>SKIP</li>
+      </ul>
+      <p class="hint"><b>TURN IN, THEN GAS.</b> THE CAR STEERS INTO<br>THE SLIDE FOR YOU. LET GO TO STRAIGHTEN UP.<br>SPACE GETS IT ROUND THE TIGHT ONES.</p>
+      <p class="hint cr">UNOFFICIAL. A GAME, NOT A MAP TO DRIVE BY.<br>MAP (C) OPENSTREETMAP CONTRIBUTORS, OVERTURE.<br>LAND: NRCAN. TREES: META, WRI.<br>CONTAINS MODIFIED COPERNICUS SENTINEL DATA.</p>
+    </div>
+  </section>
+
+  <!-- soundtrack -->
+  <aside id="deck" class="deck" aria-label="Soundtrack">
+    <div class="dk-line"><div class="dk-title" id="dkTitle"><span>PRESS ANY KEY</span></div></div>
+    <div class="dk-artist" id="dkArtist">FOR SOUND</div>
+    <div class="dk-ctl">
+      <button type="button" class="btn sm" id="dkPlay" aria-label="Play or pause music">PLAY</button>
+      <button type="button" class="btn sm" id="dkSkip" aria-label="Skip track">SKIP</button>
+      <i class="dk-led" id="dkLed"></i>
+    </div>
+    <label class="dk-vol"><span>MUSIC</span><input type="range" id="dkMusic" min="0" max="10" step="1" value="6" aria-label="Music volume"/></label>
+    <label class="dk-vol"><span>EFFECTS</span><input type="range" id="dkSfx" min="0" max="10" step="1" value="7" aria-label="Effects volume"/></label>
+  </aside>
+
+  <div class="tape" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="boot" id="boot"><span>LOADING TAPE</span></div>
+  <div class="nogl" id="nogl" hidden>
+    <p class="logo sm"><span data-t="DUSTOUT">DUSTOUT</span></p>
+    <p>THIS GAME NEEDS WEBGL AND A KEYBOARD.<br/>TRY A DESKTOP BROWSER.</p>
+    <p><a href="/">BACK TO CLUB COPY</a></p>
+  </div>
+</div>
+<noscript><p style="font:16px monospace;color:#eee;position:fixed;inset:0;display:grid;place-items:center;background:#4d4438">DUSTOUT needs JavaScript.</p></noscript>
+<script type="module" src="/js/rally/main.js?v=1"></script>
+</body>
+</html>

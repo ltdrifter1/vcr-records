@@ -1,6 +1,6 @@
 /* SHRED OR DIE: the shelf, the shared link and the one trick button. node scripts/test-play.mjs */
 import assert from "node:assert/strict";
-import { GAMES, KEYS, LEGS, SURFED, progress, tripAdd, fmt } from "../js/play/link.js";
+import { GAMES, KEYS, SURFED, progress, fmt } from "../js/play/link.js";
 import { trick } from "../skate/src/simple.js";
 import { existsSync, readFileSync } from "node:fs";
 
@@ -13,12 +13,17 @@ for (const get of [() => null, () => "x", () => ({ cain: 3, lines: null, modes: 
 const saves = {
   "clubcopy-skate-v1": { pb: 900, spots: { a: 1, b: 1 }, goals: { wv: 1 }, tricks: { "Drop In": 4, Kickflip: 2 }, surf: 640 },
   "cc.whiteout.v1": { best: 10, cain: { day: { best: 700 }, tour: { best: 50 }, lines: { Ridge: { m: 2 }, Hell: { m: 0 } } } },
+  "cc.dustout.v1": { t: { comox: { v: 141, m: 3 }, cain: { v: 300, m: 0 } }, p: { dunsmuir: { v: 41000, m: 2 }, tofino: { v: 9000, m: 0 } } },
   "cc.washout.v1": { modes: { day: { best: 300 }, island: { best: 4000 } }, lines: { a: { m: 1 } }, found: { Nanaimo: 1 } },
 };
 const p = progress((k) => saves[k]);
 assert.deepEqual(p.skate, { best: 900, a: [2, 32, "PLACES"], b: [1, 22, "GOALS"] });
 assert.deepEqual(p.surf, { best: 640, a: [1, 17, "TRICKS"], b: [1, 3, "GOALS"] });
 assert.deepEqual([p.snow.best, p.snow.a[0], p.bike.best, p.bike.a[0], p.bike.b[0]], [700, 1, 4000, 1, 1]);
+
+const { STAGES, STREETS } = await import("../js/rally/stages.js");
+assert.deepEqual(p.rally, { best: 41000, a: [1, STAGES.length, "STAGES"], b: [1, STREETS.length, "STREETS"] });
+assert.deepEqual([progress(() => null).rally.best, progress(() => "x").rally.a[0]], [0, 0]);
 
 /* the totals on the shelf are the real ones */
 const [{ SPOTS }, { GOALS }] = await Promise.all([import("../skate/src/places.js"), import("../skate/src/progress.js")]);
@@ -48,16 +53,10 @@ assert.equal(p.bike.a[1], cumb + shore);
 const cain = data("whiteout/cain.json");
 assert.equal(p.snow.a[1], new Set([...cain.runs, cain.park, ...cain.lines].map((r) => r.n).filter((n) => n && n !== "Cat Track")).size);
 
-/* three legs, one score */
-assert.deepEqual(LEGS.map((g) => g.id), ["skate", "snow", "bike"]);
-let t = { s: [] };
-for (const [i, n] of [1200, 3400.6, -5].entries()) {
-  const r = tripAdd(t, n);
-  assert.equal(r.end, i === 2);
-  assert.equal(r.next ? r.next.id : null, i < 2 ? LEGS[i + 1].id : null);
-  t = { s: r.s };
-}
-assert.deepEqual(t.s, [1200, 3401, 0]);
+/* five tapes, and no way back to the old three-part run */
+assert.deepEqual(GAMES.map((g) => g.id), ["skate", "surf", "snow", "bike", "rally"]);
+const link = await import("../js/play/link.js");
+assert.ok(!("LEGS" in link) && !("tripAdd" in link) && !/triple/i.test(page) && page.includes('id="comp"'));
 assert.equal(fmt(1234567), "1,234,567");
 assert.equal(KEYS.length, 5);
 

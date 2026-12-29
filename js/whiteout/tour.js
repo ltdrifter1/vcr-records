@@ -503,7 +503,7 @@ export const CainMode = {
   _cainOver(head, bonus) {
     const run = this.run;
     if (this.state !== "run" || this._comp()) return;
-    if (this.link.trip) { run.score += bonus || 0; return this._legOver(); }
+    if (this.link.comp) { run.score += bonus || 0; return this._legOver(); }
     this._endChain(false);
     if (run.att) this._tally();
     if (bonus) run.score += bonus;
