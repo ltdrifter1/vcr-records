@@ -27,6 +27,7 @@ export const GOALS = [
   { id: "nv", name: "Skate over a bridge to North Van", live: (r) => !!r.flags.north },
   { id: "fe", name: "Catch the ferry", live: (r) => r.stats.ferry > 0 },
   { id: "hi", name: "Hit 75 km/h down Lonsdale", live: (r) => r.flags.hill >= 75 },
+  { id: "sk", name: "Skitch 500 metres behind a truck or a van", live: (r) => r.stats.skitch >= 500 },
   { id: "ex", name: "Grind the Expo Line for 90 metres", live: (r) => !!r.stats.gaps["Ride the Expo Line"] },
   { id: "sc", name: "Plaza to Cape Scott in a run", live: (r) => !!(r.timed && r.stats.spots.scott) },
   { id: "s3", name: "Score 100,000 in a run", live: (r) => r.score >= 100000 },

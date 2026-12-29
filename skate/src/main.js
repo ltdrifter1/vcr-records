@@ -40,6 +40,8 @@ const LESSONS = [
   ["map", "[TAB] the map: a whole city, a boat, and an island", "Pause for the map: a whole city, a boat, and an island"],
 ];
 
+const SKITCH = ["skitch", "[SHIFT] hold behind a truck or a van: it tows you", "[GRIND] hold behind a truck or a van: it tows you"];
+
 const STAIRS = new Set(["Stair Set", "Plaza Set", "Sail Steps", "Thirteen Down"]);
 
 class Game {
@@ -52,6 +54,7 @@ class Game {
     this.playing = false;
     this.clock = RUN_SECONDS;
     this.acc = 0;
+    this.road = 0; // the time on the Island's timetable
     this.slow = 0;
     this.glitch = 0;
     this.fade = 0;
@@ -373,6 +376,13 @@ class Game {
       case "grab": say("grab", 0.8, vary); break;
       case "revert": say("screech", 0.9, vary); fx.emit(6, sk.p, { vy: 0.5, spread: 1.2, g: 1, life: 0.4, size: 0.05, grow: 0.2, colours: DUST }); break;
       case "manualStart": this.taught("manual"); break;
+      case "towStart":
+        this.taught("skitch");
+        say("clack", 0.9, 0.8);
+        if (!demo) this.hud.call("HANGING ON", d.name.toLowerCase() + ", let go to slingshot", C.aqua, 1.5);
+        break;
+      case "towEnd": say("scrape", 0.5, 1.3); this.checkGoals(); break;
+      case "honk": say("honk", 0.8, d.kind === "van" ? 1.35 : 1); break;
       case "grindStart":
         this.off.set(sk.offX || 0, 0, sk.offZ || 0);
         this.taught("grind");
@@ -454,7 +464,10 @@ class Game {
       if (s > 5) this.aim = null;
       return;
     }
-    const t = this.progress.d.taught, next = this.playing ? LESSONS.find(([k]) => !t[k]) : null;
+    const t = this.progress.d.taught, cars = this.park.traffic;
+    /* The first time something with a bumper comes by, say what it is for. */
+    if (!t.skitch && this.playing && cars && this.sk.p.x < -1060 && cars.near(this.sk.p).d < 40) { this.hint = SKITCH[this.input.touched ? 2 : 1]; return; }
+    const next = this.playing ? LESSONS.find(([k]) => !t[k]) : null;
     if (!next) { this.hint = null; return; }
     if (this.lessonKey !== next[0]) { this.lessonKey = next[0]; this.lessonT = 0; }
     this.lessonT += dt;
@@ -515,6 +528,8 @@ class Game {
       let inp = IDLE;
       if (this.playing) inp = input.sample();
       else if (this.mode === "demo") { inp = this.tape(); if (!inp) { this.demo(); this.fade = 0.25; inp = IDLE; } }
+      this.road += STEP;
+      if (this.park.traffic) this.park.traffic.set(this.road);
       sk.step(STEP, inp);
       this.ferry.step(STEP, sk);
       if (this.playing || this.mode === "demo") this.score.tick(STEP);
@@ -540,9 +555,12 @@ class Game {
     const cam = this.cam.cam;
     if (cam.aspect !== this.con.aspect) { cam.aspect = this.con.aspect; cam.updateProjectionMatrix(); }
     if (title && this.screen === screens.title) cam.setViewOffset(W, this.con.uiH, -Math.min(118, W * 0.18), 0, W, this.con.uiH); else if (cam.view && cam.view.enabled) cam.clearViewOffset();
+    /* Draw the traffic at the same moment the rider is drawn at, or it shivers. */
+    const cars = this.park.traffic;
+    if (cars) cars.set(this.road - STEP + this.acc);
     this.world.placeShadow(p, sk.f);
     this.world.update(dt || real, this.time, cam, this.music.level(this.time));
-    this.sfx.ride(sk, this.playing || (this.screen === screens.results && dt > 0));
+    this.sfx.ride(sk, this.playing || (this.screen === screens.results && dt > 0), cars && sk.p.x < -1000 ? cars.near(sk.p) : null);
 
     /* interface */
     const { ui, hud } = this;

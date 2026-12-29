@@ -5,6 +5,7 @@ import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Mesh, Scene, 
 import { CHUNK } from "./builder.js";
 import { bakeGroup, toMesh } from "./bake.js";
 import { SHIFT } from "./ferry.js";
+import { Rides } from "./rides.js";
 import { U, material, pixelTexture } from "./ps1.js";
 import { canvas } from "./textures.js";
 import { panorama, seaCanvas } from "./textures-city.js";
@@ -58,6 +59,7 @@ export class World {
     this.speakers();
     this.pickups();
     this.shadow();
+    if (park.traffic) this.rides = new Rides(park.traffic, this.land, { geometry: this.blob.geometry, material: this.mat("shadow") });
     this.particles = new Particles(this.scene);
   }
 
@@ -204,6 +206,7 @@ export class World {
     this.sea.position.set(Math.round(x / T) * T + o.x, -2.6 + Math.sin(time * 0.7) * 0.05, Math.round(z / T) * T + o.z);
     this.seaMat.uniforms.uOffset.value.set((time * 0.012) % 1, (Math.sin(time * 0.23) * 0.04 + time * 0.007) % 1);
     this.stream(c);
+    if (this.rides) this.rides.update(x, z);
     this.level += (level - this.level) * Math.min(1, dt * 22);
     this.cones.forEach((c, i) => {
       const k = 1 + this.level * (i < 3 ? 0.13 : 0.08) * (0.8 + 0.2 * Math.sin(time * 41 + i));

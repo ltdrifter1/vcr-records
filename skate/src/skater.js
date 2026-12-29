@@ -3,7 +3,7 @@
 
 import { Vector3 } from "../vendor/three.min.js";
 import { TUNE as T } from "./config.js";
-import { FLIPS, UPGRADES, GRABS, GRINDS, MANUALS, SPECIALS, RAIL_SPECIAL, REVERT, dirKey } from "./tricks.js";
+import { FLIPS, UPGRADES, GRABS, GRINDS, MANUALS, SPECIALS, RAIL_SPECIAL, REVERT, SKITCH, dirKey } from "./tricks.js";
 
 export const GROUND = 0, AIR = 1, GRIND = 2, BAIL = 3;
 
@@ -86,6 +86,10 @@ export class Skater {
     this.manuals = 0;
     this.fast = false; // last rolled on a road: hills may take you past the usual top speed
     this.offT = 0; // time spent somewhere you are not meant to be, like a roof or a cliff
+    this.tow = null; // holding on to the back of something: { car, side, back, t, far }
+    this.towWait = 0;
+    this.sling = 0; // the speed you were let go at, wearing off
+    this.honkT = 0;
   }
 
   get heading() { return this.f; }
@@ -103,6 +107,8 @@ export class Skater {
     this.smooth *= Math.exp(-dt * 16);
     if (this.want && (this.want.t -= dt) <= 0 && (this.want.flip || !inp.grab)) this.want = null;
     this.hop = Math.max(0, this.hop - dt);
+    this.towWait = Math.max(0, this.towWait - dt); this.honkT = Math.max(0, this.honkT - dt);
+    this.sling = Math.max(0, this.sling - dt * 2.2);
     if (this.state !== BAIL) {
       if ((inp.flipP || inp.grabP) && (this.state !== GROUND || this.charging)) this.want = { flip: inp.flipP, key: dirKey(inp.x, inp.y), t: T.trickBuffer };
       if (inp.jumpP) { this.charging = true; this.charge = 0; }
@@ -114,6 +120,7 @@ export class Skater {
       case GRIND: this.stepGrind(dt, inp); break;
       default: this.stepBail(dt, inp);
     }
+    if (this.park.traffic && this.p.x < -1060 && this.state < GRIND && !this.tow) this.meet(inp);
     if (this.offT > 0.45 || this.park.lost(this.p)) this.lose();
     else if (this.park.inside(this.p)) this.recover();
   }
@@ -121,6 +128,7 @@ export class Skater {
   /* ---------------- ground ---------------- */
 
   stepGround(dt, inp) {
+    if (this.tow) return this.stepTow(dt, inp);
     this.groundT += dt;
     const { n, f, p } = this;
 
@@ -175,7 +183,7 @@ export class Skater {
       this.speed = -this.speed;
       this.fakie = !this.fakie;
     }
-    if (this.speed > T.maxSpeed) this.speed = this.fast ? Math.min(this.speed, T.roadSpeed) : Math.max(T.maxSpeed, this.speed - 14 * dt);
+    if (this.speed > T.maxSpeed) this.speed = this.fast ? Math.min(this.speed, Math.max(T.roadSpeed, this.sling)) : Math.max(T.maxSpeed, this.speed - 14 * dt);
 
     /* Grind from the ground: hold the key near a low rail and the board hops on. */
     if ((inp.grind || this.grindBuf > 0) && this.speed > 2 && this.tryGrind(inp, true)) return;
@@ -191,6 +199,71 @@ export class Skater {
       this.safeT += dt;
       if (this.safeT > 0.35) { this.safeT = 0; this.safeP.copy(p); this.safeF.copy(f); }
     }
+  }
+
+  /* ---------------- traffic ---------------- */
+
+  /* A truck or a van within reach. Hold grind by the back of it and you are on; get in front of it and you are not. */
+  meet(inp) {
+    const { p, f } = this;
+    for (const c of this.park.traffic.cars) {
+      const dx = p.x - c.p.x, dz = p.z - c.p.z, dy = p.y - c.p.y;
+      if (dx * dx + dz * dz > 90 || dy < -1.6 || dy > c.tall) continue;
+      const l = Math.hypot(c.f.x, c.f.z) || 1, fx = c.f.x / l, fz = c.f.z / l, along = dx * fx + dz * fz, side = -dx * fz + dz * fx, face = f.x * fx + f.z * fz;
+      if (this.state === GROUND && inp.grind && this.towWait <= 0 && c.v > 4 && face > -0.25 && along > -c.half - T.towReach && along < -c.half + 2.4 && Math.abs(side) < c.wide + T.towSide) return this.hitch(c, side, -along - c.half);
+      const room = c.wide + 0.34;
+      if (Math.abs(side) >= room || Math.abs(along) > c.half + 0.3) continue;
+      if (this.state === GROUND && face < -0.4 && along > c.half - 1.6 && Math.abs(side) < c.wide * 0.85) { if (this.manual) this.emit("manualEnd"); return this.bail("traffic"); }
+      /* Shouldered aside, towards whichever side you were nearer. */
+      const s = side < 0 ? -1 : 1, push = room - Math.abs(side), h = this.col.ray(p.x, p.y + 0.4, p.z, -fz * s, 0, fx * s, push + 0.3);
+      const k = h ? Math.max(0, h.t - 0.3) : push;
+      p.x -= fz * s * k; p.z += fx * s * k;
+      if (this.honkT <= 0) { this.honkT = 1.2; this.emit("honk", c); this.emit("scrape"); }
+    }
+  }
+
+  hitch(c, side, back) {
+    if (this.manual) this.emit("manualEnd");
+    this.manual = null;
+    this.linkT = 0;
+    this.charging = false;
+    this.want = null;
+    this.fakie = false;
+    this.pushing = false;
+    this.hops = this.manuals = 0;
+    this.tow = { car: c, side: clamp(side, -c.wide + 0.2, c.wide - 0.2), slip: side - clamp(side, -c.wide + 0.2, c.wide - 0.2), back: back - T.towGap, t: 0, far: 0 };
+    this.emit("trick", { name: SKITCH.name, pts: SKITCH.pts, kind: "skitch", rate: SKITCH.rate });
+    this.emit("towStart", c);
+  }
+
+  stepTow(dt, inp) {
+    const w = this.tow, c = w.car, { p, f, n } = this;
+    w.t += dt;
+    this.turn += (inp.x - this.turn) * ease(T.turnEase, dt);
+    w.side = clamp(w.side + inp.x * 2.4 * dt, -c.wide + 0.2, c.wide - 0.2);
+    w.slip *= Math.exp(-dt * 6); w.back *= Math.exp(-dt * 6);
+    this.park.traffic.behind(c, w.side + w.slip, a, T.towGap + w.back);
+    this.speed = c.v;
+    f.lerp(c.f, ease(14, dt)).normalize();
+    const h = this.col.ray(a.x, a.y + 1.1, a.z, 0, -1, 0, 2.6);
+    if (h && h.ny > 0.7) this.stick(h); else p.copy(a);
+    w.far += c.v * dt;
+    this.emit("hold", dt * (w.t < 6 ? 1 : 0.3)); // it is a lift, not a career
+    this.emit("tow", c.v * dt);
+    this.safeT += dt;
+    if (this.safeT > 0.35 && n.y > 0.9) { this.safeT = 0; this.safeP.copy(p); this.safeF.copy(f); }
+    const jump = this.charging && inp.jumpR;
+    if (inp.grind && !jump && !this.freeze) { if (!inp.jump) this.charging = false; return; }
+    /* Let go: you keep every bit of the speed. */
+    this.tow = null;
+    this.towWait = 0.5;
+    this.speed = this.sling = c.v + (Math.abs(w.side) > c.wide * 0.5 ? 2.5 : 0); // and a bit more if you have swung out to pass
+    this.fast = true;
+    this.linkT = T.linkWindow;
+    this.groundT = 0;
+    this.fromVert = false;
+    this.emit("towEnd", w);
+    if (jump) this.ollie(); else this.charging = false;
   }
 
   /* Wedged in a corner: after two seconds on the same spot, point back at the middle of the lot, or at open ground. */
@@ -904,6 +977,7 @@ export class Skater {
     this.state = BAIL;
     this.stateT = 0;
     this.bailT = 0;
+    this.tow = null;
     this.manual = null;
     this.grind = null;
     this.flip = null;
@@ -994,7 +1068,7 @@ export class Skater {
     this.surf = null;
     this.smooth = 0;
     this.grace = 0.5;
-    this.flip = this.grab = this.manual = this.grind = this.vert = null;
+    this.flip = this.grab = this.manual = this.grind = this.vert = this.tow = null;
     this.emit("recover");
   }
 }

@@ -73,6 +73,7 @@ export class Sfx {
     this.tone("lost", 0.42, (t) => sq(190 * exp(-t * 2.6), t) * exp(-t * 7) * 0.3);
     { const k = lp(0.35); this.tone("vinyl", 0.5, (t, i, n) => tri(330 + 520 * t * (1 + 0.25 * sin(TAU * 11 * t)), t) * exp(-t * 5) * 0.5 + k(n()) * exp(-t * 9) * 0.35); }
     this.tone("horn", 1.15, (t) => (sq(233, t) + sq(294, t) * 0.8 + sq(349, t) * 0.6) * (t < 0.02 ? t / 0.02 : 1) * exp(-Math.max(0, t - 0.75) * 12) * 0.2);
+    this.tone("honk", 0.5, (t) => (sq(311, t) + sq(392, t) * 0.9) * (t < 0.01 ? t / 0.01 : 1) * ((t > 0.16 && t < 0.22) ? 0 : 1) * exp(-Math.max(0, t - 0.42) * 40) * 0.2);
     { const k = lp(0.05); this.tone("ship", 1.9, (t, i, n) => (sq(87.3, t) * 0.5 + sq(110, t) * 0.4 + tri(43.7, t) * 0.7 + k(n()) * 0.5) * Math.min(1, t * 9) * exp(-Math.max(0, t - 1.35) * 7) * 0.32); }
     { const k = lp(0.22), q = bp(1100, 0.5); this.tone("splash", 0.9, (t, i, n) => { const x = n(); return k(x) * exp(-t * 7) * 1.9 + q(x) * Math.min(1, t * 14) * exp(-t * 5) * 0.7; }); }
     { const k = lp(0.45); this.tone("stamp", 0.4, (t, i, n) => k(n()) * exp(-t * 60) * 1.3 + sin(TAU * (96 - t * 120) * t) * exp(-t * 20) + (t > 0.1 ? tri(784, t) * exp(-(t - 0.1) * 13) * 0.4 : 0)); }
@@ -98,6 +99,7 @@ export class Sfx {
     loop("metal", () => { const a = bp(1450, 0.12), b = bp(2700, 0.12), c = lp(0.5); return (t, i, n) => { const x = n(); return a(x) * 0.13 + b(x) * 0.07 + c(x) * 0.13 + sin(TAU * 980 * t) * 0.04; }; });
     loop("stone", () => { const a = bp(700, 0.4), b = lp(0.7); return (t, i, n) => { const x = n(); return a(x) * 0.4 + b(x) * 0.4; }; });
     loop("wood", () => { const a = bp(430, 0.3), b = lp(0.4); return (t, i, n) => { const x = n(); return a(x) * 0.45 + b(x) * 0.4; }; });
+    loop("motor", () => { const a = lp(0.09), b = lp(0.2); return (t, i, n) => { const f = 40, p = (t * f) % 1, q = (t * f * 1.5) % 1; return a((p < 0.3 ? 1 : -0.4) * 1.3 + (q < 0.2 ? 0.8 : -0.2) + n() * 0.7) * 1.1 + b(n()) * 0.12; }; });
     loop("wind", () => { const a = lp(0.05); return (t, i, n) => a(n()) * 2.4; });
   }
 
@@ -125,8 +127,11 @@ export class Sfx {
   }
 
   /* Continuous sounds from the skater's state, once a frame. */
-  ride(sk, live) {
+  ride(sk, live, near) {
     if (!this.loops) return;
+    /* A diesel or a flat four, whichever is closest. */
+    const m = near && near.d < 40 ? near : null;
+    this.set("motor", m && live ? +(0.62 * (1 - m.d / 40) ** 2).toFixed(2) : 0, m ? +((m.car.kind === "van" ? 1.15 : 0.7) + m.car.v * 0.022).toFixed(2) : 0);
     const g = live && sk.state === 0 && sk.speed > 0.4, v = Math.min(1, sk.speed / 12);
     const ply = g && sk.surf && sk.surf.id === "wood";
     const r = +(0.55 + v * 0.75).toFixed(2), vol = +(Math.pow(v, 1.2) * 0.4).toFixed(2);
@@ -137,6 +142,6 @@ export class Sfx {
     const kind = rail === "wood" ? "wood" : rail === "metal" || rail === "coping" ? "metal" : rail ? "stone" : null;
     for (const k of ["metal", "stone", "wood"]) this.set(k, kind === k ? 0.34 : 0, gr);
     const air = live && sk.state === 1 && sk.airT > 0.25;
-    this.set("wind", air ? +Math.min(0.4, sk.v.length() * 0.03).toFixed(2) : 0, 1);
+    this.set("wind", air ? +Math.min(0.4, sk.v.length() * 0.03).toFixed(2) : live && sk.tow ? 0.24 : 0, 1);
   }
 }
