@@ -77,7 +77,7 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 - **Music:** shuffled from `data/catalog.json`, weighted toward drum & bass, through the same
   `/api/bandcamp-stream` path the site player uses, falling back to `previews/` files. The music
   `<audio>` element is never routed through Web Audio. On `localhost` there is no API, so only the
-  tracks that have a file in `previews/` play. `clubcopy.shop` serves these pages without `/api`
+  tracks that have a file in `previews/` play. Cloudflare's preview copies serve these pages without `/api`
   (the endpoint answers 404 there), so on any host other than `www.clubcopy.ca` the game falls back
   to the endpoint on `https://www.clubcopy.ca`.
 - **Modes:** `day` (Mount Cain: a storm day, 10:00 to 4:00 at a minute a second, both T-bars, 20 named runs and the park),
@@ -144,3 +144,5 @@ Vercel static hosting (`framework: null`, `outputDirectory: "."`). Root `index.h
 Merch checkout runs through `api/create-checkout-session.js` (Stripe, requires `STRIPE_SECRET_KEY`).
 Shared Node helpers live in `/lib`, not `/api` — Hobby is capped at **12 serverless functions**, and every `.js` file under `/api` counts (that is why Instagram scrapers in `/api` failed production, and why `api/lib` still counted after they were moved).
 Legacy / redirected URLs land on `/library` or `/merch`.
+
+The only public address is `www.clubcopy.ca`. `clubcopy.shop` is retired: it was a Cloudflare Pages copy of this repository, and `functions/_middleware.js` now sends every address on it to the same page on the real site. Vercel ignores that folder.
