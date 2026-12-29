@@ -151,6 +151,88 @@
       "description": "Setting Sun: album by LT Drifta. Drum & Bass on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
     },
     {
+      "id": "time-is",
+      "catalogue": "CC077",
+      "title": "Time Is",
+      "artist": "DW",
+      "year": 2026,
+      "kind": "Album",
+      "genre": "Downtempo",
+      "tracksCount": 4,
+      "cover": "time-is-cover.webp",
+      "coverThumb": "time-is-cover-480.webp",
+      "page": "/time-is",
+      "formats": {
+        "digital": {
+          "sku": "dg-time-is",
+          "price": 4.5,
+          "currency": "CAD"
+        },
+        "cassette": {
+          "sku": "cs-time-is",
+          "price": 12,
+          "currency": "CAD",
+          "image": "merch/formats/time-is_cassette.webp",
+          "imageThumb": "merch/formats/time-is_cassette-480.webp"
+        },
+        "cd": {
+          "sku": "cd-time-is",
+          "price": 15,
+          "currency": "CAD",
+          "image": "merch/formats/time-is_cd.webp",
+          "imageThumb": "merch/formats/time-is_cd-480.webp"
+        }
+      },
+      "tracks": [
+        {
+          "id": "tis-01",
+          "title": "Time Is",
+          "duration": 200,
+          "bandcampTrackId": 990533168,
+          "trackNum": 1,
+          "bpm": null
+        },
+        {
+          "id": "tis-02",
+          "title": "Greensleeves",
+          "duration": 237,
+          "bandcampTrackId": 499608003,
+          "trackNum": 2,
+          "bpm": null
+        },
+        {
+          "id": "tis-03",
+          "title": "Snowday",
+          "duration": 250,
+          "bandcampTrackId": 1814140100,
+          "trackNum": 3,
+          "bpm": null
+        },
+        {
+          "id": "tis-04",
+          "title": "That Song",
+          "duration": 227,
+          "bandcampTrackId": 53590489,
+          "trackNum": 4,
+          "bpm": null
+        }
+      ],
+      "status": "Available",
+      "artistId": "dw",
+      "released": "2026-12-18",
+      "previewTrackId": "tis-01",
+      "bandcampUrl": "https://dw1990.bandcamp.com/album/time-is",
+      "notes": [
+        "Four tracks from DW. Digital is $4.50 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released December 18, 2026. Produced for Club Copy and Copy House Publishing."
+      ],
+      "specs": {
+        "format": "Digital, cassette, CD · 4 tracks",
+        "released": "December 18, 2026",
+        "published": "Club Copy · Copy House Publishing"
+      },
+      "description": "Time Is: album by DW. Downtempo on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
+    },
+    {
       "id": "most-gutter",
       "catalogue": "CC074",
       "title": "Most Gutter",

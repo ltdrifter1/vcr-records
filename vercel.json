@@ -689,17 +689,17 @@
     },
     {
       "source": "/snowday",
-      "destination": "/artists/dw",
+      "destination": "/time-is",
       "permanent": true
     },
     {
       "source": "/snowday/",
-      "destination": "/artists/dw",
+      "destination": "/time-is",
       "permanent": true
     },
     {
       "source": "/snowday.html",
-      "destination": "/artists/dw",
+      "destination": "/time-is",
       "permanent": true
     },
     {
