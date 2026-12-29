@@ -24,6 +24,7 @@ import { Showroom } from "./showroom.js";
 import { DEMO } from "./demo.js";
 import { playTape, seeded } from "./tape.js";
 import { Touch } from "./touch.js";
+import { Friends } from "./friends.js";
 import * as screens from "./screens.js";
 
 const $ = (id) => document.getElementById(id);
@@ -109,6 +110,7 @@ class Game {
     this.dress();
 
     this.con.resize();
+    this.friends = new Friends(this);
     this.ui = new UI(this.con, $("hits"), this.logos);
     this.hud = new Hud(this.ui);
     if (this.music.track) { this.hud.toast = 5; this.covers.load(this.music.track); }
@@ -119,12 +121,15 @@ class Game {
     this.off = new Vector3();
     this.look();
 
-    window.addEventListener("resize", () => this.con.resize());
+    /* A keyboard sliding up is not a new screen size. */
+    window.addEventListener("resize", () => { if (!document.activeElement || document.activeElement.tagName !== "INPUT") this.con.resize(); });
+    document.addEventListener("focusout", (e) => { if (e.target.tagName === "INPUT") { window.scrollTo(0, 0); this.con.resize(); } });
     document.addEventListener("visibilitychange", () => { if (document.hidden && this.screen === screens.play) this.go("pause"); if (document.hidden) this.sfx.suspend(); });
-    window.addEventListener("pagehide", () => this.progress.save());
+    window.addEventListener("pagehide", (e) => { this.progress.save(); if (!e.persisted) this.friends.room.leave(); });
 
     this.demo();
     this.go("title");
+    if (this.friends.invited) this.go("friends");
     this.last = performance.now();
     document.body.classList.add("ready");
     requestAnimationFrame((t) => this.frame(t));
@@ -140,6 +145,7 @@ class Game {
     const atlas = this.atlasFor(kit);
     this.rig.mat.uniforms.map.value = this.rig.board.userData.mat.uniforms.map.value = atlas;
     this.rig.fit(kit);
+    if (this.friends) this.friends.wear();
     this.deckFor(deck).then((t) => { this.rig.board.userData.deck.uniforms.map.value = t; this.showroom.wear(t); });
   }
 
@@ -155,11 +161,21 @@ class Game {
 
   go(act, spot) {
     switch (act) {
-      case "run": case "free": this.mode = act; this.sfx.play("ok"); return this.start(spot);
+      case "run": case "free": this.mode = act; this.sfx.play("ok"); this.start(spot, act === "free" && !spot && this.friends.on ? this.friends.line() : null); if (act === "free" && !spot && this.friends.on) this.meet(true); return;
+      case "meet": this.go("resume"); return this.meet();
+      case "battle": if (this.screen === screens.pause) this.go("resume"); return this.friends.call();
       case "restart": return this.start(spot);
       case "resume": this.sfx.play("ok"); this.screen = screens.play; this.input.begin(); break;
       case "pause": if (this.screen === screens.play) { this.input.end(); this.sfx.suspend(); this.sfx.play("back"); } this.sel = 0; this.screen = screens.pause; break;
-      case "title":
+      /* In a room, the way out of a run is back to the room. */
+      case "title": case "room":
+        if (this.friends.on) {
+          if (act === "room" || this.friends.stage !== "called") this.friends.quit(); // backing out of a menu is not backing out of a battle
+          if (this.mode !== "demo") this.demo();
+          this.input.end(); this.sfx.play(act === "room" ? "ok" : "back");
+          this.sel = 0; this.screen = screens.room;
+          break;
+        }
         if (this.mode !== "demo") this.demo();
         if (this.screen) this.sfx.play("back");
         this.sel = 0; this.screen = screens.title; this.input.end();
@@ -177,6 +193,23 @@ class Game {
     document.body.classList.toggle("playing", this.playing);
   }
 
+  /* Say it for anyone who is listening rather than looking. */
+  tell(s) { $("live").textContent = s; }
+
+  /* Drop in beside someone. quiet: do not mention it if there is nobody to join. */
+  meet(quiet) {
+    const s = this.friends.mates.spot(this.sk.p);
+    if (!s) { if (!quiet) this.hud.call("NOBODY ASHORE", "they are at sea, or not skating yet", C.mist, 1.6); return; }
+    if (this.score.combo) this.score.bank();
+    /* A step to one side of them if there is ground there. */
+    for (const k of [1.3, -1.3]) { const x = s.p.x - s.f.z * k, z = s.p.z + s.f.x * k, h = this.park.col.ray(x, s.p.y + 1, z, 0, -1, 0, 2); if (h && Math.abs(h.y - s.p.y) < 0.4 && h.ny > 0.9 && !this.park.inside({ x, y: h.y, z })) { s.p.set(x, h.y, z); break; } }
+    this.sk.reset(s);
+    this.ferry.reset(s.p.x < -950 ? "b" : "a");
+    this.arrive();
+    this.fade = 0.16;
+    this.hud.call("MEET UP", "you and " + s.name, C.aqua, 1.3);
+  }
+
   back() { this.sfx.play("back"); this.screen.back(this); }
   /* Leave a sub-screen for wherever it was opened from. */
   up() { this.go(this.from === "play" ? "resume" : this.from === "pause" ? "pause" : "title"); }
@@ -189,6 +222,11 @@ class Game {
     if (c === "music") { if (performance.now() - (this.wokeAt || -1e4) > 700) this.music.toggle(); return; }
     if (c === "next") return this.music.next(true);
     if (c === "sfx") { const q = this.progress.d.set; q.sfxOn = !this.sfx.on; if (q.sfxOn && !q.sfx) q.sfx = 0.7; this.sfx.setVolume(q.sfx); this.sfx.setOn(q.sfxOn); this.progress.save(); this.sfx.play("ok"); return; }
+    if (c === "typed") { if (s.typed) s.typed(this); return; }
+    if (c === "restart" && this.friends.on) {
+      if (s === screens.standings) return this.friends.call();
+      if (this.friends.vs && (s === screens.play || s === screens.pause)) { this.hud.call("NO DO-OVERS", "one clock for everybody", C.rust, 1.1); this.sfx.play("back"); return; }
+    }
     if (c === "restart") { if (s === screens.play || s === screens.pause || s === screens.results) this.start(); return; }
     if (c === "map") { if (s === screens.play || s === screens.pause || s === screens.title) this.go("map"); else if (s === screens.map) this.back(); return; }
     if (c === "pause") { if (s === screens.play) this.go("pause"); else if (s !== screens.title) this.back(); return; }
@@ -214,19 +252,19 @@ class Game {
   /* ---------------- runs ---------------- */
 
   /* Zero to rolling in one frame. The music is not touched. */
-  start(spot) {
+  start(spot, line) {
     const d = this.progress.d;
     this.sk.rng = Math.random;
     /* Timed runs always drop in at the Plaza. Free skate goes where you say, or back to the last place you reached. */
-    const s = this.mode === "free" ? spot || this.here || SPOTS[0] : SPOTS[0];
-    this.reset(spawnAt(s));
+    const s = this.mode === "free" && !line ? spot || this.here || SPOTS[0] : SPOTS[0];
+    this.reset(line || spawnAt(s));
     this.ferry.reset(s.isle ? "b" : "a");
     this.here = s;
     this.spotT = 0;
     this.sailed = false;
     this.free = false;
     this.run = { timed: this.mode === "run", score: 0, stats: this.score.stats, flags: { spin: 0, stairflip: false, hill: 0, bridge: false, north: false }, been: d.spots, goals: [], unlocks: [], rank: 0, best: false };
-    this.aim = this.mode === "run" && d.runs ? this.progress.nextGoal() : null;
+    this.aim = this.mode === "run" && d.runs && !line ? this.progress.nextGoal() : null;
     this.clock = RUN_SECONDS;
     this.overT = 0;
     this.ending = 0;
@@ -240,8 +278,11 @@ class Game {
     this.fade = 0.12;
     this.cam.cam.clearViewOffset();
     document.body.classList.add("playing");
-    if (this.mode === "run" && !d.taught.go) { d.taught.go = 1; this.hud.call("ROLL IN", "two minutes, one city. land what you start.", C.aqua, 1.9); }
+    if (this.mode === "run" && !d.taught.go && !line) { d.taught.go = 1; this.hud.call("ROLL IN", "two minutes, one city. land what you start.", C.aqua, 1.9); }
   }
+
+  /* Everybody on the line. From here the battle's clock is the clock. */
+  lineUp(spawn) { this.mode = "run"; this.start(null, spawn); }
 
   reset(spawn) {
     this.sk.reset(spawn);
@@ -250,6 +291,11 @@ class Game {
     this.world.particles.list.length = 0;
     for (const m of this.world.records) m.visible = true;
     this.world.press.visible = true;
+    this.arrive();
+  }
+
+  /* The skater has just been put somewhere else: bring everything that follows them. */
+  arrive() {
     this.prev.copy(this.sk.p);
     this.off.set(0, 0, 0);
     this.acc = 0; this.slow = 0; this.glitch = 0;
@@ -278,21 +324,24 @@ class Game {
     const r = this.progress.finish(s.score, s.stats, Date.now());
     this.result = { ...r, score: s.score, stats: s.stats, goals: this.run.goals, unlocks: [...this.run.unlocks, ...r.unlocks] };
     this.sel = 0;
-    this.screen = screens.results;
+    const vs = this.friends.vs;
+    if (vs) this.friends.done(s.score, s.stats.bestCombo);
+    this.screen = vs ? screens.standings : screens.results;
     this.screenT = 0;
     this.playing = false;
     document.body.classList.remove("playing");
-    $("live").textContent = `Run over. Score ${s.score}. ${r.pb ? "New personal best." : "Best " + this.progress.d.pb + "."} Press R to go again.`;
+    this.tell(`Run over. Score ${s.score}. ${r.pb ? "New personal best." : "Best " + this.progress.d.pb + "."} ${vs ? "Waiting for the others." : "Press R to go again."}`);
   }
 
   tickRun(dt) {
     if (this.mode !== "run") return;
-    const sk = this.sk;
+    const sk = this.sk, race = this.friends.racing;
+    if (race && this.friends.held) return;
     /* The clock waits for the first crossing, so the Island fits in a run. Going round in circles on the boat does not pay. */
-    this.free = this.ferry.sailing && this.sailed === 1 && this.clock > 0;
+    this.free = !race && this.ferry.sailing && this.sailed === 1 && this.clock > 0;
     if (this.free) return;
     if (this.clock > 0) {
-      this.clock = Math.max(0, this.clock - dt);
+      this.clock = race ? this.friends.left : Math.max(0, this.clock - dt);
       const s = Math.ceil(this.clock);
       if (s < this.warned && s > 0) { this.warned = s; this.sfx.play("tick", 1.3, s <= 3 ? 1.5 : 1); }
       if (this.clock === 0) this.sfx.play("horn", 0.9);
@@ -313,7 +362,7 @@ class Game {
       if (quiet) return;
       this.sfx.play("ship", 1);
       this.score.stats.ferry++;
-      this.hud.card = { n: to === "island" ? "TO THE ISLAND" : "TO THE MAINLAND", s: this.mode === "run" && this.sailed === 1 ? "clock stopped until she docks" : "skate the car deck while you wait", t: 0 };
+      this.hud.card = { n: to === "island" ? "TO THE ISLAND" : "TO THE MAINLAND", s: this.mode === "run" && this.sailed === 1 && !this.friends.racing ? "clock stopped until she docks" : "skate the car deck while you wait", t: 0 };
       this.checkGoals();
       return;
     }
@@ -417,6 +466,7 @@ class Game {
     switch (name) {
       case "bank":
         hud.bank(d);
+        this.friends.bank(d.total);
         sfx.play(d.total >= 12000 ? "big" : "bank", Math.min(1.1, 0.4 + d.total / 9000), 1 + Math.min(0.35, d.combo.mult * 0.025));
         if (d.total >= 25000) this.cam.kick(0.4);
         { const fresh = { gap: [], trick: [] };
@@ -519,6 +569,12 @@ class Game {
     const paused = this.mode !== "demo" && [screens.pause, screens.options, screens.map].includes(this.screen);
     let dt = Math.min(real, 0.05);
     if (paused) dt = 0;
+    /* In a room the trucks run on everyone's clock. Drift back onto it if we have fallen behind; jump if we are miles off. */
+    let pace = 1;
+    if (this.friends.on) {
+      const late = this.friends.room.now() / 1000 - this.road;
+      if (Math.abs(late) > 1.5) { if (sk.tow) { this.on("towEnd", sk.tow); sk.tow = null; } this.road += late; } else pace += Math.max(-0.12, Math.min(0.12, late * 0.6));
+    }
     if (this.slow > 0) { this.slow -= real; dt *= 0.18; }
 
     this.acc += dt;
@@ -526,9 +582,9 @@ class Game {
       this.acc -= STEP;
       this.prev.copy(sk.p);
       let inp = IDLE;
-      if (this.playing) inp = input.sample();
+      if (this.playing) { inp = input.sample(); if (this.friends.held) inp = WAIT; }
       else if (this.mode === "demo") { inp = this.tape(); if (!inp) { this.demo(); this.fade = 0.25; inp = IDLE; } }
-      this.road += STEP;
+      this.road += STEP * pace;
       if (this.park.traffic) this.park.traffic.set(this.road);
       sk.step(STEP, inp);
       this.ferry.step(STEP, sk);
@@ -557,7 +613,8 @@ class Game {
     if (title && this.screen === screens.title) cam.setViewOffset(W, this.con.uiH, -Math.min(118, W * 0.18), 0, W, this.con.uiH); else if (cam.view && cam.view.enabled) cam.clearViewOffset();
     /* Draw the traffic at the same moment the rider is drawn at, or it shivers. */
     const cars = this.park.traffic;
-    if (cars) cars.set(this.road - STEP + this.acc);
+    if (cars) cars.set(this.road - (STEP - this.acc) * pace);
+    this.friends.tick(real, dt, paused);
     this.world.placeShadow(p, sk.f);
     this.world.update(dt || real, this.time, cam, this.music.level(this.time));
     this.sfx.ride(sk, this.playing || (this.screen === screens.results && dt > 0), cars && sk.p.x < -1000 ? cars.near(sk.p) : null);
@@ -568,6 +625,7 @@ class Game {
     ui.begin();
     if (this.playing) hud.draw(this, real);
     if (this.screen.draw) this.screen.draw(this);
+    this.friends.banner(ui);
     hud.strip(this);
     ui.end();
 
@@ -611,6 +669,7 @@ class Game {
   kick() { this.world.particles.emit(30, this.sk.p, { vy: 4, spread: 2.6, g: 5, life: 1.1, size: 0.05, colours: CHIPS }); }
 }
 
+const WAIT = { ...IDLE, y: -1 }; // on the line, brake on
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // semitones up from the first linked trick
 const DUST = [[0.72, 0.72, 0.66], [0.62, 0.64, 0.6], [0.8, 0.79, 0.72]];
 const SPARKS = [[1, 0.86, 0.5], [1, 0.68, 0.3], [1, 0.95, 0.8]];

@@ -36,7 +36,7 @@ export const GOALS = [
 
 const FRESH = () => ({
   v: 1, runs: 0, pb: 0, bestCombo: 0, bestComboName: "", longestGrind: 0, scores: [], tricks: {}, gaps: {}, spots: {}, goals: {}, owned: {}, isNew: {},
-  deck: "team", kit: "day", taught: {},
+  deck: "team", kit: "day", name: "", taught: {},
   set: { music: 0.8, sfx: 0.7, sfxOn: true, crt: true, shake: true },
   lastTrack: "",
 });

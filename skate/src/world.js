@@ -165,16 +165,24 @@ export class World {
   shadow() {
     const [c, x] = canvas(32, 32);
     x.fillStyle = "#101514"; x.beginPath(); x.ellipse(16, 16, 10, 15, 0, 0, 7); x.fill();
-    this.blobMat = material(pixelTexture(c, { clamp: true }), { blend: true, decal: true, warp: 0, alpha: 0.5 });
-    this.blob = new Mesh(geometry([-0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, -0.5], [0, 0, 1, 0, 1, 1, 0, 1], new Array(12).fill(1), [0, 1, 2, 0, 2, 3]), this.blobMat);
-    this.blob.renderOrder = 4;
-    this.scene.add(this.blob);
+    this.blobTex = pixelTexture(c, { clamp: true });
+    this.blob = this.newBlob();
+  }
+
+  /* One each: how faint it is depends on how high you are. */
+  newBlob() {
+    const mat = material(this.blobTex, { blend: true, decal: true, warp: 0, alpha: 0.5 });
+    const m = new Mesh(geometry([-0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, -0.5], [0, 0, 1, 0, 1, 1, 0, 1], new Array(12).fill(1), [0, 1, 2, 0, 2, 3]), mat);
+    m.renderOrder = 4;
+    this.scene.add(m);
+    return m;
   }
 
   /* Drop a flat shadow under a point: it is how you judge a landing. */
-  placeShadow(p, f) {
+  /* seen: where to draw it, if the world has slid since. */
+  placeShadow(p, f, blob = this.blob, seen = p) {
     const h = this.park.col.ray(p.x, p.y + 0.5, p.z, 0, -1, 0, 14);
-    this.blob.visible = !!h;
+    blob.visible = !!h;
     if (!h) return 0;
     const n = new Vector3(h.nx, h.ny, h.nz), z = new Vector3(f.x, 0, f.z);
     const height = Math.max(0, p.y - h.y);
@@ -182,10 +190,11 @@ export class World {
     z.addScaledVector(n, -z.dot(n)).normalize();
     const x = new Vector3().crossVectors(n, z);
     const s = Math.max(0.55, 1 - height * 0.09);
-    this.blob.matrixAutoUpdate = false;
-    this.blob.matrix.makeBasis(x.multiplyScalar(0.72 * s), n, z.multiplyScalar(1.15 * s));
-    this.blob.matrix.setPosition(h.x + n.x * 0.02, h.y + n.y * 0.02, h.z + n.z * 0.02);
-    this.blobMat.uniforms.uAlpha.value = Math.max(0.2, 0.55 - height * 0.05);
+    blob.matrixAutoUpdate = false;
+    blob.matrix.makeBasis(x.multiplyScalar(0.72 * s), n, z.multiplyScalar(1.15 * s));
+    blob.matrix.setPosition(h.x + n.x * 0.02 + seen.x - p.x, h.y + n.y * 0.02, h.z + n.z * 0.02 + seen.z - p.z);
+    blob.matrixWorldNeedsUpdate = true;
+    blob.material.uniforms.uAlpha.value = Math.max(0.2, 0.55 - height * 0.05);
     return height;
   }
 

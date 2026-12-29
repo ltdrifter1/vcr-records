@@ -50,29 +50,32 @@ export class Hud {
 
   draw(g, dt) {
     const { ui } = this, { W, H } = ui, s = g.score;
+    g.friends.mates.tags(ui); // under everything else
     /* score */
     if (this.shown < s.score) { this.shown = Math.min(s.score, this.shown + Math.max(37, (s.score - this.shown) * 9) * dt); this.bump = Math.max(this.bump, 0.35); }
     else this.shown = s.score;
     ui.tab("SCORE", 14, 13, { bg: C.aquaD });
     ui.text(fmt(this.shown), 13, 53 + this.bump, { face: "big", size: 32 + this.bump * 3, out: C.ink, outW: 5 });
-    const rival = g.mode === "run" ? g.progress.nextRival(s.score) : null;
+    const chase = g.friends.rival(s.score), rival = chase || (g.mode === "run" && !g.friends.racing ? g.progress.nextRival(s.score) : null);
     if (rival) {
       const w = 118, k = clamp(s.score / rival.score);
       /* The gold part is what the combo in the air would add, if you land it. */
       const k2 = clamp((s.score + s.pending) / rival.score), mine = rival.name === "YOUR BEST", win = k2 >= 1;
       ui.rect(14, 61, w, 5, C.ink, 0.8); ui.rect(15 + (w - 2) * k, 62, (w - 2) * (k2 - k), 3, win && Math.floor(g.time * 9) % 2 ? C.white : C.gold); ui.rect(15, 62, (w - 2) * k, 3, C.rust);
-      ui.text(win ? (mine ? "LAND IT: NEW BEST" : "LAND IT: PASS " + rival.name) : "NEXT  " + rival.name + "  " + fmt(rival.score), 14, 78, { size: 9, col: win ? C.gold : C.paper, out: C.ink, outW: 3 });
-    } else if (g.mode === "run") ui.text("TOP OF THE BOARD", 14, 66, { size: 9, col: C.gold, out: C.ink, outW: 3 });
+      if (chase && chase.behind) ui.text(chase.score > 1 ? "LEADING  " + rival.name + "  BY " + fmt(s.score - chase.score) : "FIRST TO SCORE LEADS", 14, 78, { size: 9, col: C.gold, out: C.ink, outW: 3 });
+      else ui.text(win ? (mine ? "LAND IT: NEW BEST" : "LAND IT: PASS " + rival.name) : "NEXT  " + rival.name + "  " + fmt(rival.score), 14, 78, { size: 9, col: win ? C.gold : C.paper, out: C.ink, outW: 3 });
+    } else if (g.mode === "run" && !g.friends.racing) ui.text("TOP OF THE BOARD", 14, 66, { size: 9, col: C.gold, out: C.ink, outW: 3 });
 
     /* clock */
     if (g.mode === "run") {
       const low = g.clock <= 10 && g.clock > 0, beat = low ? 1 - (g.clock % 1) : 0;
       const over = g.clock <= 0;
       ui.text(over ? "LAST TRICK" : clock(g.clock), W - 14, over ? 38 : 47, { face: "big", size: over ? 22 : 36 + (low && !g.free ? (1 - beat) * 7 : 0), align: "right", col: g.free ? (Math.floor(g.time * 2) % 2 ? C.aqua : C.mist) : low || over ? C.rust : C.white, out: C.ink, outW: 5 });
-      if (g.progress.d.pb) ui.text("BEST  " + fmt(g.progress.d.pb), W - 15, 62, { size: 9, align: "right", col: C.paper, out: C.ink, outW: 3 });
+      if (g.progress.d.pb && !g.friends.racing) ui.text("BEST  " + fmt(g.progress.d.pb), W - 15, 62, { size: 9, align: "right", col: C.paper, out: C.ink, outW: 3 });
     } else if (g.mode === "free") {
       ui.tab("FREE SKATE", W - 14, 13, { align: "right", bg: C.green, col: C.ink });
-      ui.text(g.here ? "R: back to " + g.here.n.toLowerCase().replace(/^the /, "") : "no clock", W - 14, 40, { size: 9, align: "right", col: C.paper, out: C.ink, outW: 3 });
+      if (g.friends.on) ui.text("room " + g.friends.code + (g.friends.watch ? "   battle " + clock(g.friends.left) : ""), W - 14, 40, { size: 9, align: "right", col: C.paper, out: C.ink, outW: 3 });
+      else ui.text(g.here ? "R: back to " + g.here.n.toLowerCase().replace(/^the /, "") : "no clock", W - 14, 40, { size: 9, align: "right", col: C.paper, out: C.ink, outW: 3 });
     }
 
     /* records found this run */
@@ -91,9 +94,11 @@ export class Hud {
     this.balance(g);
     this.calls(g);
     if (this.why) { const t = this.why.t, a = clamp(t * 9) * clamp((1.7 - t) * 4); ui.text(this.why.text, W / 2, H * 0.36, { face: "pen", size: 17, align: "center", col: C.paper, out: C.ink, outW: 5, alpha: a }); }
-    this.place(g, W / 2);
-    if (g.hint && !this.out && !this.card) { ui.panel(W / 2 - g.hintW / 2 - 10, H * 0.2 - 2, g.hintW + 20, 22, { a: 0.78 }); g.hintW = ui.keys(g.hint, W / 2, H * 0.2 + 13, { align: "center" }); }
-    this.drawFeed(W - 14, g.input.touched ? 128 : 84);
+    this.place(g, W / 2 - (g.friends.on && g.input.touched ? 30 : 0)); // room for the list
+    if (g.hint && !this.out && !this.card && !(this.flash && g.friends.racing)) { ui.panel(W / 2 - g.hintW / 2 - 10, H * 0.2 - 2, g.hintW + 20, 22, { a: 0.78 }); g.hintW = ui.keys(g.hint, W / 2, H * 0.2 + 13, { align: "center" }); }
+    /* Thumb buttons have the right-hand edge to themselves: lists go to the left of them. */
+    const thumb = g.input.touched, right = thumb ? W - 116 : W - 14, end = g.friends.on ? g.friends.roster(ui, right, thumb ? 22 : g.mode === "run" ? 66 : 54) : 0;
+    this.drawFeed(right, Math.max(thumb ? 66 : 84, end + 4));
   }
 
   /* You are here: drops in at the top, gets stamped if it is new, and goes. */

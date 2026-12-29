@@ -160,25 +160,44 @@ export class UI {
   }
 
   /* id must be stable between frames. o: href, hover */
-  hit(id, x, y, w, h, label, fn, o = {}) { this.hits.push({ id, x, y, w, h, label, fn, href: o.href, hover: o.hover, blank: o.blank, mute: o.mute }); }
+  hit(id, x, y, w, h, label, fn, o = {}) { this.hits.push({ id, x, y, w, h, label, fn, href: o.href, hover: o.hover, blank: o.blank, mute: o.mute, field: o.field }); }
+
+  /* Somewhere to type: a real text box, invisible like the buttons, with what is in it drawn here. set(text) gives back what to keep. */
+  field(id, x, y, w, h, label, value, set, o = {}) {
+    const n = this.nodes.get(id), on = !!n && document.activeElement === n.el, size = o.size || 20;
+    this.rect(x, y, w, h, on ? C.ink2 : C.ink, 0.95); this.rect(x, y + h - 2, w, 2, on ? C.gold : o.sel ? C.rust : C.grey);
+    const tw = value ? this.text(value, x + 9, y + h - 8, { face: "big", size, col: C.white }) : 0;
+    if (!value) this.text(on ? "" : o.empty || "", x + 9, y + h - 9, { size: 10, col: C.grey, shadow: 0 });
+    if (on && Math.floor(performance.now() / 450) % 2) this.rect(x + 10 + tw, y + 6, 2, h - 13, C.gold);
+    this.hit(id, x, y, w, h, label, set, { field: { value, max: o.max || 10 }, hover: o.hover });
+  }
+
+  focus(id) { const n = this.nodes.get(id); if (n) { n.el.focus(); if (n.el.select) n.el.select(); } }
 
   sync() {
     const k = this.con.scale, seen = new Set();
     for (const h of this.hits) {
       seen.add(h.id);
       let n = this.nodes.get(h.id);
-      if (!n || !!h.href !== (n.el.tagName === "A")) {
+      const tag = h.field ? "input" : h.href ? "a" : "button";
+      if (!n || n.el.tagName !== tag.toUpperCase()) {
         if (n) n.el.remove();
-        const el = document.createElement(h.href ? "a" : "button");
-        if (!h.href) el.type = "button";
+        const el = document.createElement(tag);
+        if (!h.href) el.type = h.field ? "text" : "button";
+        if (h.field) {
+          Object.assign(el, { maxLength: h.field.max, autocomplete: "off", spellcheck: false, enterKeyHint: "done" });
+          el.setAttribute("autocapitalize", "characters"); el.setAttribute("autocorrect", "off"); el.setAttribute("data-1p-ignore", "");
+          el.addEventListener("input", () => { const v = n.h.fn(el.value); if (v !== el.value) el.value = v; });
+        }
         if (h.mute) { el.tabIndex = -1; el.setAttribute("aria-hidden", "true"); } // a pointer target only
         n = { el, h, box: "" };
-        el.addEventListener("click", (e) => { if (n.h.fn) n.h.fn(e); if (!n.h.href) el.blur(); });
+        if (!h.field) el.addEventListener("click", (e) => { if (n.h.fn) n.h.fn(e); if (!n.h.href) el.blur(); });
         el.addEventListener("pointerenter", () => { if (n.h.hover) n.h.hover(); });
         this.layer.appendChild(el);
         this.nodes.set(h.id, n);
       }
       n.h = h;
+      if (h.field && document.activeElement !== n.el && n.el.value !== h.field.value) n.el.value = h.field.value;
       const box = [h.x, h.y, h.w, h.h].map((v) => Math.round(v * k)).join();
       if (box !== n.box) { n.box = box; const [l, t, w, q] = box.split(","); n.el.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${q}px`; }
       if (n.label !== h.label) { n.label = h.label; n.el.setAttribute("aria-label", h.label); n.el.title = h.href ? h.label : ""; }

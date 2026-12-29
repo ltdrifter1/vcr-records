@@ -1,6 +1,6 @@
 # Shred or Die
 
-`/skate`: a skate game set in a small, fast Vancouver, with the whole catalogue on shuffle. Two minutes on the clock, or free skate with no clock. You start at the downtown skate plaza and can roll to North Van, onto the ferry and from one end of the Island to the other without a loading screen. Plain ES modules, no build step, no backend, no analytics. `scripts/build-site.js` does not touch this folder. The After Hours menu links here (`navHtml` in `scripts/site/lib.js`).
+`/skate`: a skate game set in a small, fast Vancouver, with the whole catalogue on shuffle. Two minutes on the clock, or free skate with no clock. You start at the downtown skate plaza and can roll to North Van, onto the ferry and from one end of the Island to the other without a loading screen. Up to six people can share a room, to skate together or to battle. Plain ES modules, no build step, no analytics, and one small endpoint so that players can find each other. `scripts/build-site.js` does not touch this folder. The After Hours menu links here (`navHtml` in `scripts/site/lib.js`).
 
 ## Play
 
@@ -10,7 +10,7 @@
 | Space | hold to crouch, let go to ollie. Let go right as you land and the combo carries on |
 | J or Z | flip trick in the air (with a direction). Tap again mid-flip to double it. Hold on the ground to manual |
 | K or X | grab in the air (hold). Right after landing a ramp: revert |
-| Shift, L or C | hold near a rail or ledge to grind. Sideways to it: slide |
+| Shift, L or C | hold near a rail or ledge to grind. Sideways to it: slide. Hold behind a truck or a van on the Island to skitch |
 | J + K | special, when the meter is in the red |
 | Tab or G | the map. In free skate you can jump to anywhere you have been |
 | R | start over, any time |
@@ -32,9 +32,21 @@ An arcade map, not a survey: about 1.6 km by 1.1 km, everything in roughly the r
 - `src/map.js` puts it all together and lists the gaps outside the lot.
 - The first visit to a place stamps it on the map (1,000 points; 250 when you pass through again in a later run). Fall in the sea and you are put back where you last had solid ground.
 - The ferry never really moves. `src/ferry.js` slides the world past the deck, then moves you and the boat to the other berth in one step, so you can skate the car deck while she sails. The clock stops for the first crossing of a run.
+- Logging trucks and camper vans drive the Island's roads (`src/traffic.js` is their timetable, `rides.js` their bodies). Where each one is depends only on the time, so nothing has to be saved or sent: everyone in a room sees the same truck in the same place. Hang on to the back for a fast lift; let go and you keep the speed. No makers' names or badges on them, on purpose.
 - The world is lit and drawn in 64 metre squares, nearest first, so nothing has to load.
 
 Add a place: a row in `SPOTS`, a sign for it in `textures-city.js`, and something to skate. The boat carries no company's name or colours on purpose, and the shop signs are made up.
+
+## Friends
+
+WITH FRIENDS on the title screen makes a room with a five-letter code and a link (`/skate?room=CODE`). Anyone with either is in, up to six. In a room you share the map with no clock: names over heads, marks on the map, MEET UP in the pause menu to drop in beside someone. Anyone can call a battle: six seconds' notice, everybody lined up at the plaza, two minutes, best score. Someone who arrives half way through one waits for the next.
+
+- `api/skate-room.js` introduces people to each other and is the only server part. A room is a handful of short records that vanish within a minute. It uses the same Redis as Club Credit if that is set up, and Vercel's runtime cache if not, so it needs no setup. No accounts and nothing kept beyond the nickname while you are there.
+- `src/net.js` is the room from the player's side. Once two browsers have met they connect directly (WebRTC) and send their movement about 15 times a second. Direct means each browser learns the other's internet address, which the join screen says in plain words.
+- Some networks refuse direct connections. Those pairs use the slow lane: the same movement carried by the room endpoint, about a second and a half late instead of an eighth of one. Scores and battles work the same.
+- `src/motion.js` packs a rider into 25 whole numbers and plays them back smoothly. `src/mates.js` draws them. Nobody can bump into anybody.
+- `src/versus.js` is the rules of a battle, worked out the same way on every machine from the same facts, so nobody has to be the host and anyone can leave. Scores are what each player's own browser says they are. That is fine among friends and no good for a public leaderboard.
+- Previews on `pages.dev` have no endpoint of their own and use the one on www.clubcopy.ca.
 
 ## Music
 
@@ -58,6 +70,8 @@ Like the site player, music runs on plain `<audio>` elements (two, for the cross
 | `src/places.js`, `map.js`, `city.js`, `northshore.js`, `island.js`, `ferry.js` | the map, see above |
 | `src/park.js` | the Rear Lot |
 | `src/builder.js`, `shapes.js`, `props.js`, `collision.js` | the kit everything is built from, and ray casts against it |
+| `src/traffic.js`, `rides.js` | trucks and vans, see above |
+| `src/friends.js`, `net.js`, `motion.js`, `mates.js`, `versus.js` | playing with other people, see above |
 | `src/chart.js` | map screen and minimap |
 | `src/score.js`, `progress.js` | combos and the meter; saves, goals, unlocks |
 | `src/ps1.js`, `bake.js` | vertex snapping, part-affine textures, 15-bit dither, CRT pass, baked light |
@@ -82,7 +96,15 @@ Add a board: a row in `DECKS` in `src/wardrobe.js` and a case in `paintDeck`. Ad
 node scripts/test-skate.mjs
 ```
 
-Replays the demo, drives every road both ways, sails there and back, starts at all 31 places, mashes buttons all over the map, checks named gaps, scoring, saves, and that every track and file the game asks for exists. If you change physics on purpose the demo will drift off its line and the test says so.
+```bash
+node scripts/test-skate-room.js
+```
+
+```bash
+node scripts/test-skate-friends.mjs
+```
+
+The first replays the demo, drives every road both ways, sails there and back, starts at all 31 places, mashes buttons all over the map, drives the trucks and vans and rides behind one of each, checks named gaps, scoring, saves, and that every track and file the game asks for exists. If you change physics on purpose the demo will drift off its line and the test says so. The second is the room endpoint. The third (about twenty seconds) puts up to six players in a room over pretend connections, breaks some of them, and checks that everyone agrees who is where and who won.
 
 ## Rebuild three.js
 

@@ -55,6 +55,8 @@ export class Chart {
       const dx = a - (x + s / 2), dy = b - (y + s / 2), q = Math.min(1, (s / 2 - 6) / Math.max(1, Math.abs(dx), Math.abs(dy)));
       boat(c, x + s / 2 + dx * q, y + s / 2 + dy * q);
     } else boat(c, x + s / 2, y + s / 2 + 8);
+    /* Friends stay on the edge when they are further off than this shows. */
+    for (const m of g.friends.mates.all.values()) if (m.here) { const [a, b] = at(m.raw.x, m.raw.z), dx = a - (x + s / 2), dy = b - (y + s / 2), q = Math.min(1, (s / 2 - 5) / Math.max(1, Math.abs(dx), Math.abs(dy))), u = x + s / 2 + dx * q, v = y + s / 2 + dy * q, r = q < 1 ? 2.2 : 3.2; c.fillStyle = C.ink; c.beginPath(); c.arc(u, v, r + 1.4, 0, 7); c.fill(); c.fillStyle = m.col; c.beginPath(); c.arc(u, v, r, 0, 7); c.fill(); }
     you(c, x + s / 2, y + s / 2, g.sk.f, 5);
     c.restore();
     ui.rect(x, y, s, 1, "#fff", 0.25); ui.rect(x, y, 1, s, "#fff", 0.18);
