@@ -75,6 +75,7 @@ export const SPECIALS = {
 export const RAIL_SPECIAL = { name: "Locked Groove", pts: 1200, rate: 700, pose: "groove" };
 
 export const REVERT = { name: "Revert", pts: 100 };
+export const SKITCH = { name: "Skitch", pts: 150, rate: 70 };
 
 export function dirKey(x, y) {
   return (y > 0 ? "u" : y < 0 ? "d" : "") + (x < 0 ? "l" : x > 0 ? "r" : "");
@@ -91,6 +92,7 @@ export function allTricks() {
   for (const t of Object.values(GRINDS.across)) add("GRIND", t.name);
   for (const t of Object.values(MANUALS)) add("GROUND", t.name);
   add("GROUND", REVERT.name);
+  add("GROUND", SKITCH.name);
   for (const t of Object.values(SPECIALS)) add("SPECIAL", t.name);
   add("SPECIAL", RAIL_SPECIAL.name);
   return out;

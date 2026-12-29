@@ -19,7 +19,7 @@
   <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="modulepreload" href="/js/vendor/three.module.min.js"/>
-  <link rel="stylesheet" href="/css/whiteout.css?v=6"/>
+  <link rel="stylesheet" href="/css/whiteout.css?v=7"/>
 </head>
 <body class="wo">
 <canvas id="view" aria-label="WHITEOUT: the mountain"></canvas>
@@ -67,6 +67,8 @@
     <div class="h-card" id="hCard"></div>
     <div class="h-dare" id="hDare"></div>
     <div class="h-game" id="hGame"><b></b><i id="hGameT"></i></div>
+    <div class="h-tags" id="hTags" aria-hidden="true"></div>
+    <div class="h-crew" id="hCrew"></div>
     <div class="h-bubs" id="hBubs"></div>
     <div class="warn" id="hWarn">SLIDE CLOSING</div>
   </div>
@@ -82,10 +84,44 @@
         <button type="button" class="mode" data-mode="abel">MOUNT ABEL</button>
         <button type="button" class="mode" data-mode="endless">ENDLESS</button>
       </div>
+      <button type="button" class="mode crewbtn" id="btnCrew">RIDE WITH FRIENDS</button>
       <p class="tag" id="modeTxt"></p>
-      <p class="best">PERSONAL BEST <b id="tBest">0</b></p>
+      <p class="best">PERSONAL BEST <b id="tBest">0</b> <button type="button" class="lnk look" id="btnLook"><kbd>V</kbd><b id="tLook"></b></button></p>
       <ul class="keys" id="keysT" aria-label="Controls"></ul>
     </div>
+  </section>
+
+  <!-- multiplayer -->
+  <section id="crew" class="screen" aria-label="Ride with friends">
+    <ul class="cr-list" id="crList" aria-label="Who is here" hidden></ul>
+    <p class="logo sm"><span data-t="THE CREW">THE CREW</span></p>
+    <div class="menu">
+      <div class="cr-out" id="crOut">
+        <label class="cr-row"><span>NAME</span><input type="text" id="crName" maxlength="10" autocomplete="off" spellcheck="false" placeholder="TYPE IT"/></label>
+        <button type="button" class="cr-row pickr" id="crLook"><span>RIDER</span><b></b></button>
+        <button type="button" class="btn btn-go" id="crStart"><span>START A CREW</span></button>
+        <div class="cr-row"><span>OR JOIN</span><input type="text" id="crCode" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Crew code"/><button type="button" class="btn sm" id="crJoin">JOIN</button></div>
+      </div>
+      <div class="cr-in" id="crIn" hidden>
+        <div class="cr-row"><span>CODE</span><b class="cr-code" id="crCodeT"></b><button type="button" class="btn sm" id="crCopy">COPY LINK</button></div>
+        <button type="button" class="cr-row pickr" id="crGame"><span>GAME</span><b></b></button>
+        <button type="button" class="cr-row pickr" id="crWhere"><span>WHERE</span><b></b></button>
+        <p class="tag" id="crTxt"></p>
+        <button type="button" class="btn btn-go" id="crGo"><span id="crGoT">DROP IN</span></button>
+      </div>
+      <p class="next" id="crMsg" role="status"></p>
+      <button type="button" class="lnk" id="crLeave"><kbd>ESC</kbd><span id="crLeaveT">BACK</span></button>
+      <p class="hint cr-ip">CREWS CONNECT DIRECTLY AND CAN SEE<br/>EACH OTHER'S IP ADDRESS. FRIENDS ONLY.</p>
+    </div>
+  </section>
+
+  <!-- how the crew did -->
+  <section id="res" class="screen" aria-label="Crew results">
+    <p class="presents" id="rsHead"></p>
+    <p class="final" id="rsBig"></p>
+    <ol class="cr-list rs" id="rsList"></ol>
+    <button type="button" class="btn btn-go" id="rsGo"><span id="rsGoT">RUN IT BACK</span></button>
+    <button type="button" class="lnk" id="rsLobby"><kbd>Q</kbd><span id="rsLobbyT">CHANGE GAME</span></button>
   </section>
 
   <!-- run over -->
@@ -152,6 +188,6 @@
   </div>
 </div>
 <noscript><p style="font:16px monospace;color:#eee;position:fixed;inset:0;display:grid;place-items:center;background:#58656b">WHITEOUT needs JavaScript.</p></noscript>
-<script type="module" src="/js/whiteout/main.js?v=8"></script>
+<script type="module" src="/js/whiteout/main.js?v=9"></script>
 </body>
 </html>

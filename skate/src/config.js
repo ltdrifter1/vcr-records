@@ -59,6 +59,11 @@ export const TUNE = {
   hopShrink: 0.8,
   manualTired: 0.08, // how much further off balance each extra manual in a combo starts
 
+  /* Skitching: how far behind the bumper and out to the side you can be and still catch it, and where you end up. */
+  towReach: 3.4,
+  towSide: 1.95,
+  towGap: 0.62,
+
   bailTime: 1.15,
 };
 

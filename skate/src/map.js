@@ -9,6 +9,7 @@ import { northShore } from "./northshore.js";
 import { island } from "./island.js";
 import { buildFerry } from "./ferry.js";
 import { SPOTS, START, WORLD, spotAt } from "./places.js";
+import { Traffic } from "./traffic.js";
 
 const V = (x, y, z) => new Vector3(x, y, z);
 const CELL = 16, SEA = -2.45;
@@ -46,6 +47,7 @@ export function buildPark(only) {
     rails: b.rails,
     verts: b.verts,
     gates,
+    traffic: only === "lot" ? null : new Traffic(col),
     gaps: GAPS,
     spots: SPOTS,
     spawn: spawnAt(START),

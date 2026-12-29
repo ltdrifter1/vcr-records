@@ -6,6 +6,7 @@ import { SPOTS } from "./places.js";
 import { pin, you } from "./chart.js";
 import { FLIPS, GRABS, GRINDS, SPECIALS } from "./tricks.js";
 import { DECKS, KITS } from "./wardrobe.js";
+import { MAX, cleanCode, cleanName, goodCode } from "./net.js";
 
 /* On the site already? Stay on this exact host, so the song can carry on in its player. Every other copy sends people to the real one. */
 const here = typeof location === "undefined" ? "" : location.hostname;
@@ -52,6 +53,7 @@ export const title = {
     return [
       { label: "SKATE", note: "2 MINUTES", act: "run" },
       { label: "FREE SKATE", note: "NO CLOCK", act: "free" },
+      { label: "WITH FRIENDS", note: "2 TO " + MAX, act: "friends" },
       { label: "THE MAP", act: "map", note: g.progress.spotCount + "/" + SPOTS.length },
       { label: "BOARDS + KIT", act: "boards", fresh: Object.keys(d.isNew).length > 0 },
       { label: "TRICK BOOK", act: "book", note: g.progress.trickCount + "/" + TRICKS.length },
@@ -68,7 +70,7 @@ export const title = {
     ui.text("SHRED", 20, 140, { face: "big", size: 47, col: C.aqua });
     const c = ui.x;
     c.save(); c.translate(159, 142); c.rotate(-0.09); ui.text("or die", 0, 0, { face: "pen", size: 24, col: C.rust, shadow: 1 }); c.restore();
-    list(g, this.items(g), 22, 181, { w: 204, step: 22, size: 19 });
+    list(g, this.items(g), 22, 177, { w: 204, step: 20, size: 18 });
 
     ui.text("VANCOUVER, B.C.", 22, H - 14, { size: 8, col: C.grey, shadow: 0 });
     const lw = ui.width("CLUBCOPY.CA", "ui", 9);
@@ -87,8 +89,13 @@ export const title = {
 };
 
 export const pause = {
-  items(g) { return [{ label: "KEEP SKATING", act: "resume" }, { label: "THE MAP", act: "map" }, { label: "START OVER", act: "restart" }, { label: "OPTIONS", act: "options" }, { label: "QUIT TO MENU", act: "title" }].map((i) => (g.mode === "free" && i.act === "restart" ? { ...i, label: "BACK TO", note: g.here ? g.here.n : "" } : i)); },
-  count() { return 5; },
+  items(g) {
+    const f = g.friends, on = f.on;
+    if (on && f.vs) return [{ label: "KEEP SKATING", act: "resume" }, { label: "THE MAP", act: "map" }, { label: "OPTIONS", act: "options" }, { label: "QUIT THE BATTLE", act: "room" }];
+    if (on) return [{ label: "KEEP SKATING", act: "resume" }, { label: "MEET UP", act: "meet" }, { label: "START A BATTLE", act: "battle", note: f.watch ? "ONE IS ON" : "" }, { label: "THE MAP", act: "map" }, { label: "THE ROOM", act: "room", note: f.code }, { label: "OPTIONS", act: "options" }];
+    return [{ label: "KEEP SKATING", act: "resume" }, { label: "THE MAP", act: "map" }, { label: "START OVER", act: "restart" }, { label: "OPTIONS", act: "options" }, { label: "QUIT TO MENU", act: "title" }].map((i) => (g.mode === "free" && i.act === "restart" ? { ...i, label: "BACK TO", note: g.here ? g.here.n : "" } : i));
+  },
+  count(g) { return this.items(g).length; },
   draw(g) {
     const { ui } = g, { W, H } = ui;
     ui.rect(0, 0, W, H, "#0c1010", 0.55);
@@ -97,8 +104,10 @@ export const pause = {
     ui.rect(x, y, 240, 32, C.aquaD);
     ui.text("PAUSED", x + 14, y + 25, { face: "big", size: 24 });
     ui.logo("oval", x + 158, y + 6, 72, C.paper);
-    list(g, this.items(g), x + 20, y + 62, { w: 208, id: "pa", step: 27 });
-    ui.keys("[ESC] resume  [R] start over", W / 2, y + 206, { align: "center", size: 9 });
+    const it = this.items(g);
+    g.sel = Math.min(g.sel, it.length - 1);
+    list(g, it, x + 20, y + 62 - (it.length > 5 ? 4 : 0), { w: 208, id: "pa", step: it.length > 5 ? 24 : 27, size: it.length > 5 ? 19 : 21 });
+    ui.keys(g.friends.vs ? "[ESC] resume. The clock is still going" : "[ESC] resume  [R] start over", W / 2, y + 206, { align: "center", size: 9 });
   },
   ok(g) { g.go(this.items(g)[g.sel].act); },
   back(g) { g.go("resume"); },
@@ -230,7 +239,7 @@ const PAGES = [
   { name: "FLIPS", how: "In the air: a direction and [J]. Tap [J] again mid-flip to double it.", rows: () => [...line(FLIPS, "J"), { name: "Double Kickflip", pts: 260, how: "J J" }, { name: "Triple Kickflip", pts: 480, how: "J J J" }, { name: "Double Heelflip", pts: 280, how: "→ J J" }, { name: "Triple Heelflip", pts: 500, how: "→ J J J" }, { name: "360 Shove-It", pts: 220, how: "↓ J J" }, { name: "540 Shove-It", pts: 400, how: "↓ J J J" }] },
   { name: "GRABS", how: "In the air: a direction and hold [K]. Longer is worth more. Let go before you land.", rows: () => line(GRABS, "K") },
   { name: "GRINDS", how: "Hold [SHIFT] near a rail or ledge, with a direction. Turn sideways first to slide.", rows: () => [...line(GRINDS.along, "Shift"), ...line(GRINDS.across, "sideways")] },
-  { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold J, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold J" }, { name: "Revert", pts: 100, how: "K off a ramp" }, ...line(SPECIALS, "J+K red"), { name: "Locked Groove", pts: 1200, how: "J+K on a rail, red" }] },
+  { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold J, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold J" }, { name: "Revert", pts: 100, how: "K off a ramp" }, { name: "Skitch", pts: 150, how: "Shift by a bumper" }, ...line(SPECIALS, "J+K red"), { name: "Locked Groove", pts: 1200, how: "J+K on a rail, red" }] },
   { name: "GAPS", gap: true, how: "Places to jump from and land on. Some take a rail.", rows: () => GAP_NAMES.map((n) => ({ name: n, how: "" })) },
 ];
 const BOOK = PAGES.map((p) => ({ ...p, rows: p.rows() }));
@@ -310,6 +319,7 @@ export const map = {
       if (near >= 0 && near !== g.sel) choose(near);
     }, { mute: true });
     SPOTS.forEach((s, i) => { const [a, b] = at(s.go[0], s.go[2]), on = i === g.sel; pin(c, a, b, on ? 4.5 : 3, d.spots[s.id], on ? C.white : C.gold); if (on) { c.strokeStyle = C.rust; c.lineWidth = 2; c.beginPath(); c.arc(a, b, 7.5 + Math.sin(g.time * 6), 0, 7); c.stroke(); } ui.hit("sp" + i, a - 7, b - 7, 14, 14, s.n + (d.spots[s.id] ? "" : ", not found yet"), () => choose(i), { hover: () => g.hover(i) }); });
+    for (const m of g.friends.mates.all.values()) if (m.here) { const [a, b] = at(m.raw.x, m.raw.z); c.fillStyle = C.ink; c.beginPath(); c.arc(a, b, 5, 0, 7); c.fill(); c.fillStyle = m.col; c.beginPath(); c.arc(a, b, 3.6, 0, 7); c.fill(); ui.text(m.peer.info.n, a, b - 8, { size: 8, align: "center", col: m.col, out: C.ink, outW: 3 }); }
     if (g.mode !== "demo") { const o = g.world.land.position, [a, b] = at(g.draw.x - o.x, g.draw.z - o.z); you(c, a, b, g.sk.f, 6); }
 
     const s = SPOTS[g.sel], x = X + w + 14, cw = W - x - 16, been = d.spots[s.id], can = this.can(g, s);
@@ -333,7 +343,7 @@ const KEYS = [
   ["[SPACE]", "hold, let go: ollie. On landing: link"],
   ["[J] or [Z]", "flip. On the ground: hold to manual"],
   ["[K] or [X]", "grab. Landing a ramp: revert"],
-  ["[SHIFT] or [L] [C]", "hold near a rail: grind or slide"],
+  ["[SHIFT] or [L] [C]", "hold: grind a rail, skitch a truck"],
   ["[R]", "start over"],
   ["[TAB] or [G]", "the map"],
   ["[ESC] or [P]", "pause"],
@@ -374,6 +384,132 @@ export const options = {
   },
   ok(g) { const it = this.items(g)[g.sel]; if (it.press) it.press(); else this.side(g, 1); },
   back(g) { g.up(); },
+};
+
+/* ---------------- friends ---------------- */
+
+function button(g, i, id, label, x, y, w, fn, o = {}) {
+  const { ui } = g, on = g.sel === i, h = o.h || 30;
+  ui.panel(x, y, w, h, { col: o.off ? C.ink : on ? C.rust : C.ink2, a: 1 });
+  ui.text(label, x + (o.mid ? w / 2 : 11), y + h / 2 + 7, { face: "big", size: 18, align: o.mid ? "center" : "left", col: o.off ? C.grey : C.white });
+  if (o.note) ui.text(o.note, x + w - 10, y + h / 2 + 3, { size: 9, align: "right", col: on ? C.white : C.mist, shadow: 0 });
+  ui.hit(id, x, y, w, h, label + (o.note ? ", " + o.note : ""), () => { g.sel = i; fn(); }, { hover: () => g.hover(i) });
+}
+
+/* Make a room, or get into someone else's. */
+export const friends = {
+  enter(g) {
+    const f = g.friends;
+    f.name();
+    this.code = f.invited;
+    this.bad = f.full ? "That room is full. Six is the most." : "";
+    f.full = false;
+    g.sel = this.code ? 3 : 1;
+  },
+  count() { return 4; },
+  moved() { if (document.activeElement && document.activeElement.tagName === "INPUT") document.activeElement.blur(); },
+  draw(g) {
+    const { ui } = g, { W } = ui, x = 24, w = 284, f = g.friends, link = !!f.invited;
+    head(g, "WITH FRIENDS", "two to six riders");
+    ui.text("YOUR NAME", x, 82, { size: 10, col: C.mist });
+    ui.field("nm", x, 87, w, 30, "Your name", g.progress.d.name, (s) => { f.rename(s); return g.progress.d.name; }, { sel: g.sel === 0, max: 10, empty: "type a name", hover: () => g.hover(0) });
+    button(g, 1, "mk", "MAKE A ROOM", x, 131, w, () => this.go(g, ""), { h: 34, note: "you get a link to send" });
+    ui.rect(x, 184, w, 1, C.grey, 0.5);
+    ui.text(link ? "YOU'RE INVITED" : "GOT A CODE?", x, 203, { size: 10, col: link ? C.gold : C.mist });
+    ui.field("cd", x, 208, 156, 34, "Room code", this.code, (s) => { this.bad = ""; return (this.code = cleanCode(s)); }, { sel: g.sel === 2, max: 8, empty: "five letters", hover: () => g.hover(2) });
+    button(g, 3, "jn", "JOIN", x + 166, 208, w - 166, () => this.join(g), { h: 34, mid: true });
+    if (this.bad) ui.text(this.bad, x, 258, { size: 10, col: C.rust });
+
+    const rx = x + w + 26, rw = Math.min(268, W - rx - 20);
+    ui.panel(rx, 72, rw, 196, { a: 0.86 });
+    let y = 94;
+    for (const [a, b] of [["SKATE TOGETHER", "The whole map, no clock. You see each other's lines."], ["BATTLE", "Anyone can call one. Two minutes, one clock, best score."], ["ANY SCREEN", "Phones, tablets and computers can share a room."]]) {
+      ui.text(a, rx + 12, y, { size: 11, col: C.aqua }); y += 14;
+      for (const s of ui.wrap(b, "ui", 10, rw - 24)) { ui.text(s, rx + 12, y, { size: 10, col: C.paper, shadow: 0 }); y += 13; }
+      y += 9;
+    }
+    y = 243;
+    for (const s of ui.wrap("No account, nothing kept. Riders connect straight to each other, so only share a room with people you know.", "ui", 8, rw - 24)) { ui.text(s, rx + 12, y, { size: 8, col: C.grey, shadow: 0 }); y += 10; }
+    foot(g, "[ENTER] choose  [ESC] back");
+  },
+  go(g, code) { g.friends.join(code); g.go("room"); },
+  join(g) { if (goodCode(this.code)) return this.go(g, this.code); this.bad = this.code ? "Codes are five letters long." : "Type the code first."; g.sfx.play("back"); if (!this.code) g.ui.focus("cd"); },
+  ok(g) { if (g.sel === 0) g.ui.focus("nm"); else if (g.sel === 1) this.go(g, ""); else if (g.sel === 2) g.ui.focus("cd"); else this.join(g); },
+  /* Enter in a text box: a name moves on to the buttons, a code goes straight in. */
+  typed(g) { if (g.sel === 2 || this.code) this.join(g); else { g.sel = 1; g.sfx.play("tick"); } },
+  back(g) { this.moved(); g.go("title"); },
+};
+
+const STATE = { joining: "finding the room", lost: "can't reach the room, trying again" };
+
+export const room = {
+  items(g) {
+    const f = g.friends, alone = !f.room.peers.size;
+    return [
+      { label: "SKATE", note: f.watch ? "A BATTLE IS ON" : f.room.list.some((p) => p.info.a) ? "JOIN IN" : "TOGETHER", fn: () => g.go("free") },
+      { label: "BATTLE", note: alone ? "NEEDS TWO" : f.watch ? "ONE IS ON" : "2 MINUTES", fn: () => f.call() },
+      { label: "SEND THE LINK", note: "", fn: () => { g.sfx.play("ok"); f.share(); } },
+      { label: "BOARDS + KIT", fn: () => g.go("boards") },
+      { label: "LEAVE", fn: () => { f.leave(); g.go("title"); } },
+    ].map((it, i) => ({ ...it, fn: () => { g.sel = i; it.fn(); } }));
+  },
+  count() { return 5; },
+  draw(g) {
+    const { ui } = g, { W } = ui, f = g.friends, x = 24, w = Math.min(300, W - 270), rows = f.riders;
+    head(g, "ROOM  " + f.code, STATE[f.room.state] || (rows.length === 1 ? "just you so far" : rows.length + " riders"));
+    ui.text("WHO'S HERE", x, 82, { size: 10, col: C.mist });
+    for (let i = 0; i < MAX; i++) {
+      const y = 88 + i * 24, r = rows.sort((a, b) => f.room.seats().indexOf(a.id) - f.room.seats().indexOf(b.id))[i];
+      ui.rect(x, y, w, 21, r ? (r.me ? C.aquaD : C.ink2) : C.ink, r ? 0.94 : 0.55);
+      if (!r) { ui.text("- - -", x + 14, y + 14, { size: 9, col: C.grey, shadow: 0 }); continue; }
+      ui.rect(x, y, 5, 21, r.col);
+      ui.text(r.name, x + 14, y + 16, { face: "big", size: 16 });
+      const s = r.me ? "you" : r.a === 1 ? (r.sea ? "at sea" : "skating") : r.a === 2 ? "paused" : "in the room";
+      ui.text(s, x + w - (r.wins ? 58 : 10), y + 14, { size: 9, align: "right", col: C.mist, shadow: 0 });
+      if (r.wins) ui.tab(r.wins + (r.wins === 1 ? " WIN" : " WINS"), x + w - 6, y + 4, { align: "right", size: 9, bg: C.gold, col: C.ink });
+    }
+    const said = f.shared && g.time - f.shared.t < 2.5, url = f.link.replace(/^https?:\/\/(www\.)?/, "");
+    ui.text(said ? f.shared.s : url, x, 248, { size: 10, col: said ? C.gold : C.paper });
+    if (rows.length === 1) ui.text("Send the link. Whoever opens it is in.", x, 263, { size: 10, col: C.mist });
+    list(g, this.items(g), W - 222, 98, { w: 202, step: 30, size: 20, id: "rm" });
+    foot(g, "[ENTER] choose  [ESC] leave");
+  },
+  ok(g) { this.items(g)[g.sel].fn(); },
+  /* One press points at the door, the next goes through it. */
+  back(g) { if (g.sel !== 4) { g.sel = 4; return; } this.items(g)[4].fn(); },
+};
+
+/* After a battle: who won, kept up to date until the last trick has landed. */
+export const standings = {
+  horizontal: true,
+  items(g) { const f = g.friends; return [["REMATCH", "R", () => f.call()], ["KEEP SKATING", "", () => { f.put(); g.go("free"); }], ["THE ROOM", "ESC", () => { f.put(); g.go("room"); }]]; },
+  count() { return 3; },
+  draw(g) {
+    const { ui } = g, { W, H } = ui, f = g.friends, t = f.table;
+    ui.rect(0, 0, W, H, "#0c1010", 0.5);
+    if (!t) return;
+    const w = Math.min(430, W - 48), x = Math.round(W / 2 - w / 2), top = t.rows.filter((r) => r.place === 1), me = t.rows.find((r) => r.me), solo = t.rows.length < 2;
+    const line = !t.settled ? "LAST TRICKS" : solo ? "NOBODY ELSE MADE IT" : top.length > 1 ? "DEAD HEAT" : top[0].me ? "YOU WIN" : top[0].name + " WINS";
+    ui.tab("BATTLE  2:00", x, 24, { bg: C.aquaD, size: 10 });
+    ui.text(line, x - 2, 74, { face: "big", size: solo && t.settled ? 28 : 40, col: t.settled && me && me.place === 1 && !solo ? C.gold : C.white, out: C.ink, outW: 6 });
+    if (!t.settled) ui.text("waiting for " + t.rows.filter((r) => !r.done && !r.out).map((r) => (r.me ? "you" : r.name)).join(", ").toLowerCase(), x, 90, { size: 10, col: C.mist });
+    else if (g.result && g.result.pb) ui.text("and a new personal best", x, 92, { face: "pen", size: 15, col: C.rust, out: C.ink, outW: 4 });
+    t.rows.forEach((r, i) => {
+      const y = 102 + i * 27, q = clamp((g.screenT - 0.15 - i * 0.08) * 6);
+      ui.x.save(); ui.x.translate((1 - q) * -30, 0); ui.x.globalAlpha = q;
+      ui.rect(x, y, w, 24, r.me ? C.aquaD : i % 2 ? C.ink : C.ink2, 0.94); ui.x.globalAlpha = 1; ui.rect(x, y, 5, 24, r.out ? C.grey : r.col);
+      ui.text(r.place + ".", x + 34, y + 18, { face: "big", size: 17, align: "right", col: r.place === 1 ? C.gold : C.mist });
+      ui.text(r.name, x + 44, y + 18, { face: "big", size: 17, col: r.out ? C.grey : C.white });
+      if (r.wins) ui.text(r.wins + (r.wins === 1 ? " win" : " wins"), x + 168, y + 15, { size: 9, col: C.gold, shadow: 0 });
+      ui.text(r.out ? "left early" : r.done ? "best combo " + fmt(r.best) : "still going", x + w - 108, y + 15, { size: 9, align: "right", col: C.mist, shadow: 0 });
+      ui.text(fmt(r.score), x + w - 10, y + 18, { face: "big", size: 18, align: "right", col: r.place === 1 ? C.gold : C.white });
+      ui.x.restore();
+    });
+    let bx = x;
+    this.items(g).forEach(([label, key, fn], i) => { const bw = [118, 154, 142][i]; button(g, i, "st" + i, label, bx, H - 96, bw, fn); if (key) ui.key(key, bx + bw - (key.length > 1 ? 32 : 21), H - 87); bx += bw + 8; });
+  },
+  ok(g) { if (g.screenT > 0.55) this.items(g)[g.sel][2](); },
+  back(g) { this.items(g)[2][2](); },
 };
 
 /* The run itself has no menu. */

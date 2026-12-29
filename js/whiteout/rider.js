@@ -1,7 +1,8 @@
-/* WHITEOUT — the rider. Low-poly, but jointed: knees and elbows are solved every
-   frame, so hands really hold the board and really touch the snow.
+/* WHITEOUT — the rider. Dressed from figure.js, and jointed: knees and elbows are solved
+   every frame, so hands really hold the board and really touch the snow.
    Board space: nose is -z, toe edge is +x (regular). Style is doing less. */
 import * as THREE from "../vendor/three.module.min.js";
+import { kit, loft, block, join, deck, clothMat, headgear, RIDERS, PAT, Z } from "./figure.js";
 
 const UP = new THREE.Vector3(0, 0, 1), YUP = new THREE.Vector3(0, 1, 0);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -9,6 +10,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const SCALE = 1.3;
 const THIGH = 0.36, SHIN = 0.36, UARM = 0.28, FARM = 0.28;
+const SHO = 0.4, HEAD = 0.63; // shoulders and skull, up from the hips
 const FOOT = 0.33; // half the stance: wide
 
 export const GRABS = {
@@ -66,25 +68,40 @@ const SPRING = {
   kn: [10, 0.8], kf: [10, 0.8], bn: [20, 0.45], bt: [20, 0.45], // bn, bt: the board bending at nose and tail
 };
 
+/* shapes for the rider: limbs are one unit long and get laid along their bones */
+let G0 = null;
+const shapes = () => {
+  if (G0) return G0;
+  const K = kit(1), { A, B, FIX } = Z, INK = new THREE.Color(0x14181a), GREY = new THREE.Color(0x3b4144);
+  const ball = (r) => loft([-0.95, -0.6, 0, 0.6, 0.95].map((q) => { const w = r * Math.sqrt(1 - q * q); return [q * r, w, w * 1.05, 0, 0, A, 0.94]; }), 9);
+  return (G0 = {
+    K,
+    thigh: loft([[-0.52, 0.1, 0.105, 0, 0, A, 0.86], [-0.4, 0.112, 0.118, 0, 0, A], [0, 0.12, 0.128, 0, 0, A], [0.44, 0.116, 0.122, 0, 0, A], [0.56, 0.07, 0.075, 0, 0, A, 0.9]], 10),
+    shin: loft([[-0.5, 0.11, 0.12, 0, 0, A, 0.5], [-0.52, 0.146, 0.158, 0, 0, A, 0.8], [-0.3, 0.136, 0.146, 0, 0, A], [0.1, 0.116, 0.122, 0, 0, A], [0.46, 0.108, 0.114, 0, 0, A, 0.9]], 10),
+    knee: ball(0.113), elbow: ball(0.077),
+    uarm: loft([[-0.5, 0.074, 0.078, 0, 0, A, 0.9], [0, 0.081, 0.086, 0, 0, A], [0.38, 0.083, 0.09, 0, 0, A], [0.52, 0.046, 0.05, 0, 0, A, 0.95]], 9),
+    farm: loft([[-0.52, 0.05, 0.053, 0, 0, A, 0.6], [-0.5, 0.062, 0.066, 0, 0, A, 0.85], [-0.2, 0.074, 0.079, 0, 0, A], [0.48, 0.074, 0.078, 0, 0, A, 0.92]], 9),
+    hand: join([loft([[-0.12, 0.022, 0.032, -0.012, 0, A, 0.85], [-0.08, 0.034, 0.05, -0.008, 0, A], [-0.01, 0.038, 0.052, 0, 0, A], [0.05, 0.042, 0.046, 0, 0, A], [0.07, 0.05, 0.052, 0, 0, B, 0.8]], 8), loft([[-0.06, 0.014, 0.015, 0.062, 0, A], [0.01, 0.017, 0.018, 0.036, 0, A]], 5)]),
+    hips: loft([[-0.13, 0.12, 0.09, 0, 0, A, 0.7], [-0.08, 0.19, 0.135, 0, 0, A, 0.9], [0.03, 0.195, 0.14, 0, 0, A], [0.13, 0.17, 0.125, 0, 0, A]], 10, { sq: 2.6 }),
+    // long tee and the skirt of the jacket: hangs, and flies up when you drop
+    hem: loft([[-0.27, 0.215, 0.165, 0, 0, B, 0.8], [-0.24, 0.222, 0.17, 0, 0, B], [-0.13, 0.215, 0.165, 0, 0, B, 0.75], [-0.13, 0.235, 0.18, 0, 0, A, 0.75], [-0.08, 0.236, 0.182, 0, 0, A], [0.06, 0.215, 0.165, 0, 0, A]], 10, { sq: 2.7 }),
+    boot: join([loft([[0.05, 0.078, 0.17, 0, -0.03, FIX, GREY], [0.075, 0.08, 0.172, 0, -0.03, FIX, GREY], [0.075, 0.074, 0.165, 0, -0.03, B, 0.9], [0.12, 0.074, 0.15, 0, -0.025, B], [0.17, 0.074, 0.112, 0, -0.006, B], [0.27, 0.078, 0.096, 0, 0.004, B, 0.95]], 9, { sq: 2.8 }), block(0.2, 0.026, 0.26, 0, 0.062, 0, FIX, INK), block(0.175, 0.03, 0.055, 0, 0.13, -0.115, FIX, INK), block(0.17, 0.05, 0.045, 0, 0.19, -0.082, FIX, INK), block(0.13, 0.2, 0.025, 0, 0.19, 0.105, FIX, INK)]),
+    cuffP: loft([[0.185, 0.105, 0.115, 0, 0, A, 0.45], [0.18, 0.15, 0.162, 0, -0.012, A, 0.8], [0.27, 0.142, 0.152, 0, -0.004, A], [0.35, 0.125, 0.135, 0, 0, A]], 10),
+    mid: deck(0.3, -FOOT, FOOT, { nose: 0, tail: 0, n: 2, th: 0.045 }), tipN: deck(0.3, -0.5, 0, { nose: 0.34, tail: 0, th: 0.045, up: 0.12 }), tipT: deck(0.3, 0, 0.5, { nose: 0, tail: 0.34, th: 0.045, up: 0.12 }),
+    inN: deck(0.15, -0.42, -0.06, { nose: 0.2, tail: 0.1, n: 7, th: 0.008, up: 0.066 }), inT: deck(0.15, 0.06, 0.42, { nose: 0.1, tail: 0.2, n: 7, th: 0.008, up: 0.066 }), band: block(0.302, 0.012, 0.24, 0, 0.044, 0, A, 1), pin: block(0.302, 0.012, 0.035, 0, 0.044, 0.17, A, 1),
+    half: deck(0.15, -0.84, 0.64, { nose: 0.3, tail: 0.05, up: 0.13, flatTail: true, th: 0.045 }), pole: loft([[-1.03, 0.012, 0.012, 0, 0, FIX, INK], [-0.96, 0.012, 0.012, 0, 0, FIX, INK], [-0.95, 0.055, 0.055, 0, 0, FIX, INK], [-0.94, 0.012, 0.012, 0, 0, FIX, INK], [0.03, 0.013, 0.013, 0, 0, FIX, INK]], 5),
+  });
+};
+
 export class Rider {
-  constructor(scene) {
-    const mat = (hex) => new THREE.MeshLambertMaterial({ color: hex, flatShading: true });
-    const M = {
-      jacket: mat(0xb08a35), yoke: mat(0xd9d5c6), pants: mat(0x343b3a), seam: mat(0x3d4b4c), boot: mat(0x161a1a), skin: mat(0xc7a58a), tee: mat(0x8c3a28),
-      beanie: mat(0x8c3a28), cuff: mat(0x6f2d20), board: mat(0x1f5a63), stripe: mat(0xe0a040), goggle: mat(0x14191b), lens: mat(0xd08a3a), base: mat(0xb8482c), mask: mat(0x232c2e),
-      pack: mat(0x2f5f66), hide: mat(0x8a4a2c),
-    };
-    const add = (g, ...m) => { g.add(...m); return g; };
-    // a box that can taper: loose clothes are wider at the bottom than the top
-    const tb = (wt, dt, wb, db, h, m, x = 0, y = 0, z = 0) => {
-      const g = new THREE.BoxGeometry(1, h, 1), p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) { const t = p.getY(i) > 0; p.setX(i, p.getX(i) * (t ? wt : wb)); p.setZ(i, p.getZ(i) * (t ? dt : db)); }
-      const q = new THREE.Mesh(g, m);
-      q.position.set(x, y, z);
-      return q;
-    };
-    const box = (w, h, d, m, x, y, z) => tb(w, d, w, d, h, m, x, y, z);
+  constructor(scene, look = 0) {
+    const add = (g, ...m) => { if (m.length) g.add(...m); return g; }, S = shapes(), c = () => new THREE.Color(1, 1, 1);
+    const cloth = () => clothMat({ a: c(), b: c(), c: c(), d: c(), p: new THREE.Vector2() });
+    const M = (this.M = { top: cloth(), pants: cloth(), glove: cloth(), pack: cloth(), board: cloth(), stripe: cloth(), hide: cloth(), hem: cloth() });
+    const mesh = (g, m) => new THREE.Mesh(g, m);
     const G = () => new THREE.Group();
+    // the kit faces -z and a rider's chest is over the toe edge, +x
+    const face = (...m) => { const g = add(G(), ...m); g.rotation.y = -Math.PI / 2; return g; };
     this.root = G(); this.yaw = G(); this.tilt = G();
     this.pivot = G(); // tricks rotate about the hips, not the snow
     this.inner = G();
@@ -95,62 +112,51 @@ export class Rider {
     // board, with the boots ducked out on it and the cuffs stacked over them
     this.board = G();
     this.board.matrixAutoUpdate = false;
-    add(this.board, box(0.3, 0.05, 0.68, M.board, 0, 0.03, 0), box(0.3, 0.02, 0.68, M.base, 0, 0, 0),
-      box(0.31, 0.055, 0.12, M.stripe, 0, 0.032, 0.02), box(0.31, 0.055, 0.05, M.stripe, 0, 0.032, 0.14));
+    add(this.board, mesh(S.mid, M.board), mesh(S.band, M.stripe), mesh(S.pin, M.stripe));
     // outside the bindings it flexes: under a press, off a pop, into a landing
     [this.bendN, this.bendT] = [-1, 1].map((e) => {
-      const g = G(), tip = box(0.3, 0.05, 0.27, M.board, 0, 0.07, e * 0.41);
-      g.position.z = e * FOOT; tip.rotation.x = -e * 0.42;
-      add(g, box(0.3, 0.05, 0.3, M.board, 0, 0.03, e * 0.15), box(0.3, 0.02, 0.3, M.base, 0, 0, e * 0.15), tip);
+      const g = add(G(), mesh(e < 0 ? S.tipN : S.tipT, M.board)), i = mesh(e < 0 ? S.inN : S.inT, M.stripe);
+      i.position.y = 0.042; g.position.z = e * FOOT; g.add(i);
       this.board.add(g);
       return g;
     });
     for (const s of [-1, 1]) {
-      const b = G();
-      b.position.z = s * FOOT; b.rotation.y = s < 0 ? 0.34 : -0.26;
-      add(b, tb(0.2, 0.17, 0.33, 0.19, 0.17, M.boot, 0.02, 0.13, 0), box(0.09, 0.05, 0.2, M.seam, 0.06, 0.17, 0), tb(0.27, 0.27, 0.31, 0.29, 0.15, M.pants, -0.01, 0.25, 0));
+      const b = face(mesh(S.boot, M.pants), mesh(S.cuffP, M.pants));
+      b.position.z = s * FOOT; b.rotation.y += s < 0 ? 0.34 : -0.26;
       this.board.add(b);
     }
     this.inner.add(this.board);
 
     // limbs live in the same space as the board and are laid along their bones
     const limb = (...a) => { const g = add(G(), ...a); this.inner.add(g); return g; };
-    const leg = () => ({ up: limb(tb(0.25, 0.25, 0.24, 0.24, 1, M.pants)), lo: limb(tb(0.24, 0.24, 0.29, 0.28, 1, M.pants)), knee: limb(box(0.245, 0.17, 0.245, M.pants)) });
+    const leg = () => ({ up: limb(mesh(S.thigh, M.pants)), lo: limb(mesh(S.shin, M.pants)), knee: limb(mesh(S.knee, M.pants)) });
     this.legF = leg(); this.legB = leg();
-    const arm = () => ({ up: limb(tb(0.17, 0.17, 0.18, 0.18, 1, M.jacket)), lo: limb(tb(0.18, 0.18, 0.15, 0.15, 1, M.jacket)), hand: limb(box(0.13, 0.15, 0.12, M.boot)), elbow: limb(box(0.17, 0.13, 0.17, M.jacket)) });
+    const arm = () => ({ up: limb(mesh(S.uarm, M.top)), lo: limb(mesh(S.farm, M.top)), hand: limb(mesh(S.hand, M.glove)), elbow: limb(mesh(S.elbow, M.top)) });
     this.armF = arm(); this.armB = arm();
-    this.hips = limb(tb(0.27, 0.36, 0.25, 0.4, 0.22, M.pants));
+    this.hips = limb(face(mesh(S.hips, M.pants)));
 
-    // oversized jacket, long tee out the bottom, hood bunched at the neck
     this.torso = G();
-    this.hem = G(); // hangs, and flies up when you drop
-    this.hem.position.y = 0.1;
-    add(this.hem, tb(0.33, 0.45, 0.37, 0.5, 0.24, M.tee, 0, -0.1, 0));
-    add(this.torso, this.hem, tb(0.31, 0.5, 0.37, 0.48, 0.3, M.jacket, 0, 0.14, 0), tb(0.24, 0.42, 0.315, 0.51, 0.17, M.yoke, 0, 0.37, 0));
-    this.hood = add(G(), tb(0.17, 0.27, 0.13, 0.33, 0.17, M.jacket, -0.08, 0.02, 0));
-    this.hood.position.set(-0.07, 0.45, 0);
-    this.pack = box(0.17, 0.4, 0.34, M.pack, -0.25, 0.22, 0);
-    add(this.torso, this.hood, this.pack);
+    this.hem = add(G(), face(mesh(S.hem, M.hem))); this.hem.position.y = 0.06;
+    this.top = face(); this.top.scale.set(1.2, 0.8, 1.14);
+    this.pack = face(mesh(S.K.pack, M.pack)); this.pack.scale.set(1.12, 0.92, 1.1); this.pack.position.y = -0.02;
+    add(this.torso, this.hem, this.top, this.pack);
     this.head = G();
-    this.head.position.set(0.03, 0.58, 0);
-    add(this.head,
-      box(0.2, 0.2, 0.19, M.skin, 0, 0, 0), tb(0.215, 0.205, 0.19, 0.18, 0.11, M.mask, 0.008, -0.065, 0),
-      box(0.235, 0.075, 0.225, M.cuff, 0, 0.1, 0), tb(0.15, 0.14, 0.225, 0.215, 0.12, M.beanie, -0.02, 0.19, 0), box(0.1, 0.07, 0.1, M.beanie, -0.08, 0.24, 0),
-      box(0.05, 0.095, 0.2, M.goggle, 0.1, 0.02, 0), box(0.02, 0.06, 0.16, M.lens, 0.12, 0.022, 0), box(0.215, 0.035, 0.21, M.goggle, 0, 0.03, 0));
+    this.head.position.set(0.03, HEAD, 0);
+    this.lid = face(); this.mane = add(G(), face());
+    add(this.head, this.lid, this.mane);
+    this.lid.scale.setScalar(1.13); this.mane.scale.setScalar(1.13);
     this.torso.add(this.head);
     this.inner.add(this.torso);
 
     // touring: two halves of a board under skins, a pole in each hand
     this.skis = [-1, 1].map((sd) => {
-      const g = G(), tip = box(0.15, 0.045, 0.24, M.board, 0, 0.065, -0.72);
-      tip.rotation.x = 0.42;
-      add(g, box(0.15, 0.05, 1.26, M.board, 0, 0.035, 0), box(0.15, 0.02, 1.26, M.hide, 0, 0, 0), tip, box(0.155, 0.055, 0.12, M.stripe, 0, 0.037, -0.42));
-      const boot = add(G(), box(0.17, 0.17, 0.31, M.boot, 0, 0.13, 0), tb(0.24, 0.24, 0.26, 0.27, 0.13, M.pants, 0, 0.24, 0.02));
-      g.add(boot);
+      const g = add(G(), mesh(S.half, M.hide)), boot = add(G(), mesh(S.boot, M.pants), mesh(S.cuffP, M.pants));
+      boot.position.y = 0; g.add(boot);
       this.inner.add(g);
       return { g, boot, sd };
     });
-    this.poles = [0, 1].map(() => { const p = limb(box(0.03, 1.05, 0.03, M.boot, 0, -0.5, 0)); return p; });
+    this.poles = [0, 1].map(() => limb(mesh(S.pole, M.board)));
+    this.look(look);
     this.gear(false, "ride");
 
     // contact shadow
@@ -170,6 +176,25 @@ export class Rider {
     this._m = new THREE.Matrix4(); this._e = new THREE.Euler();
   }
 
+  /* Get dressed. i is one of RIDERS. */
+  look(i) {
+    const K = shapes().K, L = RIDERS[i] ? RIDERS[i].look : RIDERS[0].look, M = this.M, col = (h) => new THREE.Color(h);
+    const set = (m, a, b, p = 0) => { const u = m.userData.u; u.cA.value.copy(a); u.cB.value.copy(b); u.cC.value.copy(L.skin); u.cD.value.copy(L.hc); u.pt.value.set(p, L.s); return m; };
+    set(M.top, L.a, L.b, L.pat); set(M.pants, L.la, L.lb, L.lp); set(M.glove, L.glove ? L.g : L.skin, L.glove ? L.g : L.a); set(M.pack, col(0x2f5f66), col(0x14181a));
+    set(M.hem, L.a, L.b.equals(L.a) ? L.la : L.b, L.pat === PAT.BLOCK ? 0 : L.pat); set(M.board, col(L.board[0]), col(L.board[2])); set(M.stripe, col(L.board[1]), col(L.board[1])); set(M.hide, col(L.board[0]), col(0x8a4a2c));
+    for (const g of [this.top, this.lid, this.mane.children[0]]) { for (const m of g.children) if (m.material !== M.top) m.material.dispose(); g.clear(); }
+    this.top.add(new THREE.Mesh(K[L.top], M.top));
+    const wear = (g, n, a, b, p) => g.add(new THREE.Mesh(K[n], set(clothMat({ a: col(0), b: col(0), c: col(0), d: col(0), p: new THREE.Vector2() }), a, b, p)));
+    if (L.x === "beads") wear(this.top, "beads", L.ha, L.hb, 0);
+    for (const [n, a, b, p] of headgear(L)) wear(n === L.hair && n !== "crop" ? this.mane.children[0] : this.lid, n, a, b, p);
+    this.lookI = i;
+  }
+
+  /* somebody left */
+  dispose() {
+    this.root.parent.remove(this.root, this.shadow);
+    this.root.traverse((o) => { if (o.material) o.material.dispose(); }); this.shadow.material.dispose(); this.shadow.geometry.dispose();
+  }
   gear(pack, kit) {
     this.pack.visible = pack;
     const w = (this.walking = kit === "skin");
@@ -406,7 +431,7 @@ export class Rider {
     t.updateMatrix();
     this.hem.rotation.set(0, 0, fold * 0.5 - this.g.hem * 0.5);
     this.hem.scale.set(1 + this.g.hem * 0.25, 1 - Math.max(0, this.g.hem) * 0.3, 1 + Math.max(0, this.g.hem) * 0.25);
-    this.hood.rotation.z = -this.g.hem * 0.5;
+    this.mane.rotation.z = -clamp(this.g.hem * 0.55, -0.12, 0.5);
   }
   /* Keep the head level and looking where it means to, whatever the body is doing. */
   _look(yaw, nod, roll) {
@@ -426,7 +451,7 @@ export class Rider {
     const gp = POSES[this._gt] || POSES.indy, T = this.torso.matrix, ge = gp.hand === "F" ? -1 : 1;
     if (g.on > 0.01) {
       // out of reach: suck the board up until the hand is really on it
-      v[3].set(0, 0.36, 0.25 * ge).applyMatrix4(T); v[4].copy(gp.at).applyMatrix4(B.matrix);
+      v[3].set(0, SHO, 0.25 * ge).applyMatrix4(T); v[4].copy(gp.at).applyMatrix4(B.matrix);
       const far = v[3].distanceTo(v[4]) - (UARM + FARM) * 0.985;
       if (far > 0) { v[1].addScaledVector(v[3].sub(v[4]).normalize(), far * g.on); B.matrix.setPosition(v[1]); }
     }
@@ -446,8 +471,8 @@ export class Rider {
     // arms: loose off the shoulder, or on the board, or in the snow
     for (const e of [-1, 1]) {
       const A = e < 0 ? this.armF : this.armB, lead = e === -D;
-      const sh = v[1].set(0, 0.36, 0.25 * e).applyMatrix4(T), hd = v[2];
-      if (lead) hd.set(s.lx, 0.36 + s.ly, (0.25 + s.lz) * e); else hd.set(s.rx, 0.36 + s.ry, (0.25 + s.rz) * e);
+      const sh = v[1].set(0, SHO, 0.25 * e).applyMatrix4(T), hd = v[2];
+      if (lead) hd.set(s.lx, SHO + s.ly, (0.25 + s.lz) * e); else hd.set(s.rx, SHO + s.ry, (0.25 + s.rz) * e);
       hd.applyMatrix4(T);
       if (g.on > 0.01 && e === ge) hd.lerp(v[3].copy(gp.at).applyMatrix4(B.matrix), g.on);
       const dr = lead ? g.drag : g.dragB;
@@ -473,7 +498,7 @@ export class Rider {
     const [q1, q2] = this._q;
     this.torso.quaternion.copy(q1.setFromAxisAngle(v[0].set(1, 0, 0), -lean)).multiply(q2.setFromAxisAngle(YUP, Math.PI / 2 + sw * 0.22));
     this.torso.position.set(0, hy + 0.05, 0.02); this.torso.updateMatrix();
-    this.hem.rotation.set(0, 0, 0.1); this.hem.scale.set(1, 1, 1); this.hood.rotation.z = 0;
+    this.hem.rotation.set(0, 0, 0.1); this.hem.scale.set(1, 1, 1); this.mane.rotation.z = 0;
     this._look(Math.PI / 2 + 0.12 * Math.sin(this.t * 0.7), 0.16 - slope * 0.6, 0);
     this.skis.forEach((K, i) => {
       const z = -sw * K.sd * 0.32, back = Math.max(0, z) * 1.4;
@@ -482,7 +507,7 @@ export class Rider {
       const L = i ? this.legB : this.legF;
       this._leg(L, v[3].set(K.sd * 0.115, hy, 0.02), v[4].set(K.sd * 0.15, 0.22 + back * 0.16, z + back * 0.05), v[5].set(K.sd * 0.12, 0.2, -1));
       const A = i ? this.armB : this.armF, e = K.sd, r = sw * e;
-      const sh = v[1].set(0, 0.36, 0.25 * e).applyMatrix4(this.torso.matrix), hd = v[2].set(0.36 * e, hy + 0.12 + 0.05 * r, -0.3 - 0.2 * r);
+      const sh = v[1].set(0, SHO, 0.25 * e).applyMatrix4(this.torso.matrix), hd = v[2].set(0.36 * e, hy + 0.12 + 0.05 * r, -0.3 - 0.2 * r);
       this._arm(A, sh, hd, v[4].set(0.6 * e, -0.7, 0.5));
       const P = this.poles[i];
       P.position.copy(hd); P.quaternion.setFromEuler(this._e.set(0.42 + 0.3 * r, 0, 0.06 * e));

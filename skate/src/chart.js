@@ -48,12 +48,15 @@ export class Chart {
     c.drawImage(this.small, x - sx, y - sy);
     const at = (a, b) => [x + s / 2 + (a - px) * k, y + s / 2 + (b - pz) * k], seen = g.progress.d.spots;
     for (const q of SPOTS) { const [a, b] = at(q.go[0], q.go[2]); if (a < x - 4 || b < y - 4 || a > x + s + 4 || b > y + s + 4) continue; pin(c, a, b, 2.4, seen[q.id]); }
+    if (g.park.traffic && px < -1000) for (const t of g.park.traffic.cars) { const [a, b] = at(t.p.x, t.p.z); if (a > x && b > y && a < x + s && b < y + s) { c.fillStyle = C.ink; c.fillRect(a - 2.5, b - 2.5, 5, 5); c.fillStyle = "#f4f2e6"; c.fillRect(a - 1.5, b - 1.5, 3, 3); } }
     for (const m of g.world.records) if (m.visible) { const [a, b] = at(m.position.x, m.position.z); if (a > x && b > y && a < x + s && b < y + s) { c.fillStyle = C.ink; c.fillRect(a - 2.5, b - 2.5, 5, 5); c.fillStyle = C.aqua; c.fillRect(a - 1.5, b - 1.5, 3, 3); } }
     if (!g.ferry.sailing) {
       const f = FERRY[px < -950 ? "b" : "a"]; let [a, b] = at(f[0], f[1]);
       const dx = a - (x + s / 2), dy = b - (y + s / 2), q = Math.min(1, (s / 2 - 6) / Math.max(1, Math.abs(dx), Math.abs(dy)));
       boat(c, x + s / 2 + dx * q, y + s / 2 + dy * q);
     } else boat(c, x + s / 2, y + s / 2 + 8);
+    /* Friends stay on the edge when they are further off than this shows. */
+    for (const m of g.friends.mates.all.values()) if (m.here) { const [a, b] = at(m.raw.x, m.raw.z), dx = a - (x + s / 2), dy = b - (y + s / 2), q = Math.min(1, (s / 2 - 5) / Math.max(1, Math.abs(dx), Math.abs(dy))), u = x + s / 2 + dx * q, v = y + s / 2 + dy * q, r = q < 1 ? 2.2 : 3.2; c.fillStyle = C.ink; c.beginPath(); c.arc(u, v, r + 1.4, 0, 7); c.fill(); c.fillStyle = m.col; c.beginPath(); c.arc(u, v, r, 0, 7); c.fill(); }
     you(c, x + s / 2, y + s / 2, g.sk.f, 5);
     c.restore();
     ui.rect(x, y, s, 1, "#fff", 0.25); ui.rect(x, y, 1, s, "#fff", 0.18);

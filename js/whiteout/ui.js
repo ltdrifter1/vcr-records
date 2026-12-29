@@ -69,7 +69,7 @@ export class UI {
     this.root = $("ui");
     this.el = {};
     for (const id of ["hScore", "hCombo", "hMult", "hComboBar", "hDist", "hTime", "hSpeed", "hSpeedBar", "hSlide", "hGap", "hGapN", "hZone", "hPot", "hPops", "hToasts", "hWarn",
-      "tBest", "modes", "modeTxt", "keysT", "btnMenu", "btnQuit", "hBeacon", "hGoal", "hArrow", "hGoalT", "hHint", "hStep", "hStride", "hTick", "hGlide", "hMap", "hAtt", "hAttN", "hAttP", "hAttBar", "hAttT", "hCard", "hDare", "hHeat", "hHeatBar", "hBuff", "oNext", "hBubs", "hGame", "hGameT", "bkList", "bkSum", "stats", "oHead", "oScore", "oBest", "oTable", "over", "deck", "dkTitle", "dkArtist", "dkPlay", "dkSkip", "dkMusic", "dkSfx",
+      "tBest", "btnCrew", "hCrew", "hTags", "modes", "modeTxt", "keysT", "btnMenu", "btnQuit", "hBeacon", "hGoal", "hArrow", "hGoalT", "hHint", "hStep", "hStride", "hTick", "hGlide", "hMap", "hAtt", "hAttN", "hAttP", "hAttBar", "hAttT", "hCard", "hDare", "hHeat", "hHeatBar", "hBuff", "oNext", "hBubs", "hGame", "hGameT", "bkList", "bkSum", "stats", "oHead", "oScore", "oBest", "oTable", "over", "deck", "dkTitle", "dkArtist", "dkPlay", "dkSkip", "dkMusic", "dkSfx",
       "btnRetry", "btnResume", "flash", "osdMode", "osdDate", "brandLogo", "nogl"]) this.el[id] = $(id);
     this.last = {};
     this.screenName = "boot";
@@ -219,6 +219,22 @@ export class UI {
     while (e.children.length < list.length) e.appendChild(document.createElement("div"));
     list.forEach(([t, x, y], i) => { const c = e.children[i]; if (c.textContent !== t) c.textContent = t; c.style.left = x.toFixed(1) + "%"; c.style.top = y.toFixed(1) + "%"; });
   }
+  /* names over heads: [name, what they said or did, x%, y%, colour] */
+  tags(list) {
+    const e = this.el.hTags;
+    while (e.children.length > list.length) e.lastChild.remove();
+    while (e.children.length < list.length) { const d = document.createElement("div"); d.append(document.createElement("b"), document.createElement("span")); e.appendChild(d); }
+    list.forEach(([n, t, x, y, c], i) => { const d = e.children[i], [a, b] = d.children; if (b.textContent !== n) b.textContent = n; if (a.textContent !== t) a.textContent = t; b.style.color = c; d.style.left = x.toFixed(1) + "%"; d.style.top = y.toFixed(1) + "%"; });
+  }
+  crewHud(head, rows, hot) {
+    const e = this.el.hCrew;
+    e.classList.toggle("on", !!head); if (!head) return;
+    e.classList.toggle("hot", !!hot);
+    while (e.children.length > rows.length + 1) e.lastChild.remove();
+    while (e.children.length < rows.length + 1) { const d = document.createElement("div"); if (e.children.length) d.append(document.createElement("i"), document.createElement("b"), document.createElement("span")); e.appendChild(d); }
+    if (e.firstChild.textContent !== head) e.firstChild.textContent = head;
+    rows.forEach(([n, v, c, you], k) => { const d = e.children[k + 1], [i, b, s] = d.children; i.style.background = c; if (b.textContent !== n) b.textContent = n; if (s.textContent !== v) s.textContent = v; d.classList.toggle("now", !!you); });
+  }
   pick(m) {
     this.picked = m;
     for (const b of this.el.modes.children) b.classList.toggle("sel", b.dataset.mode === m);
@@ -280,6 +296,7 @@ export class UI {
     }
     cx.clearRect(0, 0, cv.width, H); cx.drawImage(this._base, 0, 0);
     if (mode !== "day") this._skin();
+    for (const [a, b, c] of this.dots || []) { const i = Math.floor(X(a)), j = Math.floor(Y(b)); cx.fillStyle = "#0f181a"; cx.fillRect(i - 2, j - 2, 4, 4); cx.fillStyle = c; cx.fillRect(i - 1, j - 1, 2, 2); }
     const px = Math.floor(X(x)), py = Math.floor(Y(d));
     cx.fillStyle = "#0f181a"; cx.fillRect(px - 2, py - 2, 5, 5);
     cx.fillStyle = "#dcc57c"; cx.fillRect(px - 1, py - 1, 3, 3);

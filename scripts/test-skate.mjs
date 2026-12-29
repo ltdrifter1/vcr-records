@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = (f) => import(path.join(ROOT, "skate/src", f));
-const [{ buildPark, spawnAt, GAPS }, { Skater, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music, streamBase }, { siteHome }, { Rig }, { FERRY, ROADS, SPOTS, WORLD }, { Ferry }, { curve }] =
+const [{ buildPark, spawnAt, GAPS }, { Skater, IDLE, GROUND, AIR }, { Score }, { Progress, TRICKS, GAP_NAMES, GOALS }, { DEMO }, { playTape, seeded, fromMask }, { DECKS, KITS }, { HOUSE_SCORES }, { Music, streamBase }, { siteHome }, { Rig }, { FERRY, ROADS, SPOTS, WORLD }, { Ferry }, { curve }] =
   await Promise.all(["map.js", "skater.js", "score.js", "progress.js", "demo.js", "tape.js", "wardrobe.js", "config.js", "music.js", "screens.js", "rig.js", "places.js", "ferry.js", "shapes.js"].map(src));
 
 const park = buildPark();
@@ -289,6 +289,46 @@ const place = (r, p, f, speed) => { r.sk.p.set(...p); r.sk.f.set(...f).normalize
   for (const k of DECKS) assert.ok(all.owns("deck", k.id), k.id + " can be unlocked");
   for (const k of KITS) assert.ok(all.owns("kit", k.id), k.id + " can be unlocked");
   assert.strictEqual(new Set(GAP_NAMES).size, GAPS.length + 1);
+}
+
+/* ---- a lift: trucks and vans on the Island, all of it worked out from the clock ---- */
+{
+  const T = park.traffic, all = (t) => { T.set(t); return T.cars.map((c) => [c.p.x, c.p.y, c.p.z, c.v].map((v) => +v.toFixed(4)).join()).join(";"); };
+  assert.strictEqual(all(1234.5), (all(9), all(1234.5)), "the same time puts them in the same place");
+  assert.ok(T.cars.some((c) => c.kind === "van") && T.cars.some((c) => c.kind === "truck"));
+  for (const l of T.lines) for (let i = 0; i < l.rows.length; i++) {
+    const [x, y, z, fx, , fz, v] = l.rows[i], b = l.rows[(i + 1) % l.rows.length], q = Math.hypot(fx, fz), at = `${l.n} at ${x.toFixed(0)}, ${z.toFixed(0)}`;
+    assert.ok(v > 2 && v < 28 && Math.hypot(b[0] - x, b[2] - z) < 2.9 && Math.abs(b[1] - y) < 1.1, "no jumps: " + at);
+    const g = park.col.ray(x, y + 1, z, 0, -1, 0, 1.4);
+    assert.ok(g && Math.abs(g.y - y) < 0.35, "on the ground: " + at);
+    for (const s of [-1, 1]) { const w = park.col.ray(x, y + 0.45, z, (-fz / q) * s, 0, (fx / q) * s, 1.1); assert.ok(!w || w.ny > 0.5, "clear of the scenery: " + at); }
+  }
+  /* Two of them never share a spot. */
+  for (let t = 0; t < 120; t += 0.5) { T.set(t); for (const a of T.cars) for (const b of T.cars) if (a.i < b.i && a.rows === b.rows) assert.ok(a.p.distanceTo(b.p) > 3, "bumper to bumper"); }
+
+  const ride = (look, setup, input, secs) => {
+    const log = [], sk = new Skater(park, (n, v) => { score.on(n, v); log.push(n); }), score = new Score(sk, () => {});
+    let t = 0;
+    const c = T.cars.find((q) => q.kind === look);
+    for (T.set(0); !(c.v > 12 && c.v < 16 && Math.abs(c.f.y) < 0.02); t += 0.1) T.set(t);
+    const p = c.p.clone().addScaledVector(c.f, setup.along); p.x -= c.f.z * (setup.side || 0); p.z += c.f.x * (setup.side || 0);
+    sk.reset({ p, f: c.f.clone().multiplyScalar(setup.face || 1) }); sk.speed = setup.speed || 0;
+    for (let k = 0; k < secs * 120; k++) { t += STEP; T.set(t); sk.step(STEP, { ...IDLE, ...input(k * STEP, sk) }); }
+    return { sk, c, log, score };
+  };
+  for (const look of ["truck", "van"]) {
+    const on = ride(look, { along: -5, speed: 14 }, () => ({ grind: true }), 9);
+    assert.ok(on.sk.tow && on.sk.speed > 12.5 && on.score.stats.skitch > 60, look + " takes you along: " + JSON.stringify([!!on.sk.tow, on.sk.speed, on.score.stats.skitch]));
+    assert.ok(on.score.combo && on.score.pending < 1200, "a lift is not a career: " + on.score.pending);
+  }
+  const off = ride("truck", { along: -5, speed: 14 }, (t) => ({ grind: t < 4, x: t > 2 && t < 3.6 ? 1 : 0, y: 1 }), 4.4);
+  assert.ok(!off.sk.tow && off.sk.speed > off.c.v && off.log.includes("towEnd"), "swing out, let go, go by: " + off.sk.speed);
+  const pop = ride("truck", { along: -5, speed: 14 }, (t) => ({ grind: t < 2.2, jump: t > 1.5 && t < 2, jumpR: t >= 2 && t < 2.01, jumpP: t > 1.5 && t < 1.51 }), 2.1);
+  assert.ok(pop.sk.state === 1 && !pop.sk.tow && pop.log.includes("ollie"), "jump off the back of it");
+  assert.ok(ride("truck", { along: 8, face: -1, speed: 6 }, () => ({}), 1.2).log.includes("bail"), "head on hurts");
+  const by = ride("van", { along: 7, side: 0.75 }, () => ({ y: -1 }), 2.5);
+  assert.ok(!by.log.includes("bail") && by.log.includes("honk"), "clipped from behind: a horn and a shove");
+  T.set(0);
 }
 
 /* ---- the soundtrack is the shop's catalogue, and nothing else ---- */

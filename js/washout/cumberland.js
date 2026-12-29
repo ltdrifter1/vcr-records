@@ -5,6 +5,7 @@ import * as THREE from "../vendor/three.module.min.js";
 import { Land, Way, KIND, paved, roadish, WALL, TREE, ROCK, CS } from "./land.js";
 import { K, C, PAL, hash2, vnoise, sstep, box, flat, paint, merge, boards, rig, shuttle, parkedBike, lambert } from "./kit.js";
 import { Crowd } from "../whiteout/people.js";
+import { lookFor } from "../whiteout/figure.js";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const W = 3600, L = 4100;
@@ -233,8 +234,8 @@ export class Cumberland {
     for (const p of this.folk) { if (Math.abs(p.x - x) > 90 || Math.abs(p.d - d) > 90 || n > 34) continue; n++; let act = p.wave > 0 ? "cheer" : p.act; p.wave = Math.max(0, (p.wave || 0) - dt); if (Math.hypot(p.x - x, p.d - d) < 2.4) { act = "flinch"; } cr.add(p.x, p.y, p.d, p.a, p.seed, t, act, p.o); }
     cr.end();
   }
-  _cast() {
-    this.folk = []; const Wd = this.world, put = (x, d, a, act, o) => { if (this.blocked(x, d, 0.4)) return; this.folk.push({ x, d, y: Wd.heightAt(x, d) + (Wd.q.way && Wd.q.way.o.walk && Math.abs(Wd.q.t) > Wd.q.way.hw + 0.4 ? 0.13 : 0), a, seed: this.folk.length * 7 + 3, act, o }); };
+  _cast() { // village clothes: nobody in ski goggles in July
+    this.folk = []; const Wd = this.world, put = (x, d, a, act, o) => { if (this.blocked(x, d, 0.4)) return; const sd = this.folk.length * 7 + 3; this.folk.push({ x, d, y: Wd.heightAt(x, d) + (Wd.q.way && Wd.q.way.o.walk && Math.abs(Wd.q.t) > Wd.q.way.hw + 0.4 ? 0.13 : 0), a, seed: sd, act, o: { ...o, look: lookFor(sd, hash2(sd, 9, 4) < 0.55 ? 0 : 2) } }); };
     for (const w of this.streets) if (w.o.walk) for (let s = 9; s < w.len; s += 11) for (const e of [-1, 1]) { const h = hash2(Math.round(s), e + 5, 3); if (h > 0.55) continue; const p = w.at(s + h * 8, {}), sn = Math.sin(p.th), cs = Math.cos(p.th), o = e * (w.hw + 1.6 + h * 2); put(p.x + cs * o, p.d - sn * o, h < 0.2 ? p.th + (e > 0 ? -1.57 : 1.57) : p.th + (h < 0.4 ? 0 : 3.14), h < 0.14 ? "drink" : h < 0.3 ? "stand" : h < 0.36 ? "smoke" : "stand"); }
     for (let i = 0; i < 9; i++) { const a = i * 0.7; put(VILLAGE.x + 14 + Math.cos(a) * 5, VILLAGE.d + 18 + Math.sin(a) * 5, -a - 1.57, i % 3 ? "stand" : "drink"); }
     for (const t of this.trails) { const p = t.at(0, {}); if (hash2(t.id, 1, 1) < 0.5) put(p.x + Math.cos(p.th) * 3, p.d - Math.sin(p.th) * 3, p.th - 1.57, "stand"); const q = t.at(t.len * 0.6, {}); if (hash2(t.id, 2, 1) < 0.3) put(q.x + Math.cos(q.th) * 3, q.d - Math.sin(q.th) * 3, q.th - 1.57, "wave"); }
