@@ -16,6 +16,12 @@ import { COMBO_T } from "./dares.js";
 export const MODES = ["day", "town", "night", "endless", "island"];
 const CLOSE = 20 * 60, SHIFT = 80, BAG = 6;
 const pick = (a) => a[(Math.random() * a.length) | 0], cap = (s) => String(s).toUpperCase();
+/* Places on the island that are a way into another tape: where, what it says, where it goes, how close. */
+const WAYS = [
+  ["Nanaimo", "E  BOAT TO HORSESHOE BAY: SKATE", "/skate?go=1&at=horseshoe", null, 2200],
+  ["Mount Cain", "E  UP TO THE T-BARS: SNOW", "/whiteout?mode=day&go=1", null, 700],
+  ["Cumberland", "E  THE FOREST TRAILS", "/washout?mode=day&go=1", null, 700],
+];
 const RIDES = [["left", "moto"], ["up", "mtb"], ["right", "ebike"]];
 const THANKS = ["NICE ONE!", "BEAUTY!", "CHEERS!", "ON THE PORCH!", "LEGEND!", "PLAY IT LOUD!", "WHAT AN ARM!"];
 const SQUARE = { x: VILLAGE.x, d: VILLAGE.d };
@@ -162,10 +168,12 @@ export const ModeMode = {
   _catOff() { this.run.cat = null; this.cat.show(false); },
 
   /* --- THE ISLAND ----------------------------------------------------------------------------------- */
-  _islandWarm() { const s = this.store.data.isle, I = this.isle, a = s && s.x ? s : I.m.starts[0]; return I.open(a.x, a.d).then(() => { I.warm = true; }); },
+  /* where to put you: through a door, where you left off, or Cumberland */
+  _isleStart() { const s = this.store.data.isle, m = this.isle.m, at = (this.link.at || "").toUpperCase(), p = at && (m.starts.find((q) => q.n === at) || m.places.find((q) => q.n.toUpperCase() === at)); return p || (s && s.x ? s : m.starts[0]); },
+  _islandWarm() { const I = this.isle, a = this._isleStart(); return I.open(a.x, a.d).then(() => { I.warm = true; }); },
   _islandAt(attract) {
-    const s = this.store.data.isle, I = this.isle, a = s && s.x ? s : I.m.starts[0]; this._dropAt(a.x, a.d, a.th);
-    if (attract) return; const run = this.run, D = this.store.data, go = (k) => () => { this._setBike(k); D.ride = k; this.store.save(); run.batt = 100; this.st.v = 6; this.ui.pop(BIKES[k].name, "", BIKES[k].line, "perfect"); this._say("G  MAP OF THE ISLAND     V  SWAP RIDES", 7); };
+    const a = this._isleStart(); this._dropAt(a.x, a.d, a.th);
+    if (attract) return; this.link.at = null; const run = this.run, D = this.store.data, go = (k) => () => { this._setBike(k); D.ride = k; this.store.save(); run.batt = 100; this.st.v = 6; this.ui.pop(BIKES[k].name, "", BIKES[k].line, "perfect"); this._say("G  MAP OF THE ISLAND     V  SWAP RIDES", 7); };
     this._menu([...RIDES.map(([k, b]) => ({ k, n: BIKES[b].name, note: BIKES[b].short, go: go(b) }))]); run.phase = "pick";
   },
   /* onto the nearest road to a spot in island metres. The tiles have to be there already */
@@ -183,9 +191,11 @@ export const ModeMode = {
     if (Math.abs(st.x) > 26000 || Math.abs(st.d) > 26000) return this._ff(() => I.open(gx, gd).then(() => this._dropAt(gx, gd, st.ph))); // new tape: keeps the numbers small
     if (this.bike === "ebike") { if (st.pedal && st.v < this.B.assist) run.batt = Math.max(0, run.batt - st.v * h * (100 / 15000) * (1 + 6 * Math.max(0, st.slope))); if (run.batt <= 15 && !run.low) { run.low = true; this.ui.toast("BATTERY LOW", ""); this.sfx.warn(); this._say("CHARGE IT IN ANY TOWN", 4); } }
     if (this.acts.swap && st.grounded) { const go = (k) => () => { this._setBike(k); D.ride = k; this.store.save(); run.batt = Math.max(run.batt, 60); run.low = false; }; return this._menu([...RIDES.map(([k, b]) => ({ k, n: BIKES[b].name, note: BIKES[b].short, go: go(b) }))]); }
+    if (this.acts.use && run.door && st.grounded) return this.link.to(run.door[2]);
     if (this.acts.back) { st.invuln = 0; if (st.safe && !st.safe.w.dead) this._recover(); else this._travel(gx, gd); }
     for (const t of I.traffic) if (t.o.x && !t.beep) { const m = Math.hypot(t.o.x - st.x, t.o.d - st.d); if (m < 48 && Math.abs(angDiff(t.o.th, Math.atan2(st.x - t.o.x, st.d - t.o.d))) < 0.35) { t.beep = 1; this.sfx.horn(); } }
     if ((run.pt = (run.pt || 0) - h) > 0) return; run.pt = 0.5;
+    const way = WAYS.find((w) => { const p = w[3] || (w[3] = I.m.places.find((q) => q.n === w[0]) || {}); return Math.hypot(p.x - gx, p.d - gd) < w[4]; }) || null; if (way !== run.door) { run.door = way; run.doorT = 14; } if (way && (run.doorT -= 0.5) > 0 && (run.hintT <= 0 || run.hint === way[1])) this._say(way[1], 0.7);
     const km = run.dist - (run.kept || 0); run.kept = run.dist; D.km = (D.km || 0) + km / 1000; D.isle = { x: Math.round(gx), d: Math.round(gd), th: +st.ph.toFixed(2) }; D.found = D.found || {}; let b = null, bm = 1e9;
     for (const p of I.m.places) { const r = p.t === 3 ? p.r + 260 : [2200, 1100, 600][p.t], m = Math.hypot(p.x - gx, p.d - gd) - r; if (p.t < 3 && m < 0 && this.bike === "ebike" && run.batt < 60 && st.grounded) { run.batt = 100; run.low = false; this.ui.toast("CHARGED IN " + cap(p.n), ""); this.sfx.start(); } if (D.found[p.n]) continue; if (m < 0) { D.found[p.n] = 1; run.new++; this.store.save(); const pts = p.t === 3 ? 1200 : [4000, 2000, 1000][p.t]; run.score += pts; this.ui.pop(cap(p.n), "+" + fmt(pts), "PLACES " + Object.keys(D.found).length + " OF " + I.m.places.length, "perfect"); this.sfx.best(); } else if (m < bm) { bm = m; b = p; } }
     run.next = b; if (Math.floor(run.dist / 10000) > (run.tens || 0)) { run.tens = Math.floor(run.dist / 10000); this.ui.toast(run.tens * 10 + " KM", "+500"); run.score += 500; this.store.save(); }

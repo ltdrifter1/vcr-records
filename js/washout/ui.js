@@ -2,16 +2,16 @@
    words, the small map and the trail book are this game's. */
 import { UI, fmt } from "../whiteout/ui.js";
 import { MEDALS } from "../whiteout/lines.js";
+import { KEYS } from "../play/link.js";
 import { roadish, paved } from "./land.js";
 
 const KEY = "cc.washout.v1";
-const RIDE = [["A D", "STEER"], ["SPACE", "HOP"], ["Z", "STYLE"], ["X", "SPIN"], ["C", "FLIP"], ["W", "PEDAL"], ["S", "BRAKE"]];
 const MODE_TXT = {
-  day: ["39 REAL TRAILS, 2 PM TO SUNSET", [...RIDE, ["E", "SHUTTLE"], ["G", "MAP"]]],
-  town: ["TAPES TO PORCHES IN THE VILLAGE", [...RIDE, ["E", "THROW"], ["G", "MAP"]]],
-  night: ["HOME BEFORE THE LAMP DIES", [...RIDE, ["L", "TRAIL BOOK"], ["G", "MAP"]]],
-  endless: ["ONE HILL, NO BOTTOM. OUTRUN THE MUD", [["A D", "STEER"], ["SPACE", "HOP"], ["Z", "STYLE"], ["X", "SPIN"], ["C", "FLIP"], ["W", "FASTER"], ["S", "BRAKE"], ["R", "RESTART"]]],
-  island: ["LOGGING ROADS. DIRT BIKE, MTB, E-BIKE", [["A D", "STEER"], ["W", "GO"], ["S", "BRAKE"], ["SPACE", "HOP"], ["X", "WHEELIE"], ["Z", "STYLE"], ["G", "MAP"], ["V", "SWAP RIDES"], ["T", "UNSTICK"]]],
+  day: ["39 REAL TRAILS, 2 PM TO SUNSET", [...KEYS, ["E", "SHUTTLE"], ["G", "MAP"], ["H", "SWAP TAPES"]]],
+  town: ["TAPES TO PORCHES IN THE VILLAGE", [...KEYS, ["E", "THROW"], ["G", "MAP"], ["H", "SWAP TAPES"]]],
+  night: ["HOME BEFORE THE LAMP DIES", [...KEYS, ["G", "MAP"], ["L", "TRAIL BOOK"], ["H", "SWAP TAPES"]]],
+  endless: ["ONE HILL, NO BOTTOM. OUTRUN THE MUD", [...KEYS, ["R", "RESTART"], ["H", "SWAP TAPES"]]],
+  island: ["LOGGING ROADS. DIRT BIKE, MTB, E-BIKE", [...KEYS, ["G", "MAP"], ["V", "SWAP RIDES"], ["H", "SWAP TAPES"]]],
 };
 const GRADE = ["#6cbf72", "#6aa6d8", "#16191a", "#16191a"], EDGE = ["", "", "#f0ecdf", "#d9683a"];
 
@@ -28,11 +28,11 @@ export class BikeUI extends UI {
   toast(text, pts) { super.toast(text, pts); const b = this.el.hToasts; while (b.children.length > 3) b.firstChild.remove(); }
   pick(m) {
     this.picked = m; const e = this.el; for (const b of e.modes.children) b.classList.toggle("sel", b.dataset.mode === m);
-    e.modeTxt.textContent = MODE_TXT[m][0]; e.keysT.innerHTML = MODE_TXT[m][1].map(([k, t]) => "<li>" + k.split(" ").map((q) => "<kbd>" + q + "</kbd>").join("") + t + "</li>").join(""); e.tBest.textContent = fmt(this.store.of(m).best);
+    e.modeTxt.textContent = MODE_TXT[m][0]; e.keysT.innerHTML = MODE_TXT[m][1].map(([k, t]) => (k === "H" ? "<li data-hop>" : "<li>") + k.split(" ").map((q) => "<kbd>" + q + "</kbd>").join("") + t + "</li>").join(""); e.tBest.textContent = fmt(this.store.of(m).best);
   }
   wait(on, msg) { this.el.modeTxt.textContent = on ? "LOADING THE MAP" : msg || MODE_TXT[this.picked][0]; }
   ride(h) {
-    const e = this.el; this._txt("hScore", fmt(h.score)); this._txt("hDist", h.big); this._txt("hTime", h.sub); this._txt("hSpeed", String(Math.round(h.kmh)));
+    const e = this.el; this._txt("hScore", fmt(h.score)); this._txt("hDist", this.leg || h.big); this._txt("hTime", h.sub); this._txt("hSpeed", String(Math.round(h.kmh)));
     e.hSpeedBar.style.width = Math.round(Math.min(1, Math.max(0, h.frac)) * 100) + "%"; e.hSpeed.parentNode.classList.toggle("max", h.frac > 0.93);
     const on = h.chain > 0; e.hCombo.classList.toggle("on", on); e.hCombo.classList.toggle("hot", h.chain >= 6); if (on) { this._txt("hMult", "x" + (h.chain + 1)); e.hComboBar.style.width = Math.round(h.comboT * 100) + "%"; }
     const g = h.gauge; e.hSlide.classList.toggle("on", !!g); if (g) { this._txt("hSlideL", g.l); e.hGap.style.width = Math.round(Math.max(0, Math.min(1, g.k)) * 100) + "%"; this._txt("hGapN", g.t); e.hSlide.classList.toggle("near", !!g.near); } this._txt("hWarn", g ? g.warn : ""); e.hWarn.classList.toggle("on", !!(g && g.warn));

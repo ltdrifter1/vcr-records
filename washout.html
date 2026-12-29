@@ -19,8 +19,8 @@
   <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="modulepreload" href="/js/vendor/three.module.min.js"/>
-  <link rel="stylesheet" href="/css/whiteout.css?v=7"/>
-  <link rel="stylesheet" href="/css/washout.css?v=1"/>
+  <link rel="stylesheet" href="/css/whiteout.css?v=8"/>
+  <link rel="stylesheet" href="/css/washout.css?v=2"/>
 </head>
 <body class="wo ww">
 <canvas id="view" aria-label="WASHOUT: the trail"></canvas>
@@ -111,14 +111,14 @@
       <button type="button" class="btn btn-go" id="btnResume"><span>KEEP RIDING</span></button>
       <button type="button" class="lnk" id="btnQuit"><kbd>Q</kbd>MODES</button>
       <ul class="keys" aria-label="More controls">
-        <li><kbd>ESC</kbd>RESUME</li>
+        <li data-hop><kbd>H</kbd>SWAP TAPES</li>
         <li><kbd>R</kbd>RESTART</li>
         <li><kbd>L</kbd>TRAILS</li>
         <li><kbd>G</kbd>MAP <kbd>T</kbd>BACK UP</li>
         <li><kbd>M</kbd>MUSIC</li>
         <li><kbd>N</kbd>SKIP</li>
       </ul>
-      <p class="hint">HOLD SPACE, LET GO ON THE LIP: BIG POP.<br>IN THE AIR: X SPIN, TAP X BARSPIN, SHIFT TAILWHIP.<br>C FLIP, W+C FRONT, C+X FLAIR.<br>Z + ANY WAY, DIAGONALS TOO: 9 STYLES.<br>ON THE GROUND: X MANUAL, SHIFT TUCK, S+A SKID.</p>
+      <p class="hint"><b>X DOES THE TRICKS.</b> IN THE AIR: X+A/D SPIN,<br>X+W/S FLIP, HOLD X STYLE. ON DIRT: MANUAL.<br>HOLD SPACE, LET GO ON THE LIP: BIG POP.</p>
       <p class="hint cr">UNOFFICIAL. A GAME, NOT A MAP TO RIDE BY.<br>MAP (C) OPENSTREETMAP CONTRIBUTORS, OVERTURE.<br>LAND: NRCAN. TREES: META, WRI.<br>CONTAINS MODIFIED COPERNICUS SENTINEL DATA.</p>
     </div>
   </section>
@@ -161,6 +161,6 @@
   </div>
 </div>
 <noscript><p style="font:16px monospace;color:#eee;position:fixed;inset:0;display:grid;place-items:center;background:#4b5642">WASHOUT needs JavaScript.</p></noscript>
-<script type="module" src="/js/washout/main.js?v=1"></script>
+<script type="module" src="/js/washout/main.js?v=2"></script>
 </body>
 </html>

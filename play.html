@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>TRIPLE FEATURE · Club Copy</title>
+  <meta name="description" content="TRIPLE FEATURE: skate Vancouver, snowboard the real Mount Cain and ride the trails and logging roads of Vancouver Island. Three games from Club Copy on one shelf, with one set of keys and one score."/>
+  <meta name="theme-color" content="#1b2b2f"/>
+  <link rel="canonical" href="https://www.clubcopy.ca/play"/>
+  <meta property="og:site_name" content="Club Copy"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="TRIPLE FEATURE · Club Copy"/>
+  <meta property="og:description" content="Skate, snow and bike. Three games on one shelf, with doors between them."/>
+  <meta property="og:url" content="https://www.clubcopy.ca/play"/>
+  <meta property="og:image" content="https://www.clubcopy.ca/hero-vhs.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" href="/apple-touch-icon.png"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="stylesheet" href="/css/play.css?v=1"/>
+</head>
+<body>
+<canvas id="shop" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <a class="brand" href="/">CLUB COPY</a>
+    <h1>TRIPLE FEATURE</h1>
+    <p id="now" class="now" aria-live="polite"></p>
+  </header>
+
+  <div class="shelf" id="shelf">
+    <a class="tape" data-id="skate" href="/skate"><img src="/img/play/skate.webp" width="480" height="600" alt=""/><i>SKATE</i><b>SHRED OR DIE</b><span>VANCOUVER TO CAPE SCOTT</span></a>
+    <a class="tape" data-id="snow" href="/whiteout"><img src="/img/play/snow.webp" width="480" height="600" alt=""/><i>SNOW</i><b>WHITEOUT</b><span>THE REAL MOUNT CAIN</span></a>
+    <a class="tape" data-id="bike" href="/washout"><img src="/img/play/bike.webp" width="480" height="600" alt=""/><i>BIKE</i><b>WASHOUT</b><span>CUMBERLAND AND THE LOGGING ROADS</span></a>
+  </div>
+  <div class="tags" id="tags"></div>
+
+  <div class="counter">
+    <button type="button" id="triple" class="triple"><b>THE TRIPLE</b><span>TWO MINUTES OF EACH. ONE SCORE.</span><em id="tripleBest"></em></button>
+    <div class="how">
+      <ul id="keys" aria-label="Controls, the same in all three"></ul>
+      <p>SAME KEYS IN ALL THREE. <kbd>H</kbd> SWAPS TAPES ANY TIME.</p>
+      <p id="tip"></p>
+    </div>
+  </div>
+</main>
+<noscript><p class="nojs">Pick a tape. The games need JavaScript.</p></noscript>
+<script type="module" src="/js/play/main.js?v=1"></script>
+</body>
+</html>

@@ -57,10 +57,29 @@ The "Video feed" on `/videos` comes from the public RSS feed of the LT Drifta Yo
 
 See `docs/stripe-integration-plan.md` for the full plan.
 
+## TRIPLE FEATURE
+
+`/play` (`play.html`, `css/play.css`, `js/play/`) is the one way in to the three games: Shred or Die (`/skate`), WHITEOUT (`/whiteout`)
+and WASHOUT (`/washout`). The After Hours menu links here. Each game is still its own page and its own address still works, room and
+crew links included. `scripts/build-site.js` leaves this page alone.
+
+- **`js/play/link.js`** is the thread. All three games import it:
+  - *Swap tapes:* `H` in any game, or the button on its title and pause screens.
+  - *Doors:* `E` where the game says so. Skate into Cumberland or Campbell River for the bikes, or Mount Washington for the van to Mount Cain. In WASHOUT's
+    island mode, Nanaimo has the boat to Horseshoe Bay (skate), Mount Cain has the snow and Cumberland has its trails. At Mount Cain, the truck in the lot drives down to Cumberland.
+  - *The song and the volume* come with you (`cc.song` in `sessionStorage`; the players' `carry`).
+  - *THE TRIPLE:* two minutes of skate, snow, then bike for one score (`cc.trip` in `sessionStorage`, best in `cc.play.v1`). `?trip=1` starts a leg.
+  - *Progress* on the shelf is read out of each game's own save. Nothing is copied, so there is nothing to keep in step.
+- **Address parameters:** `?go=1` skips the title, `&at=` picks a place (`/skate?go=1&at=horseshoe`, `/washout?mode=island&go=1&at=NANAIMO`).
+- **One set of keys:** A/D or left/right steer, W go, S brake, Space jump, X (or J) tricks, E when prompted. X does the obvious thing for where you are;
+  a direction picks which one. In the air it is a flip or spin, or a grab if you hold it (it lets go before you land), and on the ground a manual, a wheelie or a butter.
+  In skate it also grinds, tows and does specials (`skate/src/simple.js`). The older separate keys still work.
+- **Test:** `node scripts/test-play.mjs`.
+
 ## WHITEOUT
 
 `whiteout.html` is a standalone arcade snowboarding game (`/whiteout`). It is not built by
-`scripts/build-site.js`; the After Hours menu links to it, and it shares only the catalogue and the
+`scripts/build-site.js`; `/play` links to it, and it shares only the catalogue and the
 stream endpoint with the rest of the site. It needs a keyboard, and that menu is hidden on phones.
 
 - **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
@@ -138,7 +157,7 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
   - T-bar ride times are the real ones, on fast forward. The lines, and who is in them, are ours.
   - Not surveyed, made for the game: small relief under 10 m (wind texture, pillows, benches), run widths,
     which runs are groomed, rock placement, chute walls, the first aid huts, the up-tracks, tower spacing, and where the names of the slopes in the West Bowl begin.
-- **Tricks:** hold Space to load a jump and let go on the lip for a bigger one; X spins (A/D picks the way; a tap is a 180), W/S+X flips (wildcat, tamedog; C is a flip on its own key, back by default, W+C front, X+C a rodeo; add A/D for a rodeo or
+- **Tricks:** hold Space to load a jump and let go on the lip for a bigger one; X+A/D spins, a tap of X is a 180, holding X alone is a grab, W/S+X flips (wildcat, tamedog; C is a flip on its own key, back by default, W+C front, X+C a rodeo; add A/D for a rodeo or
   misty), Shift mid-spin tips it off axis (one cork per tap, and it has to come round before you land), Z grabs in
   nine directions. Names follow stance: frontside, backside, cab, switch backside. Rotation carries momentum:
   faster balled up on a grab, slower boned out. Land on a rail to grind it, A/D to boardslide.
@@ -150,7 +169,7 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 
 ## WASHOUT
 
-`washout.html` is WHITEOUT's sibling (`/washout`, linked from the After Hours menu): mountain biking on Cumberland's trails and
+`washout.html` is WHITEOUT's sibling (`/washout`, linked from `/play`): mountain biking on Cumberland's trails and
 through the village, and riding the logging roads of Vancouver Island by dirt bike, mountain bike or e-bike. It is not built by
 `scripts/build-site.js`. It uses WHITEOUT's tape shader, music and menus unchanged and has its own everything else. It needs a keyboard.
 
@@ -160,8 +179,8 @@ through the village, and riding the logging roads of Vancouver Island by dirt bi
   `atlas.js` the map screen; `dares.js`, `fx.js`, `sfx.js`, `ui.js`, `kit.js` as in WHITEOUT.
 - **Modes:** `day` THE FOREST (39 named trails, 2 PM to sunset, shuttle between runs), `town` TAPE RUN (deliver tapes round the village),
   `night` NIGHT RIDE (headlamp, battery, a cougar, get the haul home), `endless` (outrun a mudslide), `island` THE WHOLE ISLAND.
-- **Keys:** A/D steer, W pedal or throttle, S brake, Space hop (hold and let go on the lip), Z + direction styles, X spins, C flips,
-  Shift tuck or tailwhip, E shuttle or throw a tape, T back up, V swap rides, G or Tab map, L trail book, R restart, Q modes, Esc pause.
+- **Keys:** A/D steer, W pedal or throttle, S brake, Space hop (hold and let go on the lip), X tricks (+A/D spin, +W/S flip, hold for a style, tap for a barspin, manual on the ground),
+  Z + direction picks the style, C flips, Shift tuck or tailwhip, E shuttle or throw a tape, T back up, V swap rides, G or Tab map, L trail book, R restart, Q modes, Esc pause.
 - **Rides (island):** the dirt bike is fast and loud; the mountain bike has the best tricks; the e-bike flattens hills, helps up to 32 km/h
   (the [BC limit](https://www2.gov.bc.ca/gov/content/transportation/driving-and-cycling/cycling/cycling-regulations-restrictions-rules/e-bikes)) and charges in towns.
   The top speeds and the battery range are the game's.
@@ -172,7 +191,7 @@ through the village, and riding the logging roads of Vancouver Island by dirt bi
     streets and 2,400 km of highway and avenues, with their names, 3,262 bridges, 3,329 lakes and the shape of the land (40 m grid).
   - Ground and forest colour: Sentinel-2, clearest of the July to September scenes of 2022 to 2025 (contains modified Copernicus Sentinel data).
     Where forest stands and how tall it is: the canopy map, averaged to 40 m. Newer cutblocks may still show as forest.
-  - Places: 182 towns, villages and big lakes with a mapped road inside the circle that counts as there. Electoral areas and roadless lakes are left out.
+  - Places: 182 towns, villages and big lakes with a mapped road inside the circle that counts as there, plus Mount Cain, whose spot comes from WHITEOUT's data. Electoral areas and roadless lakes are left out.
 - **Not surveyed, made for the game:** every individual tree, stump and rock; anything smaller than the terrain grid; road surface, width, banking, ruts and
   waterbars; roadside signs and kilometre boards; what bridges look like; island houses; traffic; on the Cumberland trails, the jumps, berms and rollers.
   Gates, closures, washouts and private land are not modelled. **It is a game, not a map to ride by.**

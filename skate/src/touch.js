@@ -1,6 +1,6 @@
-/* Thumb controls for phones and tablets: a floating stick on the left, four buttons on the right. */
+/* Thumb controls for phones and tablets: a floating stick on the left, two buttons on the right. */
 
-const BUTTONS = [["grind", "GRIND"], ["grab", "GRAB"], ["flip", "FLIP"], ["jump", "OLLIE"]];
+const BUTTONS = [["trick", "TRICK"], ["jump", "JUMP"]];
 
 export class Touch {
   constructor(root, input) {

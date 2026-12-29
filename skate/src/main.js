@@ -14,6 +14,8 @@ import { Rig } from "./rig.js";
 import { DECKS, KITS, paintAtlas, paintDeck } from "./wardrobe.js";
 import { ChaseCam } from "./camera.js";
 import { Input } from "./input.js";
+import { trick } from "./simple.js";
+import { Link } from "../../js/play/link.js";
 import { Score } from "./score.js";
 import { GAP_NAMES, Progress } from "./progress.js";
 import { Music } from "./music.js";
@@ -32,16 +34,23 @@ const storage = (k) => { try { return window[k]; } catch (e) { return null; } };
 
 /* First-run coaching: shown until the player has done it once. */
 const LESSONS = [
-  ["ollie", "[SPACE] hold, then let go to ollie", "[OLLIE] hold, then let go"],
-  ["flip", "[J] in the air to flip the board", "[FLIP] in the air"],
-  ["grind", "[SHIFT] hold near a rail or ledge to grind", "[GRIND] hold near a rail"],
-  ["grab", "[K] hold in the air to grab, let go to land", "[GRAB] hold in the air, let go to land"],
-  ["hop", "[SPACE] let go right as you land: the combo carries on", "[OLLIE] let go right as you land: keeps the combo"],
-  ["manual", "[J] hold on the ground: manual, keeps a combo alive", "[FLIP] hold on the ground to manual"],
+  ["ollie", "[SPACE] hold, then let go to ollie", "[JUMP] hold, then let go"],
+  ["flip", "[X] in the air to flip the board. Point somewhere for a different one", "[TRICK] in the air"],
+  ["grind", "[X] hold near a rail or ledge to grind", "[TRICK] hold near a rail"],
+  ["grab", "[X] keep holding in a big air to grab", "[TRICK] keep holding in a big air"],
+  ["hop", "[SPACE] let go right as you land: the combo carries on", "[JUMP] let go right as you land: keeps the combo"],
+  ["manual", "[X] hold on the ground: manual, keeps a combo alive", "[TRICK] hold on the ground to manual"],
   ["map", "[TAB] the map: a whole city, a boat, and an island", "Pause for the map: a whole city, a boat, and an island"],
 ];
 
-const SKITCH = ["skitch", "[SHIFT] hold behind a truck or a van: it tows you", "[GRIND] hold behind a truck or a van: it tows you"];
+const SKITCH = ["skitch", "[X] hold behind a truck or a van: it tows you", "[TRICK] hold behind a truck or a van: it tows you"];
+
+/* Places that are a way into the other two tapes, in free skate. */
+const DOORS = {
+  cumberland: ["[E] grab a bike: Cumberland's trails", "/washout?mode=day&go=1"],
+  river: ["[E] dirt bikes: every logging road on the Island", "/washout?mode=island&at=CAMPBELL%20RIVER&go=1"],
+  washington: ["[E] the van to Mount Cain: snow", "/whiteout?mode=day&go=1"],
+};
 
 const STAIRS = new Set(["Stair Set", "Plaza Set", "Sail Steps", "Thirteen Down"]);
 
@@ -64,6 +73,7 @@ class Game {
     this.covers = new Covers();
     this.calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    this.easy = {}; // what the trick button is up to
   }
 
   async boot() {
@@ -71,6 +81,9 @@ class Game {
     this.progress = new Progress(storage("localStorage"));
     const d = this.progress.d;
     if (this.calm && !d.runs) d.set.shake = false;
+    this.link = new Link("skate", { pause: () => { if (this.screen === screens.play) this.go("pause"); }, song: () => this.music.song(), vol: () => ({ m: d.set.music, s: d.set.sfx }) });
+    const was = this.link.carry;
+    if (was && was.v) { d.set.music = was.v.m; d.set.sfx = was.v.s; }
 
     /* Music first: it is the point. The catalogue is the one the shop is built from. */
     this.music = new Music({
@@ -80,6 +93,7 @@ class Game {
     this.sfx = new Sfx({ volume: d.set.sfx, on: d.set.sfxOn });
     const wake = () => { if (!this.music.gestured) this.wokeAt = performance.now(); this.music.start(true); this.sfx.unlock(); };
     for (const e of ["keydown", "pointerdown", "touchend"]) window.addEventListener(e, wake, { capture: true, passive: true });
+    if (was && was.id) this.music.carry = was;
     fetch("/data/catalog.json").then((r) => { if (!r.ok) throw new Error("catalogue " + r.status); return r.json(); })
       .then((c) => { this.music.load(c); this.music.start(false); })
       .catch(() => this.music.set("dead"));
@@ -130,6 +144,8 @@ class Game {
     this.demo();
     this.go("title");
     if (this.friends.invited) this.go("friends");
+    else if (this.link.trip) this.go("run");
+    else if (this.link.go_) this.go("free", SPOTS.find((s) => s.id === this.link.at) || null);
     this.last = performance.now();
     document.body.classList.add("ready");
     requestAnimationFrame((t) => this.frame(t));
@@ -160,7 +176,12 @@ class Game {
   /* ---------------- getting around ---------------- */
 
   go(act, spot) {
+    if (this.link.trip && !this.link.over && this.mode === "run" && this.playing) { // a leg of the triple: one go, and out is back to the shelf
+      if (act === "title") return this.link.to("/play");
+      if (act === "restart" || act === "free" || act === "run") return this.link.say("NO DO-OVERS ON THE TRIPLE");
+    }
     switch (act) {
+      case "hop": return this.link.hop();
       case "run": case "free": this.mode = act; this.sfx.play("ok"); this.start(spot, act === "free" && !spot && this.friends.on ? this.friends.line() : null); if (act === "free" && !spot && this.friends.on) this.meet(true); return;
       case "meet": this.go("resume"); return this.meet();
       case "battle": if (this.screen === screens.pause) this.go("resume"); return this.friends.call();
@@ -219,6 +240,9 @@ class Game {
 
   command(c) {
     const s = this.screen;
+    if (this.link.open || this.link.gone) return this.link.nav(c);
+    if (c === "use") { const d = this.door(); if (d) this.link.to(d[1]); return; }
+    if (c === "restart" && this.link.trip) return;
     if (c === "music") { if (performance.now() - (this.wokeAt || -1e4) > 700) this.music.toggle(); return; }
     if (c === "next") return this.music.next(true);
     if (c === "sfx") { const q = this.progress.d.set; q.sfxOn = !this.sfx.on; if (q.sfxOn && !q.sfx) q.sfx = 0.7; this.sfx.setVolume(q.sfx); this.sfx.setOn(q.sfxOn); this.progress.save(); this.sfx.play("ok"); return; }
@@ -235,6 +259,7 @@ class Game {
   }
 
   menu(a) {
+    if (this.link.open || this.link.gone) return this.link.nav(a);
     const s = this.screen;
     if (!s || !s.count) return;
     if (a === "jump") return s.ok && s.ok(this);
@@ -329,6 +354,7 @@ class Game {
     this.screen = vs ? screens.standings : screens.results;
     this.screenT = 0;
     this.playing = false;
+    if (this.link.trip) this.link.done(s.score);
     document.body.classList.remove("playing");
     this.tell(`Run over. Score ${s.score}. ${r.pb ? "New personal best." : "Best " + this.progress.d.pb + "."} ${vs ? "Waiting for the others." : "Press R to go again."}`);
   }
@@ -506,7 +532,13 @@ class Game {
 
   taught(k) { if (this.mode !== "demo") this.progress.d.taught[k] = 1; }
 
+  /* Standing somewhere that leads to another tape? */
+  door() { if (this.mode !== "free" || !this.playing || this.friends.on) return null; const s = this.park.spotAt(this.sk.p); return (s && DOORS[s.id]) || null; }
+
   lesson(dt) {
+    const way = this.door();
+    if (way !== this.way) { this.way = way; this.wayT = 0; }
+    if (way && !this.input.touched && (this.wayT += dt) < 9) { this.hint = way[0]; return; }
     /* From the second run on, open with one goal. Lessons wait until it has gone. */
     if (this.aim && this.playing) {
       const s = RUN_SECONDS - this.clock;
@@ -582,7 +614,7 @@ class Game {
       this.acc -= STEP;
       this.prev.copy(sk.p);
       let inp = IDLE;
-      if (this.playing) { inp = input.sample(); if (this.friends.held) inp = WAIT; }
+      if (this.playing) { inp = trick(input.sample(), sk, this.easy); if (this.friends.held) inp = WAIT; }
       else if (this.mode === "demo") { inp = this.tape(); if (!inp) { this.demo(); this.fade = 0.25; inp = IDLE; } }
       this.road += STEP * pace;
       if (this.park.traffic) this.park.traffic.set(this.road);

@@ -59,6 +59,7 @@ export const title = {
       { label: "TRICK BOOK", act: "book", note: g.progress.trickCount + "/" + TRICKS.length },
       { label: "GOALS + SCORES", act: "goals", note: g.progress.goalCount + "/" + GOALS.length },
       { label: "OPTIONS", act: "options" },
+      { label: "SNOW + BIKE", act: "hop", note: "SWAP TAPES" },
     ];
   },
   count(g) { return this.items(g).length; },
@@ -70,7 +71,7 @@ export const title = {
     ui.text("SHRED", 20, 140, { face: "big", size: 47, col: C.aqua });
     const c = ui.x;
     c.save(); c.translate(159, 142); c.rotate(-0.09); ui.text("or die", 0, 0, { face: "pen", size: 24, col: C.rust, shadow: 1 }); c.restore();
-    list(g, this.items(g), 22, 177, { w: 204, step: 20, size: 18 });
+    list(g, this.items(g), 22, 172, { w: 204, step: 19, size: 17 });
 
     ui.text("VANCOUVER, B.C.", 22, H - 14, { size: 8, col: C.grey, shadow: 0 });
     const lw = ui.width("CLUBCOPY.CA", "ui", 9);
@@ -236,10 +237,10 @@ export const boards = {
 const DIR = { "": "", u: "↑", d: "↓", l: "←", r: "→", ul: "↑ ←", ur: "↑ →", dl: "↓ ←", dr: "↓ →" };
 const line = (table, act) => Object.entries(table).filter(([, t], i, all) => all.findIndex(([, q]) => q.name === t.name) === i).map(([k, t]) => ({ name: t.name, pts: t.pts, how: (DIR[k] ? DIR[k] + " " : "") + act }));
 const PAGES = [
-  { name: "FLIPS", how: "In the air: a direction and [J]. Tap [J] again mid-flip to double it.", rows: () => [...line(FLIPS, "J"), { name: "Double Kickflip", pts: 260, how: "J J" }, { name: "Triple Kickflip", pts: 480, how: "J J J" }, { name: "Double Heelflip", pts: 280, how: "→ J J" }, { name: "Triple Heelflip", pts: 500, how: "→ J J J" }, { name: "360 Shove-It", pts: 220, how: "↓ J J" }, { name: "540 Shove-It", pts: 400, how: "↓ J J J" }] },
-  { name: "GRABS", how: "In the air: a direction and hold [K]. Longer is worth more. Let go before you land.", rows: () => line(GRABS, "K") },
-  { name: "GRINDS", how: "Hold [SHIFT] near a rail or ledge, with a direction. Turn sideways first to slide.", rows: () => [...line(GRINDS.along, "Shift"), ...line(GRINDS.across, "sideways")] },
-  { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold J, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold J" }, { name: "Revert", pts: 100, how: "K off a ramp" }, { name: "Skitch", pts: 150, how: "Shift by a bumper" }, ...line(SPECIALS, "J+K red"), { name: "Locked Groove", pts: 1200, how: "J+K on a rail, red" }] },
+  { name: "FLIPS", how: "In the air: a direction and [X]. Tap [X] again mid-flip to double it.", rows: () => [...line(FLIPS, "X"), { name: "Double Kickflip", pts: 260, how: "X X" }, { name: "Triple Kickflip", pts: 480, how: "X X X" }, { name: "Double Heelflip", pts: 280, how: "→ X X" }, { name: "Triple Heelflip", pts: 500, how: "→ X X X" }, { name: "360 Shove-It", pts: 220, how: "↓ X X" }, { name: "540 Shove-It", pts: 400, how: "↓ X X X" }] },
+  { name: "GRABS", how: "In the air: a direction and keep holding [X], or [K] for a grab on its own. Longer is worth more.", rows: () => line(GRABS, "hold X") },
+  { name: "GRINDS", how: "Hold [X] near a rail or ledge, with a direction. Turn sideways first to slide.", rows: () => [...line(GRINDS.along, "hold X"), ...line(GRINDS.across, "sideways")] },
+  { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold X, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold X" }, { name: "Revert", pts: 100, how: "X off a ramp" }, { name: "Skitch", pts: 150, how: "hold X by a bumper" }, ...line(SPECIALS, "X, red"), { name: "Locked Groove", pts: 1200, how: "X on a rail, red" }] },
   { name: "GAPS", gap: true, how: "Places to jump from and land on. Some take a rail.", rows: () => GAP_NAMES.map((n) => ({ name: n, how: "" })) },
 ];
 const BOOK = PAGES.map((p) => ({ ...p, rows: p.rows() }));
@@ -338,16 +339,15 @@ export const map = {
 };
 
 const KEYS = [
-  ["[←][→] or [A][D]", "steer, spin, balance a grind"],
-  ["[↑][↓] or [W][S]", "push, brake, balance a manual"],
-  ["[SPACE]", "hold, let go: ollie. On landing: link"],
-  ["[J] or [Z]", "flip. On the ground: hold to manual"],
-  ["[K] or [X]", "grab. Landing a ramp: revert"],
-  ["[SHIFT] or [L] [C]", "hold: grind a rail, skitch a truck"],
-  ["[R]", "start over"],
-  ["[TAB] or [G]", "the map"],
-  ["[ESC] or [P]", "pause"],
+  ["[←][→] or [A][D]", "steer, spin, balance"],
+  ["[↑][↓] or [W][S]", "go and brake"],
+  ["[SPACE]", "hold, let go: jump"],
+  ["[X] or [J]", "tricks: flip, grab, grind, manual, tow"],
+  ["[E]", "through a door, when it says so"],
+  ["[H]", "swap tapes: skate, snow, bike"],
+  ["[TAB] [R] [ESC]", "map, start over, pause"],
   ["[M] [N] [B]", "music, next track, effects"],
+  ["[Z] [K] [SHIFT]", "only flip, only grab, only grind"],
 ];
 
 export const options = {

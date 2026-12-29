@@ -10,6 +10,7 @@ import { Island } from "./island.js";
 import { World, PAL } from "../whiteout/world.js";
 import { Tape, Backdrop, Spray, Trail, Slide } from "../whiteout/fx.js";
 import { Music } from "../whiteout/music.js";
+import { Link, LEG } from "../play/link.js";
 import { fmt } from "../whiteout/ui.js";
 import { TREE, WALL } from "./land.js";
 import { BikeRider, BIKES } from "./bike.js";
@@ -24,13 +25,15 @@ import { Atlas } from "./atlas.js";
 
 const KEYMAP = {
   KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down",
-  Space: "jump", KeyZ: "grab", KeyX: "spin", KeyC: "flip", ShiftLeft: "tuck", ShiftRight: "tuck",
+  Space: "jump", KeyZ: "grab", KeyX: "spin", KeyJ: "spin", KeyC: "flip", ShiftLeft: "tuck", ShiftRight: "tuck",
 };
 const CAM_SWING = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5];
 
 class Game {
   constructor() {
     this.store = new BikeStore();
+    this.link = new Link("bike", { pause: () => this.pause(true), song: () => this.music.song(), vol: () => ({ m: this.store.data.music / 10, s: this.store.data.sfx / 10 }) });
+    const was = this.link.carry; if (was && was.v) { this.store.data.music = Math.round(was.v.m * 10); this.store.data.sfx = Math.round(was.v.s * 10); this.store.save(); }
     this.ui = new BikeUI(this.store);
     const canvas = document.getElementById("view");
     try { this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" }); } catch (e) { this.ui.noGL(); return; }
@@ -54,7 +57,7 @@ class Game {
     this.atlas = new Atlas(this);
 
     this.sfx = new BikeSfx(); this.sfx.vol = this.store.data.sfx / 10;
-    this.music = new Music(); this.music.setVolume(this.store.data.music / 10); this.music.on((m) => this.ui.music(m)); this.ui.music(this.music);
+    this.music = new Music(); if (was && was.id) this.music.carry = was; this.music.setVolume(this.store.data.music / 10); this.music.on((m) => this.ui.music(m)); this.ui.music(this.music);
 
     this.keys = {}; this.pressed = {}; this.acts = {}; this.t = 0;
     this.cam = { yaw: 0, y: 0, fov: 66, airB: 0, side: 1, shake: 0, fish: 0.1, push: 0, swing: 0, lift: 0, sty: 0 };
@@ -66,7 +69,7 @@ class Game {
     const want = this.params.get("mode"); this.pick = MODES.includes(want) ? want : MODES.includes(this.store.data.mode) ? this.store.data.mode : "day"; this.mode = "endless";
     this._bind(); this._resize(); this.ui.pick(this.pick); this.toTitle(); this._load(this.pick);
     this.last = performance.now();
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => this.ui.screen("title"));
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { this.ui.screen("title"); if (this.link.direct) this.startRun(); });
     requestAnimationFrame((n) => this._frame(n));
   }
   get endless_() { return this.mode === "endless"; }
@@ -97,7 +100,7 @@ class Game {
     ui.dkMusic.addEventListener("input", () => { const v = +ui.dkMusic.value; this.store.data.music = v; this.store.save(); this.music.setVolume(v / 10); });
     ui.dkSfx.addEventListener("input", () => { const v = +ui.dkSfx.value; this.store.data.sfx = v; this.store.save(); this.sfx.setVolume(v / 10); this.sfx.blip(4); });
   }
-  _gesture() { this.sfx.unlock(); if (!this.music.want) { this.music.start(); this._musicAt = performance.now(); } }
+  _gesture() { this.sfx.unlock(); if (!this.music.want || this.music.status === "blocked") { this.music.start(); this._musicAt = performance.now(); } }
   _justWoke() { return performance.now() - (this._musicAt || -1e9) < 600; }
   _keydown(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -167,6 +170,7 @@ class Game {
     this.trail.clear(); this.spray.clear(); this.dust.clear(); this.ui.clearHud(); this.paused = false; this.pressed = {}; this.keys.jump = false; this.slow = 1; this.hitstop = 0;
   }
   toTitle() {
+    if (this.link.trip && !this.link.over && this.state === "run") return this.link.to("/play");
     this.state = "title"; this.attract = true; clearTimeout(this._overTimer); this.keys = {}; this.rider.show(true);
     this._setMode(this._ready(this.pick) ? this.pick : this.cumb.ready ? "day" : "endless"); this._spawn((Math.random() * 2147483647) | 0); this.st.invuln = 1e9;
     if (this.ui.screenName !== "boot") this.ui.screen("title");
@@ -186,9 +190,14 @@ class Game {
   pause(on) { if (this.state !== "run") return; this.paused = on; this.keys = {}; this.ui.behind = null; this.ui.screen(on ? "pause" : "hud"); this.sfx.ui(); if (on) { this._keep(); this.sfx.hush(); } }
   /* out of a run from the pause screen. The island remembers where you were */
   _quit() { if (this.state === "run" && this.mode === "island" && this.run.score > 0) { this.paused = false; return this._islandOver(); } this.toTitle(); }
+  /* two minutes are up: the next tape */
+  _legOver() {
+    if (this.state !== "run") return; this._endChain(false); const a = this.run.att; if (a) this._tally(a.p > a.w.len * 0.8);
+    this.state = "over"; this.overT = 0; this.result = { mode: this.mode, good: true }; this._keep(); this.ui.clearHud(); this.ui.flash(0.5, 400); this.sfx.hush(); this.sfx.best(); this.link.done(this.run.score);
+  }
   /* the run is done, for better or worse */
   finish(head, good, stats) {
-    const run = this.run; if (this.state !== "run") return; this._endChain(false); this.state = "over"; this.overT = 0; this._keep();
+    const run = this.run; if (this.state !== "run") return; if (this.link.trip) return this._legOver(); this._endChain(false); this.state = "over"; this.overT = 0; this._keep();
     const own = this.store.of(this.mode); this.result = { mode: this.mode, head, good, score: Math.round(run.score), combo: Math.round(run.bestCombo), dist: run.dist, time: run.time, trick: run.bestTrick, stats, near: run.near, was: own.best, wasD: own.bestDist };
     this.rec = this.store.record(this.result); if (good) this.sfx.best(); else this.sfx.buried(); this.ui.flash(good ? 0.5 : 1, good ? 500 : 1100); this.ui.clearHud(); this.cam.shake = good ? 0 : 1;
     if (!good) this.rider.show(false); clearTimeout(this._overTimer);
@@ -273,6 +282,7 @@ class Game {
     } else if (this.state === "over") { this.overT += dt; if (end) run.avD += 26 * dt * Math.max(0, 1 - this.overT * 0.6); else if (st.grounded) { st.v = Math.max(0, st.v - 4 * dt); } }
     this.pressed = {}; this.acts = {};
     if (this.state === "run") this._extras(dt, sdt);
+    if (this.link.trip) { this.ui.leg = this.link.clock; if (this.state === "run" && this.link.tick(dt) && (st.grounded || this.link.t > LEG + 3)) this._legOver(); }
     if (this.mode === "island") { W.rv = st.crash > 0 ? 0 : st.v; W.rp = st.ph; } if (end) W.update(st.d, 1); else W.update(st.x, st.d, this.st.v > 20 ? 4.5 : 3, this.t, dt);
 
     const groundY = W.heightAt(st.x, st.d), sn = Math.sin(st.ph), cs = Math.cos(st.ph); st.nE = (W.heightAt(st.x + 1, st.d) - W.heightAt(st.x - 1, st.d)) / 2; st.nN = (W.heightAt(st.x, st.d + 1) - W.heightAt(st.x, st.d - 1)) / 2;

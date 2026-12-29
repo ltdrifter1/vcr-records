@@ -5,10 +5,10 @@ const deg = (l) => (/BUTTER/.test(l) ? 0 : Math.max(0, ...(l.match(/\d{3,4}/g) |
 const GRAB = /INDY|METHOD|STALEFISH|NOSE GRAB|TAIL GRAB|MELON|WEDDLE|JAPAN|ROAST/, FLIP = /WILDCAT|TAMEDOG|RODEO|MISTY/;
 /* [what, how, test(label, game)], easy to hard */
 const DARES = [
-  [["ANY GRAB", "SPACE, THEN HOLD Z", (l) => GRAB.test(l)], ["A 180 OR MORE", "SPACE, THEN TAP X", (l) => deg(l) >= 180], ["A PRESS OR A BUTTER", "HOLD X ON THE SNOW", (l) => /PRESS|BUTTER/.test(l)], ["A LAID OUT CARVE", "FAST, HOLD A OR D", (l) => /LAID OUT/.test(l)]],
-  [["A 360", "SPACE, HOLD X", (l) => deg(l) >= 360], ["A FLIP", "SPACE, HOLD C", (l) => FLIP.test(l)], ["A METHOD", "IN THE AIR, Z + A", (l) => /METHOD/.test(l)], ["A TAIL GRAB", "IN THE AIR, Z + S", (l) => /TAIL GRAB/.test(l)], ["1.2 SECONDS OF AIR", "HOLD SPACE, LET GO ON A LIP", (l, g) => g.lastAir >= 1.2 && !/PRESS|BUTTER|CARVE|SLASH/.test(l)]],
-  [["A 540", "BIG AIR, HOLD X", (l) => deg(l) >= 540], ["A SPIN WITH A GRAB", "X AND Z TOGETHER", (l) => deg(l) >= 180 && GRAB.test(l)], ["A CORK", "SPINNING, TAP SHIFT", (l) => /CORK/.test(l)], ["A RODEO OR A MISTY", "X AND C TOGETHER", (l) => /RODEO|MISTY/.test(l)], ["A COMBO OF 5", "KEEP LANDING THINGS", (l, g) => g.run.chain >= 5]],
-  [["A 720", "HUGE AIR, HOLD X", (l) => deg(l) >= 720], ["A FLIP WITH A GRAB", "C AND Z TOGETHER", (l) => FLIP.test(l) && GRAB.test(l)], ["A DOUBLE ANYTHING", "ROUND TWICE", (l) => /DOUBLE|TRIPLE/.test(l)], ["A BONED GRAB", "HOLD Z LONGER", (l) => /BONED/.test(l)], ["A COMBO OF 9", "KEEP LANDING THINGS", (l, g) => g.run.chain >= 9]],
+  [["ANY GRAB", "SPACE, THEN HOLD X", (l) => GRAB.test(l)], ["A 180 OR MORE", "SPACE, THEN TAP X", (l) => deg(l) >= 180], ["A PRESS OR A BUTTER", "HOLD X ON THE SNOW", (l) => /PRESS|BUTTER/.test(l)], ["A LAID OUT CARVE", "FAST, HOLD A OR D", (l) => /LAID OUT/.test(l)]],
+  [["A 360", "SPACE, X + D", (l) => deg(l) >= 360], ["A FLIP", "SPACE, X + S", (l) => FLIP.test(l)], ["A METHOD", "IN THE AIR, Z + A", (l) => /METHOD/.test(l)], ["A TAIL GRAB", "IN THE AIR, Z + S", (l) => /TAIL GRAB/.test(l)], ["1.2 SECONDS OF AIR", "HOLD SPACE, LET GO ON A LIP", (l, g) => g.lastAir >= 1.2 && !/PRESS|BUTTER|CARVE|SLASH/.test(l)]],
+  [["A 540", "BIG AIR, X + D", (l) => deg(l) >= 540], ["A SPIN WITH A GRAB", "X + D, THEN Z", (l) => deg(l) >= 180 && GRAB.test(l)], ["A CORK", "SPINNING, TAP SHIFT", (l) => /CORK/.test(l)], ["A RODEO OR A MISTY", "X AND C TOGETHER", (l) => /RODEO|MISTY/.test(l)], ["A COMBO OF 5", "KEEP LANDING THINGS", (l, g) => g.run.chain >= 5]],
+  [["A 720", "HUGE AIR, X + D", (l) => deg(l) >= 720], ["A FLIP WITH A GRAB", "C AND Z TOGETHER", (l) => FLIP.test(l) && GRAB.test(l)], ["A DOUBLE ANYTHING", "ROUND TWICE", (l) => /DOUBLE|TRIPLE/.test(l)], ["A BONED GRAB", "KEEP HOLDING X", (l) => /BONED/.test(l)], ["A COMBO OF 9", "KEEP LANDING THINGS", (l, g) => g.run.chain >= 9]],
 ];
 
 export const DareMode = {

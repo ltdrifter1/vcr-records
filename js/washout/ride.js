@@ -13,6 +13,7 @@ const SPIN_V = 9.4, FLIP_V = 7.5, BAR_V = 15, WHIP_V = 1.75;
 const TWEAK_T = 0.42, BONE_T = 0.8;
 const BERM = 27; // what a corner built for it adds to the tyres
 const TIMES = ["", "", "DOUBLE ", "TRIPLE ", "QUAD "];
+const EASY = ["table", "turn", "can", "sup", "noh", "look", "nac"]; // what X picks for you
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const angDiff = (a, b) => { let d = a - b; while (d > PI) d -= TAU; while (d < -PI) d += TAU; return d; };
 const airLeft = (st) => (st.alt < 0 ? 0 : (st.vy + Math.sqrt(Math.max(0, st.vy * st.vy + 2 * GRAV * st.alt))) / GRAV);
@@ -211,24 +212,35 @@ export const RideMode = {
     const st = this.st, K = this.keys, P = this.pressed, moto = this.moto;
     const armed = st.alt > 0.8 || (st.didJump && st.air > 0.09); if (armed) st.wasArmed = true;
     if (!K.up || P.up) st.noU = false; if (!K.down || P.down) st.noD = false;
-    const up = K.up && !st.noU, dn = K.down && !st.noD, turn = K.spin || K.flip, left = airLeft(st), late = !this.attract && !this.botRun && st.air > 0.28 && left < 0.3;
+    const up = K.up && !st.noU, dn = K.down && !st.noD;
+    const left = airLeft(st), late = !this.attract && !this.botRun && st.air > 0.28 && left < 0.3;
+    // X on its own: a tap is the bars, held it is a style, a different one each time. X with a direction spins or flips
+    const way = K.left || K.right || up || dn || K.flip; let tap = false;
+    if (st.tk) {
+      if (!K.spin) { tap = st.tk < 0.17 && !st.grab; st.tk = 0; }
+      else if (way && !st.grab) { st.tk = 0; P.spin = true; }
+      else st.tk += h;
+    } else if (armed && K.spin && !way && !late && !st.rot && !st.grab && !this.attract && !this.botRun && (P.spin || !st.rotUsed) && Math.abs(st.steer) < 0.35) { st.tk = 1e-4; st.tkN = (st.tkN || 0) + 1; }
+    const held = st.tk >= 0.17, xf = K.spin && !st.tk && (up || dn || st.xf); if (!K.spin) st.xf = false;
+    const turn = (K.spin && !st.tk) || K.flip || tap;
     if (late && turn && st.rot) { st.saved = true; st.rot = null; st.rotUsed = true; }
-    if (armed && turn && !late && !st.rot && (P.spin || P.flip || !st.rotUsed)) {
+    if (armed && turn && !late && !st.rot && (P.spin || P.flip || tap || !st.rotUsed)) {
       st.rotUsed = true;
-      if (K.flip) { st.rot = "flip"; st.flipDir = up ? 1 : -1; st.byC = true; if (K.spin) st.spinDir = K.left ? -1 : K.right ? 1 : st.spinDir; }
+      if (K.flip || xf) { st.xf = !K.flip; st.rot = "flip"; st.flipDir = up ? 1 : -1; st.byC = !!K.flip; if (K.spin) st.spinDir = K.left ? -1 : K.right ? 1 : st.spinDir; }
       else { st.rot = "spin"; st.spinT = 0; if (K.left) st.spinDir = -1; else if (K.right) st.spinDir = 1; else if (Math.abs(st.steer) > 0.3) st.spinDir = Math.sign(st.steer); }
     }
     if (st.rot === "spin" && P.flip) { st.rot = "flip"; st.flipDir = up ? 1 : -1; st.byC = true; } // X, then C: over as well
     if (st.rot === "flip" && st.byC && !K.flip) st.rot = K.spin ? "spin" : null;
     // a tap on X is the bars, not the bike
     if (st.rot === "spin") st.spinT += h;
+    if (tap && !moto && st.rot === "spin") { st.barN++; st.rot = null; this.sfx.whoosh(); }
     if (st.rot === "spin" && !K.spin && st.spinT < 0.17 && !moto && !K.left && !K.right) { st.barN++; st.spinTo = Math.round(st.spin / TAU) * TAU; st.rot = null; this.sfx.whoosh(); }
     // Shift: kick the back end round
     if (armed && P.tuck && !late && !moto && st.whipN - st.cork < 1 && st.whipN < 4) { if (!st.whipN) st.whipDir = K.left ? -1 : K.right ? 1 : st.spinDir; st.whipN++; this.sfx.whoosh(); }
     if (!turn) st.rotUsed = false;
     const ball = st.grab ? 1.18 - 0.4 * st.bone : 1;
-    let spinning = K.spin && st.rot === "spin", flipping = K.flip && st.rot === "flip";
-    if (flipping && (K.left || K.right || K.spin)) { spinning = true; if (K.left || K.right) st.spinDir = K.left ? -1 : 1; }
+    let spinning = (K.spin || tap) && !st.tk && st.rot === "spin", flipping = (K.flip || (K.spin && st.xf)) && st.rot === "flip";
+    if (flipping && (K.left || K.right || (st.byC && K.spin))) { spinning = true; if (K.left || K.right) st.spinDir = K.left ? -1 : 1; }
     if (spinning) { st.w += (st.spinDir * SPIN_V * ball * (flipping ? 0.7 : 1) - st.w) * Math.min(1, h * 13); st.spin += st.w * h; st.spinTo = (Math.round(st.spin / PI + st.spinDir * 0.24) || st.spinDir) * PI; }
     else st.spin = this._settle("w", st.spin, st.spinTo, late ? 15 : SPIN_V, h);
     if (flipping) { st.fw += (st.flipDir * FLIP_V * ball - st.fw) * Math.min(1, h * 13); st.flip += st.fw * h; st.flipTo = (Math.round(st.flip / TAU + st.flipDir * 0.12) || (Math.abs(st.flip) + (left - 0.12) * 7.7 > TAU ? st.flipDir : 0)) * TAU; }
@@ -238,11 +250,11 @@ export const RideMode = {
     if (st.barN > st.barD) { st.barA += BAR_V * h * (late ? 1.6 : 1); if (st.barA >= TAU) { st.barA = 0; st.barD++; } }
     const n = Math.round(Math.abs(st.spin) / PI) + Math.round(Math.abs(st.flip) / TAU) * 2 + Math.floor(st.cork + 0.02) + st.barD;
     if (n !== st.tickN) { if (n > st.tickN) this.sfx.tick(n); st.tickN = n; }
-    if (armed && K.grab && !st.grab && !(late && left < 0.16)) { st.grab = true; st.grabT = 0; st.grabType = up ? (K.left ? "nac" : K.right ? "nof" : "sup") : dn ? (K.left ? "tob" : K.right ? "look" : "noh") : K.left ? "turn" : K.right ? "can" : "table"; this.sfx.grab(); }
+    if (armed && (K.grab || held) && !st.grab && !(late && left < 0.16)) { st.grab = true; st.grabT = 0; st.grabType = up ? (K.left ? "nac" : K.right ? "nof" : "sup") : dn ? (K.left ? "tob" : K.right ? "look" : "noh") : K.left ? "turn" : K.right ? "can" : held ? EASY[st.tkN % EASY.length] : "table"; this.sfx.grab(); }
     if (st.grab) {
       st.grabT += h; st.bone = clamp((st.grabT - 0.24) / 0.5, 0, 1);
       const lvl = st.grabT >= BONE_T ? 2 : st.grabT >= TWEAK_T ? 1 : 0; if (lvl > st.boneLvl) { st.boneLvl = lvl; this.sfx.tick(3 + lvl * 2); }
-      if (!K.grab || (late && left < 0.13)) { if (st.grabT >= 0.17) { st.grabs[st.grabType] = (st.grabs[st.grabType] || 0) + st.grabT; st.grabHold[st.grabType] = Math.max(st.grabHold[st.grabType] || 0, st.grabT); } st.grab = false; st.bone = 0; st.boneLvl = 0; }
+      if (!(K.grab || held) || (late && left < 0.13)) { if (st.grabT >= 0.17) { st.grabs[st.grabType] = (st.grabs[st.grabType] || 0) + st.grabT; st.grabHold[st.grabType] = Math.max(st.grabHold[st.grabType] || 0, st.grabT); } st.grab = false; st.bone = 0; st.boneLvl = 0; }
     }
     // lean on it with nothing else going on: a whip
     const sh = armed && !turn && !st.rot && !st.grab && left > 0.16 ? st.steer : 0; st.whip += (sh - st.whip) * Math.min(1, h * 9); if (Math.abs(st.whip) > 0.7) st.whipT += h;
@@ -275,7 +287,7 @@ export const RideMode = {
     const st = this.st, W = this.world, sn = Math.sin(st.ph), cs = Math.cos(st.ph), ga = (W.heightAt(st.x + sn, st.d + cs) - W.heightAt(st.x - sn, st.d - cs)) / 2;
     const impact = Math.max(0, -(st.vy - ga * st.v)), so = st.spin - Math.round(st.spin / PI) * PI, spinOff = Math.abs(so), flipOff = Math.abs(st.flip - Math.round(st.flip / TAU) * TAU), whipOff = Math.abs(st.cork - Math.round(st.cork)), barOff = st.barA > 0 ? Math.min(st.barA, TAU - st.barA) : 0;
     const worth = this._airWorth(st, true), held = st.grab, spinning = st.rot !== null && (this.keys.spin || this.keys.flip), air = st.air, gap = Math.hypot(st.x - st.x0, st.d - st.d0);
-    st.y = gh; st.grounded = true; st.vyS = ga * st.v; st.alt = 0; st.slope = ga; st.grab = false; st.rot = null; st.bone = 0; st.whip = 0;
+    st.y = gh; st.grounded = true; st.vyS = ga * st.v; st.alt = 0; st.slope = ga; st.grab = false; st.rot = null; st.bone = 0; st.whip = 0; st.tk = 0;
     st.revert = st.spin - Math.round(st.spin / TAU) * TAU; // backwards or short: it comes round under you
     st.spin = st.flip = st.w = st.fw = st.cork = st.whipN = st.barA = st.barN = st.barD = 0; st.squash = Math.min(1, 0.35 + impact / 15);
     W.heightAt(st.x, st.d); if (!this.endless_) { const q = W.q; st.on = !!q.way && Math.abs(q.t) < q.way.hw + 0.5; st.pv = st.on && paved(q.way.kind); }
