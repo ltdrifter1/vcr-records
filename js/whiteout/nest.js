@@ -61,7 +61,8 @@ export const NestWorld = {
     const P = this.crowd, [ox, oy, od] = this.NO, L = this.ng || (this.ng = { heat: 0.2, toss: 0, out: 0 }), sit = (x, y, z, a, id, o = {}) => P.add(ox + x, oy + y - 0.86, od - z, a, id, t, "sit", { ghost: true, bare: true, puff: L.heat, ...o });
     // toques stay on. That is the rule
     [[-2.5, 1.1, -1.55], [-1.6, 1.1, -1.6], [0.4, 1.1, -1.55], [1.1, 0.6, -0.75], [-2.1, 0.6, -0.75]].forEach(([x, y, z], i) => sit(x, y, z, PI + 0.25 * (hash2(i, 1, 12) - 0.5), 6100 + i));
-    sit(-0.6, 0.6, -0.75, PI - 0.3, 6200, { col: C(0x9c7a32), legs: C(0x2f5a63), hat: C(0x7a2f33) });
+    sit(-0.6, 0.6, -0.75, PI - 0.3, 6200, { look: this.meLook });
+    (this.crewIn || []).slice(0, 3).forEach((look, i) => sit(-1.35 + i * 0.8 + (i ? 0.45 : 0), 0.6, -0.75, PI, 6300 + i, { look }));
     const k = clamp(L.toss, 0, 1); this.ladle.position.set(1.45 + 0.7 * Math.sin(PI * k), 0.6 + 0.9 * Math.sin(PI * k), -0.6 - 0.5 * k); this.ladle.rotation.set(-1.4 * Math.sin(PI * k), -0.8, 0);
     const a = this.steam.geometry.attributes.position.array;
     for (let i = 0; i < a.length / 3; i++) { const u = (t * (0.1 + 0.25 * L.toss) + hash2(i, 1, 14)) % 1; a[i * 3] = 2.2 - (4.8 * hash2(i, 2, 14)) * u + 0.3 * Math.sin(t + i); a[i * 3 + 1] = 1.2 + 2.9 * u - 1.45 * u * u - 0.5 * hash2(i, 4, 14) * u; a[i * 3 + 2] = -1.5 + 3 * (hash2(i, 3, 14) - 0.3) * u; }
