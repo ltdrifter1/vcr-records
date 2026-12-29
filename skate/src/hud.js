@@ -137,7 +137,7 @@ export class Hud {
     c.strokeStyle = "#111"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * (R + 3), cy + Math.sin(a) * (R + 3)); c.stroke();
     c.restore();
     ui.text(s.red ? "IN THE RED" : "LEVEL", x + w / 2, y + h - 3.5, { size: 8, align: "center", col: s.red ? C.rust : C.grey, shadow: 0 });
-    if (s.red) ui.keys("[J]+[K]  special", x + w + 8, y + h - 4, { size: 9 });
+    if (s.red) ui.keys("[X] big air: special", x + w + 8, y + h - 4, { size: 9 });
   }
 
   combo(g, cx, y) {

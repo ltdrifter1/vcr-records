@@ -8,16 +8,16 @@
 |---|---|
 | Arrows or WASD | steer, spin, balance. Up pushes harder, down brakes |
 | Space | hold to crouch, let go to ollie. Let go right as you land and the combo carries on |
-| J or Z | flip trick in the air (with a direction). Tap again mid-flip to double it. Hold on the ground to manual |
-| K or X | grab in the air (hold). Right after landing a ramp: revert |
-| Shift, L or C | hold near a rail or ledge to grind. Sideways to it: slide. Hold behind a truck or a van on the Island to skitch |
-| J + K | special, when the meter is in the red |
+| X or J | every trick. In the air: a flip, with a direction for a different one. Tap again mid-flip to double it, keep holding in a big air to grab. Near a rail or ledge: hold to grind. On the ground: hold to manual. Behind a truck or a van on the Island: hold to skitch. With the meter in the red: a special. Right after landing a ramp: revert |
+| E | through a door to the snow or bike game, where it says so |
+| H | swap tapes: skate, snow, bike |
+| Z, K, Shift | extras, one job each: only flips (or manuals), only grabs (or reverts), only grinds and skitches (L and C do too) |
 | Tab or G | the map. In free skate you can jump to anywhere you have been |
 | R | start over, any time |
 | Esc or P | pause |
 | M, N, B | music on/off, next track, sound effects on/off |
 
-Standard gamepads work, and thumb controls appear after the first touch. L and C are there because tapping Shift five times on Windows opens the Sticky Keys prompt.
+Standard gamepads work, and thumb controls appear after the first touch: a stick, TRICK and JUMP. `src/simple.js` is what turns the one button into flips, grabs, grinds and the rest. L and C are there because tapping Shift five times on Windows opens the Sticky Keys prompt.
 
 Tricks add up, the number of tricks multiplies them, and nothing counts until you land. A quick hop (jumping as you land), a manual or a revert joins separate jumps into one combo. Repeats are worth less.
 

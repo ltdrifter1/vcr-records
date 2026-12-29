@@ -4,15 +4,15 @@
 const KEYS = {
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
   Space: "jump",
-  KeyJ: "flip", KeyZ: "flip",
-  KeyK: "grab", KeyX: "grab",
+  KeyX: "trick", KeyJ: "trick", // one button for the lot: see simple.js
+  KeyZ: "flip", KeyK: "grab",
   ShiftLeft: "grind", ShiftRight: "grind", KeyL: "grind", KeyC: "grind",
 };
-const COMMANDS = { KeyR: "restart", Tab: "map", KeyG: "map", Escape: "pause", KeyP: "pause", KeyM: "music", KeyN: "next", KeyB: "sfx", Enter: "ok", NumpadEnter: "ok", Backspace: "back" };
-const PAD = [[0, "jump"], [2, "flip"], [1, "grab"], [3, "grind"], [7, "grind"], [12, "up"], [13, "down"], [14, "left"], [15, "right"]];
+const COMMANDS = { KeyR: "restart", Tab: "map", KeyG: "map", Escape: "pause", KeyP: "pause", KeyE: "use", KeyM: "music", KeyN: "next", KeyB: "sfx", Enter: "ok", NumpadEnter: "ok", Backspace: "back" };
+const PAD = [[0, "jump"], [2, "trick"], [1, "grab"], [3, "grind"], [7, "grind"], [12, "up"], [13, "down"], [14, "left"], [15, "right"]];
 const PAD_CMD = [[9, "pause"], [8, "restart"], [5, "next"], [4, "map"]];
 
-const ACTIONS = ["left", "right", "up", "down", "jump", "flip", "grab", "grind"];
+const ACTIONS = ["left", "right", "up", "down", "jump", "trick", "flip", "grab", "grind"];
 
 export class Input {
   /* command(name): one-shot things. menu(action): directions and confirm while playing is false. */
@@ -25,7 +25,7 @@ export class Input {
     this.now = {};
     this.queue = {};
     for (const a of ACTIONS) { this.held[a] = new Set(); this.now[a] = false; this.queue[a] = []; }
-    this.out = { x: 0, y: 0, jump: false, flip: false, grab: false, grind: false, jumpP: false, jumpR: false, flipP: false, grabP: false, grindP: false };
+    this.out = { x: 0, y: 0, jump: false, flip: false, grab: false, grind: false, jumpP: false, jumpR: false, flipP: false, grabP: false, grindP: false, trick: false, trickP: false };
     this.padWas = {};
     this.stick = { x: 0, y: 0 };
 
@@ -69,7 +69,7 @@ export class Input {
   /* Forget edges, keep what is physically held. Used when a run starts. */
   begin() {
     this.playing = true;
-    for (const a of ACTIONS) { this.queue[a].length = 0; this.now[a] = a === "jump" || a === "flip" || a === "grab" ? false : this.held[a].size > 0; }
+    for (const a of ACTIONS) { this.queue[a].length = 0; this.now[a] = a === "jump" || a === "flip" || a === "grab" || a === "trick" ? false : this.held[a].size > 0; }
   }
 
   end() { this.playing = false; for (const a of ACTIONS) { this.queue[a].length = 0; this.now[a] = false; } }
@@ -77,18 +77,18 @@ export class Input {
   /* One physics step's worth. */
   sample() {
     const o = this.out, n = this.now, q = this.queue;
-    o.jumpP = o.jumpR = o.flipP = o.grabP = o.grindP = false;
+    o.jumpP = o.jumpR = o.flipP = o.grabP = o.grindP = o.trickP = false;
     for (const a of ACTIONS) {
       if (!q[a].length) continue;
       const v = q[a].shift();
       if (v === n[a]) continue;
       n[a] = v;
-      if (v) { if (a === "jump") o.jumpP = true; else if (a === "flip") o.flipP = true; else if (a === "grab") o.grabP = true; else if (a === "grind") o.grindP = true; }
+      if (v) { if (a === "jump") o.jumpP = true; else if (a === "trick") o.trickP = true; else if (a === "flip") o.flipP = true; else if (a === "grab") o.grabP = true; else if (a === "grind") o.grindP = true; }
       else if (a === "jump") o.jumpR = true;
     }
     o.x = (n.right ? 1 : 0) - (n.left ? 1 : 0) || this.stick.x;
     o.y = (n.up ? 1 : 0) - (n.down ? 1 : 0) || this.stick.y;
-    o.jump = n.jump; o.flip = n.flip; o.grab = n.grab; o.grind = n.grind;
+    o.jump = n.jump; o.flip = n.flip; o.grab = n.grab; o.grind = n.grind; o.trick = n.trick;
     return o;
   }
 

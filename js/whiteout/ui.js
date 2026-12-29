@@ -1,15 +1,16 @@
 /* WHITEOUT — interface controller and saved scores. */
 import { medalAt, MEDALS } from "./lines.js";
+import { KEYS } from "../play/link.js";
 
 const KEY = "cc.whiteout.v1";
 const $ = (id) => document.getElementById(id);
 export const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const ampm = (m) => { const h = Math.floor(m / 60); return ((h + 11) % 12) + 1 + ":" + String(Math.floor(m % 60)).padStart(2, "0") + (h < 12 ? " AM" : " PM"); };
 const MODE_TXT = {
-  day: ["STORM DAY. 2 T-BARS, 21 RUNS", [["A D", "STEER"], ["SPACE", "JUMP"], ["Z", "GRAB"], ["X", "SPIN"], ["C", "FLIP"], ["W", "FASTER"], ["S", "SLOWER"], ["E", "T-BAR"], ["L", "LINE BOOK"]]],
-  tour: ["SPLITBOARD. DEATH CHUTE, 3 O'CLOCK", [["B", "BEACON"], ["S", "DUCK"], ["T", "SPLIT"], ["A D", "STEER, SKIN"], ["SPACE", "JUMP"], ["L", "LINE BOOK"]]],
-  abel: ["SPLITBOARD. DREAM CHUTE, HEAVEN, HELL", [["B", "BEACON"], ["S", "DUCK"], ["T", "SPLIT"], ["A D", "STEER, SKIN"], ["SPACE", "JUMP"], ["L", "LINE BOOK"]]],
-  endless: ["NO BOTTOM. OUTRUN THE SLIDE", [["A D", "STEER"], ["SPACE", "JUMP"], ["Z", "GRAB"], ["X", "SPIN"], ["C", "FLIP"], ["R", "RESTART"], ["W", "FASTER"], ["S", "SLOWER"]]],
+  day: ["STORM DAY. 2 T-BARS, 21 RUNS", [...KEYS, ["E", "T-BAR"], ["L", "LINE BOOK"], ["H", "SWAP TAPES"]]],
+  tour: ["SPLITBOARD. DEATH CHUTE, 3 O'CLOCK", [...KEYS, ["E", "SPLIT"], ["L", "LINE BOOK"], ["H", "SWAP TAPES"]]],
+  abel: ["SPLITBOARD. DREAM CHUTE, HEAVEN, HELL", [...KEYS, ["E", "SPLIT"], ["L", "LINE BOOK"], ["H", "SWAP TAPES"]]],
+  endless: ["NO BOTTOM. OUTRUN THE SLIDE", [...KEYS, ["R", "RESTART"], ["H", "SWAP TAPES"]]],
 };
 const clock = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
 
@@ -239,7 +240,7 @@ export class UI {
     this.picked = m;
     for (const b of this.el.modes.children) b.classList.toggle("sel", b.dataset.mode === m);
     this.el.modeTxt.textContent = MODE_TXT[m][0];
-    this.el.keysT.innerHTML = MODE_TXT[m][1].map(([k, t]) => "<li>" + k.split(" ").map((q) => "<kbd>" + q + "</kbd>").join("") + t + "</li>").join("");
+    this.el.keysT.innerHTML = MODE_TXT[m][1].map(([k, t]) => (k === "H" ? "<li data-hop>" : "<li>") + k.split(" ").map((q) => "<kbd>" + q + "</kbd>").join("") + t + "</li>").join("");
     this.el.tBest.textContent = fmt(this.store.of(m).best);
   }
   mode(m) { this.root.dataset.mode = m; this.last = { track: this.last.track }; }
@@ -249,7 +250,7 @@ export class UI {
   cain(h) {
     const e = this.el, day = h.mode === "day";
     this._txt("hScore", fmt(h.score));
-    this._txt("hDist", ampm(h.clock));
+    this._txt("hDist", this.leg || ampm(h.clock));
     this._txt("hTime", day ? h.runs + "/21 RUNS" : "HAUL " + fmt(h.haul) + (h.lap ? "  X" + (1 + 0.5 * Math.min(8, h.lap)) : ""));
     this._txt("hSpeed", String(Math.round(h.kmh)));
     e.hSpeedBar.style.width = Math.round(Math.min(1, Math.max(0, h.speedFrac)) * 100) + "%";

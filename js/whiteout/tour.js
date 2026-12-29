@@ -18,7 +18,7 @@ const OPEN = 600, CLOSE = 960; // ten till four, one minute a second
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const angDiff = (a, b) => { let d = a - b; while (d > PI) d -= TAU; while (d < -PI) d += TAU; return d; };
 const TOP = [1744, 2158], BASE = [640, 1326], LODGE = DOOR, EAST = [1836, 2112];
-const CELL = 3;
+const CELL = 3, CAR = [566, 1319.5]; // the truck you came up in
 const KEYCAP = { left: "A", right: "D", up: "W", down: "S" };
 const TO_SKINS = ["SPLIT IT", "SKINS ON", "CLICK IN"], TO_BOARD = ["SKINS OFF", "JOIN IT", "STRAP IN"];
 /* Lines the autopilot knows: used behind the title and by ?bot. */
@@ -240,7 +240,11 @@ export const CainMode = {
         if (this.acts.lift && st.grounded) return this._load(run.at);
         if (low && this.acts.split && st.grounded) return this._enterLodge();
       } else if (door && run.clock < CLOSE) { this._hint("E  INTO THE LODGE", 0.2); if (this.acts.lift && st.grounded) return this._enterLodge(); }
-      else if (!this._nestNear()) { this._rvStep(); this._circle(); }
+      else if (!this._nestNear()) {
+        // your truck, half way along the lot: out on the bike
+        if (Math.hypot(st.x - CAR[0], st.d - CAR[1]) < 15 && !this.attract && !this._comp()) { this._hint("E  DRIVE DOWN TO CUMBERLAND: BIKE", 0.2); if (this.acts.lift && st.grounded) return this.link.to("/washout?mode=day&go=1"); }
+        else { this._rvStep(); this._circle(); }
+      }
       if (run.clock >= CLOSE && Math.hypot(st.x - LODGE[0], st.d - LODGE[1]) < 42) { this._cainOver("LAST ONE OFF THE HILL", 3000); return this._lastCall(); }
     }
     // bogged down on the flat
@@ -272,7 +276,7 @@ export const CainMode = {
     } else if (this._bc() && !st.grounded && W.crosses(x0, d0, st.x, st.d)) {
       if (!this.attract) { this._award("ROPE HOP", 600, { small: true }); this._ducked(W.inside(x0, d0)); }
     }
-    if (this._bc() && !run.ducked && !skin && W.inside(st.x, st.d) && W.ropeDist(st.x, st.d) < 26 && !this.attract) this._hint(run.beacon ? "HOLD S  DUCK THE ROPE" : "B  BEACON ON      HOLD S  DUCK THE ROPE", 0.2);
+    if (this._bc() && !run.ducked && !skin && W.inside(st.x, st.d) && W.ropeDist(st.x, st.d) < 26 && !this.attract) this._hint(run.beacon ? "HOLD S  DUCK THE ROPE" : "E  BEACON ON      HOLD S  DUCK THE ROPE", 0.2);
     // wandered off the bottom on a lift ticket
     if (this.mode === "day" && !this.attract) {
       // Andy's Way runs out past the lodge to the bottom lot: that one is allowed
@@ -294,7 +298,7 @@ export const CainMode = {
     if (out && !run.back) {
       if (!run.ducked) this._award("DUCKED THE ROPE", 500, { quality: run.beacon ? "BEACON SENDING" : "BEACON IS OFF", link: true });
       run.ducked = true; run.entry = this.st.x;
-      if (!run.beacon) this._hint("B  BEACON ON. NOW.", 6);
+      if (!run.beacon) this._hint("E  BEACON ON. NOW.", 6);
       this.ui.zone(this.mode === "abel" ? "EAST BOWL" : "WEST BOWL", 2);
     } else if (!out && run.ducked) {
       if (run.phase === "skin") { run.back = true; this._award("BACK IN BOUNDS", 1000, { quality: this.mode === "abel" ? "SKINNED HOME" : "SKINNED OUT OF THE WEST BOWL", link: true }); this.ui.ff(false); run.fly = false; this._startSteps(TO_BOARD, "ride"); }
@@ -318,7 +322,7 @@ export const CainMode = {
   _tour(h) {
     const st = this.st, W = this.world, run = this.run;
     const out = !W.inside(st.x, st.d);
-    if (this.acts.beacon) this._beacon();
+    if (this.acts.beacon || (this.acts.lift && !run.beacon && run.hintT > 0 && /^E  BEACON/.test(run.hint))) this._beacon();
     if (run.back) {
       if (Math.hypot(st.x - LODGE[0], st.d - LODGE[1]) < 46 || Math.hypot(st.x - BASE[0], st.d - BASE[1]) < 36) {
         const left = Math.max(0, DARK - run.clock);
@@ -348,12 +352,12 @@ export const CainMode = {
     const S = W.skin[0], first = this.mode === "abel" && !run.drops && !run.lap;
     if (run.slab || !st.grounded || st.steep > (first ? 0.95 : 0.42)) return;
     if (first && Math.hypot(st.x - S[0], st.d - S[1]) < 130) {
-      this._hint("T  SPLIT THE BOARD", 0.2);
-      if (this.acts.split) this._startSteps(TO_SKINS, "skin");
+      this._hint("E  SPLIT THE BOARD", 0.2);
+      if (this.acts.split || this.acts.lift) this._startSteps(TO_SKINS, "skin");
     } else if (this.mode === "abel" ? st.y < 1475 || st.v < 5 : st.y < 1236 && st.x < 1020) {
       run.bowl = true;
-      this._hint("T  CHANGEOVER", 0.2);
-      if (this.acts.split) { if (run.att && run.runM > 60) run.att.ok = true; if (!run.bottomed) { run.bottomed = true; this._award(this.mode === "abel" ? "VALLEY FLOOR" : "BOTTOM OF THE BOWL", 1000, { quality: Math.round(run.vert) + " M OF VERT", link: true }); } this._bottomMenu(); }
+      this._hint("E  CHANGEOVER", 0.2);
+      if (this.acts.split || this.acts.lift) { if (run.att && run.runM > 60) run.att.ok = true; if (!run.bottomed) { run.bottomed = true; this._award(this.mode === "abel" ? "VALLEY FLOOR" : "BOTTOM OF THE BOWL", 1000, { quality: Math.round(run.vert) + " M OF VERT", link: true }); } this._bottomMenu(); }
     }
   },
   _release() {
@@ -499,6 +503,7 @@ export const CainMode = {
   _cainOver(head, bonus) {
     const run = this.run;
     if (this.state !== "run" || this._comp()) return;
+    if (this.link.trip) { run.score += bonus || 0; return this._legOver(); }
     this._endChain(false);
     if (run.att) this._tally();
     if (bonus) run.score += bonus;

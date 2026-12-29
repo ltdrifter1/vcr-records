@@ -33,11 +33,9 @@ body { font: 700 14px/1.4 Chakra, monospace; user-select: none; -webkit-user-sel
 .stick { left: max(18px, env(safe-area-inset-left)); bottom: 92px; width: 128px; height: 128px; border: 3px solid rgba(220, 215, 198, .38); border-radius: 50%; background: rgba(18, 23, 23, .35); }
 .stick i { position: absolute; left: 38px; top: 38px; width: 46px; height: 46px; border-radius: 50%; background: rgba(134, 176, 166, .85); border: 3px solid #161b1b; }
 .btns { right: max(14px, env(safe-area-inset-right)); bottom: 84px; width: 172px; height: 172px; }
-.tb { position: absolute; width: 66px; height: 66px; border-radius: 50%; border: 3px solid #161b1b; background: rgba(220, 215, 198, .78); color: #161b1b; font: 700 12px Chakra, monospace; touch-action: none; }
-.tb.jump { left: 53px; top: 106px; background: rgba(201, 96, 63, .9); color: #efecdf; }
-.tb.flip { left: 0; top: 53px; }
-.tb.grab { left: 106px; top: 53px; }
-.tb.grind { left: 53px; top: 0; background: rgba(134, 176, 166, .85); }
+.tb { position: absolute; width: 86px; height: 86px; border-radius: 50%; border: 3px solid #161b1b; background: rgba(220, 215, 198, .78); color: #161b1b; font: 700 14px Chakra, monospace; touch-action: none; }
+.tb.trick { left: 86px; top: 4px; background: rgba(134, 176, 166, .85); }
+.tb.jump { left: 2px; top: 84px; background: rgba(201, 96, 63, .9); color: #efecdf; }
 .tb.on { transform: scale(.92); filter: brightness(1.2); }
 .tc { top: 74px; right: 12px; width: 40px; height: 34px; border: 2px solid #161b1b; background: rgba(35, 42, 41, .85); color: #dcd7c6; font: 700 13px Chakra, monospace; }
 .tc.restart { right: 58px; }
