@@ -66,7 +66,7 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 - **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
   `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;
   `rider.js` the rider (knees and elbows solved each frame, so grabs hold the board; poses on springs); `fx.js` the low-res render target, tape shader, snow and the slide;
-  `cain.js` is the real Mount Cain, `props.js` its trees and terrain park, `tour.js` its three modes and
+  `cain.js` is the real Mount Cain, `props.js` its trees and terrain park, `rigs.js` the parking lot, `tour.js` its three modes and
   `lines.js` the medals, backcountry laps, skinning and rails (below);
   `sfx.js` synthesised effects (Web Audio); `music.js` the soundtrack; `ui.js` the HUD, menus and saved scores.
 - **three.js:** r170, vendored unmodified at `js/vendor/three.module.min.js` from the npm package
@@ -101,6 +101,9 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
     Dream Chute from [Backcountry Skiing Canada](https://www.backcountryskiingcanada.com/Vancouver-Island-Backcountry-Skiing).
     Nothing is published on Heaven or Hell: they are two plausible lines on Mount Abel. Do not tour by any of this.
   - The terrain park is ours. The real hill has a bunny hill there and no park.
+  - The parking lot sits on the open gravel along Mount Cain Road between the way in and the lower T-bar, campers on the uphill side
+    with their tarps behind them, as the [hill's own parking rules](https://www.mountcain.com/) ask. Which rigs are there, and their spots, are ours.
+    Hitting one is a bail; clearing one in the air pays.
   - Not surveyed, made for the game: small relief under 10 m (wind texture, pillows, benches), run widths,
     which runs are groomed, rock placement, chute walls, the first aid huts, the up-tracks, tower spacing, and where the names of the slopes in the West Bowl begin.
 - **Tricks:** hold Space to load a jump and let go on the lip for a bigger one; X spins (A/D picks the way; a tap is a 180), W/S+X flips (wildcat, tamedog; add A/D for a rodeo or
