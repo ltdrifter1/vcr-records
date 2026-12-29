@@ -45,7 +45,7 @@ The surf is the real surf. `lib/surf-report.js` asks these, through `GET /api/sk
 
 | | What | From |
 |---|---|---|
-| Measured | wave height, period and direction offshore, hourly | La Perouse Bank buoy 46206, Environment and Climate Change Canada (NOAA's copy if that is down). It is about 35 km out |
+| Measured | wave height, period and direction offshore, hourly | La Perouse Bank buoy 46206, Environment and Climate Change Canada (NOAA's copy if that is down). It is about 30 km from either beach |
 | Measured | tide | Tofino gauge 08615, Canadian Hydrographic Service |
 | Forecast | up to three trains of waves, scaled to what the buoy measured | ECCC's GDWPS wave model |
 | Forecast | wind at each beach | ECCC's HRDPS model, 2.5 km |
