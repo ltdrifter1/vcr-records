@@ -7,6 +7,7 @@ import * as THREE from "../vendor/three.module.min.js";
 import { CainWorld } from "./cain.js";
 import { CainMode } from "./tour.js";
 import { DareMode, COMBO_T } from "./dares.js";
+import { CrewMode } from "./crew.js";
 import { World, OB, ZONE_NAMES, PAL, SLOPE } from "./world.js";
 import { Rider, GRABS } from "./rider.js";
 import { Tape, Backdrop, Snowfall, Spray, Trail, Slide } from "./fx.js";
@@ -103,13 +104,14 @@ class Game {
     this.pick = MODES.includes(this.params.get("mode")) ? this.params.get("mode") : MODES.includes(this.store.data.mode) ? this.store.data.mode : "day";
     this.mode = "endless"; this.cain = false;
     this._bind();
+    this._crewInit();
     this._resize();
     this.ui.pick(this.pick);
     this.toTitle();
     this._loadCain();
     this.last = performance.now();
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    ready.then(() => { this.ui.screen("title"); });
+    ready.then(() => { this.ui.screen("title"); if (this.crew.invite) this._crewOpen(); });
     requestAnimationFrame((n) => this._frame(n));
   }
 
@@ -148,6 +150,8 @@ class Game {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const inField = e.target && e.target.tagName === "INPUT";
     this._gesture();
+    if (this._crewKey(e)) return;
+    if (e.code === "KeyW" || e.code === "ArrowUp") { if (!e.repeat) this.crew.upAt = performance.now(); }
     const k = KEYMAP[e.code];
     if (k) {
       if (inField && this.state !== "run" && e.code.startsWith("Arrow")) return; // let the volume sliders work
@@ -157,17 +161,22 @@ class Game {
     if (e.repeat) return;
     if (this.ui.screenName === "book" && e.code !== "KeyL" && e.code !== "KeyM" && e.code !== "KeyN") { this.ui.book(false); this.sfx.ui(); this.pressed = {}; if (e.code !== "KeyR") return; }
     if (this.state === "title" && (k === "up" || k === "down" || k === "left" || k === "right")) {
-      this.setPick(MODES[(MODES.indexOf(this.pick) + { up: 2, down: 2, left: 3, right: 1 }[k]) % 4]);
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      // the crew button is the row under the two rows of mountains
+      const i = MODES.indexOf(this.pick), b = this.ui.el.btnCrew, on = document.activeElement === b;
+      if (!on && ((k === "down" && i > 1) || (k === "up" && i < 2))) b.focus();
+      else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.setPick(MODES[on ? (k === "up" ? 2 + (i % 2) : i % 2) : (i + { up: 2, down: 2, left: 3, right: 1 }[k]) % 4]); }
       this.sfx.ui();
     }
     switch (e.code) {
-      case "KeyR": this.startRun(); break;
+      case "KeyR": if (!this._comp()) this.startRun(); break;
+      case "KeyG": if (this.state === "run" && !this.paused) this._regroup(); break;
+      case "KeyV": if (this.state === "title") this._nextLook(1); break;
+      case "Digit5": if (this.state === "title") { e.preventDefault(); this._crewOpen(); } break;
       case "KeyB": this.acts.beacon = true; break;
       case "KeyE": this.acts.lift = true; break;
       case "KeyT": this.acts.split = true; break;
       case "KeyL": if (this.state !== "run" || this.paused) { this.ui.book(this.ui.screenName !== "book"); this.sfx.ui(); } break;
-      case "Digit1": case "Digit2": case "Digit3": case "Digit4": if (this.state === "title") this.setPick(MODES[+e.code.slice(5) - 1]); break;
+      case "Digit1": case "Digit2": case "Digit3": case "Digit4": if (this.state === "title") this.setPick(MODES[+e.code.slice(5) - 1]); else if (this.state === "run" && !this.paused) this._crewSay(+e.code.slice(5) - 1); break;
       case "KeyQ": if (this.paused || (this.state === "over" && this.overT > 0.6)) this.toTitle(); break;
       case "Enter": case "NumpadEnter":
         if (e.target && e.target.tagName === "BUTTON") break; // the button's own click handles it
@@ -266,7 +275,7 @@ class Game {
     this.slow = 1; this.hitstop = 0;
   }
   toTitle() {
-    this.state = "title";
+    this.state = "title"; this.crew.hold = false;
     this.attract = true;
     clearTimeout(this._overTimer);
     this.keys = {};
@@ -276,13 +285,14 @@ class Game {
     this.st.invuln = 1e9;
     if (!this.cain) { this.st.d = 30; this.st.y = this.world.heightAt(0, 30); }
     this.slide.mesh.visible = false;
-    if (this.ui.screenName !== "boot") this.ui.screen("title");
+    if (this.crew.net.in) this._crewOpen();
+    else if (this.ui.screenName !== "boot" && this.ui.screenName !== "crew") this.ui.screen("title");
   }
   startRun() {
     if (!this.renderer) return;
     this._gesture();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    const mode = this.state === "title" ? this.pick : this.mode;
+    const mode = this._crewMode() || (this.state === "title" ? this.pick : this.mode), crew = !!this._crewMode();
     if (mode !== "endless" && !this.cainW.ready) {
       // still fetching the mountain: go the moment it lands
       if (this._waiting) return;
@@ -295,7 +305,7 @@ class Game {
     this._setMode(mode);
     this.state = "run";
     this.attract = false;
-    const seed = this.params.has("seed") ? +this.params.get("seed") : (Math.random() * 2147483647) | 0;
+    const seed = crew ? this.crew.game.seed : this.params.has("seed") ? +this.params.get("seed") : (Math.random() * 2147483647) | 0;
     this._spawn(seed);
     this.slide.mesh.visible = !this.cain;
     this.rider.show(true);
@@ -304,6 +314,7 @@ class Game {
     this.ui.pop({ tour: "WEST BOWL", abel: "MOUNT ABEL" }[mode] || "DROP IN", "", { day: "STORM DAY.  10:00 AM", tour: "BEACON ON.  DUCK THE ROPE.  HOME BY DARK", abel: "BEACON ON.  EAST ROPE.  HOME BY DARK" }[mode] || "", "perfect");
     this.ui.flash(0.5, 260);
     this.sfx.start();
+    if (crew) this._crewSpawn();
   }
   pause(on) {
     if (this.state !== "run") return;
@@ -331,6 +342,7 @@ class Game {
     this.rider.show(false);
     this.cam.shake = 1;
     clearTimeout(this._overTimer);
+    if (this._comp()) return this._crewDone({ t: run.time, s: run.score });
     this._overTimer = setTimeout(() => {
       if (this.state !== "over") return;
       this.ui.over(this.result, this.rec);
@@ -357,6 +369,7 @@ class Game {
       this.ui[o.dare || (o.link && !o.trick) ? "popNext" : "pop"](label, fmt(banked), note, (o.kind || "") + (banked >= 5000 ? " big" : ""));
       this.sfx.bank(mult, banked >= 3000);
     }
+    if (o.trick) this._crewTrick(label, banked);
     if (o.trick) this._heat(0.07 + Math.min(0.22, pts / 7000));
     if (!o.dare) this._dareCheck(label);
     return banked;
@@ -405,6 +418,7 @@ class Game {
 
   /* --- physics --------------------------------------------------------------- */
   _step(h) {
+    if (this.crew.hold && !this.attract) return; // on the line, waiting for go
     if (this.cain) return this._stepCain(h);
     const st = this.st, W = this.world, run = this.run, K = this.keys, P = this.pressed;
     if (!this.attract) {
@@ -1071,7 +1085,8 @@ class Game {
     requestAnimationFrame((n) => this._frame(n));
     const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000));
     this.last = now;
-    if (this.paused) { this.tape.render(this.scene, this.camera, this.t); return; }
+    if (this.paused && !this._comp()) { this._crewFrame(dt); // nobody else stops for you in a race
+      this.tape.render(this.scene, this.camera, this.t); return; }
     this.t += dt;
     const st = this.st, W = this.world, run = this.run;
 
@@ -1096,6 +1111,7 @@ class Game {
     }
     this.pressed = {}; this.acts = {};
     if (this.state === "run") this._extras(dt, sdt);
+    this._crewFrame(dt);
     if (this.cain) {
       st.nE = (W.heightAt(st.x + 1.5, st.d) - W.heightAt(st.x - 1.5, st.d)) / 3; st.nN = (W.heightAt(st.x, st.d + 1.5) - W.heightAt(st.x, st.d - 1.5)) / 3;
       this.rider.pose(st, sdt, W.heightAt(st.x, st.d), Math.atan(st.slope));
@@ -1166,5 +1182,5 @@ class Game {
   }
 }
 
-Object.assign(Game.prototype, DareMode, CainMode);
+Object.assign(Game.prototype, DareMode, CainMode, CrewMode);
 window.__wo = new Game();

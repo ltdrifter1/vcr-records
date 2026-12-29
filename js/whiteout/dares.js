@@ -101,6 +101,7 @@ export const DareMode = {
     for (const b of this.bubs || []) {
       b.s -= dt;
       if (b.s <= 0) continue;
+      if (b.own) { b.x = this.st.x; b.d = this.st.d; b.y = this.st.y + 3; }
       if (b.mate) { if (!l) continue; b.x = this.st.x - l.cs * 0.84; b.d = this.st.d + l.sn * 0.84; b.y = this.st.y + 2.8; }
       const v = this._bv.set(b.x, b.y, -b.d).project(this.camera);
       if (v.z < 1) out.push([b.t, Math.min(88, Math.max(12, 50 + v.x * 46)), Math.min(80, Math.max(12, 50 - v.y * 46))]);

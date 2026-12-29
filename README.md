@@ -65,11 +65,12 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 
 - **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
   `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;
-  `rider.js` the rider (knees and elbows solved each frame, so grabs hold the board; poses on springs); `fx.js` the low-res render target, tape shader, snow and the slide;
+  `figure.js` everybody's body, clothes and hats, and the eight riders you can pick; `rider.js` the rider (knees and elbows solved each frame, so grabs hold the board; poses on springs); `fx.js` the low-res render target, tape shader, snow and the slide;
   `cain.js` is the real Mount Cain, `props.js` its trees and terrain park, `rigs.js` the vehicles, `people.js` the crowd and fires,
   `lot.js` the parking lot, RV park and lodge, `lift.js` the T-bars and their lines, `lodge.js` playing in the lodge and RV park, `nest.js` the hidden sauna, `tour.js` its three modes,
   `dares.js` dares and the heater (all modes) and
   `lines.js` the medals, backcountry laps, skinning and rails (below);
+  `net.js` the crew connection, `crew.js` riding with other people: lobby, games, results;
   `sfx.js` synthesised effects (Web Audio); `music.js` the soundtrack; `ui.js` the HUD, menus and saved scores.
 - **three.js:** r170, vendored unmodified at `js/vendor/three.module.min.js` from the npm package
   `three@0.170.0` (`build/three.module.min.js`, MIT, licence beside it).
@@ -83,6 +84,17 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 - **Modes:** `day` (Mount Cain: a storm day, 10:00 to 4:00 at a minute a second, both T-bars, 20 named runs and the park),
   `tour` (West Bowl splitboard: Death Chute, The Chimney, Main Draw, 3 O'Clock Trees), `abel` (out the east rope to
   Dream Chute, Heaven and Hell) and `endless` (the original seeded mountain).
+- **Riding with friends:** up to eight in a crew, joined by a six-character code or a `?crew=CODE` link (5 on the title screen). Ride Together (any mode; bonuses for a
+  party train, jumping together and high fives), Race (top to bottom, or one run; tricks and drafting give speed), 3 Minute Jam (best score) and Last Standing (endless, same mountain).
+  G jumps to the nearest rider, 1 to 4 shout. Competitions do not pause.
+  - There is no server of ours. Browsers find each other through public [Nostr](https://nostr.com/) relays using [Trystero](https://github.com/dmotz/trystero) 0.27.0 (MIT),
+    then talk directly over WebRTC. It is bundled with esbuild as `js/vendor/trystero.min.js`, exporting only `joinRoom` and `getRelaySockets`, and loaded only when a crew is opened.
+    SHA-256 `1f0978c87f1e6b1c44d65cd904c579d064f51b2c9d874467bfd3291be0f0c241`.
+  - Direct connections mean crew members can see each other's IP address; the lobby says so. There is no TURN relay, so some pairs of networks will not connect.
+    In a crew of three or more, anyone who can reach both passes messages along.
+  - Everyone runs their own ride and reports it, so results are on trust. Everything received is checked and clamped before use.
+  - Raise `V` in `net.js` when the messages change (`WIRE` in `crew.js` is the order of a snapshot): crews on different versions are told to reload.
+    `RIDERS` in `figure.js` is saved and sent by position, so only add to the end.
 - **Getting around:** W crouches (faster, lazier steering, a head start on a jump), S stands tall (slower, then an edge goes in). At a T-bar, E gets in line;
   Space yells "single!" and whoever is riding alone waves you up; S leaves. T at the lower T-bar, or E at its door, goes into the lodge. Drinks there raise what tricks pay
   and make the board wander until they wear off. E at the bottom of the RV park gets a tow back up. Close to the ground the game lets go of grabs and finishes a rotation
@@ -132,7 +144,8 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
   faster balled up on a grab, slower boned out. Land on a rail to grind it, A/D to boardslide.
 - **Saved data:** `localStorage` key `cc.whiteout.v1` (best score, top five runs and volumes; `cain.day`,
   `cain.tour` and `cain.abel` hold those modes' own records, `cain.lines` the line book).
-- **Debug:** `?seed=N` fixes the endless mountain; `?mode=day|tour|abel|endless` preselects; `?bot` lets the autopilot ride.
+- **Debug:** `?seed=N` fixes the endless mountain; `?mode=day|tour|abel|endless` preselects; `?bot` lets the autopilot ride;
+  `?relay=ws://host:port` uses another Nostr relay for crews (on `localhost` only).
 - Fonts are documented in `fonts/README.md`.
 
 ## Develop
