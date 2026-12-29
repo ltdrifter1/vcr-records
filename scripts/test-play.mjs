@@ -1,27 +1,36 @@
-/* TRIPLE FEATURE: the shared link and the one trick button. node scripts/test-play.mjs */
+/* SHRED OR DIE: the shelf, the shared link and the one trick button. node scripts/test-play.mjs */
 import assert from "node:assert/strict";
-import { GAMES, KEYS, progress, tripAdd, fmt } from "../js/play/link.js";
+import { GAMES, KEYS, LEGS, SURFED, progress, tripAdd, fmt } from "../js/play/link.js";
 import { trick } from "../skate/src/simple.js";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 /* nothing saved, and nonsense saved, are both a fresh start */
 for (const get of [() => null, () => "x", () => ({ cain: 3, lines: null, modes: [] })]) {
   const p = progress(get);
-  assert.deepEqual([p.skate.best, p.snow.best, p.bike.best], [0, 0, 0]);
+  assert.deepEqual([p.skate.best, p.surf.best, p.snow.best, p.bike.best, p.surf.a[0], p.surf.b[0]], [0, 0, 0, 0, 0, 0]);
   assert.equal(p.bike.a[0], 0);
 }
 const saves = {
-  "clubcopy-skate-v1": { pb: 900, spots: { a: 1, b: 1 }, goals: { a: 1 } },
+  "clubcopy-skate-v1": { pb: 900, spots: { a: 1, b: 1 }, goals: { wv: 1 }, tricks: { "Drop In": 4, Kickflip: 2 }, surf: 640 },
   "cc.whiteout.v1": { best: 10, cain: { day: { best: 700 }, tour: { best: 50 }, lines: { Ridge: { m: 2 }, Hell: { m: 0 } } } },
   "cc.washout.v1": { modes: { day: { best: 300 }, island: { best: 4000 } }, lines: { a: { m: 1 } }, found: { Nanaimo: 1 } },
 };
 const p = progress((k) => saves[k]);
 assert.deepEqual(p.skate, { best: 900, a: [2, 32, "PLACES"], b: [1, 22, "GOALS"] });
+assert.deepEqual(p.surf, { best: 640, a: [1, 17, "TRICKS"], b: [1, 3, "GOALS"] });
 assert.deepEqual([p.snow.best, p.snow.a[0], p.bike.best, p.bike.a[0], p.bike.b[0]], [700, 1, 4000, 1, 1]);
 
 /* the totals on the shelf are the real ones */
 const [{ SPOTS }, { GOALS }] = await Promise.all([import("../skate/src/places.js"), import("../skate/src/progress.js")]);
 assert.deepEqual([p.skate.a[1], p.skate.b[1]], [SPOTS.length, GOALS.length]);
+const { SURF } = await import("../skate/src/tricks.js");
+assert.deepEqual([...SURFED].sort(), Object.values(SURF).map((t) => t.name).sort(), "surf's tricks are the ones in the trick book");
+assert.deepEqual(["wv", "sa", "ht"].map((k) => GOALS.find((g) => g.id === k).name), ["Catch a wave at Tofino or Ucluelet", "Ride a wave all the way to the sand", "Hang ten"]);
+
+/* the page has the same tapes as the list, in the same order, and a cover for each */
+const page = readFileSync(new URL("../play.html", import.meta.url), "utf8");
+assert.deepEqual([...page.matchAll(/class="tape" data-id="(\w+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]), GAMES.map((g) => [g.id, g.url]));
+for (const g of GAMES) assert.ok(page.includes(`/img/play/${g.id}.webp`) && existsSync(new URL(`../img/play/${g.id}.webp`, import.meta.url)), g.id + " has a cover");
 const data = (f) => JSON.parse(readFileSync(new URL("../data/" + f, import.meta.url)));
 const places = data("washout/island/island.json").places;
 assert.equal(p.bike.b[1], places.length);
@@ -40,11 +49,12 @@ const cain = data("whiteout/cain.json");
 assert.equal(p.snow.a[1], new Set([...cain.runs, cain.park, ...cain.lines].map((r) => r.n).filter((n) => n && n !== "Cat Track")).size);
 
 /* three legs, one score */
+assert.deepEqual(LEGS.map((g) => g.id), ["skate", "snow", "bike"]);
 let t = { s: [] };
 for (const [i, n] of [1200, 3400.6, -5].entries()) {
   const r = tripAdd(t, n);
   assert.equal(r.end, i === 2);
-  assert.equal(r.next ? r.next.id : null, i < 2 ? GAMES[i + 1].id : null);
+  assert.equal(r.next ? r.next.id : null, i < 2 ? LEGS[i + 1].id : null);
   t = { s: r.s };
 }
 assert.deepEqual(t.s, [1200, 3401, 0]);

@@ -276,7 +276,7 @@ function navHtml(current) {
       <div class="menu menu--special">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">After Hours</button>
         <div class="menu-list" role="menu">
-          <a role="menuitem" href="/play">Triple Feature</a>
+          <a role="menuitem" href="/play">Shred or Die</a>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>

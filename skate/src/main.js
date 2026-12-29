@@ -96,7 +96,7 @@ class Game {
     this.progress = new Progress(storage("localStorage"));
     const d = this.progress.d;
     if (this.calm && !d.runs) d.set.shake = false;
-    this.link = new Link("skate", { pause: () => { if (this.screen === screens.play) this.go("pause"); }, song: () => this.music.song(), vol: () => ({ m: d.set.music, s: d.set.sfx }) });
+    this.link = new Link(new URLSearchParams(location.search).has("surf") ? "surf" : "skate", { pause: () => { if (this.screen === screens.play) this.go("pause"); }, song: () => this.music.song(), vol: () => ({ m: d.set.music, s: d.set.sfx }) });
     const was = this.link.carry;
     if (was && was.v) { d.set.music = was.v.m; d.set.sfx = was.v.s; }
 
@@ -224,6 +224,7 @@ class Game {
         if (this.mode !== "demo") this.demo();
         if (this.screen) this.sfx.play("back");
         this.sel = 0; this.screen = screens.title; this.input.end();
+        if (this.link.id === "surf") return this.go("report"); // the surf tape's title is the report
         break;
       default:
         this.from = this.screen === screens.play ? "play" : this.screen === screens.pause ? "pause" : "title";
@@ -545,6 +546,7 @@ class Game {
       case "bank":
         hud.bank(d);
         this.friends.bank(d.total);
+        if (d.combo.items.some((i) => i.kind === "surf")) this.progress.d.surf = Math.max(this.progress.d.surf, d.total);
         sfx.play(d.total >= 12000 ? "big" : "bank", Math.min(1.1, 0.4 + d.total / 9000), 1 + Math.min(0.35, d.combo.mult * 0.025));
         if (d.total >= 25000) this.cam.kick(0.4);
         { const fresh = { gap: [], trick: [] };

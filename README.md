@@ -57,13 +57,14 @@ The "Video feed" on `/videos` comes from the public RSS feed of the LT Drifta Yo
 
 See `docs/stripe-integration-plan.md` for the full plan.
 
-## TRIPLE FEATURE
+## SHRED OR DIE
 
-`/play` (`play.html`, `css/play.css`, `js/play/`) is the one way in to the three games: Shred or Die (`/skate`), WHITEOUT (`/whiteout`)
-and WASHOUT (`/washout`). The After Hours menu links here. Each game is still its own page and its own address still works, room and
+`/play` (`play.html`, `css/play.css`, `js/play/`) is the one way in to all of it: SKATE (`/skate`), SURF (`/skate?surf=1`), SNOW (WHITEOUT, `/whiteout`)
+and BIKE (WASHOUT, `/washout`). Surfing lives inside the skate game; that address opens it at the surf report, and backing out of the report goes to the shelf.
+The After Hours menu links here. Each game is still its own page and its own address still works, room and
 crew links included. `scripts/build-site.js` leaves this page alone.
 
-- **`js/play/link.js`** is the thread. All three games import it:
+- **`js/play/link.js`** is the thread. Every game imports it, and `GAMES` is the list of tapes (`play.html` has the same four in the same order):
   - *Swap tapes:* `H` in any game, or the button on its title and pause screens.
   - *Doors:* `E` where the game says so. Skate into Cumberland or Campbell River for the bikes, or Mount Washington for the van to Mount Cain, and Seylynn
     or Horseshoe Bay for Fromme or Cypress. In WASHOUT's

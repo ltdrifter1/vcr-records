@@ -315,7 +315,7 @@ export const report = {
       const tx = x + 14 + ui.width(w.size, "big", 34) + 8;
       ui.text("every " + w.swell, tx, y + 38, { size: 10, col: C.paper, shadow: 0 });
       ui.text(w.face + ", " + w.shape, tx, y + 52, { size: 10, col: C.paper, shadow: 0, max: x + cw - tx - 6 });
-      ui.text("wind " + w.wind.replace(/^(no|calm)/, "$1"), x + 9, y + 74, { size: 10, col: C.mist, shadow: 0, max: cw - 16 });
+      ui.text(/^(no|calm)/.test(w.wind) ? w.wind : "wind " + w.wind, x + 9, y + 74, { size: 10, col: C.mist, shadow: 0, max: cw - 16 });
       const go = on && g.mode !== "run";
       ui.panel(x + 8, y + 82, cw - 16, 21, { col: go ? C.rust : C.ink2, a: 1 }); ui.text(g.mode === "run" ? "THE CLOCK IS ON" : "PADDLE OUT", x + cw / 2, y + 98, { face: "big", size: 15, align: "center", col: g.mode === "run" ? C.grey : C.white });
       ui.hit("br" + i, x, y, cw, h, `${w.name}, ${w.town}: ${w.size} every ${w.swell}, ${w.wind}. Paddle out`, () => { g.sel = i; this.ok(g); }, { hover: () => g.hover(i) });
@@ -333,7 +333,7 @@ export const report = {
     foot(g, (g.mode === "run" ? "" : "[ENTER] paddle out  [←][→] beach  ") + "[ESC] back");
   },
   ok(g) { if (g.mode === "run") { g.sfx.play("back"); return; } g.go("surf", SPOTS.find((s) => s.id === g.park.breaks[g.sel].spot)); },
-  back(g) { g.up(); },
+  back(g) { if (g.link.id === "surf" && g.from === "title") return g.link.to("/play"); g.up(); },
 };
 
 /* The whole coast. Free skate can start from anywhere you have already been, and the beaches are always open. */
