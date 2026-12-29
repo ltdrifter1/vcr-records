@@ -173,7 +173,7 @@ class Game {
     this.trail.clear(); this.spray.clear(); this.dust.clear(); this.ui.clearHud(); this.paused = false; this.pressed = {}; this.keys.jump = false; this.slow = 1; this.hitstop = 0;
   }
   toTitle() {
-    if (this.link.trip && !this.link.over && this.state === "run") return this.link.to("/play");
+    if (this.link.comp && !this.link.over && this.state === "run") return this.link.to("/play");
     this.state = "title"; this.attract = true; clearTimeout(this._overTimer); this.keys = {}; this.rider.show(true);
     this._setMode(this._ready(this.pick) ? this.pick : this.cumb.ready ? "day" : "endless"); this._spawn((Math.random() * 2147483647) | 0); this.st.invuln = 1e9;
     if (this.ui.screenName !== "boot") this.ui.screen("title");
@@ -187,20 +187,20 @@ class Game {
     }
     clearTimeout(this._overTimer); if (this.attract) this.keys = {}; this._keep();
     this._setMode(mode); this.state = "run"; this.attract = false;
-    this._spawn(this.params.has("seed") ? +this.params.get("seed") : (Math.random() * 2147483647) | 0);
+    this._spawn(this.link.comp ? this.link.comp.seed : this.params.has("seed") ? +this.params.get("seed") : (Math.random() * 2147483647) | 0);
     this.rider.show(true); this.ui.screen("hud"); this.ui.ticker(); this._hello(); this.ui.flash(0.5, 260); this.sfx.start();
   }
   pause(on) { if (this.state !== "run") return; this.paused = on; this.keys = {}; this.ui.behind = null; this.ui.screen(on ? "pause" : "hud"); this.sfx.ui(); if (on) { this._keep(); this.sfx.hush(); } }
   /* out of a run from the pause screen. The island remembers where you were */
   _quit() { if (this.state === "run" && this.mode === "island" && this.run.score > 0) { this.paused = false; return this._islandOver(); } this.toTitle(); }
-  /* two minutes are up: the next tape */
+  /* two minutes are up: over to the board */
   _legOver() {
     if (this.state !== "run") return; this._endChain(false); const a = this.run.att; if (a) this._tally(a.p > a.w.len * 0.8);
     this.state = "over"; this.overT = 0; this.result = { mode: this.mode, good: true }; this._keep(); this.ui.clearHud(); this.ui.flash(0.5, 400); this.sfx.hush(); this.sfx.best(); this.link.done(this.run.score);
   }
   /* the run is done, for better or worse */
   finish(head, good, stats) {
-    const run = this.run; if (this.state !== "run") return; if (this.link.trip) return this._legOver(); this._endChain(false); this.state = "over"; this.overT = 0; this._keep();
+    const run = this.run; if (this.state !== "run") return; if (this.link.comp) return this._legOver(); this._endChain(false); this.state = "over"; this.overT = 0; this._keep();
     const own = this.store.of(this.mode); this.result = { mode: this.mode, head, good, score: Math.round(run.score), combo: Math.round(run.bestCombo), dist: run.dist, time: run.time, trick: run.bestTrick, stats, near: run.near, was: own.best, wasD: own.bestDist };
     this.rec = this.store.record(this.result); if (good) this.sfx.best(); else this.sfx.buried(); this.ui.flash(good ? 0.5 : 1, good ? 500 : 1100); this.ui.clearHud(); this.cam.shake = good ? 0 : 1;
     if (!good) this.rider.show(false); clearTimeout(this._overTimer);
@@ -285,7 +285,7 @@ class Game {
     } else if (this.state === "over") { this.overT += dt; if (end) run.avD += 26 * dt * Math.max(0, 1 - this.overT * 0.6); else if (st.grounded) { st.v = Math.max(0, st.v - 4 * dt); } }
     this.pressed = {}; this.acts = {};
     if (this.state === "run") this._extras(dt, sdt);
-    if (this.link.trip) { this.ui.leg = this.link.clock; if (this.state === "run" && this.link.tick(dt) && (st.grounded || this.link.t > LEG + 3)) this._legOver(); }
+    if (this.link.comp) { this.ui.leg = this.link.clock; if (this.state === "run" && this.link.tick(dt) && (st.grounded || this.link.t > LEG + 3)) this._legOver(); }
     if (this.mode === "island") { W.rv = st.crash > 0 ? 0 : st.v; W.rp = st.ph; } if (end) W.update(st.d, 1); else W.update(st.x, st.d, this.st.v > 20 ? 4.5 : 3, this.t, dt);
 
     const groundY = W.heightAt(st.x, st.d), sn = Math.sin(st.ph), cs = Math.cos(st.ph); st.nE = (W.heightAt(st.x + 1, st.d) - W.heightAt(st.x - 1, st.d)) / 2; st.nN = (W.heightAt(st.x, st.d + 1) - W.heightAt(st.x, st.d - 1)) / 2;

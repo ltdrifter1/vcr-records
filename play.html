@@ -4,13 +4,13 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>SHRED OR DIE · Club Copy</title>
-  <meta name="description" content="SHRED OR DIE: skate Vancouver, surf Tofino and Ucluelet, snowboard the real Mount Cain and ride the trails and logging roads of Vancouver Island. Four tapes from Club Copy on one shelf, with one set of keys."/>
+  <meta name="description" content="SHRED OR DIE: skate Vancouver, surf Tofino and Ucluelet, snowboard the real Mount Cain and ride the trails and logging roads of Vancouver Island. Five tapes from Club Copy on one shelf, with one set of keys."/>
   <meta name="theme-color" content="#1b2b2f"/>
   <link rel="canonical" href="https://www.clubcopy.ca/play"/>
   <meta property="og:site_name" content="Club Copy"/>
   <meta property="og:type" content="website"/>
   <meta property="og:title" content="SHRED OR DIE · Club Copy"/>
-  <meta property="og:description" content="Skate, surf, snow and bike. Four tapes on one shelf, with doors between them."/>
+  <meta property="og:description" content="Skate, surf, snow, bike and rally. Five tapes on one shelf, with doors between them."/>
   <meta property="og:url" content="https://www.clubcopy.ca/play"/>
   <meta property="og:image" content="https://www.clubcopy.ca/hero-vhs.jpg"/>
   <meta name="twitter:card" content="summary_large_image"/>
@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
-  <link rel="stylesheet" href="/css/play.css?v=2"/>
+  <link rel="stylesheet" href="/css/play.css?v=3"/>
 </head>
 <body>
 <canvas id="shop" aria-hidden="true"></canvas>
@@ -34,19 +34,33 @@
     <a class="tape" data-id="surf" href="/skate?surf=1"><img src="/img/play/surf.webp" width="480" height="600" alt=""/><b>SURF</b></a>
     <a class="tape" data-id="snow" href="/whiteout"><img src="/img/play/snow.webp" width="480" height="600" alt=""/><i>WHITEOUT</i><b>SNOW</b></a>
     <a class="tape" data-id="bike" href="/washout"><img src="/img/play/bike.webp" width="480" height="600" alt=""/><i>WASHOUT</i><b>BIKE</b></a>
+    <a class="tape" data-id="rally" href="/rally"><img src="/img/play/rally.webp" width="480" height="600" alt=""/><i>DUSTOUT</i><b>RALLY</b></a>
     <div class="tags" id="tags"></div>
   </div>
 
   <div class="counter">
-    <button type="button" id="triple" class="triple"><b>THE TRIPLE</b><span>SKATE, SNOW, BIKE. TWO MINUTES EACH.</span><em id="tripleBest"></em></button>
+    <button type="button" id="comp" class="comp"><b>THE COMP</b><span id="compT">SIX EVENTS. ONE BOARD. NEW EVERY MONDAY.</span><em id="compMe"></em></button>
     <div class="how">
-      <ul id="keys" aria-label="Controls, the same in all four"></ul>
-      <p>SAME KEYS IN ALL FOUR. <kbd>H</kbd> SWAPS TAPES ANY TIME.</p>
+      <ul id="keys" aria-label="Controls, the same in all five"></ul>
+      <p>SAME KEYS IN ALL FIVE. <kbd>H</kbd> SWAPS TAPES ANY TIME.</p>
       <p id="tip"></p>
     </div>
   </div>
 </main>
+
+<section id="board" class="board" role="dialog" aria-modal="true" aria-labelledby="bdH" hidden>
+  <div class="bd">
+    <header><h2 id="bdH">THE COMP</h2><p id="bdT"></p><button type="button" id="bdX" aria-label="Close">X</button></header>
+    <ol class="evs" id="evs" aria-label="Events"></ol>
+    <div class="top">
+      <h3>THE BOARD <small id="bdS"></small></h3>
+      <ol id="rows"></ol>
+      <label class="you">YOUR LETTERS <span id="who"></span></label>
+    </div>
+    <p class="fine">SAME COURSE FOR EVERYBODY. AS MANY GOES AS YOU LIKE, YOUR BEST ONE COUNTS.</p>
+  </div>
+</section>
 <noscript><p class="nojs">Pick a tape. The games need JavaScript.</p></noscript>
-<script type="module" src="/js/play/main.js?v=3"></script>
+<script type="module" src="/js/play/main.js?v=4"></script>
 </body>
 </html>

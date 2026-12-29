@@ -165,88 +165,123 @@ function buildBody(mat) {
 
 /* ---------------- poses ----------------
    pel: pelvis over the board. py/pp/pr: pelvis yaw (toward the nose), pitch (over the toes), roll (+ leans to the tail).
-   ty/tp/tr: torso on pelvis (tr + drops the back shoulder). hy/hp: head. ff/fb: front/back ankle. fa/ba: 1 = foot rides the board.
-   kf/kb: how far each knee points to the nose. tf/tb: toes. hl/hr: hand targets in torso space. gl/gr: 1 = hand holds board
-   point gp. b*: board offset and rotation (bp - is nose up).
-   House style: hips open, back shoulder low, back knee tucked in, hands low and never level with each other. */
+   ty/tp/tr: torso on pelvis (tr + drops the back shoulder). hy/hp/hr: head. ff/fb: front/back ankle. fa/ba: 1 = foot rides the board.
+   kf/kb: how far each knee points to the nose. tf/tb: toes. qf/qb: heel off the deck. hl, hr + xyz: hand targets in torso space.
+   el/er: elbows, 0 tucked behind to 1 winged out. gl/gr: 1 = hand holds board point gp. b*: board offset and rotation (bp - is nose up).
+   House style: low, hips open, shoulders ahead of the board, back shoulder low, back knee tucked in, hands loose and never level. */
 
 const BASE = {
-  px: 0.02, py_: 1.01, pz: -0.05, py: 0.34, pp: 0.06, pr: 0.05, ty: 0.42, tp: 0.17, tr: 0.1, hy: 0.76, hp: -0.06,
-  ffx: 0, ffy: 0, ffz: 0.25, fbx: 0, fby: 0, fbz: -0.33, fa: 1, ba: 1, kf: 0.45, kb: 0.3, tf: 0.75, tb: -0.08,
-  hlx: 0.3, hly: -0.38, hlz: 0.22, hrx: -0.31, hry: -0.44, hrz: -0.06, gl: 0, gr: 0, gpx: 0, gpy: 0.14, gpz: 0,
+  px: 0.02, py_: 0.92, pz: -0.09, py: 0.42, pp: 0.1, pr: 0.12, ty: 0.46, tp: 0.26, tr: 0.08, hy: 0.6, hp: -0.12, hr: 0.05,
+  ffx: 0, ffy: 0, ffz: 0.25, fbx: 0, fby: 0, fbz: -0.34, fa: 1, ba: 1, kf: 0.5, kb: 0.25, tf: 0.8, tb: -0.08, qf: 0, qb: 0,
+  hlx: 0.36, hly: -0.42, hlz: 0.24, hrx: -0.36, hry: -0.46, hrz: -0.16, el: -0.2, er: -0.3, gl: 0, gr: 0, gpx: 0, gpy: 0.14, gpz: 0,
   bx: 0, by: 0, bz: 0, bp: 0, bw: 0, br: 0,
 };
-const LOOSE = { hlx: 0.55, hly: -0.24, hlz: 0.2, hrx: -0.63, hry: -0.08, hrz: -0.16 }; // arms long and low, back one higher
+const LOOSE = { hlx: 0.48, hly: -0.22, hlz: 0.36, hrx: -0.56, hry: 0.28, hrz: -0.26, el: 0.2, er: 0.6 }; // front hand low and forward, back one floating behind
 const P = {
   ride: {},
-  swag: { py_: 1.09, pz: -0.09, pp: -0.02, pr: 0.09, tp: 0.08, tr: 0.15, ty: 0.5, hp: -0.12, hlx: 0.29, hly: -0.44, hlz: 0.08, hrx: -0.31, hry: -0.46, hrz: -0.1, kf: 0.25 },
-  crouch: { py_: 0.7, py: 0.14, pp: 0.4, tp: 0.42, hp: -0.42, px: 0.1, pz: -0.08, hlx: 0.34, hly: -0.26, hlz: 0.3, hrx: -0.46, hry: -0.26, hrz: -0.26, kf: 0.5, kb: -0.12 },
-  tuckdown: { py_: 0.76, pp: 0.28, tp: 0.35, hp: -0.36, px: 0.06, kb: 0.15, hlx: 0.42, hly: -0.22 },
-  slashToe: { py_: 0.6, px: 0.16, pp: 0.62, tp: 0.5, hp: -0.6, ty: 0.1, tr: -0.1, gl: 0, gr: 1, gpx: -0.62, gpy: 0.06, gpz: -0.12, hlx: 0.46, hly: 0.16, hlz: -0.2, kb: 0.6 },
-  slashHeel: { py_: 0.56, px: 0.26, pp: -0.18, tp: 0.12, ty: 0.75, tr: 0.32, hp: -0.1, gr: 1, gpx: 0.72, gpy: 0.05, gpz: -0.34, hlx: 0.44, hly: 0.12, hlz: 0.16, kf: 0.2, kb: 0.5 },
+  /* Just put one down: stood up tall on the back foot, hands by the hips, nothing to prove. */
+  swag: { py_: 1.08, pz: -0.12, pp: -0.05, pr: 0.15, tp: 0.02, tr: 0.13, ty: 0.55, hp: -0.16, hr: 0.12, hlx: 0.29, hly: -0.44, hlz: 0.12, hrx: -0.32, hry: -0.46, hrz: -0.1, el: -0.3, er: -0.3, kf: 0.35, kb: 0.05 },
+  /* Stopped: back foot on the ground, all the weight on one hip. */
+  stand: { px: -0.1, py_: 1.02, pz: 0.02, py: 0.5, pp: 0, pr: -0.12, ty: 0.25, tp: 0.05, tr: 0.2, hy: 0.35, hp: -0.02, hr: 0.1, ba: 0, fbx: -0.27, fby: -0.145, fbz: -0.12, tb: 0.35, kb: 0.1, hlx: 0.27, hly: -0.47, hlz: 0.08, hrx: -0.3, hry: -0.46, hrz: 0.04, el: -0.4, er: -0.4 },
+  crouch: { px: 0.1, py_: 0.62, pz: -0.12, py: 0.24, pp: 0.52, pr: 0.05, ty: 0.12, tp: 0.45, tr: 0.2, hy: 0.7, hp: -0.42, hr: -0.05, kf: 0.6, kb: -0.05, qb: 0.25, hlx: 0.42, hly: -0.16, hlz: 0.34, hrx: -0.42, hry: -0.36, hrz: -0.18, el: 0.3, er: 0.5 },
+  tuckdown: { py_: 0.72, pp: 0.32, tp: 0.36, hp: -0.36, px: 0.06, kb: 0.1, qb: 0.15, hlx: 0.46, hly: -0.2, hrx: -0.5, hry: -0.16, hrz: -0.22, er: 0.6 },
+  /* Laid over: hand on the road, the other one thrown up behind for balance. */
+  slashToe: { py_: 0.68, px: 0.02, pp: 0.5, tp: 0.5, hp: -0.55, ty: 0.3, py: 0.5, tr: 0.12, hy: 0.5, gr: 1, gpx: -0.66, gpy: 0.36, gpz: -0.2, hlx: 0.44, hly: 0.36, hlz: -0.1, el: 0.8, kf: 0.5, kb: 0.35, qb: 0.35 },
+  slashHeel: { py_: 0.64, px: 0.24, pp: -0.2, tp: 0.3, ty: 0.7, py: 0.45, tr: 0.62, hp: -0.12, hy: 0.4, gr: 1, gpx: 0.52, gpy: 0.38, gpz: -0.36, hlx: 0.5, hly: 0.06, hlz: 0.4, el: 0.5, kf: 0.35, kb: 0.35 },
+  /* Powerslide, chest first and back first. The board goes sideways under him and he sits against it. */
+  skidF: { py_: 0.6, px: 0.24, pz: -0.05, py: 0.1, pp: -0.05, pr: 0.05, ty: -0.2, tp: 0.42, tr: 0.22, hy: 0.1, hp: -0.3, hr: 0.1, hlx: 0.55, hly: 0.04, hlz: 0.18, el: 0.6, hrx: -0.56, hry: -0.36, hrz: -0.26, er: 0.5, kf: 0.6, kb: -0.25, tf: 0.35, tb: -0.3 },
+  skidB: { py_: 0.6, px: -0.12, pz: -0.05, py: 0.55, pp: 0.5, pr: 0.05, ty: 0.75, tp: 0.35, tr: 0.26, hy: 0.85, hp: -0.3, hr: -0.05, hlx: 0.52, hly: 0.12, hlz: -0.06, el: 0.8, hrx: -0.42, hry: -0.34, hrz: 0.3, er: 0.4, kf: 0.6, kb: 0.1, qb: 0.3, tf: 0.5 },
 
   /* On the back of a truck: low, weight back, front hand on the bumper, back hand trailing. */
-  skitch: { py_: 0.68, pz: -0.2, py: 0.24, pp: 0.3, pr: 0.2, ty: 0.62, tp: 0.4, tr: -0.12, hy: 0.7, hp: -0.4, px: 0.08, gl: 1, gpx: -0.04, gpy: 0.62, gpz: 0.6, hrx: -0.56, hry: -0.02, hrz: -0.26, kf: 0.35, kb: 0.25 },
+  skitch: { py_: 0.64, pz: -0.16, py: 0.4, pp: 0.32, pr: 0.22, ty: 0.55, tp: 0.4, tr: -0.12, hy: 0.45, hp: -0.4, px: 0.06, gl: 1, gpx: -0.04, gpy: 0.62, gpz: 0.6, hrx: -0.5, hry: -0.06, hrz: -0.3, er: 0.8, kf: 0.5, kb: 0.2, qb: 0.2 },
 
-  pop: { by: 0.13, bp: -0.68, py_: 1.13, pz: 0.02, pp: 0.12, pr: -0.02, tp: 0.12, hp: -0.02, hlx: 0.52, hly: 0.0, hlz: 0.24, hrx: -0.6, hry: 0.06, hrz: -0.02, kf: 0.2, kb: 0.1 },
-  ollie: { by: 0.22, bp: 0.05, py_: 0.95, pp: 0.3, tp: 0.3, hp: -0.2, ...LOOSE, kf: 0.65, kb: 0.15 },
-  fall: { by: 0.05, bp: 0.06, py_: 1.0, pp: 0.14, tp: 0.2, hp: 0.0, ...LOOSE, hly: -0.16, hry: -0.02, kf: 0.5, kb: 0.25 },
-  air: { by: 0.06, py_: 0.86, pp: 0.24, tp: 0.24, hp: -0.1, ...LOOSE, kb: 0.15 },
-  flip: { py_: 1.18, pp: 0.22, tp: 0.26, hp: 0.12, ...LOOSE, hly: -0.16, hry: -0.02, fa: 0, ba: 0, ffy: 0.44, fby: 0.38, ffz: 0.28, fbz: -0.24, ffx: -0.03, fbx: 0.02, kf: 0.65, kb: 0.5 },
-  land: { py_: 0.66, py: 0.14, pp: 0.4, tp: 0.4, hp: -0.4, px: 0.08, hlx: 0.42, hly: -0.3, hlz: 0.24, hrx: -0.42, hry: -0.28, hrz: 0.02, kb: -0.2 },
-  manual: { bp: -0.3, by: 0.075, pz: -0.24, py_: 0.96, pr: 0.14, pp: 0.02, tp: 0.14, tr: -0.02, hlx: 0.52, hly: -0.26, hlz: 0.22, hrx: -0.62, hry: 0.0, hrz: -0.14, kf: 0.0, kb: 0.5 },
-  nosemanual: { bp: 0.3, by: 0.075, pz: 0.17, py_: 0.95, pr: -0.1, tp: 0.2, tr: 0.02, ...LOOSE, hry: 0.04, kf: 0.6, kb: 0.1 },
+  /* Tail on the floor, back leg straight, front knee up at the chest. */
+  pop: { by: 0.13, bp: -0.72, py_: 1.12, pz: 0.0, py: 0.3, pp: 0.12, pr: 0.06, ty: 0.3, tp: 0.12, tr: -0.06, hp: -0.02, hlx: 0.46, hly: -0.06, hlz: 0.32, hrx: -0.42, hry: -0.14, hrz: -0.2, el: 0.5, er: 0.7, kf: 0.35, kb: 0.1, qb: 0.5, tf: 0.5 },
+  /* The top of it: board sucked up under him, sat still. */
+  ollie: { by: 0.36, bp: 0.08, py_: 0.98, pz: -0.08, py: 0.34, pp: 0.42, pr: 0.04, ty: 0.36, tp: 0.36, tr: -0.1, hy: 0.6, hp: -0.3, ...LOOSE, kf: 0.75, kb: 0.05, tf: 0.55 },
+  /* Coming down: legs out for the ground, arms left up where they were. */
+  fall: { by: 0.03, bp: -0.05, py_: 1.04, pp: 0.16, tp: 0.2, tr: -0.05, hp: -0.02, ...LOOSE, hly: -0.12, hry: 0.4, kf: 0.45, kb: 0.2 },
+  air: { by: 0.16, bp: 0.04, py_: 0.86, pp: 0.32, tp: 0.3, tr: -0.06, hp: -0.18, ...LOOSE, kf: 0.65, kb: 0.05 },
+  flip: { py_: 1.2, py: 0.32, pp: 0.32, tp: 0.34, tr: -0.08, hp: 0.05, ...LOOSE, hly: -0.16, hry: 0.3, fa: 0, ba: 0, ffy: 0.52, fby: 0.46, ffz: 0.26, fbz: -0.24, ffx: -0.03, fbx: 0.03, kf: 0.8, kb: 0.1, by: 0.05 },
+  manual: { bp: -0.32, by: 0.08, pz: -0.3, py_: 0.95, pr: 0.2, pp: 0.05, py: 0.5, ty: 0.42, tp: 0.16, tr: -0.12, hr: -0.04, hlx: 0.5, hly: -0.24, hlz: 0.26, el: 0.4, hrx: -0.55, hry: -0.08, hrz: -0.2, er: 0.75, kf: 0.35, kb: 0.4, tf: 0.9 },
+  nosemanual: { bp: 0.32, by: 0.08, pz: 0.22, py_: 0.92, pr: -0.14, py: 0.5, ty: 0.3, tp: 0.22, tr: 0.18, hr: 0.06, ...LOOSE, hly: -0.26, hry: 0.16, kf: 0.6, kb: 0.0, qb: 0.25 },
 
-  indy: { py_: 0.82, pp: 0.46, tp: 0.5, hp: -0.35, gr: 1, gpx: -0.12, gpz: -0.06, by: 0.26, br: -0.15, hlx: 0.6, hly: 0.02, hlz: -0.08 },
-  melon: { py_: 0.84, pp: 0.1, tp: 0.36, tr: -0.32, gl: 1, gpx: 0.12, gpz: 0.05, by: 0.3, hrx: -0.6, hry: 0.02, br: 0.25, hp: -0.1 },
-  stalefish: { py_: 0.82, pp: 0.05, tp: 0.35, tr: 0.32, gr: 1, gpx: 0.12, gpz: -0.08, by: 0.3, hly: 0.04, hlx: 0.6, br: 0.24, py: 0.4 },
-  nosegrab: { py_: 0.86, pp: 0.38, tp: 0.5, tr: -0.3, gl: 1, gpx: 0, gpz: 0.44, gpy: 0.2, by: 0.28, bp: -0.5, hrx: -0.6, hry: 0.04, hp: -0.3 },
-  tailgrab: { py_: 0.86, pp: 0.38, tp: 0.5, tr: 0.3, gr: 1, gpx: 0, gpz: -0.44, gpy: 0.2, by: 0.28, bp: 0.5, hly: 0.04, hlx: 0.6, hp: -0.3 },
-  method: { py_: 0.95, pp: -0.3, tp: -0.15, tr: -0.45, gl: 1, gpx: 0.12, gpz: 0.08, by: 0.36, bx: 0.3, br: 0.85, bw: 0.2, hrx: -0.52, hry: 0.24, hrz: 0.05, hp: 0.05, hy: 1.0 },
-  airwalk: { py_: 1.02, pp: 0.2, tp: 0.32, tr: -0.35, gl: 1, gpx: -0.02, gpz: 0.42, gpy: 0.2, by: 0.36, bp: -0.75, bx: 0.02, fa: 0, ba: 0, ffx: -0.42, ffy: 0.1, ffz: 0.18, fbx: 0.42, fby: 0.14, fbz: -0.3, hrx: -0.48, hry: 0.2 },
-  benihana: { py_: 0.94, pp: 0.25, tp: 0.34, tr: 0.35, gr: 1, gpx: 0.02, gpz: -0.42, gpy: 0.2, by: 0.38, bp: 0.35, ba: 0, fbx: -0.1, fby: -0.02, fbz: -0.42, hly: 0.18, hlx: 0.48 },
-  roastbeef: { py_: 0.76, pp: 0.5, tp: 0.55, gr: 1, gpx: 0.1, gpz: 0.0, by: 0.26, hly: 0.06, hlx: 0.6, br: 0.15, py: 0.0 },
+  indy: { py_: 0.86, pp: 0.5, tp: 0.5, tr: 0.2, hy: 0.7, hp: -0.4, gr: 1, gpx: -0.12, gpz: -0.04, by: 0.34, br: -0.2, hlx: 0.5, hly: 0.12, hlz: -0.06, el: 0.8, kb: -0.1 },
+  melon: { py_: 0.86, pp: 0.12, tp: 0.45, ty: 0.05, tr: -0.38, hy: 0.7, hp: -0.15, gl: 1, gpx: 0.12, gpz: 0.05, by: 0.36, br: 0.3, hrx: -0.5, hry: 0.16, hrz: -0.12, er: 0.9 },
+  stalefish: { py_: 0.86, pp: 0.02, tp: 0.4, tr: 0.42, ty: 0.7, py: 0.5, hy: 0.3, gr: 1, gpx: 0.12, gpz: -0.1, by: 0.36, br: 0.3, hlx: 0.5, hly: 0.1, hlz: 0.16, el: 0.7 },
+  nosegrab: { py_: 0.88, pp: 0.4, tp: 0.5, tr: -0.35, gl: 1, gpx: 0, gpz: 0.44, gpy: 0.2, by: 0.32, bp: -0.5, hrx: -0.52, hry: 0.14, hrz: -0.2, er: 0.9, hp: -0.35 },
+  tailgrab: { py_: 0.88, pp: 0.4, tp: 0.5, tr: 0.35, gr: 1, gpx: 0, gpz: -0.44, gpy: 0.2, by: 0.32, bp: 0.5, hlx: 0.5, hly: 0.14, hlz: 0.1, el: 0.8, hp: -0.35 },
+  method: { py_: 1.0, px: -0.1, pp: -0.25, tp: -0.12, tr: -0.45, ty: 0.3, gl: 1, gpx: 0.12, gpz: 0.1, by: 0.5, bx: 0.34, br: 0.95, bw: 0.2, hrx: -0.46, hry: 0.34, hrz: -0.05, er: 1, hp: 0.05, hy: 0.7 },
+  airwalk: { py_: 1.02, pp: 0.2, tp: 0.4, tr: -0.35, gl: 1, gpx: -0.02, gpz: 0.42, gpy: 0.2, by: 0.4, bp: -0.75, bx: 0.02, fa: 0, ba: 0, ffx: -0.42, ffy: 0.14, ffz: 0.18, fbx: 0.42, fby: 0.18, fbz: -0.3, hrx: -0.46, hry: 0.26, hrz: -0.15, er: 0.9 },
+  benihana: { py_: 0.94, pp: 0.25, tp: 0.36, tr: 0.4, gr: 1, gpx: 0.02, gpz: -0.42, gpy: 0.2, by: 0.42, bp: 0.35, ba: 0, fbx: -0.1, fby: -0.02, fbz: -0.42, hly: 0.22, hlx: 0.46, hlz: 0.05, el: 0.9 },
+  roastbeef: { py_: 0.8, pp: 0.55, tp: 0.6, gr: 1, gpx: 0.1, gpz: 0.0, by: 0.32, hlx: 0.52, hly: 0.12, hlz: 0.05, el: 0.8, br: 0.15, py: 0.0, ty: 0.2, kf: 0.9, kb: -0.7 },
 
-  fifty: { py_: 0.92, pp: 0.18, tp: 0.22, pr: 0.08, ...LOOSE, hly: -0.28, hry: -0.16, kb: 0.4 },
-  nosegrind: { bp: 0.38, by: 0.02, bz: -0.2, pz: 0.1, py_: 0.93, pp: 0.16, pr: -0.1, ...LOOSE, hry: 0.08, kf: 0.5, kb: 0.0 },
-  fiveo: { bp: -0.4, by: 0.02, bz: 0.2, pz: -0.12, py_: 0.92, pp: 0.1, pr: 0.18, ...LOOSE, hly: -0.12, hry: -0.1, kf: 0.1, kb: 0.55 },
-  smith: { bp: 0.32, by: -0.03, bz: 0.2, bw: 0.24, br: 0.24, py_: 0.9, pz: -0.1, pp: 0.18, pr: 0.16, tr: 0.16, ...LOOSE, hly: -0.3, hry: 0.02, kf: -0.05, kb: 0.6 },
-  feeble: { bp: 0.26, by: -0.03, bz: 0.2, bw: -0.3, br: -0.22, py_: 0.88, pz: -0.08, pp: 0.12, pr: 0.14, ...LOOSE, hry: 0.0, kf: 0.0, kb: 0.6 },
-  crooked: { bp: 0.36, by: 0.0, bz: -0.18, bw: 0.46, br: 0.12, pz: 0.1, py_: 0.9, pp: 0.22, pr: -0.08, tr: -0.1, ...LOOSE, hly: -0.28, hry: 0.1, kb: 0.05 },
-  boardslide: { by: -0.06, py_: 0.86, pp: 0.12, tp: 0.26, ty: -0.42, hy: 0.0, tr: 0.0, hlx: 0.6, hly: -0.12, hlz: 0.06, hrx: -0.5, hry: -0.28, hrz: 0.14, kf: 0.35, kb: -0.1, tf: 0.3 },
-  noseslide: { by: -0.05, bz: -0.36, bp: 0.14, pz: -0.18, py_: 0.86, pp: 0.12, tp: 0.26, ty: -0.42, hy: 0.0, hlx: 0.5, hly: -0.26, hlz: 0.14, hrx: -0.62, hry: 0.0, hrz: 0.0, kf: 0.0, kb: 0.3, tf: 0.3 },
-  tailslide: { by: -0.05, bz: 0.36, bp: -0.14, pz: 0.16, py_: 0.86, pp: 0.1, tp: 0.24, ty: -0.42, hy: 0.0, hlx: 0.62, hly: 0.0, hlz: 0.04, hrx: -0.5, hry: -0.26, hrz: 0.1, kf: 0.2, kb: 0.4, tf: 0.3 },
-  groove: { py_: 0.5, pp: 0.6, tp: 0.5, hp: -0.4, gr: 1, gpx: -0.12, gpz: 0.05, hly: 0.52, hlx: 0.24, hlz: 0 },
-  record: { py_: 1.1, pp: 0.1, tp: 0.1, hp: 0.3, hly: 0.3, hry: 0.5, hlx: 0.46, hrx: -0.3, hlz: 0.05, hrz: 0.05, fa: 0, ba: 0, ffy: 0.38, fby: 0.32, ffz: 0.12, fbz: -0.1 },
-  tuck: { py_: 0.56, pp: 0.7, tp: 0.8, hp: 0.3, gr: 1, gl: 0, gpx: -0.12, gpz: 0, hly: -0.2, hlx: 0.14, hlz: 0.36, by: 0.1 },
-  bail: { py_: 0.9, pp: 0, tp: 0.1, ty: 0, py: 0.6, hy: 0, fa: 0, ba: 0, ffx: -0.18, ffy: 0.14, ffz: 0.2, fbx: 0.1, fby: 0.22, fbz: -0.22, hly: 0.5, hry: 0.42, hlx: 0.42, hrx: -0.44, hlz: 0.2, hrz: 0.16 },
+  fifty: { py_: 0.86, pp: 0.24, tp: 0.26, pr: 0.08, tr: 0.14, ...LOOSE, hly: -0.32, hry: -0.12, kb: 0.15 },
+  nosegrind: { bp: 0.4, by: 0.02, bz: -0.2, pz: 0.14, py_: 0.86, pp: 0.24, pr: -0.16, tr: 0.2, ty: 0.3, tp: 0.3, ...LOOSE, hly: -0.3, hry: 0.26, kf: 0.65, kb: -0.1, qb: 0.3 },
+  fiveo: { bp: -0.42, by: 0.02, bz: 0.2, pz: -0.18, py_: 0.86, pp: 0.12, pr: 0.26, tr: -0.12, tp: 0.2, py: 0.5, ty: 0.5, hr: -0.06, ...LOOSE, hly: 0.0, hry: -0.14, kf: 0.4, kb: 0.45 },
+  smith: { bp: 0.36, by: -0.03, bz: 0.2, bw: 0.24, br: 0.26, py_: 0.86, pz: -0.14, pp: 0.12, pr: 0.2, tr: 0.32, ty: 0.55, tp: 0.26, hr: -0.14, ...LOOSE, hlx: 0.46, hly: 0.14, hlz: 0.2, hrx: -0.42, hry: -0.34, hrz: -0.22, kf: 0.1, kb: 0.55, qf: 0.1 },
+  feeble: { bp: 0.28, by: -0.03, bz: 0.2, bw: -0.32, br: -0.24, py_: 0.84, pz: -0.12, pp: 0.32, pr: 0.16, tr: -0.12, ty: 0.7, tp: 0.26, ...LOOSE, hly: -0.3, hry: 0.24, kf: 0.1, kb: 0.55 },
+  crooked: { bp: 0.4, by: 0.0, bz: -0.18, bw: 0.5, br: 0.16, pz: 0.12, py_: 0.84, pp: 0.32, pr: -0.14, tr: -0.18, ty: 0.05, tp: 0.34, hy: 0.85, ...LOOSE, hly: -0.36, hlz: 0.3, hry: 0.3, kf: 0.7, kb: -0.15, qb: 0.35 },
+  /* Across the rail, and which way he is facing decides the rest: chest first (a) or blind, looking back over his shoulder (b). */
+  boardslide: { by: -0.06, py_: 0.78, py: 0.1, pp: 0.12, pr: 0, tp: 0.34, ty: -0.5, hy: 0.4, hp: -0.25, hr: 0.06, tr: 0.1, hlx: 0.52, hly: 0.02, hlz: 0.26, hrx: -0.52, hry: -0.24, hrz: -0.1, el: 0.6, er: 0.6, kf: 0.55, kb: -0.45, tf: 0.3 },
+  noseslide: { by: -0.05, bz: -0.36, bp: 0.16, pz: -0.16, py_: 0.8, py: 0.1, pp: 0.14, pr: -0.1, tp: 0.32, ty: -0.45, hy: 0.35, hp: -0.25, tr: 0.2, hlx: 0.48, hly: -0.24, hlz: 0.24, hrx: -0.5, hry: 0.2, hrz: -0.05, el: 0.4, er: 0.8, kf: 0.35, kb: -0.1, tf: 0.3 },
+  tailslide: { by: -0.05, bz: 0.36, bp: -0.16, pz: 0.12, py_: 0.78, py: 0.1, pp: 0.12, pr: 0.16, tp: 0.3, ty: -0.45, hy: 0.4, hp: -0.25, tr: -0.16, hlx: 0.52, hly: 0.18, hlz: 0.1, hrx: -0.46, hry: -0.3, hrz: 0.02, el: 0.8, er: 0.5, kf: 0.15, kb: 0.0, tf: 0.3 },
+  groove: { py_: 0.5, pp: 0.6, tp: 0.5, hp: -0.4, gr: 1, gpx: -0.12, gpz: 0.05, hly: 0.4, hlx: 0.36, hlz: 0, el: 1 },
+  record: { py_: 1.2, pp: 0.2, tp: 0.2, hp: 0.3, hlx: 0.44, hly: 0.24, hlz: 0.05, hrx: -0.34, hry: 0.44, hrz: 0, el: 0.8, er: 1, fa: 0, ba: 0, ffy: 0.52, fby: 0.46, ffz: 0.14, fbz: -0.12, kf: 0.8, kb: -0.6 },
+  tuck: { fold: 1, py_: 0.56, pp: 0.7, tp: 0.8, hp: 0.3, gr: 1, gl: 0, gpx: -0.12, gpz: 0, hly: -0.2, hlx: 0.14, hlz: 0.36, by: 0.1 },
+  bail: { py_: 0.9, pp: 0, tp: 0.1, ty: 0, py: 0.6, hy: 0, fa: 0, ba: 0, ffx: -0.18, ffy: 0.14, ffz: 0.2, fbx: 0.1, fby: 0.22, fbz: -0.22, hly: 0.42, hry: 0.34, hlx: 0.42, hrx: -0.44, hlz: 0.2, hrz: 0.16, el: 0.8, er: 0.8 },
 };
+/* What changes when the rail is behind his back. */
+const BLIND = { py: 0.5, ty: 0.75, hy: 1.0, pp: 0.3, hp: -0.2, tr: 0.18, hlx: 0.5, hly: 0.12, hlz: -0.1, hrx: -0.44, hry: -0.3, hrz: 0.26, el: 0.8, er: 0.4 };
 /* Where each grab goes if you keep hold of it: boned, poked, arched. */
 const TWEAK = {
-  indy: { bp: 0.62, bz: 0.08, by: 0.34, br: -0.3, bw: -0.2, py_: 0.98, pz: -0.16, pr: 0.24, hlx: 0.36, hly: 0.42, hlz: -0.3, kf: 0.0, kb: 0.7 },
-  melon: { br: 0.75, bx: 0.3, bw: 0.3, by: 0.42, pp: -0.2, tp: 0.12, py_: 1.0, hrx: -0.4, hry: 0.48, hrz: 0.0, kf: 0.7, kb: 0.6, hy: 0.95 },
-  stalefish: { br: 0.6, bw: -0.5, bx: 0.16, by: 0.38, bp: 0.2, py_: 0.96, pr: 0.2, hlx: 0.38, hly: 0.46, hlz: -0.05, kf: 0.0, kb: 0.8 },
-  nosegrab: { bp: -1.05, by: 0.42, bz: -0.1, py_: 1.06, pr: -0.15, tp: 0.6, hrx: -0.36, hry: 0.5, hrz: -0.15, kf: 0.8, kb: -0.1 },
-  tailgrab: { bp: 1.0, by: 0.44, bz: 0.12, py_: 1.06, pr: 0.25, hlx: 0.36, hly: 0.5, hlz: 0.1, kf: 0.0, kb: 0.8 },
-  method: { br: 1.45, by: 0.56, bx: 0.52, bw: 0.42, pp: -0.42, tp: -0.3, hrx: -0.3, hry: 0.55, hrz: 0.1, hy: 1.2, py_: 1.0, kf: 0.6, kb: 0.6 },
-  airwalk: { bp: -1.05, by: 0.46, ffz: 0.3, ffx: -0.36, fbx: 0.3, fbz: -0.46, hrx: -0.38, hry: 0.5 },
-  benihana: { bp: 0.7, by: 0.5, fbx: -0.22, fby: -0.24, fbz: -0.62, py_: 1.0, pr: 0.2, hlx: 0.36, hly: 0.52, hlz: 0.0, kb: -0.3 },
-  roastbeef: { br: 0.5, bp: 0.45, bw: 0.3, by: 0.34, py_: 0.92, pr: 0.2, hlx: 0.38, hly: 0.44, hlz: -0.2, kf: 0.1, kb: 0.7 },
+  indy: { bp: 0.66, bz: 0.1, by: 0.42, br: -0.35, bw: -0.25, py_: 1.0, pz: -0.18, pr: 0.3, tp: 0.4, hlx: 0.34, hly: 0.36, hlz: -0.26, kf: 0.1, kb: 0.5 },
+  melon: { br: 0.7, bx: 0.26, bw: 0.35, bp: -0.35, by: 0.5, pp: -0.1, tp: 0.3, py_: 1.0, hrx: -0.38, hry: 0.44, hrz: -0.1, kf: 0.7, kb: 0.4, hy: 0.8 },
+  stalefish: { br: 0.6, bw: -0.5, bx: 0.16, by: 0.46, bp: 0.4, py_: 0.98, pr: 0.26, hlx: 0.36, hly: 0.42, hlz: 0.02, kf: 0.1, kb: 0.7 },
+  nosegrab: { bp: -1.1, by: 0.48, bz: -0.1, py_: 1.06, pr: -0.2, tp: 0.6, hrx: -0.36, hry: 0.44, hrz: -0.2, kf: 0.9, kb: -0.1 },
+  tailgrab: { bp: 1.05, by: 0.5, bz: 0.12, py_: 1.06, pr: 0.3, hlx: 0.34, hly: 0.44, hlz: 0.05, kf: 0.0, kb: 0.8 },
+  method: { br: 1.5, by: 0.74, bx: 0.56, bw: 0.45, px: -0.16, pp: -0.4, tp: -0.4, hrx: -0.5, hry: 0.44, hrz: 0.08, hy: 0.9, hp: 0.2, py_: 1.08, kf: 0.4, kb: 0.4 },
+  airwalk: { bp: -1.1, by: 0.5, ffz: 0.32, ffx: -0.4, fbx: 0.34, fbz: -0.46, hrx: -0.36, hry: 0.46 },
+  benihana: { bp: 0.7, by: 0.54, fbx: -0.2, fby: -0.2, fbz: -0.55, py_: 1.0, pr: 0.2, hlx: 0.34, hly: 0.46, hlz: 0.0, kb: -0.3 },
+  roastbeef: { br: 0.5, bp: 0.45, bw: 0.3, by: 0.42, py_: 0.94, pr: 0.2, hlx: 0.36, hly: 0.4, hlz: -0.16, kf: 0.6, kb: -0.5 },
 };
 Object.assign(P, SEA_POSES);
-const KEYS = Object.keys(BASE);
-for (const k in P) P[k] = { ...BASE, ...P[k] };
-/* These swing past their mark and settle; everything else goes straight there. */
-const SWING = new Set(["hlx", "hly", "hlz", "hrx", "hry", "hrz", "ty", "tp", "tr", "hy", "hp", "pr"]);
-const BOARD = new Set(["bx", "by", "bz", "bp", "bw", "br"]);
-const FEET = new Set(["fa", "ba"]);
+const KEYS = Object.keys(BASE), N = KEYS.length;
+/* t becomes pose p, or goes k of the way there. No new objects: this runs for everyone on screen, every frame. */
+export const take = (t, p) => { for (let i = 0; i < N; i++) t[KEYS[i]] = p[KEYS[i]]; };
+export const mix = (t, p, k) => { if (k > 0) for (const q in p) t[q] += (p[q] - t[q]) * k; };
+/* A free arm is a long arm: nearly straight, never folded up against him. */
+const long = (o) => {
+  for (const [s, a, g] of [[1, "hl", "gl"], [-1, "hr", "gr"]]) {
+    const x = o[a + "x"] - s * 0.215, y = o[a + "y"] - 0.06, z = o[a + "z"], l = Math.hypot(x, y, z), k = 0.54 / l;
+    if (!o[g] && !o.fold && k > 1) { o[a + "x"] = s * 0.215 + x * k; o[a + "y"] = 0.06 + y * k; o[a + "z"] = z * k; }
+  }
+  return o;
+};
+for (const k in TWEAK) TWEAK[k] = long({ ...BASE, ...P[k], ...TWEAK[k] });
+for (const k in P) P[k] = long({ ...BASE, ...P[k] });
+const LB = long({ ...BASE, ...BLIND }); for (const k in BLIND) BLIND[k] = LB[k];
+/* These swing past their mark and settle, hands last; everything else goes straight there. */
+const ARM = new Set(["hlx", "hly", "hlz", "hrx", "hry", "hrz"]), SWING = [...ARM, "ty", "tp", "tr", "hy", "hp", "hr", "pr"];
+const BOARD = new Set(["bx", "by", "bz", "bp", "bw", "br"]), FEET = new Set(["fa", "ba"]);
+const STEADY = KEYS.filter((k) => !SWING.includes(k)), KIND = STEADY.map((k) => (FEET.has(k) ? 1 : BOARD.has(k) ? 2 : 0));
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const cap1 = (x) => Math.max(-1, Math.min(1, x));
+const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
+/* Riding the other way round is the same thing in a mirror. */
+const SWAP = [["ffx", "fbx"], ["ffy", "fby"], ["fa", "ba"], ["qf", "qb"], ["hly", "hry"], ["hlz", "hrz"], ["el", "er"], ["gl", "gr"]], CROSS = [["ffz", "fbz"], ["kf", "kb"], ["tf", "tb"], ["hlx", "hrx"]], TURN = ["pz", "py", "pr", "ty", "tr", "hy", "hr", "gpz", "bz", "bp", "bw"];
+function mirror(t) {
+  for (let i = 0; i < SWAP.length; i++) { const a = SWAP[i][0], b = SWAP[i][1], v = t[a]; t[a] = t[b]; t[b] = v; }
+  for (let i = 0; i < CROSS.length; i++) { const a = CROSS[i][0], b = CROSS[i][1], v = t[a]; t[a] = -t[b]; t[b] = -v; }
+  for (let i = 0; i < TURN.length; i++) t[TURN[i]] = -t[TURN[i]];
+}
 
-const m0 = new Matrix4(), m1 = new Matrix4();
+const m0 = new Matrix4(), m1 = new Matrix4(), UNDER = new Matrix4();
 const q0 = new Quaternion(), q1 = new Quaternion(), q2 = new Quaternion(), q3 = new Quaternion(), qa = new Quaternion();
 const HEAD = ["head", "beanie", "cap", "brim", "brimBack", "bucket"];
 const v0 = V(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), v5 = V();
+const DOWN = V(), PEL = V(), CHEST = V(), OUTW = V(), SIDE = V(), GRAB = V(), HAND = V(), POLE = V(), BALL = V(0, -0.097, 0.12);
+const LEGS = [1, -1].map((s) => ({ s, n: s > 0 ? "L" : "R", ank: V(), q: new Quaternion(), hip: V(), a: 1 })), ARMS = [1, -1].map((s) => ({ s, n: s > 0 ? "L" : "R", sh: V() }));
 
 export class Rig {
   constructor(atlas, deckTex) {
@@ -263,6 +298,7 @@ export class Rig {
     this.board.matrixAutoUpdate = false;
     this.root.add(this.board);
     this.cur = { ...P.ride };
+    this.to = { ...P.ride }; // where he is heading, worked out afresh each frame
     this.q = new Quaternion();
     this.pos = V();
     this.landT = 1;
@@ -270,12 +306,19 @@ export class Rig {
     this.time = 0;
     this.loose = { on: false, p: V(), v: V(), q: new Quaternion(), w: V(), rest: false };
     this.lean = 0;
+    this.elbow = [V(), V()]; this.knee = [V(), V()];
+    this.tilt = 0.3; // how far a turn lays him over in the water
     this.slide = 0;
     this.tumble = 0;
     this.spinRoot = 0;
     this.first = true;
     this.vel = {};
     for (const k of SWING) this.vel[k] = 0;
+    this.own = Math.random() * 40; // nobody shifts their weight at the same moment as anybody else
+    this.was = GROUND;
+    this.load = 0; // how long a jump has been wound up
+    this.wob = 0; // how badly the last landing went
+    this.v0 = 0; this.dec = 0; this.skid = 0; this.skidS = 1; this.idle = 0; // a powerslide is what braking looks like
     this.flap = 0; // loose cloth: 1 = the tee is right up
     this.flapV = 0;
     this.sway = V();
@@ -344,133 +387,181 @@ export class Rig {
     this.time += dt;
     this.landT += dt;
     this.fix = Math.max(0, this.fix - dt);
-    const c = this.cur, st = sk.state;
-    let pose = P.ride, rate = 15, tweak = null, tk = 0;
-    const fk = sk.fakie ? -1 : 1;
-    const cruising = st === GROUND && !sk.wet && !sk.manual && !sk.charging && !sk.pushing && !sk.tow && this.landT > 0.2;
+    const c = this.cur, t = this.to, st = sk.state, fk = sk.fakie ? -1 : 1, T = this.time + this.own, sp = sk.speed || 0;
+    const a = (sk.turn || 0) * fk, hard = Math.abs(a); // a: + leans to the toes
+    const land = st === GROUND && !sk.wet, free = land && !sk.manual && !sk.charging && !sk.tow, cruising = free && !sk.pushing && this.landT > 0.2;
+    let rate = 15;
 
-    /* Lean on a turn at speed and he gets right down into it. */
-    const hard = cruising && sk.n.y > 0.9 && sk.speed > 8 && Math.abs(sk.turn) > 0.85;
-    this.carve = hard ? this.carve + dt : 0;
+    this.nod += (this.beat - this.nod) * ease(14, dt);
+    if (land && this.was === AIR && !this.first) this.touch(sk, fk);
+    this.was = st;
+    this.load = sk.charging && st !== BAIL ? this.load + dt : 0;
 
-    if (st === GROUND) {
-      if (sk.tow) { pose = P.skitch; rate = 11; }
-      else if (sk.manual) pose = sk.manual.nose === (fk > 0) ? P.nosemanual : P.manual;
-      else if (sk.charging) pose = P.crouch;
-      else if (this.landT < 0.2) { pose = P.land; rate = 24; }
-      else if (sk.n.y < 0.75) pose = P.tuckdown;
-      else if (this.carve > 0.42) { pose = sk.turn * fk > 0 ? P.slashToe : P.slashHeel; rate = 9; }
-      else if (this.landT < 1.3 || this.fix > 0) { pose = P.swag; rate = 9; }
-    } else if (st === AIR) {
-      pose = P.air;
-      if (sk.flip && !(sk.popped && sk.airT < 0.05)) { pose = sk.flip.def.pose ? P[sk.flip.def.pose] : P.flip; rate = 26; }
-      else if (sk.grab && sk.grab.out <= 0) { pose = P[sk.grab.def.pose]; rate = 17; tweak = TWEAK[sk.grab.def.pose]; tk = ss(0.14, 0.5, sk.grab.t); }
-      else if (sk.popped && !sk.vert) {
-        if (sk.airT < 0.1) { pose = P.pop; rate = 34; }
-        else { pose = sk.v.y > -2.4 ? P.ollie : P.fall; rate = 17; }
-      }
-    } else if (st === GRIND) pose = P[sk.grind.def.pose];
-    else pose = P.bail;
-    const sea = sk.wet ? seaPose(this, sk, P) : null;
-    if (sea) { pose = typeof sea[0] === "string" ? P[sea[0]] : sea[0]; rate = sea[1]; }
+    /* Lean on a turn at speed and he gets right down into it. Hit the brakes and the board goes sideways. */
+    this.carve = cruising && sk.n.y > 0.9 && sp > 8 && hard > 0.85 && this.skid < 0.3 ? this.carve + dt : 0;
+    if (dt > 0) this.dec += (Math.max(-20, Math.min(20, (this.v0 - sp) / dt)) - this.dec) * ease(16, dt);
+    this.v0 = sp;
+    const brake = free && sk.n.y > 0.9 && this.dec > 8.5 && sp > 1.6;
+    if (brake && this.skid < 0.05) this.skidS = a > 0.25 ? -1 : 1;
+    this.skid += ((brake ? 1 : 0) - this.skid) * ease(brake ? 13 : 8, dt);
+    this.idle += ((free && sp < 0.5 ? 1 : 0) - this.idle) * ease(5, dt);
 
-    const t = { ...pose };
-    if (tk) for (const k in tweak) t[k] += (tweak[k] - t[k]) * tk;
+    if (st === AIR) rate = this.fly(t, sk, p, park, fk);
+    else if (st === GRIND) {
+      const g = sk.grind;
+      take(t, P[g.def.pose]);
+      if (g.cross && !(sk.slideSide > 0)) mix(t, BLIND, 1);
+      if (g.cross) t.px += (sk.slideSide > 0 ? 0.1 : -0.1); // sat back against the slide
+      t.py_ -= 0.13 * (1 - ss(0, 0.4, g.t === undefined ? 1 : g.t)) - Math.sin(T * 2.3) * 0.012;
+    } else if (st === BAIL) take(t, P.bail);
+    else if (sk.wet) take(t, P.ride);
+    else rate = this.roll(t, sk, a, sp, cruising);
+    this.stiff = false;
+    const sea = sk.wet && st !== BAIL ? seaPose(this, sk, t, P) : 0;
+    if (sea) rate = sea;
 
-    if (sk.flip && pose === P.flip) this.kick(t, sk.flip);
-    if (pose === P.airwalk) { const w = Math.sin(sk.grab.t * 13) * tk; t.ffx += 0.2 * w; t.ffz += 0.14 * w; t.fbx -= 0.2 * w; t.fbz += 0.14 * w; }
-
-    /* Pushing: rear foot reaches past the front one, sweeps the ground on the toe side and swings through behind. */
-    if (st === GROUND && sk.pushing && !sk.manual && sk.speed < 11.5 && this.landT > 0.25) {
-      const ph = (sk.pushT % 0.8) / 0.8;
-      const front = fk < 0;
-      if (ph < 0.72) {
-        const k = ph / 0.72, z = fk * (0.3 - k * 1.06), y = -0.13 + Math.max(0, k - 0.62) ** 1.4 * 1.5 + Math.max(0, 0.12 - k) * 1.4, x = -0.24 - Math.sin(k * PI) * 0.04;
-        if (front) { t.fa = 0; t.ffx = x; t.ffy = y; t.ffz = z; t.kf = 0.5; } else { t.ba = 0; t.fbx = x; t.fby = y; t.fbz = z; t.kb = 0.6; }
-        const w = Math.sin(k * PI);
-        t.py += 0.55 * fk; t.py_ -= 0.05 + 0.09 * w; t.pz += (0.12 + 0.05 * k) * fk; t.pr -= 0.12 * fk; t.tp += 0.26; t.hp -= 0.2; t.ty -= 0.2 * fk;
-        t.hlz -= 0.3 * (k - 0.4); t.hly += 0.12 * w; t.hrz += 0.5 * (k - 0.35); t.hry += 0.18 * w; t.hrx -= 0.06;
-      }
-      rate = 13;
+    /* Keep it up: small corrections all the time, big ones when it is going. */
+    const m = sk.manual || (st === GRIND && sk.grind.m);
+    if (m) {
+      const b = m.bal || 0, f = Math.abs(b), g = f * f;
+      if (sk.manual) { t.pz += b * 0.13 + Math.sin(T * 5.3) * 0.014; t.pr += b * -0.12; t.bp += b * 0.14 + Math.sin(T * 4.1) * 0.018; } else { t.pp += b * 0.35 * fk; t.px += b * -0.09 * fk; t.tr += b * 0.25; }
+      t.hly += Math.sin(T * 5.1) * 0.035 + Math.sin(T * 17) * 0.2 * f + 0.2 * g; t.hry += Math.sin(T * 4.3 + 1) * 0.045 + Math.cos(T * 15) * 0.2 * f + 0.2 * g; t.hrz += Math.sin(T * 3.7) * 0.04;
     }
-
-    /* Rolling along: breathing, and a nod to whatever is playing. */
-    this.nod += (this.beat - this.nod) * (1 - Math.exp(-dt * 14));
-    if (cruising) {
-      const b = Math.sin(this.time * 1.9);
-      t.py_ += b * 0.008; t.tr += Math.sin(this.time * 1.1) * 0.025; t.hly += b * 0.012; t.hry -= b * 0.012; t.hp += this.nod * 0.2;
-      const a = sk.turn * fk; // + leans to the toes
-      if (this.carve <= 0.42) { t.py_ -= Math.abs(a) * 0.11; t.pp += a * -0.16; t.tr += a * 0.16; t.hly += Math.max(0, a) * 0.2 + Math.max(0, -a) * 0.1; t.hry += Math.abs(a) * 0.24; t.hrx -= Math.abs(a) * 0.1; t.kb += Math.abs(a) * 0.15; }
-    }
-    if (sk.tow && st === GROUND) { const b = Math.sin(this.time * 17) * 0.012; t.py_ += b - (sk.charging ? 0.14 : 0); t.tr -= sk.turn * 0.18; t.px += sk.turn * -0.06; t.hry += Math.abs(sk.turn) * 0.2 + b * 2; t.hrz -= sk.turn * 0.12; }
-    if (sk.wet && sk.wet.mode === "ride") { t.py_ -= sk.charging ? 0.2 : 0; t.pp += Math.sin(this.time * 9) * 0.02; t.hry += Math.sin(this.time * 7) * 0.03; }
-    if (st === GROUND && sk.charging && !sk.wet) t.ty += sk.turn * 0.45; // wind up against the spin
+    if (st === BAIL) { const w = Math.max(0, 1 - sk.bailT * 1.1); t.hly += Math.sin(T * 23) * 0.3 * w; t.hry += Math.cos(T * 27) * 0.3 * w; t.ffz += Math.sin(T * 19) * 0.2 * w; t.fbz += Math.cos(T * 21) * 0.2 * w; }
 
     /* Look where you are going, whichever way that is. The lead hand is always the one in front. */
-    if (fk < 0) {
-      t.hy = -t.hy; t.ty = -t.ty * 0.85; t.py = -t.py * 0.8; t.pr = -t.pr; t.tr = -t.tr; t.pz = -t.pz;
-      if (!t.gl && !t.gr) { const { hlx, hly, hlz } = t; t.hlx = -t.hrx; t.hly = t.hry; t.hlz = t.hrz; t.hrx = -hlx; t.hry = hly; t.hrz = hlz; }
-      const { kf, tf } = t; t.kf = -t.kb; t.kb = -kf; t.tf = -t.tb; t.tb = -tf;
-      if (t.fa && t.ba && !t.bz) { t.ffz = 0.33; t.fbz = -0.25; }
-    }
-    if (st === AIR && !sk.flip) {
-      const s = cap1(sk.spinV / 8), m = Math.abs(s);
-      t.ty += s * 0.62; t.hy += s * 0.35; t.pr += s * 0.06;
-      if (!t.gl) { t.hlx -= m * 0.16; t.hlz += m * 0.16; } if (!t.gr) { t.hrx += m * 0.14; t.hrz += m * 0.14; }
-    }
-    /* Falling lifts the arms, going up leaves them behind. */
-    if (st === AIR) { const w = Math.max(-0.09, Math.min(0.2, -sk.v.y * 0.022)); t.hly += w; t.hry += w; }
-    const meter = sk.manual || (sk.grind && sk.grind.m);
-    if (meter) {
-      if (sk.manual) { t.pz += meter.bal * 0.13; t.pr += meter.bal * -0.12; t.bp += meter.bal * 0.14; }
-      else { t.pp += meter.bal * 0.35 * fk; t.px += meter.bal * -0.09 * fk; t.tr += meter.bal * 0.25; }
-      const f = Math.abs(meter.bal), g = f * f;
-      t.hly += Math.sin(this.time * 21) * 0.16 * f + 0.2 * g; t.hry += Math.cos(this.time * 19) * 0.16 * f + 0.2 * g;
-    }
-    if (st === BAIL) { const w = Math.max(0, 1 - sk.bailT * 1.1); t.hly += Math.sin(this.time * 23) * 0.3 * w; t.hry += Math.cos(this.time * 27) * 0.3 * w; t.ffz += Math.sin(this.time * 19) * 0.2 * w; t.fbz += Math.cos(this.time * 21) * 0.2 * w; }
-    if (this.landT < 0.2 && st === GROUND && !sk.wet) t.py_ = 0.9 - 0.3 * (this.landK || 0.5);
-    if (this.fix > 0.2 && this.fix < 0.95 && cruising && this.carve <= 0.42) { const l = fk < 0; t[l ? "hlx" : "hrx"] = l ? 0.15 : -0.15; t[l ? "hly" : "hry"] = 0.34; t[l ? "hlz" : "hrz"] = 0.17; t.hp += 0.14; }
+    if (fk < 0 && !sk.wet && !(st === GRIND && sk.grind.cross)) mirror(t);
 
     /* Board and feet arrive on time; the rest of him gets there in his own. */
-    const k = this.first ? 1 : 1 - Math.exp(-rate * dt);
-    const feet = 1 - Math.exp(-(st === AIR ? 34 : 20) * dt);
-    const deck = this.first ? 1 : st === AIR ? k : 1 - Math.exp(-Math.max(rate, 34) * dt);
-    for (const key of KEYS) if (!SWING.has(key)) c[key] += (t[key] - c[key]) * (FEET.has(key) ? feet : BOARD.has(key) ? deck : k);
-    if (this.first) for (const key of SWING) c[key] = t[key];
-    else {
-      const w = rate * 1.05, n = Math.min(12, Math.max(1, Math.ceil(dt * 120))), h = Math.min(dt, 0.1) / n;
-      for (const key of SWING) {
-        const z = key[0] === "h" && key.length === 3 ? 0.5 : 0.72;
-        let x = c[key], u = this.vel[key];
-        for (let q = 0; q < n; q++) { u += (w * w * (t[key] - x) - 2 * z * w * u) * h; x += u * h; }
-        c[key] = x; this.vel[key] = u;
-      }
+    const k = this.first ? 1 : ease(rate, dt), feet = ease(st === AIR ? 34 : 20, dt), deck = this.first ? 1 : st === AIR ? k : ease(Math.max(rate, 34), dt);
+    for (let i = 0; i < STEADY.length; i++) { const q = STEADY[i]; c[q] += (t[q] - c[q]) * (KIND[i] === 1 ? feet : KIND[i] === 2 ? deck : k); }
+    const n = Math.min(12, Math.max(1, Math.ceil(dt * 120))), h = Math.min(dt, 0.1) / n;
+    for (let i = 0; i < SWING.length; i++) {
+      const q = SWING[i];
+      if (this.first) { c[q] = t[q]; continue; }
+      const arm = i < 6, w = rate * (arm ? 0.86 : 1.05), z = arm ? 0.52 : 0.74, to = t[q];
+      let x = c[q], u = this.vel[q];
+      for (let e = 0; e < n; e++) { u += (w * w * (to - x) - 2 * z * w * u) * h; x += u * h; }
+      c[q] = x; this.vel[q] = u;
     }
     this.first = false;
 
     /* Loose cloth */
     const lift = st === AIR ? Math.max(0, Math.min(1, -sk.v.y * 0.11)) : st === BAIL ? 0.6 : 0;
-    const n = Math.min(12, Math.max(1, Math.ceil(dt * 120))), h = Math.min(dt, 0.1) / n;
     for (let q = 0; q < n; q++) { this.flapV += ((lift - this.flap) * 190 - this.flapV * 13) * h; this.flap += this.flapV * h; }
-    const drag = 1 - Math.exp(-dt * 9);
-    this.sway.x += (Math.min(0.3, (sk.speed || 0) * 0.018) - this.sway.x) * drag;
-    this.sway.z += ((st === AIR ? cap1(sk.spinV / 8) * 0.25 : sk.turn * 0.16) - this.sway.z) * drag;
+    const drag = ease(9, dt);
+    this.sway.x += (Math.min(0.3, sp * 0.018) - this.sway.x) * drag;
+    this.sway.z += ((st === AIR ? cap1(sk.spinV / 8) * 0.25 : (sk.turn || 0) * 0.16) - this.sway.z) * drag;
 
     this.frame(dt, sk, p, park);
     this.pose(sk);
   }
 
-  /* A flip, foot by foot: the front one flicks off its own side, both get well out of the way, back foot catches first. */
+  /* Wheels down. Come in crooked and the arms have some work to do. */
+  touch(sk, fk) {
+    const q = this.q, x = 2 * (q.x * q.z + q.w * q.y), z = 1 - 2 * (q.x * q.x + q.y * q.y), l = Math.hypot(x, z) * Math.hypot(sk.f.x, sk.f.z);
+    this.wob = l > 0.1 ? ss(0.4, 1.15, Math.acos(cap1(((x * sk.f.x + z * sk.f.z) * fk) / l))) : 0;
+  }
+
+  /* On four wheels. Returns how fast to get there. */
+  roll(t, sk, a, sp, cruising) {
+    const T = this.time + this.own, hard = Math.abs(a), fast = ss(5, 14, sp), slow = Math.sin(T * 0.53) + 0.6 * Math.sin(T * 0.31 + 2), b = Math.sin(T * 1.9);
+    let rate = 12;
+    if (sk.tow) {
+      take(t, P.skitch);
+      const q = Math.sin(T * 17) * 0.012;
+      t.py_ += q - (sk.charging ? 0.14 : 0); t.tr -= sk.turn * 0.18; t.px += sk.turn * -0.06; t.hry += hard * 0.2 + q * 2; t.hrz -= sk.turn * 0.12;
+      return 11;
+    }
+    if (sk.manual) { take(t, sk.manual.nose ? P.nosemanual : P.manual); t.py_ -= 0.1 * this.dip(); return 13; }
+    if (sk.charging) { // sink into it, and keep sinking
+      take(t, P.crouch);
+      const w = ss(0.05, 0.45, this.load);
+      t.py_ += 0.1 * (1 - w); t.tp += 0.1 * w; t.hrz -= 0.14 * w; t.hry -= 0.06 * w; t.ty += a * 0.45; // wound up against the spin
+      return 14;
+    }
+    if (sk.n.y < 0.75) { take(t, P.tuckdown); t.py_ += 0.24 * Math.max(0, sk.f.y) - 0.06 * Math.max(0, -sk.f.y); t.pp -= 0.12 * sk.f.y; return 13; } // squash in the curve, stand up it
+    take(t, P.ride);
+    if (this.carve > 0.42) { take(t, a > 0 ? P.slashToe : P.slashHeel); t.hly += Math.sin(T * 3) * 0.05; rate = 9; }
+    else {
+      /* The faster, the lower. */
+      t.py_ -= 0.1 * fast; t.pp += 0.12 * fast; t.tp += 0.1 * fast; t.hp -= 0.16 * fast; t.hlx += 0.05 * fast; t.hly += 0.08 * fast; t.hry += 0.12 * fast; t.hrz -= 0.06 * fast;
+      if (cruising && (this.landT < 1.7 || this.fix > 0)) { mix(t, P.swag, 1 - 0.35 * fast); rate = 8; }
+      if (this.idle > 0.02) { mix(t, P.stand, this.idle); if (this.idle > 0.4) rate = 8; }
+      /* Hips drop into a turn and go one way, shoulders go the other and get there first. */
+      const w = hard * (1 - this.skid), i = a > 0 ? w : 0, o = a < 0 ? w : 0;
+      t.py_ -= w * 0.15; t.pp += o * 0.1 - i * 0.12; t.px += o * 0.1 - i * 0.02; t.py += i * 0.3 - o * 0.2; t.ty += o * 0.5 - i * 0.45; t.hy += i * 0.1 + o * 0.15; t.tr += i * 0.2 + o * 0.1; t.kb += w * 0.1; t.kf += i * 0.15; t.qb += i * 0.25;
+      t.hlx += o * 0.16 + i * 0.05; t.hly += i * 0.1 + o * 0.26; t.hlz += i * 0.16 - o * 0.2; t.el += o * 0.5; t.hrx -= i * 0.12; t.hry += i * 0.4 + o * 0.12; t.hrz += o * 0.42 - i * 0.12; t.er += i * 0.4;
+      if (sk.pushing && this.landT > 0.25 && sp < 11.5) rate = this.push(t, sk.pushT);
+      /* Breathing, weight from one foot to the other, and a nod to whatever is playing. */
+      if (cruising) { t.py_ += b * 0.01; t.pz += slow * 0.022; t.pr += slow * 0.03; t.tr -= slow * 0.035; t.hy += Math.sin(T * 0.37) * 0.1; t.hly += b * 0.014 + slow * 0.02; t.hry -= b * 0.012 - slow * 0.03; t.hrz += slow * 0.03; t.hp += this.nod * 0.2; }
+      if (this.fix > 0.2 && this.fix < 0.95 && cruising) { t.hrx = -0.15; t.hry = 0.34; t.hrz = 0.17; t.er = 0.6; t.hp += 0.14; }
+    }
+    if (this.skid > 0.01) { mix(t, this.skidS > 0 ? P.skidF : P.skidB, this.skid); rate = 14; }
+    /* Down soft and deep, and back up in no hurry. */
+    const d = this.dip();
+    if (d) { t.py_ -= 0.42 * d; t.pp += 0.3 * d; t.tp += 0.24 * d; t.hp -= 0.3 * d; t.px += 0.06 * d; t.kb -= 0.25 * d; t.qb += 0.2 * d; t.hlx += 0.1 * d; t.hrx -= 0.08 * d; t.hly += 0.06 * d; if (this.landT < 0.16) rate = 26; }
+    const w = this.wob * Math.max(0, 1 - this.landT / 1.1);
+    if (w > 0.01) { const r = this.landT * 13; t.hlx += 0.12 * w; t.hly += (0.42 + 0.34 * Math.sin(r)) * w; t.hlz += 0.4 * Math.cos(r) * w; t.hrx -= 0.12 * w; t.hry += (0.46 + 0.36 * Math.sin(r + 2.4)) * w; t.hrz += 0.4 * Math.cos(r + 2.4) * w; t.tr += 0.34 * Math.sin(r * 0.6) * w; t.px += 0.08 * Math.sin(r * 0.6 + 1) * w; t.el += 0.6 * w; t.er += 0.6 * w; rate = Math.max(rate, 16); }
+    return rate;
+  }
+
+  /* 0 to 1 and back again: how far a landing has pushed him down. */
+  dip() { const u = this.landT; return u > 0.75 || this.landK === undefined ? 0 : this.landK * ss(0, 0.07, u) * (1 - ss(0.13, 0.75, u)); }
+
+  /* One long lazy push: reach past the front foot, drive, let the leg trail out behind, then ride it. */
+  push(t, time) {
+    const ph = (time % 1.1) / 1.1, k = ph / 0.7;
+    if (k >= 1) { const g = Math.sin(((ph - 0.7) / 0.3) * PI); t.py_ += 0.05 * g; t.py += 0.15; t.hrz -= 0.06; return 11; }
+    const s = Math.cos(k * PI), w = Math.sin(k * PI), off = ss(0.56, 0.95, k);
+    t.ba = 0; t.fbx = -0.25 + 0.1 * off; t.fbz = 0.32 - 1.3 * ss(-0.15, 0.95, k) + 0.1 * off; t.fby = -0.147 + 0.3 * off + 0.5 * Math.max(0, 0.14 - k); t.qb = 0.15 + 1.1 * ss(0.4, 0.75, k); t.tb = 1.25; t.kb = 0.9;
+    t.tf = 1.2; t.kf = 0.95; t.px = -0.07 + 0.06 * off; t.pz = 0.08 + 0.08 * k; t.py = 1.0; t.ty = 0.3 - 0.45 * s; t.py_ = 0.9 - 0.07 * w + 0.07 * off; t.pr = -0.02; t.tr = 0.04 * s; t.pp = 0.18 + 0.1 * w; t.tp = 0.34 + 0.08 * off; t.hp = -0.3; t.hy = 0.25 + 0.2 * s;
+    t.hlx = 0.32; t.hlz = 0.04 + 0.44 * s; t.hly = -0.46 + 0.2 * s * s; t.hrx = -0.34; t.hrz = 0.02 - 0.44 * s; t.hry = -0.46 + 0.22 * s * s; t.el = t.er = -0.4;
+    return 17;
+  }
+
+  /* Off the ground. */
+  fly(t, sk, p, park, fk) {
+    const v = sk.v.y, u = sk.airT || 0, T = this.time + this.own, g = sk.grab && sk.grab.out <= 0 ? sk.grab : null;
+    /* How long until there is something under him again. */
+    let left = sk.wet || sk.vert ? (v > -2 ? 1 : 0.2 - (v + 5) * 0.12) : 1, rate = 16;
+    if (v < 1.5 && !sk.wet && !sk.vert) { const h = park.col.ray(p.x, p.y + 0.3, p.z, 0, -1, 0, 3.6); if (h) left = (v + Math.sqrt(Math.max(0, v * v + 34 * Math.max(0, p.y - h.y)))) / 17; }
+    const reach = 1 - ss(0.07, 0.27, left);
+    if (sk.flip && !(sk.popped && u < 0.05)) {
+      take(t, sk.flip.def.pose ? P[sk.flip.def.pose] : P.flip); rate = sk.flip.def.pose ? 17 : 26;
+      if (!sk.flip.def.pose) this.kick(t, sk.flip);
+    } else if (g) {
+      const n = g.def.pose, k = ss(0.12, 0.42, g.t);
+      take(t, P[n]); mix(t, TWEAK[n], k); rate = 17;
+      if (n === "airwalk") { const w = Math.sin(g.t * 12) * k; t.ffx += 0.2 * w; t.ffz += 0.14 * w; t.fbx -= 0.2 * w; t.fbz += 0.14 * w; }
+      const f = Math.sin(T * 4) * 0.04 * k; if (!t.gl) { t.hly += f; t.hlz -= f; } if (!t.gr) { t.hry += f; t.hrz -= f; }
+    } else {
+      if (sk.popped && !sk.vert) { take(t, P.pop); mix(t, P.ollie, ss(0.07, 0.22, u)); rate = u < 0.1 ? 34 : 16; } else take(t, P.air);
+      if (sk.wet) take(t, P.sPunt);
+      mix(t, P.fall, reach);
+    }
+    if (sk.wet) { t.ffz += 0.1; t.fbz -= 0.08; } // more board, wider feet
+    if (!sk.flip) { // shoulders first, board after
+      const s = cap1(sk.spinV / 8) * fk, m = Math.abs(s);
+      t.ty += s * 0.7; t.hy += s * 0.4; t.pr += s * 0.06;
+      if (!t.gl) { t.hlx -= m * 0.18; t.hlz += m * 0.12 - s * 0.14; } if (!t.gr) { t.hrx += m * 0.16; t.hrz += m * 0.12 + s * 0.14; }
+    }
+    /* Falling lifts the arms, going up leaves them behind. */
+    const w = Math.max(-0.08, Math.min(0.12, -v * 0.016)); t.hly += w; t.hry += w;
+    return rate;
+  }
+
+  /* A flip, foot by foot: the front one flicks off its own side, both get well out of the way and wait, then the board comes up to them. */
   kick(t, fl) {
-    const u = Math.min(1, fl.t / fl.def.time), [roll, pitch, yaw] = fl.def.turns;
-    const flick = ss(0, 0.16, u) * (1 - ss(0.3, 0.55, u)), up = Math.sin(Math.min(1, u * 1.15) * PI);
-    if (roll) { t.ffx += (roll > 0 ? 0.16 : -0.34) * flick; t.ffz += 0.24 * flick; t.ffy -= 0.1 * flick; t.kf -= 0.4 * flick; }
-    if (yaw || pitch) { t.fbx += (yaw < 0 ? -0.24 : 0.24) * flick; t.fbz -= 0.12 * flick; t.fby -= 0.12 * flick; }
-    if (!roll) { t.ffy += 0.06 * flick; t.ffz += 0.08 * flick; }
-    t.py_ += 0.05 * up; t.ffy += 0.05 * up;
-    t.ty -= 0.18 * flick; t.hry += 0.12 * flick; t.hly -= 0.06 * flick;
-    if (u > 0.78) { t.ba = 1; t.py_ -= 0.05; }
-    if (u > 0.89) { t.fa = 1; t.py_ -= 0.06; }
+    const d = fl.def.turns, u = Math.min(1, fl.t / fl.def.time), roll = d[0], pitch = d[1], yaw = d[2];
+    const flick = ss(0, 0.14, u) * (1 - ss(0.32, 0.55, u)), up = Math.sin(Math.min(1, u * 1.1) * PI), meet = ss(0.5, 0.9, u);
+    if (roll) { t.ffx += (roll > 0 ? 0.2 : -0.36) * flick; t.ffz += 0.26 * flick; t.ffy -= 0.12 * flick; t.kf -= 0.5 * flick; t.qf += 0.5 * flick; }
+    if (yaw || pitch) { t.fbx += (yaw < 0 ? -0.26 : 0.26) * flick; t.fbz -= 0.14 * flick; t.fby -= 0.14 * flick; t.qb += 0.5 * flick; }
+    if (!roll) { t.ffy += 0.08 * flick; t.ffz += 0.1 * flick; }
+    t.py_ += 0.05 * up; t.ffy += 0.05 * up; t.fby += 0.03 * up;
+    t.ty -= 0.22 * flick; t.hry += 0.14 * flick; t.hly -= 0.1 * flick; t.hp -= 0.1 + 0.2 * up; // eyes on it
+    t.by += 0.33 * meet; t.ffy -= 0.16 * meet; t.fby -= 0.12 * meet; t.py_ -= 0.1 * meet;
+    if (u > 0.76) t.ba = 1; if (u > 0.86) t.fa = 1;
   }
 
   /* World frame of the board */
@@ -483,15 +574,15 @@ export class Rig {
     q0.setFromRotationMatrix(m0);
 
     /* Slides turn rider and board across the rail together */
-    const slide = st === GRIND && sk.grind.cross ? (PI / 2) * (sk.slideSide || 1) * fk : 0;
-    this.slide += (slide - this.slide) * (1 - Math.exp(-dt * (slide ? 26 : 13)));
+    const slide = st === GRIND && sk.grind.cross ? (PI / 2) * (sk.slideSide || 1) * fk : this.skid * 1.25 * this.skidS * fk;
+    this.slide += (slide - this.slide) * ease(slide ? 26 : 13, dt);
     if (st === GRIND && sk.grind.def.pose === "groove") this.spinRoot += dt * 11;
     else this.spinRoot += (Math.round(this.spinRoot / (2 * PI)) * 2 * PI - this.spinRoot) * (1 - Math.exp(-dt * 14));
     const rev = sk.revertT > 0 ? PI * (sk.revertT / 0.3) : 0;
     qa.setFromAxisAngle(Y, this.slide + this.spinRoot + rev);
     q0.multiply(qa);
 
-    const lean = st === GROUND ? sk.turn * (this.carve > 0.42 || (sk.wet && sk.wet.mode === "ride") ? 0.46 : 0.3) * Math.min(1, sk.speed / 8) * fk : 0;
+    const lean = st === GROUND ? sk.turn * (sk.wet ? this.tilt : this.carve > 0.42 ? 0.46 : 0.3) * Math.min(1, sk.speed / 8) * fk * (1 - this.skid) - 0.24 * this.skid * this.skidS : 0;
     this.lean += (lean - this.lean) * (1 - Math.exp(-dt * 12));
     qa.setFromAxisAngle(Z, this.lean);
     q0.multiply(qa);
@@ -561,7 +652,7 @@ export class Rig {
       const e = t < 1 ? 1 - (1 - t) ** 1.5 : 1;
       const lift = Math.sin(t * PI) * 0.12;
       q0.setFromAxisAngle(Y, e * 2 * PI * d.turns[2]);
-      q2.setFromAxisAngle(X, -e * 2 * PI * d.turns[1]); q0.multiply(q2);
+      q2.setFromAxisAngle(X, d.turns[1] % 1 ? -Math.sin(e * PI) * PI * d.turns[1] : -e * 2 * PI * d.turns[1]); q0.multiply(q2); // half a turn end over end stands it up between his legs and puts it down again
       q2.setFromAxisAngle(Z, -e * 2 * PI * d.turns[0]); q0.multiply(q2);
       m1.makeTranslation(0, 0.11 + lift, 0); m0.multiply(m1);
       m1.makeRotationFromQuaternion(q0); m0.multiply(m1);
@@ -570,14 +661,46 @@ export class Rig {
     B.matrix.copy(m0);
     B.matrixWorldNeedsUpdate = true;
     if (this.inSuit) { this.surfboard.matrix.copy(m0); this.surfboard.matrixWorldNeedsUpdate = true; }
-    const boardM = m0;
+    const boardM = UNDER.copy(m0);
+    if (sk.flip && !sk.flip.def.body && sk.flip.def.turns[2] % 1 && sk.flip.t > sk.flip.def.time * 0.5) { m1.makeRotationY(PI); boardM.multiply(m1); } // half way round, he lands on the other end of it
+
+    /* Which way is down, from where he is: limp hands know. */
+    const E = this.bodyRoot.matrix.elements;
+    DOWN.set(-E[1], -E[5], -E[9]);
+
+    /* Which way everything faces */
+    const Qp = q0.setFromAxisAngle(Y, -PI / 2 + c.py); q2.setFromAxisAngle(X, c.pp); Qp.multiply(q2); q2.setFromAxisAngle(Z, c.pr); Qp.multiply(q2);
+    const Qt = q1.copy(Qp); q2.setFromAxisAngle(Y, c.ty); Qt.multiply(q2); q2.setFromAxisAngle(X, c.tp); Qt.multiply(q2); q2.setFromAxisAngle(Z, c.tr); Qt.multiply(q2);
+
+    /* Feet, before anything that has to stand on them */
+    for (let i = 0; i < 2; i++) {
+      const L = LEGS[i], f = i === 0, x = f ? c.ffx : c.fbx, y = f ? c.ffy : c.fby, z = f ? c.ffz : c.fbz, a = (L.a = f ? c.fa : c.ba), up = f ? c.qf : c.qb;
+      v1.set(x, DY + TH + 0.095 + (this.inSea ? Math.max(0, z - 0.45) * 0.2 : Math.max(0, Math.abs(z) - 0.31) * 0.5), z).applyMatrix4(boardM);
+      L.ank.set(x, DY + TH + 0.095 + y, z).lerp(v1, a);
+      /* Shoe: flat to the deck when on it, hanging naturally when not. The heel comes up off the ball of the foot. */
+      m1.extractRotation(boardM);
+      L.q.setFromRotationMatrix(m1).slerp(IDENT, 1 - a);
+      qa.setFromAxisAngle(Y, -PI / 2 + (f ? c.tf : c.tb)); L.q.multiply(qa);
+      qa.setFromAxisAngle(X, up + 0.3 * (1 - a) * (up > 0.3 ? 0 : 1));
+      if (up) { v1.copy(BALL).sub(v2.copy(BALL).applyQuaternion(qa)).applyQuaternion(L.q); L.ank.add(v1); }
+      L.q.multiply(qa);
+    }
+
+    /* Hips go wherever they must for planted feet to stay planted and a grabbing hand to get there. */
+    const pel = PEL.set(c.px, c.py_, c.pz);
+    GRAB.set(c.gpx, c.gpy, c.gpz);
+    if (this.inSea && sk.state === AIR) { GRAB.x *= 2; GRAB.y += 0.04; GRAB.z *= 1.25; } // a wider board
+    GRAB.applyMatrix4(m0);
+    const gl = ss(0, 1, c.gl), gr = ss(0, 1, c.gr);
+    v5.set(0, 0.1, 0).applyQuaternion(Qp);
+    for (let r = 0; r < 2; r++) {
+      for (let i = 0; i < 2; i++) { const g = i ? gr : gl; if (g > 0) hold(pel, v1.set(i ? -0.215 : 0.215, 0.41, 0).applyQuaternion(Qt).add(v5), GRAB, UARM + FARM + 0.1, g); }
+      for (let i = 0; i < 2; i++) { const L = LEGS[i]; hold(pel, L.hip.set(L.s * 0.092, -0.05, 0).applyQuaternion(Qp), L.ank, THIGH + SHIN - 0.006, L.a); }
+    }
 
     /* Pelvis, torso, head */
-    const pel = v0.set(c.px, c.py_, c.pz);
-    const Qp = q0.setFromAxisAngle(Y, -PI / 2 + c.py); q2.setFromAxisAngle(X, c.pp); Qp.multiply(q2); q2.setFromAxisAngle(Z, c.pr); Qp.multiply(q2);
     put(parts.pelvis, pel, Qp);
-    const Qt = q1.copy(Qp); q2.setFromAxisAngle(Y, c.ty); Qt.multiply(q2); q2.setFromAxisAngle(X, c.tp); Qt.multiply(q2); q2.setFromAxisAngle(Z, c.tr); Qt.multiply(q2);
-    const chest = V(0, 0.1, 0).applyQuaternion(Qp).add(pel);
+    const chest = CHEST.copy(v5).add(pel);
     put(parts.torso, chest, Qt);
     /* The tee hangs between hips and shoulders, trails behind and lifts on the way down. */
     const Qs = q3.copy(Qp).slerp(Qt, 0.45); qa.setFromAxisAngle(Z, this.sway.x - this.sway.z * 0.3); Qs.multiply(qa); qa.setFromAxisAngle(X, this.sway.z); Qs.multiply(qa);
@@ -585,45 +708,40 @@ export class Rig {
     const lap = ss(0, 0.42, 1.03 - c.py_ + c.by); // knees up: it rides up over them
     parts.skirt.matrix.compose(chest, Qs, v2.set(1 + fl * 0.16 + lap * 0.1, 1 - Math.max(fl, 0) * 0.3 * (1 - lap) - lap * 0.34, 1 + fl * 0.16 + lap * 0.22)); parts.skirt.matrixWorldNeedsUpdate = true;
     put(parts.hood, chest, Qt); put(parts.phones, chest, Qt); put(parts.chain, pel, Qp);
-    const Qh = q2.setFromAxisAngle(Y, c.hy); Qh.premultiply(Qt); qa.setFromAxisAngle(X, c.hp - c.tp * 0.5); Qh.multiply(qa);
-    const neck = V(0, 0.52, 0.01).applyQuaternion(Qt).add(chest);
-    for (const k of HEAD) put(parts[k], neck, Qh);
+    const Qh = q2.setFromAxisAngle(Y, c.hy); Qh.premultiply(Qt); qa.setFromAxisAngle(X, c.hp - c.tp * 0.5); Qh.multiply(qa); qa.setFromAxisAngle(Z, c.hr); Qh.multiply(qa);
+    const neck = v1.set(0, 0.52, 0.01).applyQuaternion(Qt).add(chest);
+    for (let i = 0; i < HEAD.length; i++) put(parts[HEAD[i]], neck, Qh);
 
     /* Legs */
-    const chestDir = V(0, 0, 1).applyQuaternion(Qp), side = V(1, 0, 0).applyQuaternion(Qp);
-    const foot = (s, x, y, z, a, toe, knee) => {
-      const on = V(x, DY + TH + 0.095 + (this.inSea ? Math.max(0, z - 0.45) * 0.2 : Math.max(0, Math.abs(z) - 0.31) * 0.5), z).applyMatrix4(boardM);
-      const free = V(x, DY + TH + 0.095 + y, z);
-      const ank = free.lerp(on, a);
-      const hip = V(s * 0.092, -0.05, 0).applyQuaternion(Qp).add(pel);
-      const pole = chestDir.clone().addScaledVector(side, knee);
-      limb(parts["thigh" + (s > 0 ? "L" : "R")], parts["shin" + (s > 0 ? "L" : "R")], hip, ank, THIGH, SHIN, pole);
-      /* Shoe: flat to the deck when on it, hanging naturally when not */
-      const qf = new Quaternion();
-      m1.extractRotation(boardM);
-      qf.setFromRotationMatrix(m1);
-      qf.slerp(IDENT, 1 - a);
-      qa.setFromAxisAngle(Y, -PI / 2 + toe); qf.multiply(qa);
-      if (a < 0.5) { qa.setFromAxisAngle(X, 0.3); qf.multiply(qa); }
-      put(parts["foot" + (s > 0 ? "L" : "R")], ank, qf);
-    };
-    foot(1, c.ffx, c.ffy, c.ffz, c.fa, c.tf, c.kf);
-    foot(-1, c.fbx, c.fby, c.fbz, c.ba, c.tb, c.kb);
+    OUTW.set(0, 0, 1).applyQuaternion(Qp); SIDE.set(1, 0, 0).applyQuaternion(Qp);
+    for (let i = 0; i < 2; i++) {
+      const L = LEGS[i];
+      limb(parts["thigh" + L.n], parts["shin" + L.n], L.hip.add(pel), L.ank, THIGH, SHIN, POLE.copy(OUTW).addScaledVector(SIDE, i ? c.kb : c.kf), this.knee[i], ease(30, this.dt));
+      put(parts["foot" + L.n], L.ank, L.q);
+    }
 
     /* Arms */
-    const grab = V(c.gpx, c.gpy, c.gpz).applyMatrix4(boardM);
-    for (const s of [1, -1]) {
-      const n = s > 0 ? "L" : "R";
-      const sh = V(s * 0.215, 0.41, 0).applyQuaternion(Qt).add(chest);
-      const t = (s > 0 ? V(c.hlx, c.hly + 0.35, c.hlz) : V(c.hrx, c.hry + 0.35, c.hrz)).applyQuaternion(Qt).add(chest);
-      t.lerp(grab, s > 0 ? c.gl : c.gr);
-      const pole = V(s * 0.5, -0.6, -0.7).applyQuaternion(Qt);
-      limb(parts["uarm" + n], parts["farm" + n], sh, t, UARM, FARM, pole);
-      parts["long" + n].matrix.copy(parts["farm" + n].matrix);
+    for (let i = 0; i < 2; i++) {
+      const A = ARMS[i], n = A.n, s = A.s, g = i ? gr : gl, e = i ? c.er : c.el;
+      A.sh.set(s * 0.215, 0.41, 0).applyQuaternion(Qt).add(chest);
+      if (i) HAND.set(c.hrx, c.hry + 0.35, c.hrz); else HAND.set(c.hlx, c.hly + 0.35, c.hlz);
+      const back = Math.max(0, -0.12 - HAND.z) * 2.4; // swung behind him, an arm bends upwards
+      HAND.applyQuaternion(Qt).add(chest);
+      if (g > 0) { // fingers on it, not the wrist, and the shoulder goes too
+        v1.subVectors(GRAB, A.sh); const l = v1.length() || 1;
+        HAND.lerp(v2.copy(GRAB).addScaledVector(v1, -0.07 / l), g); A.sh.addScaledVector(v1, (0.05 * g * ss(0.45, 0.65, l)) / l);
+      }
+      limb(parts["uarm" + n], parts["farm" + n], A.sh, HAND, UARM, FARM, POLE.set(s * (0.5 + 0.5 * e), -0.6 + 0.75 * e + back, -0.7 + 0.4 * e).applyQuaternion(Qt), this.elbow[i], ease(22, this.dt));
+      const fore = parts["farm" + n].matrix, H = parts["hand" + n];
+      parts["long" + n].matrix.copy(fore);
       parts["long" + n].matrixWorldNeedsUpdate = true;
-      parts["hand" + n].matrix.copy(parts["farm" + n].matrix);
-      m1.makeTranslation(0, -FARM, 0);
-      parts["hand" + n].matrix.multiply(m1);
+      /* Nobody holds their hands out like a robot: they hang off the wrist. */
+      v1.setFromMatrixColumn(fore, 1); v2.setFromMatrixColumn(fore, 2);
+      v1.addScaledVector(DOWN, -0.7 * (1 - g) * (this.stiff ? 0 : 1)).normalize();
+      v2.addScaledVector(v1, -v1.dot(v2)).normalize(); v3.crossVectors(v1, v2);
+      v4.set(0, -FARM, 0).applyMatrix4(fore);
+      H.matrix.makeBasis(v3, v1, v2).setPosition(v4);
+      H.matrixWorldNeedsUpdate = true;
     }
     if (this.inSuit) for (const k in this.suit) { this.suit[k].matrix.copy(parts[k].matrix); this.suit[k].matrixWorldNeedsUpdate = true; }
   }
@@ -640,27 +758,31 @@ function put(mesh, pos, q) {
 }
 const ONE = V(1, 1, 1);
 
-/* Two-bone IK. Bones hang down -Y from their origin with +Z toward the pole. */
-function limb(m1_, m2_, a, t, l1, l2, pole) {
-  const d = V().subVectors(t, a);
-  let len = d.length();
-  const max = (l1 + l2) * 0.998;
-  if (len > max) { d.multiplyScalar(max / len); len = max; }
-  len = Math.max(len, Math.abs(l1 - l2) + 0.02);
-  const dir = d.normalize();
-  const bend = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize();
-  const cos = Math.max(-1, Math.min(1, (l1 * l1 + len * len - l2 * l2) / (2 * l1 * len)));
-  const along = cos * l1, out = Math.sqrt(Math.max(0, l1 * l1 - along * along));
-  const knee = V().copy(a).addScaledVector(dir, along).addScaledVector(bend, out);
-  const end = V().copy(a).addScaledVector(dir, len);
-  bone(m1_, a, knee, bend);
-  bone(m2_, knee, end, bend);
+/* Move a until a + off is within reach of the target. w: how much it matters. */
+function hold(a, off, target, reach, w) {
+  const d = v3.copy(target).sub(a).sub(off), l = d.length();
+  if (l > reach) a.addScaledVector(d, (1 - reach / l) * Math.max(0, Math.min(1, w)));
 }
 
-function bone(mesh, from, to, front) {
-  const y = V().subVectors(from, to).normalize();
-  const z = front.clone().addScaledVector(y, -front.dot(y)).normalize();
-  const x = V().crossVectors(y, z);
-  mesh.matrix.makeBasis(x, y, z).setPosition(from);
+/* Two-bone IK. Bones hang down -Y from their origin with +Z toward the pole. */
+const dir = V(), bend = V(), knee = V(), end = V(), by = V(), bz = V(), bx = V();
+function limb(m1_, m2_, a, t, l1, l2, pole, was, k) {
+  dir.subVectors(t, a);
+  const far = dir.length(), len = Math.max(Math.min(far, (l1 + l2) * 0.998), Math.abs(l1 - l2) + 0.02);
+  dir.divideScalar(far || 1);
+  bend.copy(pole).addScaledVector(dir, -pole.dot(dir)).normalize();
+  if (was) { bend.lerp(was, was.lengthSq() ? 1 - k : 0); bend.addScaledVector(dir, -bend.dot(dir)).normalize(); was.copy(bend); } // elbows and knees never flick from one side to the other
+  const cos = cap1((l1 * l1 + len * len - l2 * l2) / (2 * l1 * len)), along = cos * l1, out = Math.sqrt(Math.max(0, l1 * l1 - along * along));
+  knee.copy(a).addScaledVector(dir, along).addScaledVector(bend, out);
+  end.copy(a).addScaledVector(dir, len);
+  bone(m1_, a, knee);
+  bone(m2_, knee, end);
+}
+
+function bone(mesh, from, to) {
+  by.subVectors(from, to).normalize();
+  bz.copy(bend).addScaledVector(by, -bend.dot(by)).normalize();
+  bx.crossVectors(by, bz);
+  mesh.matrix.makeBasis(bx, by, bz).setPosition(from);
   mesh.matrixWorldNeedsUpdate = true;
 }

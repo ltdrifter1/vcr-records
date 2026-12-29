@@ -279,7 +279,7 @@ class Game {
     this.slow = 1; this.hitstop = 0;
   }
   toTitle() {
-    if (this.link.trip && !this.link.over && this.state === "run") return this.link.to("/play");
+    if (this.link.comp && !this.link.over && this.state === "run") return this.link.to("/play");
     this.state = "title"; this.crew.hold = false;
     this.attract = true;
     clearTimeout(this._overTimer);
@@ -310,7 +310,7 @@ class Game {
     this._setMode(mode);
     this.state = "run";
     this.attract = false;
-    const seed = crew ? this.crew.game.seed : this.params.has("seed") ? +this.params.get("seed") : (Math.random() * 2147483647) | 0;
+    const seed = crew ? this.crew.game.seed : this.link.comp ? this.link.comp.seed : this.params.has("seed") ? +this.params.get("seed") : (Math.random() * 2147483647) | 0;
     this._spawn(seed);
     this.slide.mesh.visible = !this.cain;
     this.rider.show(true);
@@ -329,7 +329,7 @@ class Game {
     this.ui.screen(on ? "pause" : "hud");
     this.sfx.ui();
   }
-  /* two minutes are up: the next tape */
+  /* two minutes are up: over to the board */
   _legOver() {
     if (this.state !== "run") return; this._endChain(false); if (this.run.att) this._tally();
     this.state = "over"; this.overT = 0; this.result = { mode: this.mode, good: true }; this.store.save(); this.ui.ff(false); this.ui.clearHud(); this.ui.flash(0.5, 400); this.sfx.best(); this.link.done(this.run.score);
@@ -337,7 +337,7 @@ class Game {
   buried() {
     const run = this.run, st = this.st;
     if (this.state !== "run") return;
-    if (this.link.trip) return this._legOver();
+    if (this.link.comp) return this._legOver();
     this._endChain(false);
     this.state = "over";
     this.overT = 0;
@@ -1130,7 +1130,7 @@ class Game {
     }
     this.pressed = {}; this.acts = {};
     if (this.state === "run") this._extras(dt, sdt);
-    if (this.link.trip) { this.ui.leg = this.link.clock; if (this.state === "run" && this.link.tick(dt) && (this.st.grounded || this.link.t > LEG + 3)) this._legOver(); }
+    if (this.link.comp) { this.ui.leg = this.link.clock; if (this.state === "run" && this.link.tick(dt) && (this.st.grounded || this.link.t > LEG + 3)) this._legOver(); }
     this._crewFrame(dt);
     if (this.cain) {
       st.nE = (W.heightAt(st.x + 1.5, st.d) - W.heightAt(st.x - 1.5, st.d)) / 3; st.nN = (W.heightAt(st.x, st.d + 1.5) - W.heightAt(st.x, st.d - 1.5)) / 3;

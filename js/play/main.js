@@ -1,10 +1,12 @@
-/* SHRED OR DIE — the shelf at /play. Arrows or a click to pick a tape, down for THE TRIPLE. */
-import { Link, KEYS, GAMES, progress, saved, tripStart, fmt } from "./link.js";
+/* SHRED OR DIE — the shelf at /play. Arrows or a click to pick a tape, down for THE COMP. */
+import { Link, KEYS, GAMES, progress, fmt, whoField } from "./link.js";
+import { Comp, EVENTS, nth, place, points, raw, until, url } from "./comp.js";
 import { Music } from "../whiteout/music.js";
 
 const $ = (id) => document.getElementById(id);
-const tapes = [...document.querySelectorAll(".tape")], triple = $("triple");
-const TIPS = ["SURFING: W PADDLES OUT, S CATCHES THE WAVE BEHIND YOU.", "THE WAVES FOLLOW THE REAL FORECAST. READ THE SURF REPORT FIRST.", "THE GAMES HAVE DOORS. SKATE TO CUMBERLAND AND GRAB A BIKE.", "RIDE THE LOGGING ROADS TO MOUNT CAIN. THERE IS SNOW UP TOP.", "THE BOAT FROM NANAIMO GOES BACK TO THE CITY.", "MOUNT WASHINGTON HAS A VAN TO MOUNT CAIN.", "SKATE TO SEYLYNN AND THERE IS A BIKE UP TO FROMME."];
+const tapes = [...document.querySelectorAll(".tape")], comp = $("comp"), board = $("board"), book = new Comp();
+let any = ""; // the hint for the evening
+const TIPS = ["SURFING: W PADDLES OUT, S CATCHES THE WAVE BEHIND YOU.", "THE WAVES FOLLOW THE REAL FORECAST. READ THE SURF REPORT FIRST.", "THE GAMES HAVE DOORS. SKATE TO CUMBERLAND AND GRAB A BIKE.", "IN THE CAR, SPACE IS THE HANDBRAKE. TURN IN, THEN PULL IT.", "STAY SIDEWAYS. EVERY SWITCH KEEPS THE CHAIN GOING.", "RIDE THE LOGGING ROADS TO MOUNT CAIN. THERE IS SNOW UP TOP.", "THE BOAT FROM NANAIMO GOES BACK TO THE CITY.", "MOUNT WASHINGTON HAS A VAN TO MOUNT CAIN.", "SKATE TO SEYLYNN AND THERE IS A BIKE UP TO FROMME."];
 const phone = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches, PHONE = new Set(["skate", "surf"]);
 
 const music = new Music();
@@ -14,36 +16,62 @@ music.on((m) => { $("now").textContent = m.cur && m.status !== "offline" ? (m.st
 const wake = () => { if (!music.want || music.status === "blocked") { music.start(); return true; } };
 
 function paint() {
-  const p = progress(), t = saved(); $("tags").textContent = "";
+  const p = progress(); $("tags").textContent = "";
   for (const g of GAMES) {
     const q = p[g.id], d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span"), row = ([n, of, w]) => { const e = document.createElement("u"); e.textContent = Math.min(n, of) + "/" + of + " " + w; return e; };
-    b.textContent = q.best ? fmt(q.best) : "NEW"; s.append(...[q.a, q.b].filter(Boolean).map(row));
-    const m = document.createElement("small"); m.textContent = phone && !PHONE.has(g.id) ? "NEEDS A KEYBOARD" : q.best ? "YOUR BEST" : "NEVER RENTED"; s.prepend(m); d.append(b, s); $("tags").append(d);
+    const used = q.best || q.a[0] || (q.b && q.b[0]); b.textContent = q.best ? fmt(q.best) : used ? "-" : "NEW"; s.append(...[q.a, q.b].filter(Boolean).map(row));
+    const m = document.createElement("small"); m.textContent = phone && !PHONE.has(g.id) ? "NEEDS A KEYBOARD" : !used ? "NEVER RENTED" : g.id === "rally" ? "BEST DRIFT" : "YOUR BEST"; s.prepend(m); d.append(b, s); $("tags").append(d);
   }
-  $("tripleBest").textContent = t.best ? "BEST " + fmt(t.best) : "";
-  $("tip").textContent = phone ? "SKATE AND SURF WORK ON A PHONE. SNOW AND BIKE WANT A KEYBOARD." : TIPS[(Math.random() * TIPS.length) | 0];
+  $("tip").textContent = any = phone ? "SKATE AND SURF WORK ON A PHONE. SNOW, BIKE AND RALLY WANT A KEYBOARD." : TIPS[(Math.random() * TIPS.length) | 0];
 }
 $("keys").append(...KEYS.map(([k, t]) => { const li = document.createElement("li"); for (const c of k.split(" ")) { const b = document.createElement("kbd"); b.textContent = c; li.append(b); } li.append(t); return li; }));
-if (phone) { document.body.classList.add("phone"); triple.disabled = true; tapes.forEach((t) => t.classList.toggle("off", !PHONE.has(t.dataset.id))); }
+if (phone) { document.body.classList.add("phone"); tapes.forEach((t) => t.classList.toggle("off", !PHONE.has(t.dataset.id))); }
 
-/* the tapes in order, then the triple */
+/* the tapes in order, then the comp */
 const N = tapes.length;
 let sel = 0, last = 0;
-const pick = (i) => { sel = i; if (i < N) last = i; tapes.forEach((t, k) => t.classList.toggle("on", k === i)); triple.classList.toggle("on", i === N); };
-const go = (i) => { if (i < N) return link.to(GAMES[i].url); if (triple.disabled) return; const u = tripStart(); link.to(u || GAMES[0].url); };
+const pick = (i) => { sel = i; if (i < N) last = i; tapes.forEach((t, k) => t.classList.toggle("on", k === i)); comp.classList.toggle("on", i === N); if (!phone) $("tip").textContent = { surf: TIPS[0], rally: TIPS[3] }[(GAMES[i] || {}).id] || any; }; // the two tapes where a key means something else say so
+const go = (i) => { if (i < N) link.to(GAMES[i].url); else show(true); };
 tapes.forEach((t, i) => { t.addEventListener("pointerenter", () => pick(i)); t.addEventListener("focus", () => pick(i)); t.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(i); }); });
-triple.addEventListener("pointerenter", () => pick(N)); triple.addEventListener("focus", () => pick(N)); triple.addEventListener("click", () => go(N));
+comp.addEventListener("pointerenter", () => pick(N)); comp.addEventListener("focus", () => pick(N)); comp.addEventListener("click", () => go(N));
+
+/* ---- the comp ---- */
+const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+let ev = 0;
+const can = (e) => !phone || PHONE.has(e.id), open = () => !board.hidden;
+const pickEv = (i) => { ev = i; [...$("evs").children].forEach((l, k) => l.firstChild.classList.toggle("on", k === i)); };
+function tally() {
+  const me = book.me, L = book.board, wk = book.wk, done = EVENTS.filter((e) => book.d.e[e.id] > 0).length, left = until(book.left) + " LEFT";
+  $("compT").textContent = done ? done + " OF 6 EVENTS DONE. " + left : "SIX EVENTS. ONE BOARD. " + left; $("compMe").textContent = me ? (L.length > 1 && book.state === "live" ? nth(me.at) + " OF " + L.length + ", " : "") + fmt(me.p) + " PTS" : L.length ? L[0].n + " LEADS WITH " + fmt(L[0].p) : "";
+  if (!open()) return; $("bdT").textContent = left; $("evs").textContent = "";
+  EVENTS.forEach((e, i) => { const li = mk("li"), b = mk("button"), v = book.d.e[e.id]; b.type = "button"; b.append(mk("b", "", e.n), mk("span", "", can(e) ? place(e.id, wk) : "NEEDS A KEYBOARD"), mk("i", "", v ? raw(e.id, v) : can(e) ? "GO" : "-"), mk("u", "", v ? fmt(points(e.id, v, wk)) + " PTS" : "")); b.disabled = !can(e); b.classList.toggle("done", !!v); b.addEventListener("click", () => link.to(url(e.id, wk))); b.addEventListener("pointerenter", () => pickEv(i)); b.addEventListener("focus", () => pickEv(i)); li.append(b); $("evs").append(li); }); pickEv(ev);
+  $("bdS").textContent = book.state === "asking" ? "ASKING..." : book.state === "off" ? "NOT ANSWERING. YOURS ARE SAVED HERE" : L.length === 1 ? "1 PLAYER" : L.length ? L.length + " PLAYERS" : ""; $("rows").textContent = "";
+  const top = L.slice(0, me && me.at > 8 ? 7 : 8); if (me && !top.some((r) => r.me)) top.push(me); for (const r of top) { const li = mk("li", r.me ? "me" : ""); li.append(mk("span", "", nth(r.at)), mk("b", "", r.n), mk("i", "", r.c + "/6"), mk("u", "", fmt(r.p))); $("rows").append(li); }
+  if (!top.length) $("rows").append(mk("li", "none", book.state === "live" ? "NOBODY YET. FIRST ONE IN LEADS." : ""));
+}
+function show(on) {
+  board.hidden = !on; if (!on) { pick(N); return; } const nx = EVENTS.findIndex((e) => can(e) && !book.d.e[e.id]); ev = nx < 0 ? 0 : nx; $("who").textContent = ""; $("who").append(whoField(book, () => book.sync().then(tally))); tally(); book.sync().then(tally);
+}
+$("bdX").addEventListener("click", () => show(false)); board.addEventListener("click", (e) => { if (e.target === board) show(false); });
+book.sync().then(tally); setInterval(() => { if (!document.hidden && !link.gone) (open() ? book.sync() : Promise.resolve()).then(() => { if (!(document.activeElement && document.activeElement.className === "who")) tally(); }); }, 30000);
+
 window.addEventListener("pointerdown", wake);
 window.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.code === "Tab") return; const woke = wake(), k = e.code;
-  const d = k === "ArrowRight" || k === "KeyD" ? 1 : k === "ArrowLeft" || k === "KeyA" ? -1 : 0;
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const typing = document.activeElement && document.activeElement.className === "who", k = e.code;
+  if (typing) { if (k === "Enter" || k === "NumpadEnter" || k === "Escape") { e.preventDefault(); document.activeElement.blur(); } return; } if (e.code === "Tab") return;
+  const woke = wake(), d = k === "ArrowRight" || k === "KeyD" ? 1 : k === "ArrowLeft" || k === "KeyA" ? -1 : 0, v = k === "ArrowDown" || k === "KeyS" ? 1 : k === "ArrowUp" || k === "KeyW" ? -1 : 0, a = document.activeElement, enter = k === "Enter" || k === "Space" || k === "NumpadEnter";
+  if (open()) {
+    if (d || v) { e.preventDefault(); if (a && a !== document.body) a.blur(); let i = ev; do i = (i + (d || v) + 6) % 6; while (!can(EVENTS[i])); pickEv(i); }
+    else if (enter) { if (a && a.id === "bdX") return; e.preventDefault(); if (!e.repeat) $("evs").children[ev].firstChild.click(); }
+    else if (k === "Escape" || k === "KeyQ") { e.preventDefault(); show(false); } else if (/^Digit[1-6]$/.test(k)) { const q = $("evs").children[+k[5] - 1].firstChild; if (!q.disabled) q.click(); } return;
+  }
   if (d) { e.preventDefault(); pick(((sel === N ? last : sel) + d + N) % N); }
-  else if (k === "ArrowDown" || k === "KeyS") { e.preventDefault(); if (!triple.disabled) pick(N); }
-  else if (k === "ArrowUp" || k === "KeyW") { e.preventDefault(); if (sel === N) pick(last); }
+  else if (v > 0) { e.preventDefault(); pick(N); }
+  else if (v < 0) { e.preventDefault(); if (sel === N) pick(last); }
   else if (/^Digit[1-9]$/.test(k) && +k[5] <= N) go(+k[5] - 1);
-  else if (k === "Enter" || k === "Space" || k === "NumpadEnter") { const a = document.activeElement; if (a && a.classList.contains("brand") && k === "Enter") return; e.preventDefault(); if (!e.repeat) go(sel); }
+  else if (enter) { if (a && a.classList.contains("brand") && k === "Enter") return; e.preventDefault(); if (!e.repeat) go(sel); }
   else if (k === "KeyM" && !woke) music.toggle(); else if (k === "KeyN" && !woke) music.skip();
-  if (document.activeElement && document.activeElement !== document.body && d) document.activeElement.blur();
+  if (a && a !== document.body && d) a.blur();
 });
 
 /* ---- the shop behind them: racks of spines, drawn small and blown up ---- */
@@ -61,6 +89,7 @@ function shop() {
   c.globalAlpha = 0.5; box(0, 0, W, 136, "#142023"); c.globalAlpha = 1;
   box(0, 134, W, 46, "#573b2a"); box(0, 134, W, 2, "#7d5a3f"); for (let i = 0; i < W / 3; i++) { c.globalAlpha = 0.25; box(r() * W, 138 + r() * 42, 6 + r() * 26, 1, "#3f2a1e"); } c.globalAlpha = 1;
 }
-addEventListener("resize", shop); shop(); pick(0); paint();
-addEventListener("pageshow", (e) => { if (e.persisted) paint(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) paint(); });
+addEventListener("resize", shop); shop(); pick(0); paint(); tally(); if (new URLSearchParams(location.search).has("comp")) { pick(N); show(true); }
+const back = () => { paint(); book.load(); tally(); };
+addEventListener("pageshow", (e) => { if (e.persisted) back(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) back(); });

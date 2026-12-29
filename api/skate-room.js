@@ -5,6 +5,7 @@
  * POST /api/skate-room   { room, id, bye: 1 } → leaves
  * GET  /api/skate-room?surf=1                 → what the sea is doing off Tofino (lib/surf-report.js). It lives here, and
  *                                               not in a file of its own, because the site is at its limit of functions.
+ * GET, POST /api/skate-room?comp=1            → THE COMP's board (lib/comp.js). Here for the same reason.
  *
  * This only introduces players to each other: once they have met, the game talks browser to browser. Each player owns one
  * record and keeps posting it, so nothing here has to last. If a copy is lost, the next post puts it back.
@@ -18,6 +19,7 @@
  */
 const { redisConfig } = require("../lib/credit-ledger");
 const surf = require("../lib/surf-report");
+const { comp } = require("../lib/comp");
 
 const MAX_RIDERS = 6;
 const GONE_MS = 20000; // no word for this long: they have left
@@ -97,6 +99,12 @@ async function sea(res) {
 module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return send(res, 204);
   if (req.method === "GET" && /[?&]surf=1\b/.test(req.url || "")) return sea(res);
+  if (/[?&]comp=1\b/.test(req.url || "")) {
+    const b = req.method === "POST" ? parse(req) : null;
+    if (req.method !== "GET" && !b) return send(res, 400, { error: "Bad entry" });
+    const [status, out] = await comp(b);
+    return send(res, status, out, b ? "no-store" : "public, max-age=5, s-maxage=10");
+  }
   if (req.method !== "POST") return send(res, 405, { error: "POST only" });
 
   const body = parse(req);
