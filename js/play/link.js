@@ -24,7 +24,7 @@ const size = (o, ok = () => true) => Object.values(obj(o)).filter(ok).length;
 export function progress(get = (k) => read("localStorage", k)) {
   const s = obj(get("clubcopy-skate-v1")), w = obj(get("cc.whiteout.v1")), b = obj(get("cc.washout.v1")), c = obj(w.cain), best = (...a) => Math.max(0, ...a.map((v) => +v || 0)), medal = (l) => l && l.m > 0;
   return {
-    skate: { best: best(s.pb), a: [size(s.spots), 31, "PLACES"], b: [size(s.goals), 19, "GOALS"] },
+    skate: { best: best(s.pb), a: [size(s.spots), 32, "PLACES"], b: [size(s.goals), 22, "GOALS"] },
     snow: { best: best(w.best, obj(c.day).best, obj(c.tour).best, obj(c.abel).best), a: [size(c.lines, medal), 28, "MEDALS"], b: null },
     bike: { best: best(b.best, ...Object.values(obj(b.modes)).map((m) => obj(m).best)), a: [size(b.lines, medal), 91, "MEDALS"], b: [size(b.found), 183, "PLACES"] },
   };

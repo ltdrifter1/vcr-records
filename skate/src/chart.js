@@ -4,7 +4,7 @@ import { FERRY, LANDS, ROADS, SPOTS, WORLD } from "./places.js";
 import { C } from "./ui.js";
 import { canvas } from "./textures.js";
 
-const X0 = WORLD[0], Z0 = WORLD[1], WX = WORLD[2] - X0, WZ = WORLD[3] - Z0;
+const X0 = WORLD[0] + 175, Z0 = WORLD[1], WX = WORLD[2] - X0, WZ = WORLD[3] - Z0;
 export const ISLE = [0, 1, 0, 1].map((k, i) => Math[i < 2 ? "min" : "max"](...LANDS[3].map((p) => p[k]))); // x0, z0, x1, z1
 const SEA = "#33484a", LAND = "#74836f", SHORE = "#c9c5b1", ROAD = "#d9d5c2", HIGH = "#efecdf";
 

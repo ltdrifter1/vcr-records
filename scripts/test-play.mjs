@@ -16,10 +16,12 @@ const saves = {
   "cc.washout.v1": { modes: { day: { best: 300 }, island: { best: 4000 } }, lines: { a: { m: 1 } }, found: { Nanaimo: 1 } },
 };
 const p = progress((k) => saves[k]);
-assert.deepEqual(p.skate, { best: 900, a: [2, 31, "PLACES"], b: [1, 19, "GOALS"] });
+assert.deepEqual(p.skate, { best: 900, a: [2, 32, "PLACES"], b: [1, 22, "GOALS"] });
 assert.deepEqual([p.snow.best, p.snow.a[0], p.bike.best, p.bike.a[0], p.bike.b[0]], [700, 1, 4000, 1, 1]);
 
 /* the totals on the shelf are the real ones */
+const [{ SPOTS }, { GOALS }] = await Promise.all([import("../skate/src/places.js"), import("../skate/src/progress.js")]);
+assert.deepEqual([p.skate.a[1], p.skate.b[1]], [SPOTS.length, GOALS.length]);
 const data = (f) => JSON.parse(readFileSync(new URL("../data/" + f, import.meta.url)));
 const places = data("washout/island/island.json").places;
 assert.equal(p.bike.b[1], places.length);

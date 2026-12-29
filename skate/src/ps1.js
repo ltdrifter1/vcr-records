@@ -48,12 +48,18 @@ void main() {
 const FRAG = `
 precision highp float;
 uniform sampler2D map; uniform vec3 uFog; uniform float uWarp; uniform float uAlpha;
+#ifdef DUAL
+uniform sampler2D map2; uniform float uMix;
+#endif
 varying vec3 vCol; varying vec2 vUv; varying vec3 vAff; varying float vFog;
 const mat4 B = mat4(0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 float bayer(vec2 p) { ivec2 q = ivec2(mod(p, 4.0)); return (B[q.x][q.y] + 0.5) / 16.0; }
 void main() {
   vec2 uv = mix(vUv, vAff.xy / vAff.z, uWarp);
   vec4 t = texture2D(map, uv, -0.6);
+  #ifdef DUAL
+  t = mix(t, texture2D(map2, uv, -0.6), uMix);
+  #endif
   #ifdef CUT
   if (t.a < 0.5) discard;
   #endif
@@ -71,12 +77,14 @@ export function material(map, o = {}) {
   if (o.cut) defines.CUT = 1;
   if (o.nofog) defines.NOFOG = 1;
   if (o.scroll) defines.SCROLL = 1;
+  if (o.second) defines.DUAL = 1;
   return new ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: FRAG,
     defines,
     uniforms: {
       map: { value: map },
+      ...(o.second ? { map2: { value: o.second }, uMix: { value: 0 } } : {}),
       uWarp: { value: o.warp === undefined ? 0.45 : o.warp },
       uAlpha: { value: o.alpha === undefined ? 1 : o.alpha },
       uLight: { value: 1 },

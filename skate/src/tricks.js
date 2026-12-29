@@ -77,6 +77,27 @@ export const RAIL_SPECIAL = { name: "Locked Groove", pts: 1200, rate: 700, pose:
 export const REVERT = { name: "Revert", pts: 100 };
 export const SKITCH = { name: "Skitch", pts: 150, rate: 70 };
 
+/* In the water. Turns name themselves when you finish them. */
+export const SURF = {
+  drop: { name: "Drop In", pts: 80 },
+  late: { name: "Late Drop", pts: 200 },
+  bottom: { name: "Bottom Turn", pts: 90 },
+  top: { name: "Top Turn", pts: 130 },
+  lip: { name: "Off the Lip", pts: 190 },
+  snap: { name: "Snap", pts: 260 },
+  cutback: { name: "Cutback", pts: 220 },
+  round: { name: "Roundhouse", pts: 340 },
+  three: { name: "Layback 360", pts: 480 },
+  floater: { name: "Floater", pts: 180, rate: 300 },
+  punt: { name: "Punt", pts: 160 },
+  drag: { name: "Hand Drag", pts: 60, rate: 70 },
+  five: { name: "Hang Five", pts: 160, rate: 130 },
+  ten: { name: "Hang Ten", pts: 320, rate: 210 },
+  tube: { name: "Tube Ride", pts: 500, rate: 560 },
+  spat: { name: "Spat Out", pts: 400 },
+  sand: { name: "All the Way In", pts: 250 },
+};
+
 export function dirKey(x, y) {
   return (y > 0 ? "u" : y < 0 ? "d" : "") + (x < 0 ? "l" : x > 0 ? "r" : "");
 }
@@ -93,6 +114,7 @@ export function allTricks() {
   for (const t of Object.values(MANUALS)) add("GROUND", t.name);
   add("GROUND", REVERT.name);
   add("GROUND", SKITCH.name);
+  for (const t of Object.values(SURF)) add("SURF", t.name);
   for (const t of Object.values(SPECIALS)) add("SPECIAL", t.name);
   add("SPECIAL", RAIL_SPECIAL.name);
   return out;

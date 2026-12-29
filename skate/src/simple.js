@@ -12,6 +12,7 @@ export function trick(o, sk, m) {
   if (o.trickP) { m.on = true; m.t = 0; }
   if (!o.trick && !o.trickP) { m.on = false; m.grab = false; return o; }
   if (!m.on) return o;
+  if (sk.sea && sk.state !== AIR) return water(o, sk.sea, m);
   o.grind = true;
   if (sk.state === GRIND) { m.grab = false; if (sk.red && o.trickP) { o.flip = o.grab = o.flipP = true; } return o; }
   if (sk.state !== AIR) { m.grab = false; if (o.trickP && sk.fromVert && sk.linkT > 0) o.grabP = true; o.grindP = o.grindP || o.trickP; o.flip = true; o.flipP = o.flipP || o.trickP; return o; }
@@ -22,5 +23,14 @@ export function trick(o, sk, m) {
   } else if (m.grab) {
     if (left < LET_GO) m.grab = false; else o.grab = true;
   } else if (!sk.flip && !sk.grab && left > ROOM && o.trick) { m.grab = true; o.grab = o.grabP = true; }
+  return o;
+}
+
+/* Surfing. Lying down it dives. Standing, it holds on beside the white water and at the top (hand drag, tube, floater),
+   and out on the open face it walks to the nose. Which of the two is settled when you press, so it cannot change under you. */
+function water(o, s, m) {
+  if (s.mode !== "ride") m.nose = false;
+  else if (o.trickP) m.nose = Math.abs(Math.sin(s.phi)) < 0.5 && s.q < 0.86 && !(s.brk.deep > 0 && s.ahead < 5.5);
+  if (m.nose) { o.flip = true; o.flipP = o.flipP || o.trickP; } else { o.grind = true; o.grindP = o.grindP || o.trickP; }
   return o;
 }

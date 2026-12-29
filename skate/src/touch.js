@@ -2,6 +2,9 @@
 
 const BUTTONS = [["trick", "TRICK"], ["jump", "JUMP"]];
 
+/* The same two, in the water. */
+const WATER = { paddle: ["DIVE", "UP"], ride: ["TRICK", "POP"], air: ["TRICK", "POP"] };
+
 export class Touch {
   constructor(root, input) {
     this.input = input;
@@ -37,11 +40,18 @@ export class Touch {
       box.append(b);
     }
     root.append(box);
+    this.box = box;
     for (const [c, label] of [["pause", "II"], ["restart", "R"]]) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "tc " + c; b.textContent = label; b.setAttribute("aria-label", c === "pause" ? "Pause" : "Start over");
       b.addEventListener("click", () => input.command(c));
       root.append(b);
     }
+  }
+
+  water(mode) {
+    if (!this.box || this.mode === mode) return;
+    this.mode = mode;
+    [...this.box.children].forEach((b, i) => { b.textContent = WATER[mode] ? WATER[mode][i] : BUTTONS[i][1]; });
   }
 }

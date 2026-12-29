@@ -32,6 +32,7 @@ export class ChaseCam {
 
   follow(dt, sk, p) {
     this.t += dt;
+    if (sk.sea) return this.surf(dt, sk, p);
     const { cam } = this;
     let want = this.yaw, rate = 5.5, dist = 3.8, pitch = 0.16, look = 0.92;
     const sp = sk.state === GROUND || sk.state === GRIND ? sk.speed : Math.hypot(sk.v.x, sk.v.z);
@@ -90,6 +91,46 @@ export class ChaseCam {
     cam.lookAt(at);
     const fov = 60 + Math.max(0, sp - 7) * 1.25 + (sk.red ? 2 : 0);
     cam.fov += (fov - cam.fov) * ease(4, dt);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+  }
+
+  /* In the water. Lying down: from the beach side, looking at what is coming. Standing up: from behind and a little shoreward,
+     down the line, so the wave is a wall on one side and you can see where it is going to break. */
+  surf(dt, sk, p) {
+    const { cam } = this, s = sk.sea, q = s.brk, up = s.mode === "ride" || s.mode === "air", h = up ? s.h || 1 : 0;
+    const want = !up ? -Math.PI / 2 : Math.atan2(s.tube ? -0.16 : -0.52, s.side), rate = up ? 3.4 : 2.6;
+    const dist = !up ? 5.6 : s.tube ? 3.3 : 4.5 + h * 0.35, pitch = !up ? 0.24 : s.tube ? 0.05 : 0.15, look = !up ? 0.7 : s.tube ? 0.6 : 0.75;
+    this.yaw = wrap(this.yaw + wrap(want - this.yaw) * ease(rate, dt));
+    this.pitch += (pitch - this.pitch) * ease(4, dt);
+    this.dist += (dist - this.dist) * ease(2.6, dt); this.pull = this.dist;
+    this.look += (look - this.look) * ease(5, dt);
+    this.focus.x = p.x; this.focus.z = p.z;
+    this.focus.y += (p.y - this.focus.y) * ease(s.mode === "air" ? 7 : up ? 6 : 4, dt);
+    this.fresh = false;
+    at.copy(this.focus); at.y += this.look;
+    dir.set(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
+    pos.copy(at).addScaledVector(dir, this.dist);
+    /* Never under the water, and never bounced by it. */
+    const need = Math.max(0, q.level + q.height(pos.x, pos.z) + (s.tube ? 0.35 : 0.6) - pos.y);
+    this.lift = (this.lift || 0) + (need - (this.lift || 0)) * ease(need > (this.lift || 0) ? 12 : 3, dt);
+    pos.y += this.lift;
+    /* Inside: right behind them, under the lip, looking out at the daylight. */
+    this.deep = (this.deep || 0) + ((s.tube > 0.12 ? 1 : 0) - (this.deep || 0)) * ease(s.tube ? 5 : 9, dt);
+    if (this.deep > 0.01) {
+      const k = this.deep, x = p.x - 0.2, y = p.y + 0.72, z = p.z - s.side * 2.5;
+      pos.set(pos.x + (x - pos.x) * k, pos.y + (y - pos.y) * k, pos.z + (z - pos.z) * k);
+      at.set(at.x + (p.x + 0.05 - at.x) * k, at.y + (p.y + 0.62 - at.y) * k, at.z + (p.z + s.side * 2 - at.z) * k);
+    }
+    this.roll += ((up ? sk.turn * 0.05 : Math.sin(this.t * 0.9) * 0.012) - this.roll) * ease(5, dt);
+    this.shake *= Math.exp(-dt * 6.5);
+    const k = this.shake * this.shake;
+    at.x += Math.sin(this.t * 71) * 0.13 * k; at.y += Math.sin(this.t * 93 + 1) * 0.17 * k;
+    cam.position.copy(pos);
+    cam.up.set(Math.sin(this.roll) * Math.cos(this.yaw), Math.cos(this.roll), -Math.sin(this.roll) * Math.sin(this.yaw));
+    cam.lookAt(at);
+    const fov = (up ? 64 : 60) + Math.max(0, sk.speed - 6) * 1.1 + this.deep * 16;
+    cam.fov += (fov - cam.fov) * ease(3, dt);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
   }

@@ -8,6 +8,7 @@ import { SHIFT } from "./ferry.js";
 import { Rides } from "./rides.js";
 import { U, material, pixelTexture } from "./ps1.js";
 import { canvas } from "./textures.js";
+import { Sea } from "./waves.js";
 import { panorama, seaCanvas } from "./textures-city.js";
 
 const DECALS = new Set(["paint", "stencil", "stain", "manhole", "shadow", "laneY", "noSkate"]);
@@ -60,6 +61,7 @@ export class World {
     this.pickups();
     this.shadow();
     if (park.traffic) this.rides = new Rides(park.traffic, this.land, { geometry: this.blob.geometry, material: this.mat("shadow") });
+    if (park.breaks.length) this.surf = new Sea(park, this.land);
     this.particles = new Particles(this.scene);
   }
 
@@ -112,7 +114,8 @@ export class World {
       col.push(1, 1, 1, 1, 1, 1);
       if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); }
     }
-    const sky = new Mesh(geometry(pos, uv, col, idx), material(pixelTexture(panorama()), { nofog: true, warp: 0, double: true, depthWrite: false, depthTest: false }));
+    const [here, west] = panorama();
+    const sky = new Mesh(geometry(pos, uv, col, idx), material(pixelTexture(here), { second: pixelTexture(west), nofog: true, warp: 0, double: true, depthWrite: false, depthTest: false }));
     sky.renderOrder = -10;
     const lid = new Mesh(geometry([-R, 87, -R, R, 87, -R, R, 87, R, -R, 87, R], [0, 0, 1, 0, 1, 1, 0, 1], new Array(12).fill(1), [0, 1, 2, 0, 2, 3]), material(pixelTexture(solid("#98aca8")), { nofog: true, warp: 0, double: true, depthWrite: false, depthTest: false }));
     lid.renderOrder = -11;
@@ -124,6 +127,25 @@ export class World {
     this.seaMat = material(pixelTexture(seaCanvas(), { mips: true }), { warp: 0, scroll: true });
     this.sea = new Mesh(geometry(wp, wu, wc, wi), this.seaMat);
     for (const m of [...this.sky, this.sea]) { m.frustumCulled = false; this.scene.add(m); }
+  }
+
+  /* The report, chalked up at each beach. */
+  chalk(surf) {
+    this.chalks = this.chalks || this.park.breaks.map((b) => {
+      const [c, x] = canvas(128, 88), t = pixelTexture(c, { clamp: true }), m = new Mesh(quadGeo(1.9, 1.3, 1), material(t, { warp: 0, double: true }));
+      m.position.set(b.board[0], b.board[1], b.board[2]); m.rotation.y = b.board[3];
+      this.land.add(m);
+      return { b, x, t };
+    });
+    for (const { b, x, t } of this.chalks) {
+      const w = surf.words(b);
+      x.fillStyle = "#6f5a42"; x.fillRect(0, 0, 128, 88); x.fillStyle = "#28302e"; x.fillRect(4, 4, 120, 80);
+      x.fillStyle = "rgba(220,226,214,.07)"; for (let i = 0; i < 9; i++) x.fillRect(8 + ((i * 37) % 80), 8 + i * 8, 34, 4);
+      const put = (s, y, size, col) => { let z = size; do { x.font = `${z}px "Marker"`; z--; } while (x.measureText(s).width > 112 && z > 7); x.fillStyle = col; x.fillText(s, 9, y); };
+      put(b.town + (surf.live ? " today" : " usually"), 17, 13, "#d8b45c");
+      put(w.size, 43, 25, "#e8eadf"); put(w.swell, 57, 12, "#b9cfc6"); put(w.wind.replace(/^\S+ km\/h \S+, /, "wind " ), 69, 11, "#b9cfc6"); put(surf.now.water ? Math.round(surf.now.water) + "° water, " + w.face : w.face, 80, 11, "#d98f6d");
+      t.needsUpdate = true;
+    }
   }
 
   speakers() {
@@ -212,8 +234,10 @@ export class World {
     const c = camera.position, o = this.land.position;
     for (const m of this.sky) m.position.set(c.x, c.y - 2, c.z);
     const T = 12, x = c.x - o.x, z = c.z - o.z;
-    this.sea.position.set(Math.round(x / T) * T + o.x, -2.6 + Math.sin(time * 0.7) * 0.05, Math.round(z / T) * T + o.z);
+    this.sea.position.set(Math.round(x / T) * T + o.x, -2.6 + (this.surf ? this.surf.tide(x, z) : 0) + Math.sin(time * 0.7) * 0.05, Math.round(z / T) * T + o.z);
     this.seaMat.uniforms.uOffset.value.set((time * 0.012) % 1, (Math.sin(time * 0.23) * 0.04 + time * 0.007) % 1);
+    this.sky[0].material.uniforms.uMix.value = Math.max(0, Math.min(1, (-1210 - x) / 90));
+    if (this.surf) this.surf.update(time, x, z);
     this.stream(c);
     if (this.rides) this.rides.update(x, z);
     this.level += (level - this.level) * Math.min(1, dt * 22);

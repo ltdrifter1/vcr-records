@@ -177,7 +177,8 @@ export function cityTextures(make, logos) {
 }
 
 /* One turn of horizon. u = 0.5 is north: the Lions and the North Shore wall. West is the Island, low and far off.
-   South-east, on its own, the volcano over the border. */
+   South-east, on its own, the volcano over the border.
+   Two of them come back: this one, and the same sky from the west coast. */
 export function panorama() {
   const w = 2048, h = 256, [c, x] = canvas(w, h), r = rng(604);
   const g = x.createLinearGradient(0, 0, 0, h);
@@ -186,11 +187,19 @@ export function panorama() {
   const a = noise(w, 9, r), b = noise(w, 27, r), d = noise(w, 71, r), img = x.getImageData(0, 0, w, h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = a(i, j * 5) * 0.5 + b(i, j * 6) * 0.32 + d(i, j * 7) * 0.18, k = (Math.floor(v * 7) / 7 - 0.5) * 44 * (1 - Math.max(0, j - 150) / 110), p = (j * w + i) * 4; for (let q = 0; q < 3; q++) img.data[p + q] += k; }
   x.putImageData(img, 0, 0);
+  const open = document.createElement("canvas"); open.width = w; open.height = h;
+  const z = open.getContext("2d", { willReadFrequently: true }); z.drawImage(c, 0, 0);
+  return [skyline(c, x, w, h), skyline(open, z, w, h, true)];
+}
+
+function skyline(c, x, w, h, sky) {
+  /* Next stop, Japan: from the open side of the Island there is no land from south round to north-west. The hills go down into it. */
+  const from = 0.635 * w, to = 0.985 * w, sink = (u) => { const d = Math.min(u * w - from, to - u * w); return sky && d > 0 ? Math.max(0, 1 - d / 170) ** 1.7 : 1; };
   const near = (u, m, s) => { const q = Math.min(Math.abs(u - m), 1 - Math.abs(u - m)); return Math.exp(-((q / s) ** 2)); };
   const ridge = (base, amp, col, seed, high, snow) => {
     const n1 = noise(w, 14, rng(seed)), n2 = noise(w, 46, rng(seed + 1)), n3 = noise(w, 150, rng(seed + 2));
     for (let i = 0; i < w; i++) {
-      const u = i / w, k = high(u), y = base - (n1(i, 0) * 0.55 + n2(i, 5) * 0.31 + n3(i, 9) * 0.14) * amp * k;
+      const u = i / w, k = high(u) * sink(u), y = base - (n1(i, 0) * 0.55 + n2(i, 5) * 0.31 + n3(i, 9) * 0.14) * amp * k;
       rect(x, col, i, y | 0, 1, h - y);
       const deep = snow * k * (0.6 + n3(i, 3)) - Math.max(0, y - (base - amp * 0.62 * k)) * 0.8;
       if (snow && deep > 1) for (let q = 0; q < deep; q++) if ((i + q) % 5 || q < deep * 0.5) rect(x, q < deep * 0.6 ? "#d3dad4" : "#b9c4be", i, (y + q) | 0, 1, 1);
@@ -206,6 +215,11 @@ export function panorama() {
   const t = rng(12);
   for (let i = 0; i < w; i += 4) { const u = i / w, th = (4 + t() * 12) * (0.35 + 0.75 * near(u, 0.5, 0.2)), y = 249; for (let j = 0; j < th; j++) { const q = (j / th) * 3.4; rect(x, "#5b6e67", (i - q) | 0, (y - th + j) | 0, Math.max(1, q * 2), 1); } }
   rect(x, "#64776f", 0, 248, w, 8);
+  if (!sky) return crush(c, x, 44);
+  for (let i = from | 0; i < to; i++) {
+    const end = Math.min(i - from, to - i), y = Math.max(227, 236 - Math.max(0, end - 20) * 0.12) | 0; // the water's edge comes up to meet them
+    rect(x, "#a3b3ae", i, y, 1, 3); rect(x, "#adb9b3", i, y + 3, 1, 3); rect(x, "#b3beb8", i, y + 6, 1, h - y - 6);
+  }
   return crush(c, x, 44);
 }
 

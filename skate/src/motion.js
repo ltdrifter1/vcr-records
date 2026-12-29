@@ -31,8 +31,21 @@ export function pack(sk, t, sea = 0, sail = 0, still = false) {
     int(sk.state === AIR ? sk.airT : sk.state === BAIL ? sk.bailT : sk.state === GROUND ? sk.pushT : 0, 100),
     trick ? DEFS.indexOf(trick.def) + 1 : 0, trick ? int(trick.t, 100) : 0, m ? int(m.bal, 100) : 0, int(sk.revertT, 100),
     sea ? sea * 1000 + int(sail, 100) : 0,
-    sk.tow ? (sk.tow.car.i + 1) * 1000 + int(sk.tow.side + 2, 100) : 0,
+    sk.tow ? (sk.tow.car.i + 1) * 1000 + int(sk.tow.side + 2, 100) : sk.sea ? -surfing(sk) : 0,
   ];
+}
+
+/* Surfing goes where the tow goes, below zero: what they are doing, then how far up the wave. */
+const SEA = ["sit", "go", "dive", "stand", "pop", "snap", "drag", "tube", "float", "ten", "air", "under"];
+function surfing(sk) {
+  const s = sk.sea, w = s.mode === "paddle" ? (s.dive > 0 ? "dive" : s.go ? "go" : "sit") : s.mode !== "ride" ? s.mode : s.tube ? "tube" : s.float ? "float" : sk.manual && sk.manual.ten ? "ten" : s.snap > 0 ? "snap" : s.drag ? "drag" : s.t < 0.22 && !s.landed ? "pop" : "stand";
+  return (SEA.indexOf(w) + 1) * 1000 + int(clamp(s.q || 0, 0, 1), 100);
+}
+function surfed(n) {
+  const w = SEA[Math.floor(n / 1000) - 1], q = clamp((n % 1000) / 100, 0, 1);
+  if (!w) return null;
+  const low = ["sit", "go", "dive"].includes(w);
+  return { mode: low ? "paddle" : w === "air" || w === "under" ? w : "ride", go: w === "go", dive: w === "dive" ? 1 : 0, q, t: w === "pop" ? 0 : 1, snap: w === "snap" ? 1 : 0, tube: w === "tube" ? 1 : 0, float: w === "float" ? 1 : 0, drag: w === "drag" ? 1 : 0, ten: w === "ten", brk: null };
 }
 
 /* Whatever arrives came from someone else's computer. */
@@ -51,7 +64,8 @@ export class Track {
     this.state = GROUND;
     this.smooth = 0;
     this.speed = 0;
-    this.sea = 0; this.sail = 0;
+    this.sea = 0; this.sail = 0; // the ferry
+    this.wet = null; // surfing: as much of Skater.sea as the rider model needs
     this.tow = null; // { i, side }: holding on to vehicle i. Where that is right now is for the timetable to say, not for us
     this.flip = this.grab = this.grind = this.manual = null;
     this.safe = null; // somewhere they were just rolling along: a good place to drop in beside them
@@ -118,8 +132,10 @@ export class Track {
     if (this.grind) this.grind.m = this.grind;
     this.manual = this.manual && this.state === GROUND ? { nose: this.nose, bal } : null;
     this.tow = s[24] > 0 ? { i: Math.floor(s[24] / 1000) - 1, side: clamp((s[24] % 1000) / 100 - 2, -1.2, 1.2) } : null;
+    this.wet = s[24] < 0 ? surfed(-s[24]) : null;
+    if (this.wet && this.manual) this.manual.ten = this.wet.ten;
     this.sea = Math.floor(s[23] / 1000); this.sail = (s[23] % 1000) / 100;
-    if (this.state === GROUND && !this.sea && this.n.y > 0.97 && this.speed > 2) this.safe = { p: p.clone(), f: this.f.clone() };
+    if (this.state === GROUND && !this.sea && !this.wet && this.n.y > 0.97 && this.speed > 2) this.safe = { p: p.clone(), f: this.f.clone() };
     if (was === this.state) return null;
     return this.state === BAIL ? "bail" : this.state === GROUND && was === AIR ? "land" : this.state === AIR && was === GROUND && this.popped ? "ollie" : null;
   }

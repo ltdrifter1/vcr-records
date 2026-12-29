@@ -3,6 +3,8 @@
  *
  * POST /api/skate-room   { room, id, rec? }   → { now, all: { otherId: rec }, store }
  * POST /api/skate-room   { room, id, bye: 1 } → leaves
+ * GET  /api/skate-room?surf=1                 → what the sea is doing off Tofino (lib/surf-report.js). It lives here, and
+ *                                               not in a file of its own, because the site is at its limit of functions.
  *
  * This only introduces players to each other: once they have met, the game talks browser to browser. Each player owns one
  * record and keeps posting it, so nothing here has to last. If a copy is lost, the next post puts it back.
@@ -15,6 +17,7 @@
  * Nothing about a player is kept beyond the nickname they typed, and that is gone a minute after they leave.
  */
 const { redisConfig } = require("../lib/credit-ledger");
+const surf = require("../lib/surf-report");
 
 const MAX_RIDERS = 6;
 const GONE_MS = 20000; // no word for this long: they have left
@@ -24,12 +27,12 @@ const MAX_ROOMS = 500; // in this process's memory
 
 const memory = new Map(); // room → { id: { t, r } | { t, bye } }
 
-function send(res, status, body) {
+function send(res, status, body, keep = "no-store") {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json");
-  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Cache-Control", keep);
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.end(body === undefined ? "" : JSON.stringify(body));
 }
@@ -83,8 +86,17 @@ function parse(req) {
   return b && typeof b === "object" ? b : null;
 }
 
+/* One report for everybody, fetched at most every ten minutes however many people are playing. */
+async function sea(res) {
+  const r = await surf.report();
+  if (r.missing.length) console.warn("surf report", r.missing.join("; "));
+  const any = r.sea || r.buoy || r.tide;
+  return send(res, any ? 200 : 502, r, any ? `public, max-age=60, s-maxage=${r.missing.length ? 120 : 600}, stale-while-revalidate=1800` : "no-store");
+}
+
 module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return send(res, 204);
+  if (req.method === "GET" && /[?&]surf=1\b/.test(req.url || "")) return sea(res);
   if (req.method !== "POST") return send(res, 405, { error: "POST only" });
 
   const body = parse(req);

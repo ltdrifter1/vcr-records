@@ -5,6 +5,7 @@
 import { BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, Quaternion, Vector3 } from "../vendor/three.min.js";
 import { material } from "./ps1.js";
 import { GROUND, AIR, GRIND, BAIL } from "./skater.js";
+import { SEA_POSES, buildSuit, buildSurfboard, floatBoard, seaPose, suitMaterial } from "./surfrig.js";
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 const PI = Math.PI;
@@ -18,9 +19,9 @@ export const CELL = {
   shoe: [32, 48, 32, 16], hat: [0, 64, 64, 24], grip: [96, 48, 32, 80], ply: [64, 48, 16, 16], steel: [80, 48, 16, 16], wheel: [64, 64, 16, 16], hem: [64, 88, 32, 16],
   shin: [0, 88, 32, 40], thigh: [32, 88, 32, 40], sole: [64, 104, 16, 8], phones: [80, 104, 16, 8], cuff: [80, 64, 16, 24], trim: [64, 112, 32, 16],
 };
-const cellUv = (c, u, v) => [(c[0] + 0.02 * c[2] + u * c[2] * 0.96) / 128, 1 - (c[1] + 0.02 * c[3] + (1 - v) * c[3] * 0.96) / 128];
+export const cellUv = (c, u, v) => [(c[0] + 0.02 * c[2] + u * c[2] * 0.96) / 128, 1 - (c[1] + 0.02 * c[3] + (1 - v) * c[3] * 0.96) / 128];
 
-class Part {
+export class Part {
   constructor() { this.p = []; this.n = []; this.uv = []; this.i = []; }
 
   /* Rings from bottom to top: { y, x, z (radii), ox, oz (offset) }. Front of the texture sits at u = 0.25. */
@@ -232,6 +233,7 @@ const TWEAK = {
   benihana: { bp: 0.7, by: 0.5, fbx: -0.22, fby: -0.24, fbz: -0.62, py_: 1.0, pr: 0.2, hlx: 0.36, hly: 0.52, hlz: 0.0, kb: -0.3 },
   roastbeef: { br: 0.5, bp: 0.45, bw: 0.3, by: 0.34, py_: 0.92, pr: 0.2, hlx: 0.38, hly: 0.44, hlz: -0.2, kf: 0.1, kb: 0.7 },
 };
+Object.assign(P, SEA_POSES);
 const KEYS = Object.keys(BASE);
 for (const k in P) P[k] = { ...BASE, ...P[k] };
 /* These swing past their mark and settle; everything else goes straight there. */
@@ -254,7 +256,9 @@ export class Rig {
     this.bodyRoot.matrixAutoUpdate = false;
     this.mat = material(atlas, { lit: true, warp: 0.15 });
     this.parts = buildBody(this.mat);
-    for (const k in this.parts) this.bodyRoot.add(this.parts[k]);
+    this.dry = new Group();
+    for (const k in this.parts) this.dry.add(this.parts[k]);
+    this.bodyRoot.add(this.dry);
     this.board = buildBoard(atlas, deckTex);
     this.board.matrixAutoUpdate = false;
     this.root.add(this.board);
@@ -279,6 +283,24 @@ export class Rig {
     this.fix = 0;
     this.beat = 0;
     this.nod = 0;
+  }
+
+  /* Into a wetsuit, onto a surfboard, or back out of either: nobody has to change to skate up the beach. tex: the suit, painted. */
+  change(suit, wet, tex) {
+    if (suit && !this.suit) {
+      this.matW = suitMaterial(tex);
+      this.suit = buildSuit(this.matW);
+      this.wetRoot = new Group();
+      for (const k in this.suit) this.wetRoot.add(this.suit[k]);
+      this.bodyRoot.add(this.wetRoot);
+      this.surfboard = buildSurfboard(this.matW, this.board.userData.deck);
+      this.root.add(this.surfboard);
+    }
+    if (suit) this.matW.uniforms.map.value = tex;
+    if (this.inSuit === suit && this.inSea === wet) return;
+    this.inSuit = suit; this.inSea = wet;
+    this.dry.visible = !suit; this.board.visible = !wet;
+    if (this.suit) { this.wetRoot.visible = suit; this.surfboard.visible = wet; }
   }
 
   addTo(scene) { scene.add(this.root, this.bodyRoot); return this; }
@@ -318,13 +340,14 @@ export class Rig {
 
   /* p: interpolated position. sk: physics state. */
   update(dt, sk, p, park) {
+    this.dt = dt;
     this.time += dt;
     this.landT += dt;
     this.fix = Math.max(0, this.fix - dt);
     const c = this.cur, st = sk.state;
     let pose = P.ride, rate = 15, tweak = null, tk = 0;
     const fk = sk.fakie ? -1 : 1;
-    const cruising = st === GROUND && !sk.manual && !sk.charging && !sk.pushing && !sk.tow && this.landT > 0.2;
+    const cruising = st === GROUND && !sk.wet && !sk.manual && !sk.charging && !sk.pushing && !sk.tow && this.landT > 0.2;
 
     /* Lean on a turn at speed and he gets right down into it. */
     const hard = cruising && sk.n.y > 0.9 && sk.speed > 8 && Math.abs(sk.turn) > 0.85;
@@ -348,6 +371,8 @@ export class Rig {
       }
     } else if (st === GRIND) pose = P[sk.grind.def.pose];
     else pose = P.bail;
+    const sea = sk.wet ? seaPose(this, sk, P) : null;
+    if (sea) { pose = typeof sea[0] === "string" ? P[sea[0]] : sea[0]; rate = sea[1]; }
 
     const t = { ...pose };
     if (tk) for (const k in tweak) t[k] += (tweak[k] - t[k]) * tk;
@@ -378,7 +403,8 @@ export class Rig {
       if (this.carve <= 0.42) { t.py_ -= Math.abs(a) * 0.11; t.pp += a * -0.16; t.tr += a * 0.16; t.hly += Math.max(0, a) * 0.2 + Math.max(0, -a) * 0.1; t.hry += Math.abs(a) * 0.24; t.hrx -= Math.abs(a) * 0.1; t.kb += Math.abs(a) * 0.15; }
     }
     if (sk.tow && st === GROUND) { const b = Math.sin(this.time * 17) * 0.012; t.py_ += b - (sk.charging ? 0.14 : 0); t.tr -= sk.turn * 0.18; t.px += sk.turn * -0.06; t.hry += Math.abs(sk.turn) * 0.2 + b * 2; t.hrz -= sk.turn * 0.12; }
-    if (st === GROUND && sk.charging) t.ty += sk.turn * 0.45; // wind up against the spin
+    if (sk.wet && sk.wet.mode === "ride") { t.py_ -= sk.charging ? 0.2 : 0; t.pp += Math.sin(this.time * 9) * 0.02; t.hry += Math.sin(this.time * 7) * 0.03; }
+    if (st === GROUND && sk.charging && !sk.wet) t.ty += sk.turn * 0.45; // wind up against the spin
 
     /* Look where you are going, whichever way that is. The lead hand is always the one in front. */
     if (fk < 0) {
@@ -402,7 +428,7 @@ export class Rig {
       t.hly += Math.sin(this.time * 21) * 0.16 * f + 0.2 * g; t.hry += Math.cos(this.time * 19) * 0.16 * f + 0.2 * g;
     }
     if (st === BAIL) { const w = Math.max(0, 1 - sk.bailT * 1.1); t.hly += Math.sin(this.time * 23) * 0.3 * w; t.hry += Math.cos(this.time * 27) * 0.3 * w; t.ffz += Math.sin(this.time * 19) * 0.2 * w; t.fbz += Math.cos(this.time * 21) * 0.2 * w; }
-    if (this.landT < 0.2 && st === GROUND) t.py_ = 0.9 - 0.3 * (this.landK || 0.5);
+    if (this.landT < 0.2 && st === GROUND && !sk.wet) t.py_ = 0.9 - 0.3 * (this.landK || 0.5);
     if (this.fix > 0.2 && this.fix < 0.95 && cruising && this.carve <= 0.42) { const l = fk < 0; t[l ? "hlx" : "hrx"] = l ? 0.15 : -0.15; t[l ? "hly" : "hry"] = 0.34; t[l ? "hlz" : "hrz"] = 0.17; t.hp += 0.14; }
 
     /* Board and feet arrive on time; the rest of him gets there in his own. */
@@ -465,7 +491,7 @@ export class Rig {
     qa.setFromAxisAngle(Y, this.slide + this.spinRoot + rev);
     q0.multiply(qa);
 
-    const lean = st === GROUND ? sk.turn * (this.carve > 0.42 ? 0.42 : 0.3) * Math.min(1, sk.speed / 8) * fk : 0;
+    const lean = st === GROUND ? sk.turn * (this.carve > 0.42 || (sk.wet && sk.wet.mode === "ride") ? 0.46 : 0.3) * Math.min(1, sk.speed / 8) * fk : 0;
     this.lean += (lean - this.lean) * (1 - Math.exp(-dt * 12));
     qa.setFromAxisAngle(Z, this.lean);
     q0.multiply(qa);
@@ -474,7 +500,7 @@ export class Rig {
     this.q.slerp(q0, st === AIR ? 1 - Math.exp(-dt * 40) : 1 - Math.exp(-dt * 20));
     this.pos.copy(p);
     const base = v3.copy(this.pos);
-    base.y += sk.smooth;
+    base.y += sk.smooth - (sk.wet ? 0.08 : 0); // a surfboard sits in the water, not on it
     this.root.matrix.compose(base, this.q, v4.set(1, 1, 1));
     this.root.matrixWorldNeedsUpdate = true;
 
@@ -505,7 +531,8 @@ export class Rig {
 
     /* Runaway board */
     const L = this.loose;
-    if (st === BAIL && L.on) {
+    if (st === BAIL && sk.wet) this.root.matrix.compose(floatBoard(this, sk, p, L.q, L.p), L.q, v4.set(1, 1, 1));
+    else if (st === BAIL && L.on) {
       if (!L.rest) {
         L.v.y -= 17 * dt;
         L.p.addScaledVector(L.v, dt);
@@ -542,6 +569,7 @@ export class Rig {
     }
     B.matrix.copy(m0);
     B.matrixWorldNeedsUpdate = true;
+    if (this.inSuit) { this.surfboard.matrix.copy(m0); this.surfboard.matrixWorldNeedsUpdate = true; }
     const boardM = m0;
 
     /* Pelvis, torso, head */
@@ -564,7 +592,7 @@ export class Rig {
     /* Legs */
     const chestDir = V(0, 0, 1).applyQuaternion(Qp), side = V(1, 0, 0).applyQuaternion(Qp);
     const foot = (s, x, y, z, a, toe, knee) => {
-      const on = V(x, DY + TH + 0.095 + Math.max(0, Math.abs(z) - 0.31) * 0.5, z).applyMatrix4(boardM);
+      const on = V(x, DY + TH + 0.095 + (this.inSea ? Math.max(0, z - 0.45) * 0.2 : Math.max(0, Math.abs(z) - 0.31) * 0.5), z).applyMatrix4(boardM);
       const free = V(x, DY + TH + 0.095 + y, z);
       const ank = free.lerp(on, a);
       const hip = V(s * 0.092, -0.05, 0).applyQuaternion(Qp).add(pel);
@@ -597,9 +625,10 @@ export class Rig {
       m1.makeTranslation(0, -FARM, 0);
       parts["hand" + n].matrix.multiply(m1);
     }
+    if (this.inSuit) for (const k in this.suit) { this.suit[k].matrix.copy(parts[k].matrix); this.suit[k].matrixWorldNeedsUpdate = true; }
   }
 
-  setLight(v) { for (const m of [this.mat, this.board.userData.mat, this.board.userData.deck]) m.uniforms.uLight.value = v; }
+  setLight(v) { for (const m of [this.mat, this.board.userData.mat, this.board.userData.deck, this.matW]) if (m) m.uniforms.uLight.value = v; }
   setVisible(v) { this.bodyRoot.visible = v; this.root.visible = v; }
 }
 
