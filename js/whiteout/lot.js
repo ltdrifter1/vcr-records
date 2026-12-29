@@ -347,9 +347,11 @@ export const LotWorld = {
     this.ball.rotation.y = t * 0.8;
     // you, and three strangers, on one ski
     const up = 1.02 + 0.62 * L.tip; this.ski.position.set(0, up + 0.35, 0.85 + 0.12 * L.tip); this.ski.rotation.x = -1.1 * L.tip; this.ski.visible = L.on;
-    const ME = { me: true, col: C(0x9c7a32), legs: C(0x2f5a63), hat: C(0x7a2f33), cup: !L.on };
+    const ME = { me: true, look: this.meLook, cup: !L.on };
     if (L.on) [-1.35, -0.45, 0.45, 1.35].forEach((x, i) => add(x, 0.35, PI, i === 1 ? 5000 : 5000 + i, "drinkski", i === 1 ? { ...ME, tip: L.tip } : { tip: L.tip, me: true }));
     else add(-0.3, 0.6, L.me === "dance" ? 0.4 * Math.sin(t * 1.5) + PI : PI - 0.4, 5000, L.me, ME);
+    // and whoever you came with
+    (this.crewIn || []).slice(0, 7).forEach((look, i) => add(1.5 + (i % 4) * 0.95, 0.5 + (i > 3 ? 0.9 : 0), PI + 0.3 * (i - 1), 5100 + i, i % 2 ? "dance" : "drink", { look }));
     add(-3.4, -4.6, PI, 5010, "stand"); add(4.6, -4.6, PI, 5011, "dance");
     for (let i = 0; i < 30; i++) {
       const r = hash2(i, 5, 21); if (r > b) continue;

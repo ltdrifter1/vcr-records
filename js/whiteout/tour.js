@@ -50,7 +50,8 @@ export const CainMode = {
   },
   /* --- goals ------------------------------------------------------------------------ */
   _goal() {
-    const run = this.run, st = this.st;
+    const run = this.run, st = this.st, G = this._comp();
+    if (G) return G.type === 1 && G.course ? { t: "FINISH", x: G.course.f[0], d: G.course.f[1] } : null;
     if (this.mode === "day") {
       if (run.lift || run.phase !== "ride") return null;
       if (run.clock >= CLOSE) return { t: "LODGE", x: LODGE[0], d: LODGE[1] };
@@ -139,6 +140,8 @@ export const CainMode = {
       // the park is cut to be ridden at one speed: it holds you there
       const inPark = W.runAt(st.x, st.d);
       if (inPark >= 0 && W.m.runs[inPark].park && !K.down && Math.cos(st.ph) < -0.5 && st.v < 16.5) acc += (16.5 - st.v) * 1.8;
+      if (run.boost > 0) { run.boost -= h; acc += 6.5; } // a race pays tricks in speed
+      if (run.draft > 0) acc += 2.2 * run.draft;
       if (run.rvLine > st.v && !K.down) acc += (run.rvLine - st.v) * 2.2;
       // by the rope, S is a duck: stay low and keep sliding
       st.duck = this._bc() && K.down && W.ropeDist(st.x, st.d) < 24;
@@ -495,7 +498,7 @@ export const CainMode = {
   /* --- finishing --------------------------------------------------------------------------------------- */
   _cainOver(head, bonus) {
     const run = this.run;
-    if (this.state !== "run") return;
+    if (this.state !== "run" || this._comp()) return;
     this._endChain(false);
     if (run.att) this._tally();
     if (bonus) run.score += bonus;
@@ -633,7 +636,7 @@ export const CainMode = {
   /* Everything per frame that is particular to this mountain. */
   _frameCain(dt, sdt) {
     const st = this.st, W = this.world, run = this.run;
-    W.clock = run.clock;
+    W.clock = run.clock; W.crowd.eye = this.camera;
     W.update(st.x, st.d, run.lift || run.phase === "ff" || run.fly ? 6 : 2, this.t);
     const sn = Math.sin(st.ph), cs = Math.cos(st.ph), pow = W.powAt(st.x, st.d);
     // storm snow boils off the board all the time, and over your head when you lean
@@ -681,7 +684,7 @@ export const CainMode = {
       mode: this.mode, score: run.score, vert: run.vert, kmh: run.lift || run.phase !== "ride" ? 0 : Math.abs(st.v) * 3.6, speedFrac: st.v / (V_REF * 1.27), chain: run.chain, comboT: st.grounded ? run.comboT / COMBO_T : 1,
       clock: run.clock, time: run.time, runs: Object.keys(run.runsDone).length, goal: g, hint: run.steps || run.menu ? "" : run.hintT > 0 ? run.hint : "",
       beacon: this._bc() ? run.beacon : null, haul: run.haul, lap: run.lap, menu: run.menu,
-      att: run.att && run.phase === "ride" ? { n: run.att.n, p: run.score - run.att.s0, at: run.att.at, b: run.att.best } : null, slab: run.slab ? run.slab.gap : -1, blink: this.t,
+      att: run.att && run.phase === "ride" && !(this._comp() && this._comp().type === 1) ? { n: run.att.n, p: run.score - run.att.s0, at: run.att.at, b: run.att.best } : null, slab: run.slab ? run.slab.gap : -1, blink: this.t,
       step: run.steps ? { n: run.steps[run.stepI].n, k: KEYCAP[run.steps[run.stepI].k], i: run.stepI, of: run.steps.length } : null,
       game: run.lg && run.lg.m !== "menu" ? run.lg : null,
       stride: run.phase === "skin" ? Math.min(1, run.beat / 0.67) : -1, glide: run.glide, foot: run.foot,

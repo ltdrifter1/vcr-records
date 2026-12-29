@@ -1,95 +1,165 @@
-/* WHITEOUT — everybody else. One crowd, drawn as a handful of instanced parts, so the lift
-   lines, the fires, the RV park and the lodge can all be full of people for the price of
-   ten draw calls. A heading is the same as the rider's: sin to x, cos to north. */
+/* WHITEOUT — everybody else. One crowd, dressed from the body kit in figure.js and drawn as
+   instanced parts, so the lift lines, the fires, the RV park and the lodge can all be full of
+   people. Each of them keeps their own clothes, hair and way of standing about.
+   A heading is the same as the rider's: sin to x, cos to north. */
 import * as THREE from "../vendor/three.module.min.js";
 import { hash2, paint, merge, box, flat } from "./world.js";
+import { kit, clothMat, lookFor, headgear, join, block, deck, U, PAT } from "./figure.js";
 
 const C = (h) => new THREE.Color(h), W1 = C(0xffffff), BLACK = C(0x14181a), DARK = C(0x23292b);
-const MAX = 230, SIZE = 1.12;
-const JACKET = [0xc9512f, 0x2f7f8a, 0xdcb24a, 0x7b4f9a, 0x4f8a4c, 0x35526e, 0xd8d6c8, 0x8a2f3c, 0x3a3f42, 0xd97f9a, 0x6b7f3a, 0x2c3f6b].map(C);
-const PANTS = [0x2a3236, 0x4a4438, 0x6b6a58, 0x35526e, 0x7a4a2e, 0x8c8f88, 0x2f4a3a, 0x1d2224].map(C);
-const HAT = [0xc9512f, 0x23292b, 0xdcb24a, 0xe7e4d8, 0x2f7f8a, 0x7b4f9a, 0x8a2f3c, 0x4f8a4c].map(C);
-const SKIN = [0xe0b394, 0xc98f6b, 0x9a6544, 0x6e4530, 0xf0cdb2].map(C);
+const MAX = 230, SIZE = 1.13, FINE = 20;
 const FUR = [0x2a2522, 0x9a6a3a, 0xd9cdb4].map(C);
+const TOPS = [0xd8452a, 0x17a0a8, 0xf0a820, 0x8a3fb0, 0xe05a8a, 0x15191b, 0xe8e4d8, 0x35a24a].map(C), WOOL = [0x8c3a28, 0x2f5a63, 0xdcb24a, 0x5a4668, 0x23292b, 0x4f5f32].map(C);
 const h = (s, k) => hash2(s, k, 7);
 const pick = (a, s, k) => a[(h(s, k) * a.length) | 0];
-
-/* Limbs hang from their joint, so a rotation swings them. */
-const limb = (w, l, tipCol, tip) => merge([box(w, l, w * 1.1, 0, -l / 2, 0, flat(W1)), box(w * 1.12, tip, w * 1.5, 0, -l - tip / 2 + 0.03, -w * 0.15, flat(tipCol))]);
 
 export class Crowd {
   constructor(group, mat) {
     const inst = (geo, n = MAX) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.count = 0; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); group.add(m); return m; };
     this.m = {
-      leg: inst(limb(0.19, 0.68, BLACK, 0.16), MAX * 2), arm: inst(limb(0.14, 0.5, BLACK, 0.12), MAX * 2),
-      body: inst(merge([box(0.5, 0.64, 0.3, 0, 0.32, 0, flat(W1)), box(0.42, 0.16, 0.36, 0, 0.04, 0, flat(W1)), box(0.3, 0.12, 0.28, 0, 0.66, 0.03, flat(C(0xb9b9b9)))])),
-      face: inst(merge([box(0.25, 0.26, 0.25, 0, 0.13, 0, flat(W1)), box(0.27, 0.09, 0.05, 0, 0.16, -0.125, flat(BLACK))])),
-      hat: inst(merge([box(0.29, 0.14, 0.29, 0, 0.29, 0, flat(W1)), box(0.31, 0.06, 0.31, 0, 0.23, 0, flat(C(0xc4c4c4))), box(0.09, 0.09, 0.09, 0, 0.39, 0, flat(W1))])),
-      board: inst(merge([box(0.28, 0.04, 1.5, 0, 0, 0, flat(W1)), box(0.26, 0.09, 0.12, 0, 0.05, -0.27, flat(BLACK)), box(0.26, 0.09, 0.12, 0, 0.05, 0.27, flat(BLACK))])),
-      skis: inst(merge([box(0.09, 0.035, 1.7, -0.14, 0, -0.1, flat(W1)), box(0.09, 0.035, 1.7, 0.14, 0, -0.1, flat(W1))])),
       cup: inst(merge([box(0.09, 0.13, 0.09, 0, 0, 0, flat(C(0xc2352b))), box(0.075, 0.02, 0.075, 0, 0.07, 0, flat(C(0xe9c46a)))])),
-      jay: inst(merge([box(0.055, 0.055, 0.2, 0, 0, -0.09, flat(C(0xfbf8ee))), box(0.085, 0.085, 0.075, 0, 0, -0.22, flat(C(0xff5a1a)))]), 60),
+      jay: inst(merge([box(0.05, 0.05, 0.2, 0, 0, -0.09, flat(C(0xfbf8ee))), box(0.08, 0.08, 0.07, 0, 0, -0.22, flat(C(0xff5a1a)))]), 60),
       dog: inst(merge([box(0.2, 0.22, 0.6, 0, 0.4, 0, flat(W1)), box(0.18, 0.2, 0.22, 0, 0.58, -0.36, flat(W1)), box(0.1, 0.09, 0.14, 0, 0.54, -0.52, flat(DARK)), box(0.05, 0.09, 0.05, 0.07, 0.72, -0.32, flat(DARK)), box(0.05, 0.09, 0.05, -0.07, 0.72, -0.32, flat(DARK)),
         ...[[-0.07, -0.22], [0.07, -0.22], [-0.07, 0.22], [0.07, 0.22]].map(([x, z]) => box(0.06, 0.32, 0.06, x, 0.16, z, flat(W1))), box(0.05, 0.05, 0.26, 0, 0.6, 0.38, flat(W1))]), 12),
     };
+    // the clothes: every part twice, fine and coarse, each with its own four colours a head
+    this.cloth = clothMat();
+    this.parts = [0, 1].map((q) => {
+      const K = kit(q), o = {}, bind = [block(0.24, 0.07, 0.1, 0, 0.06, -0.27, 4, 0.08), block(0.24, 0.07, 0.1, 0, 0.06, 0.27, 4, 0.08)];
+      K.board = join([deck(0.29, -0.78, 0.78, { n: q ? 10 : 6 }), ...(q ? bind : [])]);
+      const ski = (x) => { const g = deck(0.095, -1, 0.78, { n: q ? 8 : 4, tail: 0.04, up: 0.12, flatTail: true }); g.translate(x, 0, 0); return g; };
+      K.skis = join([ski(-0.14), ski(0.14), ...(q ? [block(0.08, 0.06, 0.34, -0.14, 0.05, 0, 4, 0.08), block(0.08, 0.06, 0.34, 0.14, 0.05, 0, 4, 0.08)] : [])]);
+      for (const k in K) {
+        const n = /^(thigh|shin|uarm|farm)/.test(k) ? MAX * 2 : MAX, m = new THREE.InstancedMesh(K[k], this.cloth, n), D = new THREE.InstancedInterleavedBuffer(new Float32Array(n * 14), 14);
+        ["cA", "cB", "cC", "cD"].forEach((a, i) => K[k].setAttribute(a, new THREE.InterleavedBufferAttribute(D, 3, i * 3))); K[k].setAttribute("pt", new THREE.InterleavedBufferAttribute(D, 2, 12));
+        m.frustumCulled = false; m.count = 0; m.visible = false; m.userData.D = D; group.add(m); o[k] = m;
+      }
+      return o;
+    });
+    this.looks = new Map(); this.eye = null; this.fr = new THREE.Frustum(); this.sp = new THREE.Sphere(new THREE.Vector3(), 2.4); this.vp = new THREE.Matrix4();
     this.at = []; // where everyone is standing this frame
     this.smoke = new Puffs(group);
-    this.B = new THREE.Matrix4(); this.T = new THREE.Matrix4(); this.L = new THREE.Matrix4(); this.R = new THREE.Matrix4(); this.e = new THREE.Euler(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.s = new THREE.Vector3(); this.J = new THREE.Vector3();
+    this.B = new THREE.Matrix4(); this.T = new THREE.Matrix4(); this.L = new THREE.Matrix4(); this.R = new THREE.Matrix4(); this.H = new THREE.Matrix4(); this.e = new THREE.Euler(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.s = new THREE.Vector3(); this.J = new THREE.Vector3();
   }
-  begin(dt = 0) { this.dt = dt; for (const k in this.m) this.m[k].count = 0; this.at.length = 0; }
+  begin(dt = 0) {
+    this.dt = dt; this.n = 0; this.at.length = 0;
+    for (const k in this.m) this.m[k].count = 0;
+    for (const o of this.parts) for (const k in o) o[k].count = 0;
+    if (this.eye) this.fr.setFromProjectionMatrix(this.vp.multiplyMatrices(this.eye.projectionMatrix, this.eye.matrixWorldInverse));
+  }
   _put(k, M, c) { const m = this.m[k]; if (m.count >= m.instanceMatrix.count) return; m.setMatrixAt(m.count, M); m.setColorAt(m.count++, c); }
-  _j(k, base, x, y, z, rx, ry, rz, c) { this.L.compose(this.p.set(x, y, z), this.q.setFromEuler(this.e.set(rx, ry, rz)), this.s.set(1, 1, 1)); this._put(k, this.L.premultiply(base), c); }
-  /* do: stand, wave, cheer, dance, drink, smoke, pass, sit, ride, walk. gear: board, ski or nothing. */
+  /* one piece of clothing: where, and the colours it takes off this person */
+  _wear(k, M, L, a, b, pt = 0) {
+    const m = this.kit[k], i = m.count;
+    if (i >= m.instanceMatrix.count) return;
+    M.toArray(m.instanceMatrix.array, i * 16);
+    const D = m.userData.D.array, j = i * 14;
+    D[j] = a.r; D[j + 1] = a.g; D[j + 2] = a.b; D[j + 3] = b.r; D[j + 4] = b.g; D[j + 5] = b.b; D[j + 6] = L.skin.r; D[j + 7] = L.skin.g; D[j + 8] = L.skin.b; D[j + 9] = L.hc.r; D[j + 10] = L.hc.g; D[j + 11] = L.hc.b; D[j + 12] = pt; D[j + 13] = L.s;
+    m.count++;
+  }
+  _at(M, base, x, y, z, rx, ry, rz, ord = "YXZ") { return M.compose(this.p.set(x, y, z), this.q.setFromEuler(this.e.set(rx, ry, rz, ord)), this.s.set(1, 1, 1)).premultiply(base); }
+  look(seed) { let L = this.looks.get(seed); if (!L) { if (this.looks.size > 900) this.looks.clear(); this.looks.set(seed, (L = lookFor(seed))); } return L; }
+  /* do: stand, wave, cheer, dance, drink, smoke, pass, sit, ride, walk. gear: board, ski or nothing.
+     An arm is [forward, out, across the chest, elbow]; a leg is [forward, out, knee]. */
   add(x, y, d, a, seed, t, act = "stand", o = {}) {
-    if (this.m.body.count >= MAX) return;
-    const k = h(seed, 1) * 6.3, S = SIZE * (0.93 + 0.13 * h(seed, 2)) * (o.k ?? 1);
-    let hop = 0, lean = 0.05, sway = 0.03 * Math.sin(t * 1.1 + k), tw = 0.15 * Math.sin(t * 0.7 + k), al = 0.12, ar = 0.12, zl = 0.13, zr = 0.13, ll = 0, lr = 0, nod = 0, look = 0.5 * Math.sin(t * 0.5 + k * 2), wide = 0, jay = false;
-    if (act === "wave") { ar = 0.1; zr = 2.75 + 0.3 * Math.sin(t * 11 + k); al = 0.3; hop = 0.05 * Math.abs(Math.sin(t * 7)); look = 0; }
-    else if (act === "cheer") { zl = 2.7 + 0.25 * Math.sin(t * 13 + k); zr = 2.7 - 0.25 * Math.sin(t * 12 + k * 2); hop = 0.28 * Math.abs(Math.sin(t * 8 + k)); lean = -0.08; look = 0; }
-    else if (act === "flinch") { lean = -0.35; al = 1.5; ar = 1.5; zl = zr = 0.3; look = 0; }
+    if (this.n >= MAX) return;
+    if (!o.ghost) this.at.push(x, d, y);
+    const L = o.look || this.look(seed), k = h(seed, 1) * 6.3, S = SIZE * (0.94 + 0.11 * h(seed, 2)) * (o.k ?? 1), mood = h(seed, 30);
+    const g = o.gear === "any" ? (h(seed, 6) < (L.t === 1 ? 0.8 : 0.5) ? "board" : "skis") : o.gear, by = g ? 0.05 : 0;
+    let hop = 0, lean = 0.04, sway = 0.025 * Math.sin(t * 1.1 + k), tw = 0.12 * Math.sin(t * 0.7 + k), nod = 0.05, look = 0.5 * Math.sin(t * 0.5 + k * 2), jay = false, cup = o.cup, hold = false, drop = 0;
+    let al = [0.1, 0.16, 0, 0.3], ar = [0.1, 0.16, 0, 0.3], ll = [0.05, 0.05, 0.08], lr = [0.05, 0.05, 0.08];
+    // nobody stands like a fence post: weight on one leg, hands put away somewhere
+    const lazy = () => {
+      const q = h(seed, 31) < 0.5 ? 1 : -1; sway += 0.05 * q; tw += 0.14 * q; const l = q > 0 ? ll : lr; l[0] = 0.22; l[1] = 0.12; l[2] = 0.34;
+      if (mood < 0.3) { al = [-0.1, 0.24, 0.1, 0.75]; ar = [-0.1, 0.24, -0.1, 0.75]; } // pockets
+      else if (mood < 0.45) { al = [0.55, 0.1, -0.75, 1.55]; ar = [0.6, 0.1, 0.8, 1.45]; lean = -0.04; } // arms crossed
+      else if (mood < 0.62 && !g && !o.ghost) { ar = [0.35, 0.55, 0, 0.9]; hold = true; } // got your board?
+      else if (mood < 0.75) { al = [0.1, 0.2, 0, 0.35]; ar = [0.5 + 0.1 * Math.sin(t * 1.7 + k), 0.3, 0.3, 1.35 + 0.25 * Math.sin(t * 2.3 + k)]; } // telling a story
+    };
+    if (act === "stand") lazy();
+    else if (act === "wave") { ar = [0.1, 2.5, 0, 0.5 + 0.45 * Math.sin(t * 11 + k)]; hop = 0.05 * Math.abs(Math.sin(t * 7)); look = 0; nod = 0; }
+    else if (act === "cheer") { al = [0.1, 2.55 + 0.2 * Math.sin(t * 13 + k), 0, 0.35]; ar = [0.1, 2.55 - 0.2 * Math.sin(t * 12 + k * 2), 0, 0.35]; hop = 0.26 * Math.abs(Math.sin(t * 8 + k)); const q = 0.5 * (1 - Math.abs(Math.sin(t * 8 + k))); ll[2] = lr[2] = q; ll[0] = lr[0] = q * 0.5; lean = -0.08; look = 0; nod = -0.15; }
+    else if (act === "flinch") { lean = -0.3; al = [1.3, 0.1, -0.5, 1.7]; ar = [1.3, 0.1, 0.5, 1.7]; look = 0; nod = 0.3; ll = [0.3, 0.1, 0.5]; }
     else if (act === "dance") {
       // on the beat, more or less, each in their own way
-      const b = t * 6.6 + (h(seed, 3) < 0.7 ? 0 : 0.5), w = (h(seed, 4) * 4) | 0;
-      hop = 0.13 * Math.abs(Math.sin(b)); sway = 0.16 * Math.sin(b); tw = 0.4 * Math.sin(b * 0.5 + k); nod = 0.2 * Math.abs(Math.sin(b)); wide = 0.05;
-      if (w === 0) { zl = 2.6 + 0.3 * Math.sin(b); zr = 2.6 - 0.3 * Math.sin(b); } else if (w === 1) { ar = 1.7 + 0.7 * Math.sin(b * 2); al = 0.5; } else if (w === 2) { al = 1.2 + 0.7 * Math.sin(b); ar = 1.2 - 0.7 * Math.sin(b); } else { zr = 2.8; ar = 0.3 * Math.sin(b); al = 0.7; }
-      ll = 0.28 * Math.sin(b); lr = -ll;
-    } else if (act === "drink") { const u = (t * 0.16 + h(seed, 5)) % 1; ar = u < 0.16 ? 2.1 : 1.05; nod = u < 0.16 ? -0.35 : 0; }
+      const b = t * 6.6 + (h(seed, 3) < 0.7 ? 0 : 0.5), w = (h(seed, 4) * 5) | 0, sb = Math.sin(b), q = Math.abs(sb);
+      drop = 0.05 + 0.07 * q; sway = 0.13 * sb; tw = 0.4 * Math.sin(b * 0.5 + k); nod = 0.22 * q; look *= 0.5;
+      ll = [0.35 + 0.25 * sb, 0.14, 0.6 + 0.35 * sb]; lr = [0.35 - 0.25 * sb, 0.14, 0.6 - 0.35 * sb];
+      if (w === 0) { al = [0.2, 2.4 + 0.3 * sb, 0, 0.5 + 0.3 * sb]; ar = [0.2, 2.4 - 0.3 * sb, 0, 0.5 - 0.3 * sb]; } // hands up
+      else if (w === 1) { ar = [1.9 + 0.5 * Math.sin(b * 2), 0.2, 0, 0.6]; al = [0.3, 0.3, 0, 1.1]; } // fist
+      else if (w === 2) { al = [0.9 + 0.6 * sb, 0.2, 0, 1.4]; ar = [0.9 - 0.6 * sb, 0.2, 0, 1.4]; } // skank
+      else if (w === 3) { al = [0.4, 1.3 + 0.4 * Math.sin(b * 0.5), 0, 0.7 + 0.4 * Math.sin(b * 0.5 + 1)]; ar = [0.4, 1.3 - 0.4 * Math.sin(b * 0.5), 0, 0.7 + 0.4 * Math.sin(b * 0.5 + 2)]; tw *= 1.6; nod = -0.2; } // swimming in it
+      else { ar = [0.5, 2.5, 0, 0.3]; al = [0.5, 0.3, -0.4, 1.3]; nod = 0.35 * q; hop = 0.12 * q; }
+    } else if (act === "drink") { lazy(); hold = false; const u = (t * 0.16 + h(seed, 5)) % 1, q = u < 0.18 ? Math.sin((u / 0.18) * Math.PI) ** 0.5 : 0; ar = [0.3 + 0.95 * q, 0.12, 0.35 + 0.25 * q, 1.35 + 0.75 * q]; nod = -0.3 * q; look *= 1 - q; cup = true; }
     else if (act === "smoke" || act === "ridesmoke") {
       // up, hold it, and let it go over everybody
-      const u = (t * 0.19 + h(seed, 5)) % 1, up = u < 0.3; ar = up ? 2.25 : 0.9; zr = up ? -0.42 : 0.1; nod = u > 0.4 && u < 0.6 ? 0.4 : up ? 0.05 : 0; look *= up ? 0 : 0.5; jay = true;
-      if (act === "ridesmoke") { lean = -0.24; al = 0.3; ll = lr = 0.24; }
-      if (u > 0.4 && u < 0.6 && Math.random() < this.dt * 44) this.smoke.add(x + Math.sin(a) * 0.35, y + 1.72 * S, d + Math.cos(a) * 0.35, Math.sin(a) * 0.9, 0.5, Math.cos(a) * 0.9);
-      else if (Math.random() < this.dt * 6) this.smoke.add(x + Math.sin(a) * 0.5, y + 1.2 * S, d + Math.cos(a) * 0.5, 0, 0.45, 0);
-    } else if (act === "pass") { ar = 1.45; zr = o.side > 0 ? 0.75 : -0.55; look = o.side > 0 ? -0.8 : 0.8; jay = true; }
-    else if (act === "sit") { ll = lr = 1.45; hop = 0; lean = -0.12 + 0.1 * Math.sin(t * 0.8 + k); al = ar = 0.75 + 0.05 * Math.sin(t + k); zl = zr = -0.05; nod = 0.25 * (o.puff || 0) * (1 + Math.sin(t * 0.9 + k)); look *= 0.7; }
-    else if (act === "drinkski") { al = ar = 1.75; zl = zr = 0.1; const q = o.tip || 0; nod = -0.4 * q; }
-    else if (act === "ride") { lean = -0.24; ar = 0.75; zr = -0.1; al = 0.3; ll = 0.24; lr = 0.24; }
-    else if (act === "walk") { const b = t * 7.5 + k; ll = 0.5 * Math.sin(b); lr = -ll; al = -0.4 * Math.sin(b); ar = -al; hop = 0.04 * Math.abs(Math.cos(b)); lean = 0.1; look = 0; }
+      if (act === "smoke") lazy(); hold = false;
+      const u = (t * 0.19 + h(seed, 5)) % 1, q = clamp01(Math.min(u / 0.06, (0.34 - u) / 0.06)); ar = [0.25 + 1.0 * q, 0.14, 0.3 + 0.36 * q, 1.2 + 0.95 * q]; nod = u > 0.42 && u < 0.62 ? -0.35 : 0.08 * q; look *= 1 - q; jay = true;
+      if (act === "ridesmoke") { lean = -0.2; al = [0.3, 0.2, 0, 0.8]; ll = [0.3, 0.06, 0.2]; lr = [0.3, 0.06, 0.2]; }
+      if (u > 0.42 && u < 0.62 && Math.random() < this.dt * 44) this.smoke.add(x + Math.sin(a) * 0.35, y + 1.72 * S, d + Math.cos(a) * 0.35, Math.sin(a) * 0.9, 0.7, Math.cos(a) * 0.9);
+      else if (Math.random() < this.dt * 6) this.smoke.add(x + Math.sin(a) * 0.4, y + (1.15 + 0.4 * q) * S, d + Math.cos(a) * 0.4, 0, 0.45, 0);
+    } else if (act === "pass") { ar = o.side > 0 ? [1.1, 0.5, 0, 0.35] : [1.1, 0.1, 0.8, 0.5]; look = o.side > 0 ? -0.8 : 0.8; jay = true; }
+    else if (act === "sit") { ll = [1.42, 0.16, 1.3]; lr = [1.42, 0.16, 1.3]; lean = 0.18 + 0.08 * Math.sin(t * 0.8 + k); const q = h(seed, 32); al = [0.62, 0.16, -0.1, 0.75]; ar = [0.62, 0.16, 0.1, 0.75]; if (q < 0.35) { lean = -0.14; al = [-0.35, 0.35, 0, 0.3]; ar = [-0.35, 0.35, 0, 0.3]; } else if (q < 0.6) lean = 0.42; nod = 0.12 + 0.22 * (o.puff || 0) * (1 + Math.sin(t * 0.9 + k)); look *= 0.7; }
+    else if (act === "drinkski") { const q = o.tip || 0; al = [1.15 + 0.35 * q, 0.15, 0, 0.8]; ar = [1.15 + 0.35 * q, 0.15, 0, 0.8]; nod = -0.45 * q; look *= 0.3; }
+    else if (act === "ride") { lean = -0.2; ar = [0.75, 0.3, 0.2, 0.9]; al = mood < 0.5 ? [-0.1, 0.22, 0.1, 0.7] : [0.6, 0.2, -0.3, 1]; ll = [0.3, 0.06, 0.2]; lr = [0.3, 0.06, 0.2]; }
+    else if (act === "walk") { const b = t * 6.4 + k, c = g ? 0.42 : 1; ll = [0.5 * Math.sin(b) * c + 0.04, 0.03, 0.12 + 0.8 * c * Math.max(0, Math.cos(b))]; lr = [-0.5 * Math.sin(b) * c + 0.04, 0.03, 0.12 + 0.8 * c * Math.max(0, -Math.cos(b))]; al = [-0.45 * Math.sin(b) * c, 0.14, 0, 0.4]; ar = [0.45 * Math.sin(b) * c, 0.14, 0, 0.4]; hop = 0.035 * Math.abs(Math.cos(b)); lean = 0.09; tw = 0.12 * Math.sin(b); look *= 0.3; }
     if (o.face !== undefined) look = o.face;
-    const B = this.B.compose(this.p.set(x, y + hop * S, -d), this.q.setFromEuler(this.e.set(0, -a, 0)), this.s.set(S, S, S)), pc = pick(PANTS, seed, 11), jc = o.col || pick(JACKET, seed, 12);
-    const g = o.gear === "any" ? (h(seed, 6) < 0.62 ? "board" : "skis") : o.gear, by = g ? 0.05 : 0;
-    // on a board the feet go across it
-    this._j("leg", B, -0.12 - wide, 0.84 + by, 0, ll, 0, -wide, o.legs || pc); this._j("leg", B, 0.12 + wide, 0.84 + by, 0, lr, 0, wide, o.legs || pc);
-    this.T.compose(this.p.set(0, 0.8 + by, 0), this.q.setFromEuler(this.e.set(-lean, tw, sway)), this.s.set(1, 1, 1)).premultiply(B);
-    const T = this.T;
-    this._put("body", T, jc);
-    const ac = o.bare ? pick(SKIN, seed, 13) : jc;
-    this._j("arm", T, -0.31, 0.58, 0, al, 0, -zl, ac); this._j("arm", T, 0.31, 0.58, 0, ar, 0, zr, ac);
-    if (jay) { this.J.set(0, -0.6, -0.09).applyEuler(this.e.set(ar, 0, zr)); this._j("jay", T, 0.31 + this.J.x, 0.58 + this.J.y, this.J.z, 0, 0, 0, W1); }
-    this._j("face", T, 0, 0.7, 0, -nod, look, 0, pick(SKIN, seed, 13)); this._j("hat", T, 0, 0.7, 0, -nod, look, 0, o.hat || pick(HAT, seed, 14));
-    if (act === "drink" || o.cup) this._j("cup", T, 0.31, 0.58 - 0.6 * Math.cos(ar), -0.6 * Math.sin(ar) - 0.05, 0, 0, 0, W1);
-    if (g === "board") this._j("board", B, 0, 0.02, 0, 0, 0.35, 0, pick(HAT, seed, 15)); else if (g === "skis") this._j("skis", B, 0, 0.02, 0, 0, 0, 0, pick(HAT, seed, 15));
-    if (!o.ghost) this.at.push(x, d, y);
+    // off camera is off camera
+    if (this.eye) { this.sp.center.set(x, y + 1, -d); if (!this.fr.intersectsSphere(this.sp)) return; }
+    this.n++;
+    const fine = this.eye ? Math.hypot(this.eye.position.x - x, this.eye.position.y - y, this.eye.position.z + d) < FINE : true;
+    this.kit = this.parts[fine ? 1 : 0];
+    const w = L.w * (o.bare ? 0.97 : 1), legs = Math.min(1, Math.cos(ll[0]) * U.THIGH + Math.cos(ll[2] - ll[0]) * U.SHIN, 9), low = act === "sit" ? 0 : Math.max(0, U.THIGH + U.SHIN - Math.max(legs, Math.cos(lr[0]) * U.THIGH + Math.cos(lr[2] - lr[0]) * U.SHIN)) + drop * 0;
+    const B = this.B.compose(this.p.set(x, y + (hop - (act === "cheer" ? 0 : low)) * S, -d), this.q.setFromEuler(this.e.set(0, -a, 0, "YXZ")), this.s.set(S * w, S, S * w)), M = this.L, N = this.R, bare = o.bare, top = bare ? "tank" : L.top;
+    const pa = bare ? pick(WOOL, seed, 34) : L.la, pp = bare ? 0 : L.lp, ta = bare ? pick(TOPS, seed, 35) : L.a, hip = U.HIP + 0.02 + by;
+    for (const [e, l] of [[-1, ll], [1, lr]]) {
+      this._at(M, B, 0.105 * e, hip, 0, l[0], 0, l[1] * e); this._wear(bare ? "thighBare" : "thigh", M, L, pa, L.lb, pp);
+      this._at(N, M, 0, -U.THIGH, 0, -l[2], 0, 0); this._wear(bare ? "shinBare" : "shin", N, L, pa, L.lb, pp);
+    }
+    const T = this._at(this.T, B, 0, hip - 0.02, 0, -lean, tw, sway);
+    this._wear(top, T, L, ta, L.b, bare ? 0 : L.pat);
+    const sl = top === "poncho" ? 0 : L.pat;
+    for (const [e, r] of [[-1, al], [1, ar]]) {
+      this._at(M, T, 0.2 * e, 0.5, 0.008, r[0], r[2], r[1] * e); this._wear(bare ? "uarmBare" : "uarm", M, L, ta, L.b, sl);
+      this._at(N, M, 0, -U.UARM, 0, r[3], 0, 0); this._wear(bare ? "farmBare" : L.glove ? "farm" : "farmSkin", N, L, ta, L.g, sl);
+      if (e > 0 && cup) this._put("cup", this._at(this.H, N, 0, -0.33, -0.075, -r[0] - r[3] - (nod < -0.05 ? 0.5 : 0), 0, 0), W1);
+      if (e > 0 && jay) this._put("jay", this._at(this.H, N, -0.01, -0.36, -0.05, -1.1, 0, 0), W1);
+    }
+    if (!bare && fine && (L.x === "beads" || L.x === "pack")) this._wear(L.x, T, L, L.x === "pack" ? L.la : L.ha, L.hb);
+    // the head stays level while the body does what it likes
+    const E = this._at(this.H, T, 0, U.NECK, -0.005, -nod + lean * 0.8, look, -sway * 0.6);
+    E.scale(this.s.set(1.1 / w, 1.1, 1.1 / w));
+    for (const [n, c1, c2, pt] of (L.on || (L.on = headgear(L)))) {
+      if (!fine && (n === "sunnies" || n === "stache")) continue;
+      if (bare && (n === "mask" || n === "goggles" || n === "gogUp" || n === "hood" || n === "helmet" || n === "trucker" || n === L.hat)) continue;
+      this._wear(n, E, L, c1, c2, pt);
+    }
+    if (bare) this._wear(h(seed, 36) < 0.5 ? "beanie" : "pom", E, L, pick(WOOL, seed, 37), pick(TOPS, seed, 38), 0); // toques stay on
+    const bc = pick(TOPS, seed, 15), bb = pick(TOPS, seed, 16);
+    if (g === "board") { this._at(M, B, 0, 0.0, -0.05, 0, 0.35, 0); this._wear("board", M, L, bc, bb, h(seed, 17) < 0.4 ? PAT.NORDIC : 0); }
+    else if (g === "skis") { this._at(M, B, 0, 0.0, -0.05, 0, 0, 0); this._wear("skis", M, L, bc, bb, 0); }
+    else if (hold) { this._at(M, B, 0.52, 0.77, -0.16, Math.PI / 2 - 0.08, 0.25, 0, "XYZ"); this._wear(h(seed, 6) < 0.8 || L.t === 1 ? "board" : "skis", M, L, bc, bb, 0); }
   }
   dog(x, y, d, a, seed, t) {
     const run = Math.sin(t * 9 + seed);
-    this.L.compose(this.p.set(x, y + 0.06 * Math.abs(run), -d), this.q.setFromEuler(this.e.set(0.06 * run, -a, 0)), this.s.set(1.15, 1.15, 1.15));
+    this.L.compose(this.p.set(x, y + 0.06 * Math.abs(run), -d), this.q.setFromEuler(this.e.set(0.06 * run, -a, 0, "XYZ")), this.s.set(1.15, 1.15, 1.15));
     this._put("dog", this.L, FUR[seed % 3]);
   }
   /* the nearest body within r, or -1 */
   near(x, d, r) { let b = -1, q = r * r; for (let i = 0; i < this.at.length; i += 3) { const e = (this.at[i] - x) ** 2 + (this.at[i + 1] - d) ** 2; if (e < q) { q = e; b = i; } } return b; }
-  end() { this.smoke.step(this.dt); for (const k in this.m) { const m = this.m[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
+  end() {
+    this.smoke.step(this.dt);
+    for (const k in this.m) { const m = this.m[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+    // only send the part of each list that has somebody in it
+    for (const o of this.parts) for (const k in o) {
+      const m = o[k], n = m.count, D = m.userData.D;
+      if (!(m.visible = n > 0)) continue;
+      m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true;
+      D.clearUpdateRanges(); D.addUpdateRange(0, n * 14); D.needsUpdate = true;
+    }
+  }
 }
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /* never bigger than this many pixels, however close to the lens it drifts */
 export const capSize = (m, px) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min( gl_PointSize, " + px + " );\n#include <logdepthbuf_vertex>"); }; m.customProgramCacheKey = () => "cap" + px; };
