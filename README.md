@@ -61,7 +61,7 @@ See `docs/stripe-integration-plan.md` for the full plan.
 
 `/play` (`play.html`, `css/play.css`, `js/play/`) is the one way in to all of it: SKATE (`/skate`), SURF (`/skate?surf=1`), SNOW (WHITEOUT, `/whiteout`),
 BIKE (WASHOUT, `/washout`) and RALLY (DUSTOUT, `/rally`). Surfing lives inside the skate game; that address opens it at the surf report, and backing out of the report goes to the shelf.
-The After Hours menu links here. Each game is still its own page and its own address still works, room and
+**Arcade** on the site's menu bar (and in the phone menu) links here, next to **iPod**. Each game is still its own page and its own address still works, room and
 crew links included. `scripts/build-site.js` leaves this page alone.
 
 - **`js/play/link.js`** is the thread. Every game imports it, and `GAMES` is the list of tapes (`play.html` has the same five in the same order):

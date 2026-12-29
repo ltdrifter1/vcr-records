@@ -45,7 +45,7 @@
   if (ham && drawer) {
     ensureScrim();
     ham.addEventListener('click', toggleDrawer);
-    drawer.querySelectorAll('a').forEach(function (a) {
+    drawer.querySelectorAll('a, [data-ipod-open]').forEach(function (a) {
       a.addEventListener('click', closeDrawer);
     });
     document.addEventListener('keydown', function (e) {
@@ -1070,6 +1070,14 @@
       if (document.querySelector(".menu.is-open")) openMenu(btn.parentNode);
     });
   });
+  /* iPod and Arcade sit on the bar by themselves: nothing drops down, so an open menu shuts as you pass over them. */
+  document.querySelectorAll(".menu-solo").forEach(function (el) {
+    el.addEventListener("pointerenter", function () {
+      var on = document.activeElement;
+      if (on && on.closest && on.closest(".menu")) on.blur(); /* a list also stays down while its title has focus */
+      closeMenus();
+    });
+  });
   document.addEventListener("pointerdown", function (e) {
     if (!e.target.closest || !e.target.closest(".menu")) closeMenus();
   });
@@ -1125,7 +1133,7 @@
   }
 
   function macAction(act, el) {
-    if (act === "close" || act === "shutdown") setShut(true);
+    if (act === "close") setShut(true);
     else if (act === "zoom") setZoom(!root.classList.contains("mac-zoomed"));
     else if (act === "shade") setShade(!root.classList.contains("mac-shaded"));
     else if (act === "cleanup") {
@@ -1135,8 +1143,6 @@
       root.style.removeProperty("--win-w");
       root.style.removeProperty("--win-h");
       writeWin({ left: null, top: null, width: null, height: null, zoomed: false, shaded: false });
-    } else if (act === "restart") {
-      window.location.reload();
     } else if (act === "view") {
       applyMacView(el.getAttribute("data-view"), true);
     } else if (act === "theme") {

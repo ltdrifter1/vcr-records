@@ -178,7 +178,8 @@ html.mac #nav .nav-links {
   text-transform: none;
 }
 html.mac .menu { position: relative; display: flex; align-items: stretch; }
-html.mac .menu-title {
+html.mac .menu-title,
+html.mac .menu-solo {
   font-family: var(--ui);
   font-size: 14px;
   line-height: 1;
@@ -194,6 +195,8 @@ html.mac .menu-title {
   align-items: center;
   min-height: 0;
 }
+html.mac .menu-solo { text-decoration: none; white-space: nowrap; cursor: pointer; }
+html.mac .menu-solo:focus-visible { background: var(--fill); color: var(--on-fill); outline: 0; }
 html.mac .menu-title--app {
   text-shadow: .35px 0 0 currentColor, -.35px 0 0 currentColor;
 }
@@ -217,7 +220,8 @@ html.mac .menu-list {
 html.mac .menu.is-open > .menu-list,
 html.mac .menu:focus-within > .menu-list { display: block; }
 @media (hover: hover) and (pointer: fine) {
-  html.mac .menu:hover > .menu-title { background: var(--fill); color: var(--on-fill); }
+  html.mac .menu:hover > .menu-title,
+  html.mac .menu-solo:hover { background: var(--fill); color: var(--on-fill); text-decoration: none; }
   html.mac .menu:hover > .menu-list { display: block; }
 }
 html.mac .menu-list a,
@@ -345,7 +349,8 @@ html.mac #navDrawer {
   -webkit-overflow-scrolling: touch;
 }
 html.mac #navDrawer.on { display: block; }
-html.mac #navDrawer a {
+html.mac #navDrawer a,
+html.mac #navDrawer .drawer-list button {
   display: block;
   margin: 0 8px;
   padding: 14px 12px;
@@ -362,6 +367,7 @@ html.mac #navDrawer a {
 }
 html.mac #navDrawer a:last-child { border-bottom: 0; }
 html.mac #navDrawer a:active,
+html.mac #navDrawer .drawer-list button:active,
 html.mac #navDrawer a[aria-current="page"] { background: var(--fill); color: var(--on-fill); }
 html.mac .nav-scrim {
   display: none;
@@ -2253,7 +2259,6 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   html.mac #nav .nav-links,
   html.mac .menu--edit,
   html.mac .menu--view,
-  html.mac .menu--special,
   html.mac .menu--file,
   html.mac .menu--app { display: none !important; }
   html.mac #navAccount { display: none; }
@@ -3932,7 +3937,8 @@ html.mac .drawer-icon[aria-current="page"] .drawer-name {
 html.mac .drawer-list {
   padding: 4px 0 8px;
 }
-html.mac .drawer-list a {
+html.mac .drawer-list a,
+html.mac .drawer-list button {
   display: block;
   margin: 0 8px;
   padding: 12px 12px;
@@ -3945,8 +3951,21 @@ html.mac .drawer-list a {
   color: var(--ink);
   text-decoration: none;
 }
+html.mac .drawer-list button {
+  width: calc(100% - 16px);
+  text-align: left;
+  background: transparent;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+  font-weight: 600;
+  cursor: pointer;
+}
 html.mac .drawer-list a:last-child { border-bottom: 0; }
 html.mac .drawer-list a:active,
+html.mac .drawer-list button:active,
 html.mac .drawer-list a[aria-current="page"] {
   background: var(--fill);
   color: var(--on-fill);
@@ -4088,7 +4107,6 @@ html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-k,
 html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-v,
 html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-note { color: var(--on-fill); }
 html.mac #navDrawer > a { display: none; } /* legacy flat links if any remain */
-html.mac #navDrawer > [data-ipod-open] { display: none !important; } /* era: playlist lives on the desk, not the Apple menu */
 
 html.mac .home-sec-tools {
   display: inline-flex;
@@ -5024,7 +5042,9 @@ html.mac[data-theme="night"] .menu-list,
 html.mac[data-theme="night"] #navDrawer { box-shadow: none; }
 html.mac[data-theme="night"] .menu-rule { background: var(--line-2); }
 html.mac[data-theme="night"] #navDrawer a,
-html.mac[data-theme="night"] .drawer-list a { border-bottom-color: var(--hair); }
+html.mac[data-theme="night"] #navDrawer .drawer-list button,
+html.mac[data-theme="night"] .drawer-list a,
+html.mac[data-theme="night"] .drawer-list button { border-bottom-color: var(--hair); }
 html.mac[data-theme="night"] .nav-scrim { background: rgba(0, 0, 0, .7); }
 html.mac[data-theme="night"] .nav-cart-count { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); }
 html.mac[data-theme="night"] #sky { background: #000; border-top-color: var(--hair); }

@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc77";
-const CSS_VERSION = "cc77";
+const VERSION = "cc78";
+const CSS_VERSION = "cc78";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -267,23 +267,15 @@ function navHtml(current) {
         <div class="menu-list" role="menu">
           <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="icon">by Icon</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="list">by List</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="night">Night</button>
           <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
         </div>
       </div>
-      <div class="menu menu--special">
-        <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">After Hours</button>
-        <div class="menu-list" role="menu">
-          <a role="menuitem" href="/play">Shred or Die</a>
-          <div class="menu-rule" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
-          <div class="menu-rule" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" data-mac="restart">Restart</button>
-          <button type="button" class="menu-item" role="menuitem" data-mac="shutdown">Shut Down</button>
-        </div>
-      </div>
+      <button type="button" class="menu-solo" data-ipod-open aria-haspopup="dialog">iPod</button>
+      <a class="menu-solo" href="/play">Arcade</a>
     </nav>
     <div class="nav-end">
       <a href="/account" class="nav-account" id="navAccount">Account</a>
@@ -307,6 +299,8 @@ function drawerHtml(current) {
     ${icons}
   </div>
   <div class="drawer-list" role="navigation" aria-label="More">
+    <button type="button" data-ipod-open>iPod</button>
+    <a href="/play">Arcade</a>
     <a href="/"${current === "/" ? ' aria-current="page"' : ""}>Home</a>
     <a href="/join"${onPath(current, "/join") ? ' aria-current="page"' : ""}>Record Club</a>
     <a href="/videos"${onPath(current, "/videos") ? ' aria-current="page"' : ""}>Videos</a>

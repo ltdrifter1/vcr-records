@@ -2978,31 +2978,6 @@
     }
   }
 
-  function ensureIpodEntry() {
-    var list = document.querySelector(".menu--special .menu-list");
-    if (list && !list.querySelector('[data-mac="ipod"]')) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "menu-item";
-      btn.setAttribute("role", "menuitem");
-      btn.setAttribute("data-mac", "ipod");
-      btn.textContent = "iPod";
-      var sep = document.createElement("div");
-      sep.className = "menu-rule";
-      sep.setAttribute("role", "separator");
-      list.insertBefore(sep, list.firstChild);
-      list.insertBefore(btn, sep);
-    }
-    var drawer = document.getElementById("navDrawer");
-    if (drawer && !drawer.querySelector("[data-ipod-open]")) {
-      var link = document.createElement("button");
-      link.type = "button";
-      link.setAttribute("data-ipod-open", "");
-      link.textContent = "iPod";
-      drawer.insertBefore(link, drawer.firstChild);
-    }
-  }
-
   function onDockClick(e) {
     var buyBtn = e.target.closest(".vcr-player__buy");
     if (buyBtn) {
@@ -3889,9 +3864,8 @@
     ensureUI();
     bindGestureUnlock();
     bindListenUI(document);
-    ensureIpodEntry();
     document.addEventListener("click", function (e) {
-      var opener = e.target && e.target.closest && e.target.closest('[data-mac="ipod"], [data-ipod-open]');
+      var opener = e.target && e.target.closest && e.target.closest("[data-ipod-open]");
       if (!opener) return;
       openIpod();
     });
