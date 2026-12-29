@@ -278,6 +278,7 @@ function navHtml(current) {
         <div class="menu-list" role="menu">
           <a role="menuitem" href="/skate">Shred or Die</a>
           <a role="menuitem" href="/whiteout">Whiteout</a>
+          <a role="menuitem" href="/washout">Washout</a>
           <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>

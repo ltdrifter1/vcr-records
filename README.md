@@ -135,6 +135,42 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 - **Debug:** `?seed=N` fixes the endless mountain; `?mode=day|tour|abel|endless` preselects; `?bot` lets the autopilot ride.
 - Fonts are documented in `fonts/README.md`.
 
+## WASHOUT
+
+`washout.html` is WHITEOUT's sibling (`/washout`, linked from the After Hours menu): mountain biking on Cumberland's trails and
+through the village, and riding the logging roads of Vancouver Island by dirt bike, mountain bike or e-bike. It is not built by
+`scripts/build-site.js`. It uses WHITEOUT's tape shader, music and menus unchanged and has its own everything else. It needs a keyboard.
+
+- **Code:** `js/washout/` and `css/washout.css` (on top of `css/whiteout.css`). `main.js` is the game loop, scoring and camera;
+  `ride.js` the bike physics; `bike.js` the bikes and rider; `land.js` the ground engine (terrain, roads and trails with a grade, forest);
+  `cumberland.js` the trails and village; `island.js` the streamed island; `endless.js` the seeded mountain; `modes.js` the five modes;
+  `atlas.js` the map screen; `dares.js`, `fx.js`, `sfx.js`, `ui.js`, `kit.js` as in WHITEOUT.
+- **Modes:** `day` THE FOREST (39 named trails, 2 PM to sunset, shuttle between runs), `town` TAPE RUN (deliver tapes round the village),
+  `night` NIGHT RIDE (headlamp, battery, a cougar, get the haul home), `endless` (outrun a mudslide), `island` THE WHOLE ISLAND.
+- **Keys:** A/D steer, W pedal or throttle, S brake, Space hop (hold and let go on the lip), Z + direction styles, X spins, C flips,
+  Shift tuck or tailwhip, E shuttle or throw a tape, T back up, V swap rides, G or Tab map, L trail book, R restart, Q modes, Esc pause.
+- **Rides (island):** the dirt bike is fast and loud; the mountain bike has the best tricks; the e-bike flattens hills, helps up to 32 km/h
+  (the [BC limit](https://www2.gov.bc.ca/gov/content/transportation/driving-and-cycling/cycling/cycling-regulations-restrictions-rules/e-bikes)) and charges in towns.
+  The top speeds and the battery range are the game's.
+- **Cumberland data:** `data/washout/cumberland.json` + `.bin`, true scale, metres. Trails, streets, buildings, businesses and creeks: OpenStreetMap contributors
+  (ODbL) and others via Overture Maps 2026-12-16.0. Terrain: NRCan CDEM via AWS Terrain Tiles. Forest height: Meta / WRI 1 m canopy (CC BY 4.0, imagery © 2016 Maxar).
+- **Island data:** `data/washout/island/`, about 30 MB in 609 tiles of 8 km, streamed as you ride (the 9 to 16 around you). BC Albers metres.
+  - Real, from the same sources: about 32,000 km of tracks, 8,800 km of logging mains and forest service roads, 5,900 km of residential and village
+    streets and 2,400 km of highway and avenues, with their names, 3,262 bridges, 3,329 lakes and the shape of the land (40 m grid).
+  - Ground and forest colour: Sentinel-2, clearest of the July to September scenes of 2022 to 2025 (contains modified Copernicus Sentinel data).
+    Where forest stands and how tall it is: the canopy map, averaged to 40 m. Newer cutblocks may still show as forest.
+  - Places: 182 towns, villages and big lakes with a mapped road inside the circle that counts as there. Electoral areas and roadless lakes are left out.
+- **Not surveyed, made for the game:** every individual tree, stump and rock; anything smaller than the terrain grid; road surface, width, banking, ruts and
+  waterbars; roadside signs and kilometre boards; what bridges look like; island houses; traffic; on the Cumberland trails, the jumps, berms and rollers.
+  Gates, closures, washouts and private land are not modelled. **It is a game, not a map to ride by.**
+- **Trail grades:** seven were checked against published ratings: black for Bucket of Blood, Bear Buns, That Dam Trail and Truffle Shuffle, double black for
+  Sphagnum P.I., blue for Teapot and Steam Donkey. The rest are estimated from how steep they are and say `(EST.)` on the map.
+- **Rebuilding the data:** `scripts/washout/` (Python: numpy, scipy, shapely, pyproj, rasterio, pyarrow, pillow, requests), run from that folder. Release in `rel.txt`.
+  Cumberland: `ov.py` (one call per theme), `terr.py`, `terr2.py`, `can.py`, `pack.py`. Island: `iov.py`, `idem.py`, `isat.py`, `ican.py`, `imos.py`, `iways.py`, `ipack.py`,
+  `iidx.py`, `iplaces.py`. They are the working scripts, kept for the record; only the last two have been re-run from there.
+- **Saved data:** `localStorage` key `cc.washout.v1` (scores, trail book, places found, last ride and where you left it).
+- **Debug:** `?mode=day|town|night|endless|island`, `?seed=N`, `?trail=Name`, `?bot`, `?rain`.
+
 ## Develop
 
 ```bash
