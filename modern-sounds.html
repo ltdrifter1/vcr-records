@@ -360,12 +360,12 @@
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>
-<script src="/js/site.js?v=cc75"></script>
-<script src="/js/cart.js?v=cc75"></script>
-<script src="/js/member.js?v=cc75"></script>
-<script src="/js/player.js?v=cc75"></script>
-<script src="/js/cc.js?v=cc75"></script>
-<script src="/js/release-bind.js?v=cc75"></script>
+<script src="/js/site.js?v=cc77"></script>
+<script src="/js/cart.js?v=cc77"></script>
+<script src="/js/member.js?v=cc77"></script>
+<script src="/js/player.js?v=cc77"></script>
+<script src="/js/cc.js?v=cc77"></script>
+<script src="/js/release-bind.js?v=cc77"></script>
 <script>VCRReleaseBind({"releaseId":"modern-sounds","previewTrackId":"msu-01","tracks":[{"id":"msu-01","title":"HEARD EM SAY"},{"id":"msu-02","title":"THINK TWICE"},{"id":"msu-03","title":"YOU DON'T KNOW ME"},{"id":"msu-04","title":"I ONLY HAVE EYES FOR YOU"},{"id":"msu-05","title":"THE HEART (TIME)"}]});
 (function(){var F={"cassette":{"sku":"cs-modern-sounds","name":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: Cassette","price":12,"image":"/merch/formats/modern-sounds_cassette.webp"},"cd":{"sku":"cd-modern-sounds","name":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: CD","price":15,"image":"/merch/formats/modern-sounds_cd.webp"},"digital":{"sku":"dg-modern-sounds","name":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: Digital (Album)","price":6,"image":"/modern-sounds-cover.webp"}};var P={"digital":{"src":"/modern-sounds-cover.webp","alt":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC cover"},"cassette":{"src":"/merch/formats/modern-sounds_cassette.webp","alt":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC cassette"},"cd":{"src":"/merch/formats/modern-sounds_cd.webp","alt":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC CD"}};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");function show(k){var p=P[k]||P.digital;if(!img||!p)return;img.src=p.src;img.alt=p.alt;if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");bind("buyCdBtn","cd");document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();</script>
 </body>
