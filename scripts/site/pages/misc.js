@@ -119,9 +119,9 @@ ${head("Shipping & returns", "Clear terms before you check out. If something is 
   <h2 class="sec-title">Shipping</h2>
   <p>Orders ship from British Columbia, Canada. Most merch, cassettes and CDs leave within 2–4 business days. You will receive tracking when the parcel is scanned.</p>
   <dl class="specs ship-rates">
-    <div><dt class="mono">Cassette and CD, Canada</dt><dd>$6 CAD · tracked · 3–7 business days after dispatch</dd></div>
-    <div><dt class="mono">Cassette and CD, United States</dt><dd>$9 CAD · tracked · 5–12 business days after dispatch</dd></div>
-    <div><dt class="mono">Cassette and CD, rest of world</dt><dd>$15 CAD · tracked · 7–21 business days after dispatch</dd></div>
+    <div><dt class="mono">Cassette, CD, and vinyl, Canada</dt><dd>$6 CAD · tracked · 3–7 business days after dispatch</dd></div>
+    <div><dt class="mono">Cassette, CD, and vinyl, United States</dt><dd>$9 CAD · tracked · 5–12 business days after dispatch</dd></div>
+    <div><dt class="mono">Cassette, CD, and vinyl, rest of world</dt><dd>$15 CAD · tracked · 7–21 business days after dispatch</dd></div>
     <div><dt class="mono">Other merch, Canada</dt><dd>$8 CAD · tracked · 3–7 business days after dispatch</dd></div>
     <div><dt class="mono">Other merch, United States</dt><dd>$14 CAD · tracked · 5–12 business days after dispatch</dd></div>
     <div><dt class="mono">Digital</dt><dd>$0 · delivered by email</dd></div>
@@ -136,7 +136,7 @@ ${head("Shipping & returns", "Clear terms before you check out. If something is 
   <h2 class="sec-title">Authenticity</h2>
   <p>Everything sold in the Club Copy shop is produced or pressed for the label. Each title in the library is an edition you can hear and keep.</p>
 </section>`;
-  return L.page({ title: "Shipping & returns", description: "Club Copy shipping rates and returns. Cassette and CD: Canada $6, United States $9, rest of world $15. Other merch: Canada $8, United States $14. Digital is free.", path: "/shipping", main });
+  return L.page({ title: "Shipping & returns", description: "Club Copy shipping rates and returns. Cassette, CD, and vinyl: Canada $6, United States $9, rest of world $15. Other merch: Canada $8, United States $14. Digital is free.", path: "/shipping", main });
 }
 
 function cart() {
@@ -277,7 +277,7 @@ ${head("CJ Archer", "Producer. Vancouver, BC. Founder of Club Copy and Copy Hous
     <div><dt class="mono">Role</dt><dd>Producer · label founder · Night Shift desk</dd></div>
     <div><dt class="mono">Based</dt><dd>Vancouver, British Columbia</dd></div>
     <div><dt class="mono">Writes</dt><dd><a href="/news">Night Shift</a> · <a href="/news/cj-archer-interview">The interview</a></dd></div>
-    <div><dt class="mono">Records</dt><dd><a href="/artists/archie">Archie</a></dd></div>
+    <div><dt class="mono">Records</dt><dd><a href="/artists/art-nouveaux">art nouveaux</a></dd></div>
     <div><dt class="mono">Contact</dt><dd><a href="mailto:charlie@clubcopy.ca">charlie@clubcopy.ca</a></dd></div>
   </dl>
 </section>

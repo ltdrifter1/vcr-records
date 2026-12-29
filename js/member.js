@@ -76,7 +76,7 @@
     if (s.indexOf('dg-') === 0) return true;
     if (s.indexOf('cs-') === 0 || s.indexOf('cassette') !== -1) return true;
     if (s.indexOf('cd-') === 0) return true;
-    if (s.indexOf('vinyl') !== -1 || s.indexOf('vn-') === 0) return true;
+    if (s.indexOf('lp-') === 0 || s.indexOf('vinyl') !== -1 || s.indexOf('vn-') === 0) return true;
     return false;
   }
 

@@ -345,6 +345,13 @@
           "currency": "CAD",
           "image": "merch/formats/art-nouveaux-2_cd.webp",
           "imageThumb": "merch/formats/art-nouveaux-2_cd-480.webp"
+        },
+        "vinyl": {
+          "sku": "lp-art-nouveaux-2",
+          "price": 35,
+          "currency": "CAD",
+          "image": "merch/formats/art-nouveaux-2_vinyl.webp",
+          "imageThumb": "merch/formats/art-nouveaux-2_vinyl-480.webp"
         }
       },
       "tracks": [
@@ -403,14 +410,14 @@
       "previewTrackId": "ns2-03",
       "bandcampUrl": "https://artnouveaux.bandcamp.com/album/art-nouveaux-2",
       "notes": [
-        "Six tracks from art nouveaux. Digital is $7 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
+        "Six tracks from art nouveaux. Digital is $7 CAD, cassette is $12 CAD, CD is $15 CAD, and vinyl is $35 CAD, with streaming on site and a download after checkout. Released November 29, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital, cassette, CD · 6 tracks",
+        "format": "Digital, cassette, CD, vinyl · 6 tracks",
         "released": "November 29, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "art nouveaux 2: album by art nouveaux. House on Club Copy. Digital $7 CAD, cassette $12 CAD, CD $15 CAD. Released November 29, 2026."
+      "description": "art nouveaux 2: album by art nouveaux. House on Club Copy. Digital $7 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released November 29, 2026."
     },
     {
       "id": "modern-sounds",
@@ -443,6 +450,13 @@
           "currency": "CAD",
           "image": "merch/formats/modern-sounds_cd.webp",
           "imageThumb": "merch/formats/modern-sounds_cd-480.webp"
+        },
+        "vinyl": {
+          "sku": "lp-modern-sounds",
+          "price": 35,
+          "currency": "CAD",
+          "image": "merch/formats/modern-sounds_vinyl.webp",
+          "imageThumb": "merch/formats/modern-sounds_vinyl-480.webp"
         }
       },
       "tracks": [
@@ -493,14 +507,14 @@
       "previewTrackId": "msu-01",
       "bandcampUrl": "https://artnouveaux.bandcamp.com/album/modern-sounds-in-uk-garage-and-jungle-music",
       "notes": [
-        "Five tracks from art nouveaux. Digital is $6 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
+        "Five tracks from art nouveaux. Digital is $6 CAD, cassette is $12 CAD, CD is $15 CAD, and vinyl is $35 CAD, with streaming on site and a download after checkout. Released November 27, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital, cassette, CD · 5 tracks",
+        "format": "Digital, cassette, CD, vinyl · 5 tracks",
         "released": "November 27, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: album by art nouveaux. UK Garage on Club Copy. Digital $6 CAD, cassette $12 CAD, CD $15 CAD. Released November 27, 2026."
+      "description": "MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: album by art nouveaux. UK Garage on Club Copy. Digital $6 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released November 27, 2026."
     },
     {
       "id": "you-dont-know-me",
@@ -550,7 +564,7 @@
       "id": "say-it",
       "catalogue": "CC065",
       "title": "say it",
-      "artist": "Archie",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Single",
       "genre": "UK Garage",
@@ -570,25 +584,25 @@
           "id": "say-01",
           "title": "say it",
           "duration": 257,
-          "bandcampTrackId": 2118311274,
+          "bandcampTrackId": 3157338982,
           "trackNum": 1,
           "bpm": null
         }
       ],
       "status": "Available",
-      "artistId": "archie",
+      "artistId": "art-nouveaux",
       "released": "2026-11-26",
       "previewTrackId": "say-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/say-it-2",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/say-it",
       "notes": [
-        "One track from Archie. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 26, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from art nouveaux. Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 26, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 26, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "say it — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 26, 2026."
+      "description": "say it: single by art nouveaux. UK garage on Club Copy. Digital $1.50 CAD. Released November 26, 2026."
     },
     {
       "id": "lions-gate",
@@ -638,7 +652,7 @@
       "id": "st-germain-rose-rouge",
       "catalogue": "CC053",
       "title": "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version)",
-      "artist": "Archie",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Single",
       "genre": "UK Garage",
@@ -659,31 +673,31 @@
           "id": "srr-01",
           "title": "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version)",
           "duration": 237,
-          "bandcampTrackId": 3125623343,
+          "bandcampTrackId": 426781577,
           "trackNum": 1,
           "bpm": null
         }
       ],
       "status": "Available",
-      "artistId": "archie",
+      "artistId": "art-nouveaux",
       "released": "2026-11-10",
       "previewTrackId": "srr-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/st-germain-rose-rouge-mollys-hazy-edit-jorja-smith-version",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/st-germain-rose-rouge-mollys-hazy-edit-jorja-smith-version",
       "notes": [
-        "One track from Archie. Digital is a free download, with streaming on site. Released November 10, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from art nouveaux. Digital is a free download, with streaming on site. Released November 10, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 10, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version): single by Archie. UK garage on Club Copy. Free download. Released November 10, 2026."
+      "description": "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version): single by art nouveaux. UK garage on Club Copy. Free download. Released November 10, 2026."
     },
     {
       "id": "were-all-mad-here",
       "catalogue": "CC051",
       "title": "All Mad Here",
-      "artist": "Archie",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Single",
       "genre": "UK Garage",
@@ -703,31 +717,31 @@
           "id": "wamh-01",
           "title": "All Mad Here",
           "duration": 282,
-          "bandcampTrackId": 63309943,
+          "bandcampTrackId": 1940092441,
           "trackNum": 1,
           "bpm": null
         }
       ],
       "status": "Available",
-      "artistId": "archie",
+      "artistId": "art-nouveaux",
       "released": "2026-11-09",
       "previewTrackId": "wamh-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/all-mad-here",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/all-mad-here",
       "notes": [
-        "One track from Archie. The sleeve note says \"I knew who I was this morning, but I've changed a few times since then.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from art nouveaux. The sleeve note says \"I knew who I was this morning, but I've changed a few times since then.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 9, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "All Mad Here — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
+      "description": "All Mad Here: single by art nouveaux. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
     },
     {
       "id": "wake-up-mr-mac",
       "catalogue": "CC049",
       "title": "Mr. Mac",
-      "artist": "Archie",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Single",
       "genre": "UK Garage",
@@ -747,25 +761,25 @@
           "id": "wum-01",
           "title": "Mr. Mac",
           "duration": 188,
-          "bandcampTrackId": 4002056174,
+          "bandcampTrackId": 2383595154,
           "trackNum": 1,
           "bpm": null
         }
       ],
       "status": "Available",
-      "artistId": "archie",
+      "artistId": "art-nouveaux",
       "released": "2026-11-06",
       "previewTrackId": "wum-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/mr-mac",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/mr-mac",
       "notes": [
-        "One track from Archie. The sleeve note says \"Comparing a bookless room to a soulless body.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 6, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from art nouveaux. The sleeve note says \"Comparing a bookless room to a soulless body.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 6, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 6, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Mr. Mac: single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 6, 2026."
+      "description": "Mr. Mac: single by art nouveaux. UK garage on Club Copy. Digital $1.50 CAD. Released November 6, 2026."
     },
     {
       "id": "lt-invades-blue-note",
@@ -798,6 +812,13 @@
           "currency": "CAD",
           "image": "merch/formats/lt-invades-blue-note_cd.webp",
           "imageThumb": "merch/formats/lt-invades-blue-note_cd-480.webp"
+        },
+        "vinyl": {
+          "sku": "lp-lt-invades-blue-note",
+          "price": 35,
+          "currency": "CAD",
+          "image": "merch/formats/lt-invades-blue-note_vinyl.webp",
+          "imageThumb": "merch/formats/lt-invades-blue-note_vinyl-480.webp"
         }
       },
       "tracks": [
@@ -824,20 +845,20 @@
       "previewTrackId": "lbn-01",
       "bandcampUrl": "https://ltdrifta.bandcamp.com/album/lt-invades-blue-note-tracks-from-shades-of-blue",
       "notes": [
-        "Two tracks from LT Drifta. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released November 6, 2026. Produced for Club Copy and Copy House Publishing."
+        "Two tracks from LT Drifta. Digital is $3 CAD, cassette is $12 CAD, CD is $15 CAD, and vinyl is $35 CAD, with streaming on site and a download after checkout. Released November 6, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital, cassette, CD · 2 tracks",
+        "format": "Digital, cassette, CD, vinyl · 2 tracks",
         "released": "November 6, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "LT Invades Blue Note: Tracks From Shades of Blue: album by LT Drifta. Drum & Bass on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released November 6, 2026."
+      "description": "LT Invades Blue Note: Tracks From Shades of Blue: album by LT Drifta. Drum & Bass on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released November 6, 2026."
     },
     {
       "id": "outta-tha-woods",
       "catalogue": "CC047",
       "title": "Outta Tha Woods",
-      "artist": "Archie",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Single",
       "genre": "UK Garage",
@@ -857,25 +878,25 @@
           "id": "otw-01",
           "title": "Outta Tha Woods",
           "duration": 286,
-          "bandcampTrackId": 1458289628,
+          "bandcampTrackId": 3336356316,
           "trackNum": 1,
           "bpm": null
         }
       ],
       "status": "Available",
-      "artistId": "archie",
+      "artistId": "art-nouveaux",
       "released": "2026-11-09",
       "previewTrackId": "otw-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/outta-tha-woods",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/outta-tha-woods",
       "notes": [
-        "One track from Archie. The sleeve note says \"On the necessity of learning how to let loved ones go rather than simply holding on.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from art nouveaux. The sleeve note says \"On the necessity of learning how to let loved ones go rather than simply holding on.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 9, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Outta Tha Woods — single by Archie. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
+      "description": "Outta Tha Woods: single by art nouveaux. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
     },
     {
       "id": "a-ap-forever",
@@ -971,7 +992,7 @@
       "id": "ipod-touch",
       "catalogue": "CC040",
       "title": "Ninajirachi - iPod Touch (Archie's Garage Bootleg)",
-      "artist": "Archie",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Single",
       "genre": "UK Garage",
@@ -992,31 +1013,31 @@
           "id": "ipt-01",
           "title": "Ninajirachi - iPod Touch (Archie's Garage Bootleg)",
           "duration": 232,
-          "bandcampTrackId": 3733824340,
+          "bandcampTrackId": 2837258747,
           "trackNum": 1,
           "bpm": null
         }
       ],
       "status": "Available",
-      "artistId": "archie",
+      "artistId": "art-nouveaux",
       "released": "2026-11-09",
       "previewTrackId": "ipt-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/ninajirachi-ipod-touch-archies-garage-bootleg",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/ninajirachi-ipod-touch-archies-garage-bootleg",
       "notes": [
-        "One track from Archie. The sleeve note says \"FL studio so late, fell asleep on the keys.\" Digital is a free download, with streaming on site. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from art nouveaux. The sleeve note says \"FL studio so late, fell asleep on the keys.\" Digital is a free download, with streaming on site. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 9, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Ninajirachi - iPod Touch (Archie's Garage Bootleg): single by Archie. UK garage on Club Copy. Free download. Released November 9, 2026."
+      "description": "Ninajirachi - iPod Touch (Archie's Garage Bootleg): single by art nouveaux. UK garage on Club Copy. Free download. Released November 9, 2026."
     },
     {
       "id": "so-good",
       "catalogue": "CC039",
       "title": "Jhené Aiko - So Good (Archie Bootleg)",
-      "artist": "Archie",
+      "artist": "art nouveaux",
       "year": 2026,
       "kind": "Single",
       "genre": "UK Garage",
@@ -1037,25 +1058,25 @@
           "id": "sgd-01",
           "title": "Jhené Aiko - So Good (Archie Bootleg)",
           "duration": 218,
-          "bandcampTrackId": 2796235860,
+          "bandcampTrackId": 2565876489,
           "trackNum": 1,
           "bpm": null
         }
       ],
       "status": "Available",
-      "artistId": "archie",
+      "artistId": "art-nouveaux",
       "released": "2026-11-09",
       "previewTrackId": "sgd-01",
-      "bandcampUrl": "https://archie4ever.bandcamp.com/track/jhen-aiko-so-good-archie-bootleg",
+      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/jhen-aiko-so-good-archie-bootleg",
       "notes": [
-        "One track from Archie. The sleeve note says \"Describing friendship as a single soul inhabiting two bodies.\" Digital is a free download, with streaming on site. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
+        "One track from art nouveaux. The sleeve note says \"Describing friendship as a single soul inhabiting two bodies.\" Digital is a free download, with streaming on site. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
         "format": "Digital Single · 1 track",
         "released": "November 9, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Jhené Aiko - So Good (Archie Bootleg): single by Archie. UK garage on Club Copy. Free download. Released November 9, 2026."
+      "description": "Jhené Aiko - So Good (Archie Bootleg): single by art nouveaux. UK garage on Club Copy. Free download. Released November 9, 2026."
     },
     {
       "id": "get-me-down",
@@ -1133,6 +1154,13 @@
           "currency": "CAD",
           "image": "merch/formats/pitch-black_cd.webp",
           "imageThumb": "merch/formats/pitch-black_cd-480.webp"
+        },
+        "vinyl": {
+          "sku": "lp-pitch-black",
+          "price": 35,
+          "currency": "CAD",
+          "image": "merch/formats/pitch-black_vinyl.webp",
+          "imageThumb": "merch/formats/pitch-black_vinyl-480.webp"
         }
       },
       "tracks": [
@@ -1167,14 +1195,14 @@
       "previewTrackId": "pb-01",
       "bandcampUrl": "https://forsberg.bandcamp.com/album/pitch-black",
       "notes": [
-        "Three tracks from Forsberg. Digital is $4 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released October 18, 2026. Produced for Club Copy and Copy House Publishing."
+        "Three tracks from Forsberg. Digital is $4 CAD, cassette is $12 CAD, CD is $15 CAD, and vinyl is $35 CAD, with streaming on site and a download after checkout. Released October 18, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital, cassette, CD · 3 tracks",
+        "format": "Digital, cassette, CD, vinyl · 3 tracks",
         "released": "October 18, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Pitch Black: album by Forsberg. House on Club Copy. Digital $4 CAD, cassette $12 CAD, CD $15 CAD. Released October 18, 2026."
+      "description": "Pitch Black: album by Forsberg. House on Club Copy. Digital $4 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released October 18, 2026."
     },
     {
       "id": "tell-me",
@@ -1207,6 +1235,13 @@
           "currency": "CAD",
           "image": "merch/formats/tell-me_cd.webp",
           "imageThumb": "merch/formats/tell-me_cd-480.webp"
+        },
+        "vinyl": {
+          "sku": "lp-tell-me",
+          "price": 35,
+          "currency": "CAD",
+          "image": "merch/formats/tell-me_vinyl.webp",
+          "imageThumb": "merch/formats/tell-me_vinyl-480.webp"
         }
       },
       "tracks": [
@@ -1241,14 +1276,14 @@
       "previewTrackId": "tm-01",
       "bandcampUrl": "https://riscape.bandcamp.com/album/tell-me-ep",
       "notes": [
-        "Three tracks from Riscape. My Whole Life, Tell Me Something, Tell Me Nothing. Digital is $4.99 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming and a 24-bit/44.1kHz download. Released October 10, 2026. Produced for Club Copy and Copy House Publishing."
+        "Three tracks from Riscape. My Whole Life, Tell Me Something, Tell Me Nothing. Digital is $4.99 CAD, cassette is $12 CAD, CD is $15 CAD, and vinyl is $35 CAD, with streaming and a 24-bit/44.1kHz download. Released October 10, 2026. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital, cassette, CD · 3 tracks · 24-bit/44.1kHz",
+        "format": "Digital, cassette, CD, vinyl · 3 tracks · 24-bit/44.1kHz",
         "released": "October 10, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Tell Me EP: EP by Riscape. Three tracks on Club Copy. Digital $4.99 CAD, cassette $12 CAD, CD $15 CAD. Released October 10, 2026."
+      "description": "Tell Me EP: EP by Riscape. Three tracks on Club Copy. Digital $4.99 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released October 10, 2026."
     },
     {
       "id": "you-are-love",
@@ -1281,6 +1316,13 @@
           "currency": "CAD",
           "image": "merch/formats/you-are-love_cd.webp",
           "imageThumb": "merch/formats/you-are-love_cd-480.webp"
+        },
+        "vinyl": {
+          "sku": "lp-you-are-love",
+          "price": 35,
+          "currency": "CAD",
+          "image": "merch/formats/you-are-love_vinyl.webp",
+          "imageThumb": "merch/formats/you-are-love_vinyl-480.webp"
         }
       },
       "tracks": [
@@ -1324,14 +1366,14 @@
       "previewTrackId": "yal-01",
       "bandcampUrl": "https://riscape.bandcamp.com/album/you-are-love",
       "notes": [
-        "Riscape's first Club Copy record is four tracks: piano in a kitchen with the windows open, house that still has a tune. Digital is $9 CAD, cassette is $12 CAD, and CD is $15 CAD."
+        "Riscape's first Club Copy record is four tracks: piano in a kitchen with the windows open, house that still has a tune. Digital is $9 CAD, cassette is $12 CAD, CD is $15 CAD, and vinyl is $35 CAD."
       ],
       "specs": {
-        "format": "Digital, cassette, CD · 4 tracks",
+        "format": "Digital, cassette, CD, vinyl · 4 tracks",
         "released": "September 18, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "You Are (Love): EP by Riscape. Four tracks on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released September 18, 2026."
+      "description": "You Are (Love): EP by Riscape. Four tracks on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released September 18, 2026."
     },
     {
       "id": "classic-jazz",
@@ -1365,6 +1407,13 @@
           "currency": "CAD",
           "image": "merch/formats/classic-jazz_cd.webp",
           "imageThumb": "merch/formats/classic-jazz_cd-480.webp"
+        },
+        "vinyl": {
+          "sku": "lp-classic-jazz",
+          "price": 35,
+          "currency": "CAD",
+          "image": "merch/formats/classic-jazz_vinyl.webp",
+          "imageThumb": "merch/formats/classic-jazz_vinyl-480.webp"
         }
       },
       "tracks": [
@@ -1432,14 +1481,14 @@
       "released": "2025-10-04",
       "bandcampUrl": "https://ltdrifta.bandcamp.com/album/classic-jazz",
       "notes": [
-        "Seven standards, rebuilt. White label. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released October 4, 2025. Produced for Club Copy and Copy House Publishing."
+        "Seven standards, rebuilt. White label. Digital $9 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released October 4, 2025. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital, cassette, CD · 7 tracks",
+        "format": "Digital, cassette, CD, vinyl · 7 tracks",
         "released": "October 4, 2025",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Classic Jazz: 7-track album by LT Drifta. Jazz on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released October 4, 2025."
+      "description": "Classic Jazz: 7-track album by LT Drifta. Jazz on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released October 4, 2025."
     },
     {
       "id": "j-adore",
@@ -1472,6 +1521,13 @@
           "currency": "CAD",
           "image": "merch/formats/j-adore_cd.webp",
           "imageThumb": "merch/formats/j-adore_cd-480.webp"
+        },
+        "vinyl": {
+          "sku": "lp-j-adore",
+          "price": 35,
+          "currency": "CAD",
+          "image": "merch/formats/j-adore_vinyl.webp",
+          "imageThumb": "merch/formats/j-adore_vinyl-480.webp"
         }
       },
       "tracks": [
@@ -1501,15 +1557,15 @@
       "bandcampUrl": "https://forsberg.bandcamp.com/album/jadore",
       "released": "2026-08-10",
       "notes": [
-        "Two tracks from Forsberg. Digital is $3 CAD, cassette is $12 CAD, and CD is $15 CAD, with streaming on site and a download after checkout. Released August 10, 2026. Produced by CJ Archer for Club Copy and Copy House Publishing."
+        "Two tracks from Forsberg. Digital is $3 CAD, cassette is $12 CAD, CD is $15 CAD, and vinyl is $35 CAD, with streaming on site and a download after checkout. Released August 10, 2026. Produced by CJ Archer for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital, cassette, CD · 2 tracks",
+        "format": "Digital, cassette, CD, vinyl · 2 tracks",
         "year": "2026",
         "produced by": "CJ Archer",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "j'adore: 2-track single by Forsberg. House on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released August 10, 2026."
+      "description": "j'adore: 2-track single by Forsberg. House on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released August 10, 2026."
     },
     {
       "id": "summer-madness",
@@ -1543,6 +1599,13 @@
           "currency": "CAD",
           "image": "merch/formats/summer-madness_cd.webp",
           "imageThumb": "merch/formats/summer-madness_cd-480.webp"
+        },
+        "vinyl": {
+          "sku": "lp-summer-madness",
+          "price": 35,
+          "currency": "CAD",
+          "image": "merch/formats/summer-madness_vinyl.webp",
+          "imageThumb": "merch/formats/summer-madness_vinyl-480.webp"
         }
       },
       "tracks": [
@@ -1618,14 +1681,14 @@
       "released": "2025-11-14",
       "bandcampUrl": "https://ltdrifta.bandcamp.com/album/summer-madness",
       "notes": [
-        "Warm room. Nobody wants to leave. Vancouver late hours with jazz and soul in the flips. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released November 14, 2025. Produced for Club Copy and Copy House Publishing."
+        "Warm room. Nobody wants to leave. Vancouver late hours with jazz and soul in the flips. Digital $9 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released November 14, 2025. Produced for Club Copy and Copy House Publishing."
       ],
       "specs": {
-        "format": "Digital, cassette, CD · 8 tracks",
+        "format": "Digital, cassette, CD, vinyl · 8 tracks",
         "released": "November 14, 2025",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "Summer Madness: 8-track album by LT Drifta. Drum & Bass on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD. Released November 14, 2025."
+      "description": "Summer Madness: 8-track album by LT Drifta. Drum & Bass on Club Copy. Digital $9 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released November 14, 2025."
     },
     {
       "id": "champion-sound",
@@ -1703,15 +1766,6 @@
       "bio": "Piano still in the hands, and Athens still in the night.\n\nHe learned the instrument long before he gave it to the dark, and the learning never washed out. Melodic house with heat in the harmony and an ache that knows how to last. A phrase could resolve. It walks past the turning instead, because the feeling is still on its way home."
     },
     {
-      "id": "archie",
-      "name": "Archie",
-      "slug": "/artists/archie",
-      "tagline": "UK Garage · Cumberland, BC",
-      "photo": "artists/archie.webp?v=bc3",
-      "blurb": "A warning against material pursuit at the expense of one's inner spirit.",
-      "bio": "A night that went on long enough to fall asleep on the keys.\n\nUK garage from Cumberland, light on its feet and serious about devotion. By morning you have already been a few people. A loved one is let go between one kick and the next, the way a hand opens. Friendship held as one soul that happens to have two bodies. A room without books, a body the soul has stepped out of, and the last of the night finishing under a sleeping hand."
-    },
-    {
       "id": "dw",
       "name": "DW",
       "slug": "/artists/dw",
@@ -1725,7 +1779,7 @@
       "name": "art nouveaux",
       "slug": "/artists/art-nouveaux",
       "tagline": "Cumberland, BC",
-      "photo": "artists/art-nouveaux.webp?v=bc4",
+      "photo": "artists/art-nouveaux.webp?v=bc5",
       "bandcamp": "https://artnouveaux.bandcamp.com",
       "blurb": "Distinguishing unifying thoughts of the soul from dividing thoughts of the mind.",
       "bio": "On the side of the thought that gathers a street into one creature.\n\nThe soul's thought unifies. The mind's thought divides, and sends everyone back into a private dark. UK garage and house from Cumberland take the soul's side: a letter under a neighbour's door, a shuffle that sounds like agreement, late enough that the difference turns tender."

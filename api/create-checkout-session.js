@@ -19,7 +19,7 @@ const {
   priceIdFromEnv,
   musicMemberUnitAmount,
   isMusicProduct,
-  isCassetteOrCd,
+  isPhysicalMusic,
   checkoutShippingParams,
   resolveSku,
   formatImageForSku,
@@ -184,7 +184,7 @@ module.exports = async function handler(req, res) {
       );
     }
     if (!product.digital) hasPhysical = true;
-    if (isCassetteOrCd(product)) hasMusicPhysical = true;
+    if (isPhysicalMusic(product)) hasMusicPhysical = true;
     const qty = Math.min(20, Math.max(1, parseInt(raw.qty, 10) || 1));
     if (product.stock != null && qty > product.stock) {
       res.statusCode = 409;
