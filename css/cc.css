@@ -1915,7 +1915,7 @@ main > .rows, main > .issue-index { padding-left: var(--gutter); padding-right: 
 a.row .row-main { display: block; }
 .issue-card .row-title { display: block; }
 .cart-line { grid-template-columns: 72px minmax(0, 1fr) auto; }
-.cart-thumb img { width: 72px; height: 72px; object-fit: cover; background: var(--bg-2); }
+.cart-thumb img { width: 72px; height: 72px; object-fit: contain; background: #fff; }
 .cart-name { font-weight: 500; }
 .cart-meta, .cart-price, .ship-hint { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
 .cart-line-side { display: grid; justify-items: end; gap: 8px; }

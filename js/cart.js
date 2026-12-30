@@ -2,12 +2,25 @@
 (function (global) {
   var CART_KEY = 'vcr_cart_v1';
 
+  function freshCassetteImage(url) {
+    if (!url) return url;
+    return String(url).replace(/(_cassette(?:-480)?\.webp)\?v=2\b/, '$1?v=3');
+  }
+
   function load() {
     try {
       var raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-      return Array.isArray(raw) ? raw.filter(function (i) {
+      var items = Array.isArray(raw) ? raw.filter(function (i) {
         return i && i.id && i.qty > 0 && Number.isFinite(i.price);
       }) : [];
+      var changed = false;
+      items = items.map(function (i) {
+        var image = freshCassetteImage(i.image);
+        if (image !== i.image) changed = true;
+        return image === i.image ? i : Object.assign({}, i, { image: image });
+      });
+      if (changed) localStorage.setItem(CART_KEY, JSON.stringify(items));
+      return items;
     } catch (e) {
       return [];
     }
@@ -64,6 +77,7 @@
       existing.qty += item.qty || 1;
       existing.retail = retail;
       if (Number.isFinite(price)) existing.price = price;
+      if (item.image) existing.image = freshCassetteImage(item.image);
     } else {
       items.push({
         id: id,
@@ -73,7 +87,7 @@
         size: item.size || null,
         retail: retail,
         price: price,
-        image: item.image,
+        image: freshCassetteImage(item.image),
         stripe: item.stripe,
         qty: item.qty || 1
       });
