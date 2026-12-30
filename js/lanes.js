@@ -206,6 +206,7 @@
   var emptyEl = document.getElementById("listenEmpty");
   var clearBtn = document.getElementById("listenClear");
   var more = document.getElementById("listenMore");
+  var lead = document.getElementById("homeLead");
   var filters = readFilters();
 
   function rowRel(row) {
@@ -244,6 +245,8 @@
     if (countEl) countEl.textContent = shown === 1 ? "1 release" : shown + " releases";
     if (emptyEl) emptyEl.hidden = shown !== 0;
     if (clearBtn) clearBtn.hidden = !filtering;
+    // A filtered wall is the whole answer, so the lead steps aside.
+    if (lead) lead.hidden = filtering;
     if (more) {
       var q = [];
       if (filters.genre) q.push("genre=" + encodeURIComponent(filters.genre));
