@@ -1,16 +1,17 @@
 "use strict";
 const L = require("../lib");
 const { onSite } = L;
-const { releaseCard } = require("./fragments");
+const { releaseCard, homeLead } = require("./fragments");
 const { laneBar, tapeFilterBar } = require("../lanes");
 
 module.exports = function home(data) {
   const { catalog } = data;
   const releases = catalog.releases.filter(onSite).slice().sort((a, b) => String(b.released || "").localeCompare(String(a.released || "")));
-  // Three rows of four on the desktop grid. The rest stay in the markup for filters.
-  const teaser = releases.slice(0, 12);
+  const featured = releases.find((r) => r.id === catalog.lead) || releases[0];
+  // Three rows of four on the desktop grid, after the lead. The rest, and the
+  // lead itself, stay in the markup for filters.
+  const teaser = releases.filter((r) => r !== featured).slice(0, 12);
   const teaserIds = new Set(teaser.map((r) => r.id));
-  const featured = releases[0];
   const main = `
 <section class="sec sec--list" aria-labelledby="releases-title" id="listen">
   <header class="home-sec-head">
@@ -30,8 +31,9 @@ module.exports = function home(data) {
     extra: `<button type="button" class="btn btn-small" id="listenClear" hidden>Clear</button>`,
   })}
   </div>
+  ${featured ? homeLead(featured) : ""}
   <div class="release-grid" id="listenRows">
-    ${releases.map((r, i) => releaseCard(r, { extra: !teaserIds.has(r.id), eager: i === 0 })).join("\n")}
+    ${releases.map((r) => releaseCard(r, { extra: !teaserIds.has(r.id) })).join("\n")}
   </div>
   <p class="listen-empty" id="listenEmpty" hidden>No releases match these filters.</p>
   <p class="rows-more mono"><a href="/library" id="listenMore">All ${releases.length} releases →</a></p>
@@ -61,7 +63,6 @@ module.exports = function home(data) {
     bodyClass: "home",
     main,
     image: featured && featured.cover,
-    preload: featured && (featured.coverThumb || featured.cover),
     scripts: ["cc.js", "tapes.js", "lanes.js"],
     jsonld: [
       {

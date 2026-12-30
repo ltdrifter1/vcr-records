@@ -9,6 +9,7 @@ Black ground, one grotesk, hairlines. The catalogue is the site. Direction and r
 - Type: **Archivo** (variable width; expanded for display, normal for body) and **IBM Plex Mono** for catalogue data. No second display face.
 - Ground: the paper colour. Night `#CFC6B8`, day `#F3EFE6`, ink `#1A1C1E`. The tooth is in the colour (`css/paper.webp`, overlaid). Signal is state (on air, active row, focus).
 - Layout: full-width rows separated by one hairline; release rows put the text left and the cover right; the Library is a dense list with genre and artist filters and a sleeves view.
+- Home opens with one lead release, shown as its sleeve and its cassette. It is `lead` at the top of `data/catalog.json` (a release id); change it and rebuild. If the id is missing, the newest release leads.
 - One stylesheet: `css/cc.css`. The paper is the only texture. No stamp shadows, gel highlights, or a second typeface.
 
 ## Build

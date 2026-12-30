@@ -36,6 +36,54 @@ function releaseRow(rel, opts) {
 </article>`;
 }
 
+/** What a release comes on besides the file: "Tape $12 · CD $15 · LP $35". */
+function physicalLine(rel) {
+  const f = rel.formats || {};
+  return [["cassette", "Tape"], ["cd", "CD"], ["vinyl", "LP"]]
+    .filter(([k]) => f[k] && f[k].sku && !soldOut(f[k]))
+    .map(([k, label]) => `${label} $${money(f[k].price)}`)
+    .join(" · ");
+}
+function soldOut(format) {
+  return format.stock === 0 || !!format.soldOut;
+}
+
+/** Homepage lead: one record, shown as the sleeve and the tape you can hold.
+    The release is "lead" in data/catalog.json. */
+function homeLead(rel) {
+  const f = rel.formats || {};
+  const n = rel.tracksCount || (rel.tracks || []).length;
+  const total = L.releaseSeconds(rel);
+  const track = rel.previewTrackId || (rel.tracks && rel.tracks[0] && rel.tracks[0].id) || "";
+  const play = L.hasCue(rel)
+    ? `<button type="button" class="btn btn-solid" data-play-release="${attr(rel.id)}"${track ? ` data-play-track="${attr(track)}"` : ""} aria-label="Play ${attr(rel.title)}"><svg class="glyph-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><svg class="glyph-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg><span class="btn-label btn-label--play">Play</span><span class="btn-label btn-label--pause">Pause</span></button>`
+    : "";
+  const buy = (key, label) => {
+    const x = f[key];
+    if (!x || !x.sku) return "";
+    if (soldOut(x)) return `<button type="button" class="btn" disabled>${label} · Sold out</button>`;
+    return `<button type="button" class="btn" data-add-release="${attr(rel.id)}" data-sku="${attr(x.sku)}" data-name="${attr(rel.title + ": " + label)}" data-price="${attr(x.price)}" data-image="${attr(asset(x.image || rel.cover))}">${label} · $${money(x.price)}</button>`;
+  };
+  const shot = (src, thumb, alt, cls, eager) => `<a class="home-lead-shot ${cls}" href="${attr(rel.page)}"><img src="${asset(thumb || src)}" srcset="${asset(thumb || src)} 480w, ${asset(src)} 1200w" sizes="(min-width: 861px) 30vw, 94vw" alt="${attr(alt)}" width="1200" height="1200"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}/></a>`;
+  const tape = f.cassette && f.cassette.image;
+  const facts = [rel.genre, n + (n === 1 ? " track" : " tracks"), total ? clock(total) : "", dateShort(rel.released)].filter(Boolean).join(" · ");
+  return `<article class="home-lead${tape ? "" : " home-lead--sleeve"}" id="homeLead" data-release="${attr(rel.id)}" aria-labelledby="home-lead-title">
+  <div class="home-lead-copy">
+    <div class="home-lead-lockup">
+      ${rel.catalogue ? `<p class="lead-no">${esc(rel.catalogue)}</p>` : ""}
+      <p class="home-lead-artist"><a href="/artists/${attr(rel.artistId)}">${esc(rel.artist)}</a></p>
+      <h2 class="home-lead-title" id="home-lead-title"><a href="${attr(rel.page)}">${esc(L.dashTitle(rel.title))}</a></h2>
+      <p class="home-lead-facts">${esc(facts)}</p>
+    </div>
+    <div class="lead-keys home-lead-keys">
+      ${[play, buy("cassette", "Cassette"), buy("cd", "CD"), buy("vinyl", "Vinyl LP"), freeDownload(rel) ? digitalButton(rel, f.digital, "btn") : buy("digital", "Digital")].filter(Boolean).join("\n      ")}
+    </div>
+  </div>
+  ${shot(rel.cover, rel.coverThumb, rel.title + " sleeve", "home-lead-shot--sleeve", !tape)}
+  ${tape ? shot(f.cassette.image, f.cassette.imageThumb, rel.title + " cassette and case", "home-lead-shot--tape", true) : ""}
+</article>`;
+}
+
 /** Homepage sleeve: the cover is the record. Number and artist under the name, then a genre tile. */
 function releaseCard(rel, opts) {
   opts = opts || {};
@@ -47,6 +95,7 @@ function releaseCard(rel, opts) {
     : freeDownload(rel)
       ? `<span class="sleeve-offer"><a class="sleeve-buy" href="${attr(downloadHref(rel))}" aria-label="Free download">Free</a></span>`
       : `<span class="sleeve-offer"><button type="button" class="sleeve-buy" data-add-release="${attr(rel.id)}" data-sku="${attr(digital.sku)}" data-name="${attr(rel.title + " — Digital")}" data-price="${attr(digital.price)}" data-image="${attr(asset(rel.cover))}" aria-label="Add digital for $${money(digital.price)}">$${money(digital.price)}</button></span>`;
+  const physical = physicalLine(rel);
   return `<article class="sleeve-card" data-release="${attr(rel.id)}" data-artist-id="${attr(rel.artistId || "")}" data-genre="${attr(L.slugify(rel.genre))}"${extra}>
   <div class="sleeve-face">
     <a class="sleeve-art" href="${attr(rel.page)}" tabindex="-1" aria-hidden="true"><img src="${asset(rel.coverThumb || rel.cover)}" srcset="${asset(rel.coverThumb || rel.cover)} 480w, ${asset(rel.cover)} 1200w" sizes="${attr(opts.sizes || "(min-width: 1100px) 22vw, 46vw")}" alt="" width="1200" height="1200"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy"'}/></a>
@@ -55,6 +104,7 @@ function releaseCard(rel, opts) {
   <div class="sleeve-copy">
     <h3 class="sleeve-title"><a href="${attr(rel.page)}">${esc(L.dashTitle(rel.title))}</a></h3>
     <p class="sleeve-by">${rel.catalogue ? `<span class="sleeve-no">${esc(rel.catalogue)}</span> ` : ""}${opts.hideArtist ? "" : `<span class="sleeve-artist">${esc(rel.artist)}</span>`}</p>
+    ${physical ? `<p class="sleeve-formats">${esc(physical)}</p>` : ""}
     ${genre}
     <div class="sleeve-foot">
       ${buy}
@@ -83,4 +133,4 @@ function catRow(rel) {
   return `<article class="cat-row" data-release="${attr(rel.id)}" data-artist-id="${attr(rel.artistId || "")}" data-genre="${attr(L.slugify(rel.genre))}"><div class="cat-cover"><a href="${attr(href)}" tabindex="-1" aria-hidden="true"><img src="${asset(rel.coverThumb || rel.cover)}" alt="${attr(rel.title + " — " + rel.artist)}" width="480" height="480" loading="lazy"/></a>${play}</div><div class="cat-main"><a class="cat-title" href="${attr(href)}">${esc(L.dashTitle(rel.title))}</a><p class="cat-line">${no}<span class="cat-artist">${esc(rel.artist)}</span>${genre}</p><div class="cat-tags"><span class="cat-cue">${esc([rel.kind, formatGlyphs(rel), clock(L.releaseSeconds(rel))].filter(Boolean).join(" · "))}</span></div></div><div class="cat-side">${price}${add}</div></article>`;
 }
 
-module.exports = { releaseRow, releaseCard, catRow };
+module.exports = { releaseRow, releaseCard, homeLead, catRow };
