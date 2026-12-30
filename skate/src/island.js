@@ -191,6 +191,19 @@ function cumberland(b) {
   for (let i = 0; i < 9; i++) b.at(-1248 + i * 11.5, -0.05, i % 2 ? -452 : -380, i % 2 ? 0 : PI, () => house(b, 7.6, 8.6, 5.4, pick(r, PAINT)));
 }
 
+/* A snow kicker on a slope of s, thrown downhill along +x with its lip at the origin. */
+function booter(b, z, w, run, h, s) {
+  const N = 5, x = w / 2, P = Array.from({ length: N + 1 }, (_, i) => { const t = i / N, q = -run * (1 - t); return [q, s * q, s * q + h * (t * 0.35 + t * t * 0.65) + 0.02]; });
+  for (let i = 0; i < N; i++) {
+    const [a, g0, y0] = P[i], [c, g1, y1] = P[i + 1];
+    b.quad("snow", V(a, y0, z - x), V(a, y0, z + x), V(c, y1, z + x), V(c, y1, z - x), { surf: SURF.lip, tile: 5 });
+    b.quad("snow", V(a, g0, z + x), V(c, g1, z + x), V(c, y1, z + x), V(a, y0, z + x), { surf: SURF.wall, tile: 5, tint: [0.8, 0.86, 0.9] });
+    b.quad("snow", V(c, g1, z - x), V(a, g0, z - x), V(a, y0, z - x), V(c, y1, z - x), { surf: SURF.wall, tile: 5, tint: [0.8, 0.86, 0.9] });
+  }
+  b.quad("snow", V(0, 0, z + x), V(0, 0, z - x), V(0, h + 0.02, z - x), V(0, h + 0.02, z + x), { surf: SURF.wall, tile: 5, tint: [0.66, 0.74, 0.8] });
+  for (const k of [-1, 1]) b.box("paintRed", -0.05, h * 0.9, z + k * x - 0.04, 0.05, h + 0.7, z + k * x + 0.04, { surf: null }); // a wand each side, so you can find it in the flat light
+}
+
 function washington(b) {
   const Y = 34;
   /* The top: a snow pad on a rock, a lodge, a lift, and only one sensible way down. */
@@ -201,10 +214,12 @@ function washington(b) {
   b.at(-1311, Y, -548, 0, () => ledge(b, 10, 0.9, 0.45, { name: "lodge ledge" })); b.at(-1284, Y, -545, 0, () => rail(b, 8, 0.5, { mat: "railRed", name: "park rail" }));
   b.at(-1296, Y, -565, PI / 2, () => sign(b, at("washington"), SPOTS.length));
   const P = LINES["The Run"], q = road("The Run");
-  ribbon(b, P, { hw: q.w, mat: "snow", surf: SURF.snow, tile: 14, edge: null, bank: true, slope: "snow", verge: "snow" });
+  ribbon(b, P, { hw: q.w, mat: "snow", surf: SURF.snow, tile: 14, edge: null, bank: true, slope: "snow", verge: "snow", wilds: SURF.drift });
   /* Fences and logs on the way down, off the racing line. */
   const mid = (t) => { const i = Math.min(P.length - 2, Math.floor(t * (P.length - 1))), p = P[i], n = P[i + 1]; return { p, yaw: Math.atan2(-(n[1] - p[1]), n[0] - p[0]), s: (n[2] - p[2]) / Math.hypot(n[0] - p[0], n[1] - p[1]) }; };
   for (const [t, off, L] of [[0.2, 4.6, 9], [0.45, -4.6, 10], [0.7, 4.6, 9]]) { const m = mid(t); b.at(m.p[0], m.p[2], m.p[1], m.yaw, () => b.handrail([V(-L / 2, 0.55 - (m.s * L) / 2, off), V(L / 2, 0.55 + (m.s * L) / 2, off)], (x) => m.s * x, { name: "park rail", mat: "railYellow" })); }
+  /* And something to hit between them: a lip of packed snow each side of the line, square to the hill. */
+  for (const [t, off, h] of [[0.3, -4.4, 0.95], [0.56, 4.4, 1.15], [0.83, -4.2, 1.3]]) { const m = mid(t); b.at(m.p[0], m.p[2], m.p[1], m.yaw, () => booter(b, off, 3.4, 5.2, h, m.s)); }
   /* The chairlift. */
   b.layer = "far";
   const T = [[-1284, -548, 34], [-1240, -552, 22], [-1200, -556, 11], [-1166, -560, 0]];

@@ -14,6 +14,9 @@ import { Tape, Backdrop, Snowfall, Spray, Trail, Slide } from "./fx.js";
 import { Sfx } from "./sfx.js";
 import { Music } from "./music.js";
 import { Link, LEG } from "../play/link.js";
+import { Pad } from "../play/pad.js";
+import { Extras } from "../play/extras.js";
+import { dpr as density, pace } from "../play/pace.js";
 import { UI, Store, fmt } from "./ui.js";
 
 const PI = Math.PI, TAU = PI * 2;
@@ -200,7 +203,7 @@ class Game {
   }
   _resize() {
     const w = window.innerWidth, h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = density();
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     const px = this.tape.resize(Math.round(w * dpr), Math.round(h * dpr));
@@ -1103,6 +1106,7 @@ class Game {
   _frame(now) {
     requestAnimationFrame((n) => this._frame(n));
     const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000));
+    if (pace((now - this.last) / 1000)) this._resize();
     this.last = now;
     if (this.paused && !this._comp()) { this._crewFrame(dt); // nobody else stops for you in a race
       this.tape.render(this.scene, this.camera, this.t); return; }
@@ -1204,3 +1208,5 @@ class Game {
 
 Object.assign(Game.prototype, DareMode, CainMode, CrewMode);
 window.__wo = new Game();
+window.__wo.pad = new Pad(window.__wo, { kind: "snow" });
+window.__wo.extras = new Extras(THREE, window.__wo, "snow");

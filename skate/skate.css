@@ -30,12 +30,18 @@ body { font: 700 14px/1.4 Chakra, monospace; user-select: none; -webkit-user-sel
 #touch { display: none; }
 .touch.playing #touch { display: block; }
 #touch > * { position: fixed; touch-action: none; }
-.stick { left: max(18px, env(safe-area-inset-left)); bottom: 92px; width: 128px; height: 128px; border: 3px solid rgba(220, 215, 198, .38); border-radius: 50%; background: rgba(18, 23, 23, .35); }
-.stick i { position: absolute; left: 38px; top: 38px; width: 46px; height: 46px; border-radius: 50%; background: rgba(134, 176, 166, .85); border: 3px solid #161b1b; }
-.btns { right: max(14px, env(safe-area-inset-right)); bottom: 84px; width: 172px; height: 172px; }
-.tb { position: absolute; width: 86px; height: 86px; border-radius: 50%; border: 3px solid #161b1b; background: rgba(220, 215, 198, .78); color: #161b1b; font: 700 14px Chakra, monospace; touch-action: none; }
-.tb.trick { left: 86px; top: 4px; background: rgba(134, 176, 166, .85); }
-.tb.jump { left: 2px; top: 84px; background: rgba(201, 96, 63, .9); color: #efecdf; }
+#touch .pz { left: 0; bottom: 0; width: 46%; height: 58%; }
+.pr { position: absolute; left: calc(80px + env(safe-area-inset-left)); top: auto; bottom: 76px; width: 116px; height: 116px; margin: 0 0 0 -58px; border: 3px solid rgba(220, 215, 198, .38); border-radius: 50%; background: rgba(18, 23, 23, .3); }
+.pr.on { margin-top: -58px; border-color: rgba(220, 215, 198, .62); }
+.pr i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: rgba(134, 176, 166, .85); border: 3px solid #161b1b; }
+.door { right: calc(16px + env(safe-area-inset-right)); bottom: calc(272px + env(safe-area-inset-bottom)); max-width: min(290px, 66vw); min-height: 46px; padding: 9px 15px; border: 3px solid #161b1b; background: rgba(216, 180, 92, .95); color: #161b1b; font: 700 14px/1.15 Chakra, monospace; }
+.door[hidden] { display: none; }
+.btns { right: calc(12px + env(safe-area-inset-right)); bottom: calc(70px + env(safe-area-inset-bottom)); width: 190px; height: 184px; }
+.tb { position: absolute; width: 92px; height: 92px; border-radius: 50%; border: 3px solid #161b1b; background: rgba(220, 215, 198, .78); color: #161b1b; font: 700 14px Chakra, monospace; touch-action: none; }
+.tb.trick { right: 0; top: 0; background: rgba(134, 176, 166, .85); }
+.tb.jump { left: 0; bottom: 0; background: rgba(201, 96, 63, .9); color: #efecdf; }
 .tb.on { transform: scale(.92); filter: brightness(1.2); }
-.tc { top: 74px; right: 12px; width: 40px; height: 34px; border: 2px solid #161b1b; background: rgba(35, 42, 41, .85); color: #dcd7c6; font: 700 13px Chakra, monospace; }
-.tc.restart { right: 58px; }
+.tc { top: calc(8px + env(safe-area-inset-top)); left: calc(50% - 92px); width: 46px; height: 40px; border: 2px solid #161b1b; background: rgba(35, 42, 41, .85); color: #dcd7c6; font: 700 13px Chakra, monospace; }
+.tc.restart { left: calc(50% - 142px); }
+@media (orientation: portrait) { .tc { left: auto; right: 12px; top: calc(86px + env(safe-area-inset-top)); } .tc.restart { left: auto; right: 64px; } }
+@media (orientation: landscape) and (max-height: 430px) { .door { right: auto; left: 50%; transform: translateX(-50%); bottom: auto; top: calc(70px + env(safe-area-inset-top)); } }

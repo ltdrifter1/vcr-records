@@ -24,3 +24,17 @@ export const POINTS = [15000, 45000, 100000]; // on a long straight street; k is
 export const points = (S) => POINTS.map((p) => p * (S.k || 1));
 export const medalT = (t, ideal) => { let m = 0; TIMES.forEach((k, i) => { if (t <= ideal * k) m = i + 1; }); return m; };
 export const medalP = (p, S) => { let m = 0; points(S).forEach((k, i) => { if (p >= k) m = i + 1; }); return m; };
+
+/* Where each road comes out: a way into another tape from the end of it. */
+export const OUT = {
+  comox: ["GRAB A BIKE: CUMBERLAND", "/washout?mode=day&go=1"],
+  dunsmuir: ["GRAB A BIKE: CUMBERLAND", "/washout?mode=day&go=1"],
+  cain: ["UP TO THE T-BARS: SNOW", "/whiteout?mode=day&go=1"],
+  nanaimo: ["GET OUT AND SKATE: NANAIMO", "/skate?go=1&at=nanaimo"],
+  tofino: ["LONG BEACH: SURF AND SKATE", "/skate?go=1&at=tofino"],
+  ladysmith: ["DIRT BIKE FROM LADYSMITH", "/washout?mode=island&at=LADYSMITH&go=1"],
+  gordon: ["DIRT BIKE FROM PORT RENFREW", "/washout?mode=island&at=PORT%20RENFREW&go=1"],
+  heber: ["DIRT BIKE FROM GOLD RIVER", "/washout?mode=island&at=GOLD%20RIVER&go=1"],
+  taylor: ["DIRT BIKE FROM PORT ALBERNI", "/washout?mode=island&at=PORT%20ALBERNI&go=1"],
+  abranch: ["DIRT BIKE FROM SAYWARD", "/washout?mode=island&at=SAYWARD&go=1"],
+};

@@ -1,6 +1,8 @@
 /* The map as data: coastline, roads, places and gaps. Vancouver, the North Shore and the Island, squeezed to about
    1:12 and pulled about until every road is worth skating. x is east, z is south, metres. The Rear Lot sits at 0,0. */
 
+import { SHORES } from "./swell.js";
+
 /* ---- coast, clockwise from above ---- */
 export const CITY = [[-430, -84], [-332, -84], [-332, -132], [-288, -132], [-288, -84], [226, -84], [226, 300], [-310, 300], [-310, 192], [-430, 192], [-430, 100], [-330, 100], [-330, 72], [-250, 72], [-250, 100], [-240, 100], [-240, 60], [-430, 60]];
 export const STANLEY = [[-580, -96], [-552, -140], [-446, -140], [-430, -112], [-430, 60], [-470, 60], [-560, 44], [-584, -10]];
@@ -95,7 +97,7 @@ export const SPOTS = [
   { id: "river", n: "CAMPBELL RIVER", s: "off the pier", box: [-1170, -542, -1064, -506], go: [-1140, 0, -525, 1, 0], isle: 1 },
   { id: "scott", n: "CAPE SCOTT", s: "end of the road", box: [-1262, -696, -1190, -644], go: [-1211, 0, -650, 0.6, -0.8], isle: 1 },
 ];
-export const spotAt = (p) => SPOTS.find((s) => p.x >= s.box[0] && p.x <= s.box[2] && p.z >= s.box[1] && p.z <= s.box[3] && (s.id !== "leeside" || p.y < 5) && (s.id !== "plaza" || p.y < 6) && (s.id !== "lions" || p.y > 4)) || null;
+export const spotAt = (p) => [...SPOTS, ...(p.z > 480 ? HIDDEN : [])].find((s) => p.x >= s.box[0] && p.x <= s.box[2] && p.z >= s.box[1] && p.z <= s.box[3] && (s.id !== "leeside" || p.y < 5) && (s.id !== "plaza" || p.y < 6) && (s.id !== "lions" || p.y > 4)) || null;
 
 /* The boat. Both berths face the same way, so the deck is the same deck and only the water moves. */
 export const FERRY = { a: [-802, -234], b: [-1048, -219], half: 32, wide: 10 };
@@ -104,6 +106,13 @@ export const FERRY = { a: [-802, -234], b: [-1048, -219], half: 32, wide: 10 };
 export const region = (x, z) => (x < -1060 ? "island" : z < -186 ? "north" : "city");
 
 export const START = SPOTS[0];
-export const WORLD = [-1740, -710, 240, 460]; // the west side is mostly water: it is where the waves come from
+/* Places that are not on the map: the far beaches (swell.js) and two that nobody will tell you about. Each is on ground of its own. */
+export const YARDS = [
+  { id: "runout", n: "THE RUNOUT GROOVE", s: "somebody poured this at night", box: [-1330, 3772, -1262, 3828], go: [-1322, 0, 3800, 1, 0], isle: 1, secret: true },
+  { id: "locked", n: "THE LOCKED GROOVE", s: "it goes round and round and", box: [-1330, 3862, -1262, 3918], go: [-1322, 0, 3890, 1, 0], isle: 1, secret: true },
+];
+export const HIDDEN = [...SHORES, ...YARDS];
+export const MAP = [-1740, -710, 240, 460]; // what the map shows
+export const WORLD = [-1740, -710, 240, 3940]; // the west side is mostly water: it is where the waves come from
 
 export const DRY = -1345; // west of this you can still be in a wetsuit

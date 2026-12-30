@@ -2,6 +2,7 @@
 
 import { PerspectiveCamera, Vector3 } from "../vendor/three.min.js";
 import { AIR, GRIND, GROUND } from "./skater.js";
+import { FOOT, SNOW } from "./ground.js";
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
@@ -48,13 +49,16 @@ export class ChaseCam {
       rate = sk.n.y > 0.8 ? 5.2 : 3.2;
       pitch = 0.16 - Math.max(-0.35, Math.min(0.5, sk.f.y)) * 0.42;
       dist = 3.55 + sp * 0.05;
+      if (sk.ride === FOOT) { dist = 4; look = 1.05; } else if (sk.ride === SNOW) { dist = 4 + sp * 0.06; pitch += 0.05; } // see the hill
+      else if (sk.slideT > 0) { dist = 3.2; pitch = 0.07; }
       if (sk.tow) { want += sk.tow.side < 0 ? 0.3 : -0.3; dist = 4.7; pitch += 0.05; } // look past the shoulder at what is pulling you
     } else if (sk.state === GRIND) {
       want = Math.atan2(sk.f.x, sk.f.z) + (sk.grind && sk.grind.cross ? 0.42 * (sk.slideSide || 1) : 0.32);
-      rate = 4; dist = 3.5; pitch = 0.1;
+      rate = 4; dist = 3.35; pitch = 0.05; // down at the rail
     } else if (sk.state === AIR) {
       if (sp > 1.5) want = Math.atan2(sk.v.x, sk.v.z);
       rate = 3.6; dist = 4.1; pitch = 0.11 - Math.max(-0.4, Math.min(0.2, sk.v.y * 0.02));
+      if (sk.grab) { const k = Math.min(1, sk.grab.t * 2.5); dist -= 0.8 * k; pitch -= 0.16 * k; } // get under it
     } else { rate = 1.2; dist = 4.8; pitch = 0.3; look = 0.6; }
 
     /* A full reversal picks a side and commits rather than dithering at 180 degrees. */

@@ -6,6 +6,18 @@ import { GAPS } from "./map.js";
 const STALE = [1, 0.75, 0.5, 0.3, 0.15];
 const RED_SECONDS = 15;
 
+/* Landing it is one thing. Each of these is worth a bit more of what you did up there, and two at once is steezy. */
+const STYLE = 0.12;
+const MARKS = [
+  ["SWITCH", (d) => d.back],
+  ["TWEAKED", (d) => d.tweak >= 0.4], // held on to it
+  ["DEAD STRAIGHT", (d, deg) => deg >= 180 && d.off < 0.3], // all the way round, and no further
+  ["HUGE", (d) => d.height >= 1.5 && d.air >= 0.8],
+];
+
+/* What goes on the string: which way round he was, how far he went, and what he did. */
+const title = (it) => (it.back ? "Switch " : "") + (it.deg ? it.deg + " " : "") + it.name;
+
 export class Score {
   /* say(name, data): tells main.js what to show and play. */
   constructor(sk, say) {
@@ -21,7 +33,7 @@ export class Score {
     this.meter = 0;
     this.red = false;
     this.air = [];
-    this.stats = { bestCombo: 0, bestCount: 0, bestName: "", grind: 0, longestGrind: 0, tricks: 0, bails: 0, records: 0, press: false, spots: {}, ferry: 0, air: 0, spin: 0, pipe: 0, skitch: 0, waves: 0, biggest: 0, sand: 0, gaps: {}, names: {} };
+    this.stats = { bestCombo: 0, bestCount: 0, bestName: "", grind: 0, longestGrind: 0, tricks: 0, bails: 0, records: 0, press: false, spots: {}, ferry: 0, air: 0, spin: 0, pipe: 0, skitch: 0, waves: 0, biggest: 0, sand: 0, steeze: 0, gaps: {}, names: {} };
     this.sk.red = false;
   }
 
@@ -58,10 +70,11 @@ export class Score {
     const sk = this.sk;
     switch (ev) {
       case "air":
-        this.air = [];
+        this.air = []; this.deg = 0;
         break;
       case "trick": {
         const it = this.add(d.name, d.pts, d);
+        if (sk.state === 1 && sk.offBack && !sk.sea && d.kind === "flip") { it.back = true; it.label = title(it); }
         if (sk.state === 1 && (d.kind === "flip" || d.kind === "grab" || d.kind === "special")) this.air.push(it);
         this.say("trick", { name: d.name, kind: d.kind, item: it });
         break;
@@ -74,7 +87,7 @@ export class Score {
         c.base -= it.pts;
         it.pts = d.pts * STALE[Math.min(n, STALE.length - 1)];
         c.base += it.pts;
-        it.name = it.label = d.name;
+        it.name = d.name; it.label = title(it);
         this.say("trick", { name: d.name, kind: "flip", item: it });
         break;
       }
@@ -84,12 +97,12 @@ export class Score {
         break;
       }
       case "spin": {
-        this.stats.spin = Math.max(this.stats.spin, d.deg);
+        this.stats.spin = Math.max(this.stats.spin, d.deg); this.deg = d.deg;
         const it = this.air[this.air.length - 1];
         if (it) {
           const more = it.pts * (d.deg / 360) + (d.deg / 180) * 40;
           it.pts += more;
-          it.label = d.deg + " " + it.name;
+          it.deg = d.deg; it.label = title(it);
           this.combo.base += more;
         } else this.add(d.deg + "", (d.deg / 180) * 110, { kind: "spin" });
         this.say("spin", d.deg);
@@ -99,7 +112,7 @@ export class Score {
         this.stats.air = Math.max(this.stats.air, d.height || 0);
         this.gaps(d.from, null, null);
         this.landed = this.air.slice();
-        if (d.sketchy && this.combo) { this.combo.base *= 0.85; this.say("sketchy"); }
+        if (d.sketchy && this.combo) { this.combo.base *= 0.85; this.say("sketchy"); } else if (this.combo && !d.wet) this.style(d);
         break;
       case "grindStart":
         if (d.airborne) {
@@ -125,6 +138,18 @@ export class Score {
       case "splash": case "lost": this.bail(ev); break;
       default:
     }
+  }
+
+  /* How it looked. */
+  style(d) {
+    const did = this.air.reduce((s, it) => s + it.pts, 0), marks = did ? MARKS.filter(([, ok]) => ok(d, this.deg || 0)).map(([n]) => n) : [];
+    if (!marks.length) return;
+    const pts = did * STYLE * marks.length;
+    this.combo.base += pts;
+    this.fill(0.015 * marks.length);
+    if (marks.length < 2) return;
+    this.stats.steeze++;
+    this.say("steeze", { marks, pts: Math.round(pts) });
   }
 
   /* Long rails: the prize is for how far you ride them, once each. */
