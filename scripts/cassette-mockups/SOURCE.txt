@@ -1,0 +1,47 @@
+Cassette product photos
+=======================
+
+These photos are modelled and rendered in Blender Cycles. No photograph
+is composited into the product image, and no image generator was used
+for the case, the tape, the scene, or the covers.
+
+Real compact-cassette proportions are used: case about 109 x 70 x 17 mm,
+shell about 100 x 64 x 12 mm.
+
+Two CC0 photographs were used only as geometry references while modelling.
+They are not part of the product images:
+
+- DiscoA340, Blank Maxell Compact Cassette (Side 1)
+  https://commons.wikimedia.org/wiki/File:Blank_Maxell_Compact_Cassette_(Side_1).jpg
+  CC0 1.0
+- DiscoA340, Blank Maxell Compact Cassette Case (Front – With Compact Cassette)
+  https://commons.wikimedia.org/wiki/File:Blank_Maxell_Compact_Cassette_Case_(Front_–_With_Compact_Cassette).jpg
+  CC0 1.0
+
+J-cards
+-------
+
+Six releases keep the original square cover from the catalogue, printed
+at the full width of the card: setting-sun, most-gutter, art-nouveaux,
+art-nouveaux-2, modern-sounds, tell-me.
+
+The other eight catalogue covers are dubplates, record labels, or picture
+discs. Seven were converted by hand into a rectangular card. The disc,
+circular edge, spindle hole, and grooves were removed. Colours, graphics,
+and lettering come from the original cover file. No new imagery was added,
+and no card shows a record. J'adore uses the label-maker backup.
+
+- my-favorite-things: conversion
+- time-is: conversion
+- lt-invades-blue-note: conversion
+- pitch-black: conversion
+- you-are-love: conversion
+- classic-jazz: conversion
+- j-adore: label-maker backup
+- summer-madness: conversion
+
+J'adore is the backup. A portrait crop inside the picture disc cuts the
+car, and filling the circle so the photograph could sit edge to edge left
+streaks in the sky, a smeared curb, and a false roof line. The card is
+one flat dusk blue sampled from the original photograph, with Forsberg
+and j'adore on embossed label-maker strips. Nothing else is on the front.
