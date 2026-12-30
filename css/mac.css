@@ -798,9 +798,12 @@ html.mac #win .row--release .row-artist { font-size: 13px; color: var(--ink-3); 
 html.mac #win .row--release .row-title { font-size: 20px; line-height: 1.15; color: var(--ink); }
 html.mac #win .row--release .row-meta { margin-bottom: 3px; }
 html.mac #win .row--release .row-actions { margin-top: 8px; }
+/* The separator dot belongs between words, not inside the genre chip. */
+html.mac #win .row--release :is(.row-no, .row-genre)::after { content: none; margin: 0; }
+html.mac #win .row--release .row-no { margin-right: 8px; color: var(--ink); }
 html.mac #win .row--release .row-genre {
   display: inline-block;
-  margin-right: .15em;
+  margin-right: 8px;
   padding: 0 6px;
   background: var(--fill);
   color: var(--on-fill);
@@ -815,17 +818,38 @@ html.mac #win .lead--release .lead-cat {
 }
 html.mac #win .lead--release .lead-cat::after { content: none; margin: 0; }
 html.mac #win .lead--release .lead-foot .lead-cat { margin-right: .7em; }
-html.mac #win .lead--release .lead-body { align-items: center; }
+/* Release lead: the same gutter as every other page. The name starts level
+   with the top of the sleeve and the keys and tracks finish level with its
+   foot, so a two-track single and an album both fill the plate. */
+html.mac #win .lead.lead--release { padding: 0 16px; }
+html.mac #win .lead--release .lead-body { align-items: stretch; }
+html.mac #win .lead--release .lead-sleeve-col { align-self: start; }
 html.mac #win .lead--release .lead-copy {
-  align-self: center;
-  justify-content: flex-start;
-  gap: 18px;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 28px;
+}
+html.mac #win .lead--release .lead-no {
+  justify-self: start;
+  margin: 0 0 12px;
+  padding: 3px 9px 1px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-family: var(--ui);
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0;
 }
 html.mac #win .lead--release .lead-artist,
 html.mac #win .lead--release .lead-title {
-  font-size: clamp(28px, 3.1vw, 42px);
-  line-height: 1.08;
+  font-size: calc(var(--lead-size) * .74);
+  line-height: 1.02;
+  overflow-wrap: anywhere;
 }
+html.mac #win .lead--release .lead-player { border-top: 0; }
+html.mac #win .lead--release .lead-keys { margin-bottom: 18px; }
+html.mac #win .lead--release .hero-tracks { border-bottom: 1px solid var(--hair-3); }
+html.mac #win .lead--release .track-row { padding-top: 7px; padding-bottom: 7px; }
 html.mac #win .zine-headline,
 html.mac #win .front-cover-headline,
 html.mac #win .zine-stars-title,
@@ -1065,6 +1089,7 @@ html.mac-list #win .sleeve-card {
 }
 html.mac-list #win .sleeve-card:hover { background: var(--fill); color: var(--on-fill); }
 html.mac-list #win .sleeve-card:hover .sleeve-title a,
+html.mac-list #win .sleeve-card:is(:hover, .is-air) .sleeve-no,
 html.mac-list #win .sleeve-card:hover .sleeve-by,
 html.mac-list #win .sleeve-card:hover .sleeve-meta,
 html.mac-list #win .sleeve-card:hover .sleeve-meta span { background: transparent; color: var(--on-fill); }
@@ -1125,6 +1150,17 @@ html.mac #win .cat-line { gap: 4px 8px; }
 html.mac #win .cat-artist,
 html.mac #win .cat-tags,
 html.mac #win .cat-cue { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+html.mac #win .cat-no {
+  font-family: var(--ui);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+html.mac #win .sleeve-no {
+  margin-right: .6em;
+  font-family: var(--ui);
+  color: var(--ink);
+}
 html.mac #win .cat-genre {
   font-family: var(--ui);
   font-size: 11px;
@@ -1186,14 +1222,17 @@ html.mac #win .cat-list[data-view="covers"] .cat-row:hover {
 }
 html.mac #win .cat-list.is-covers .cat-row:hover a,
 html.mac #win .cat-list.is-covers .cat-title { color: var(--ink); text-align: left; font-family: var(--ui); font-size: 13px; }
+/* Sleeves have no bar behind them on hover, so the caption keeps its ink. */
+html.mac #win .cat-list:is(.is-covers, [data-view="covers"]) .cat-row:hover :is(.cat-artist, .cat-no, .cat-cue, .cat-tags, .cat-price-amt, .cat-price-club, .cat-format-note, .cat-add) { color: var(--ink); }
 html.mac #win .cat-list.is-covers .cat-row:hover .cat-title a { background: var(--fill); color: var(--on-fill); }
 html.mac #win .cat-list.is-covers .cat-row,
 html.mac #win .cat-list[data-view="covers"] .cat-row,
 html.mac #win .cat-list--covers .cat-row {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas: none;
   gap: 8px;
   border: 0;
+  align-content: start;
   padding: 0;
   align-items: start;
 }
@@ -1209,8 +1248,12 @@ html.mac #win .cat-list--covers .cat-side {
   grid-area: auto;
   grid-column: auto;
   width: auto;
+  min-width: 0;
+  align-items: flex-start;
   justify-content: space-between;
 }
+html.mac #win .cat-list:is(.is-covers, [data-view="covers"]) .cat-price { flex: 1 1 0; min-width: 0; text-align: left; }
+html.mac #win .cat-list:is(.is-covers, [data-view="covers"]) :is(.cat-price-line, .cat-format-note) { justify-content: flex-start; align-items: flex-start; text-align: left; white-space: normal; }
 
 /* Controls -------------------------------------------------------------- */
 html.mac #win .btn,
@@ -4578,10 +4621,17 @@ html.mac .home-filters[hidden] { display: none !important; }
     width: 100%;
   }
   html.mac #win .cat-side .cat-add { min-height: 32px; padding: 4px 2px; }
+  /* On a phone the sleeve runs to the window edge and the copy keeps its
+     own 16px, so the plate needs no gutter. */
+  html.mac #win .lead.lead--release { padding: 0; }
+  html.mac #win .lead--release .lead-sleeve-col { width: 100%; margin: 0; }
+  html.mac #win .lead--release .format-preview { padding: 0 16px; }
+  html.mac #win .lead--release .lead-copy { justify-content: flex-start; gap: 18px; }
+  html.mac #win .lead--release .lead-no { font-size: 16px; margin-bottom: 8px; }
   html.mac #win .lead--release .lead-artist,
   html.mac #win .lead--release .lead-title {
-    font-size: clamp(26px, 7.2vw, 34px);
-    line-height: 1.1;
+    font-size: calc(var(--lead-size-s) * .88);
+    line-height: 1.06;
   }
   html.mac #win .cat-list.is-covers,
   html.mac #win .cat-list[data-view="covers"],

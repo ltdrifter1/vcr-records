@@ -64,8 +64,8 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc78"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc78"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc79"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc79"/>
   <link rel="preload" as="image" href="/a-ap-forever-cover.webp" fetchpriority="high"/>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicAlbum","name":"A$AP FOREVER","byArtist":{"@type":"MusicGroup","name":"Forsberg","url":"https://www.clubcopy.ca/artists/forsberg"},"albumReleaseType":"SingleRelease","datePublished":"2026-10-30","image":"https://www.clubcopy.ca/a-ap-forever-cover.webp","recordLabel":{"@type":"Organization","name":"Club Copy"},"catalogNumber":"CC042","numTracks":1,"track":[{"@type":"MusicRecording","name":"A$AP FOREVER","position":1,"duration":"PT3M52S"}],"offers":[{"@type":"Offer","price":"0","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"A$AP FOREVER: Digital"}}]}</script>
 </head>
@@ -191,6 +191,7 @@
   <div class="lead-body listen-plate">
     <div class="lead-copy">
       <div class="lead-lockup">
+        <p class="lead-no">CC042</p>
         <p class="lead-artist"><a href="/artists/forsberg">Forsberg</a></p>
         <h1 class="lead-title">A$AP FOREVER</h1>
       </div>
@@ -233,7 +234,7 @@
   <a class="sec-link" href="/artists/forsberg">Artist page</a>
 </header><div class="rows"><article class="row row--release" data-release="pitch-black" data-artist-id="forsberg" data-genre="house">
   <div class="row-main">
-    <p class="mono row-meta"><span class="row-genre">House</span><span>Album</span><span class="row-extra">3 tracks</span><span class="row-extra">11:19</span><span>18 Oct 2026</span></p>
+    <p class="mono row-meta"><span class="row-no">CC013</span> <span class="row-genre">House</span> <span>Album</span><span class="row-extra">3 tracks</span><span class="row-extra">11:19</span><span>18 Oct 2026</span></p>
     
     <p class="row-title"><a href="/pitch-black">Pitch Black</a></p>
     <div class="row-actions">
@@ -246,7 +247,7 @@
 </article>
 <article class="row row--release" data-release="j-adore" data-artist-id="forsberg" data-genre="house">
   <div class="row-main">
-    <p class="mono row-meta"><span class="row-genre">House</span><span>Single</span><span class="row-extra">2 tracks</span><span class="row-extra">8:18</span><span>10 Aug 2026</span></p>
+    <p class="mono row-meta"><span class="row-no">CC007</span> <span class="row-genre">House</span> <span>Single</span><span class="row-extra">2 tracks</span><span class="row-extra">8:18</span><span>10 Aug 2026</span></p>
     
     <p class="row-title"><a href="/j-adore">j'adore</a></p>
     <div class="row-actions">
@@ -317,12 +318,12 @@
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>
-<script src="/js/site.js?v=cc78"></script>
-<script src="/js/cart.js?v=cc78"></script>
-<script src="/js/member.js?v=cc78"></script>
-<script src="/js/player.js?v=cc78"></script>
-<script src="/js/cc.js?v=cc78"></script>
-<script src="/js/release-bind.js?v=cc78"></script>
+<script src="/js/site.js?v=cc79"></script>
+<script src="/js/cart.js?v=cc79"></script>
+<script src="/js/member.js?v=cc79"></script>
+<script src="/js/player.js?v=cc79"></script>
+<script src="/js/cc.js?v=cc79"></script>
+<script src="/js/release-bind.js?v=cc79"></script>
 <script>VCRReleaseBind({"releaseId":"a-ap-forever","previewTrackId":"aaf-01","tracks":[{"id":"aaf-01","title":"A$AP FOREVER"}]});
 (function(){var F={};var P={"digital":{"src":"/a-ap-forever-cover.webp","alt":"A$AP FOREVER cover"},"cassette":null,"cd":null,"vinyl":null};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");function show(k){var p=P[k]||P.digital;if(!img||!p)return;img.src=p.src;img.alt=p.alt;if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();</script>
 </body>

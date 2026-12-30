@@ -26,6 +26,7 @@
     });
     var dragging = false;
     var activeIdx = 0;
+    var loaded = false;
 
     var playBtn = $("ipPlay");
     var seekEl = $("ipSeek");
@@ -81,6 +82,15 @@
       btn.appendChild(svg);
     }
 
+    // The cued row is only lit once this release is in the player. Until then
+    // activeIdx is just where Play will start.
+    function setLoaded(on) {
+      loaded = !!on;
+      trackRows.forEach(function (r, i) {
+        r.classList.toggle("is-active", loaded && i === activeIdx);
+      });
+    }
+
     function setPlaying(on) {
       if (playBtn) {
         playBtn.classList.toggle("on", on);
@@ -126,7 +136,7 @@
         trackIndex.textContent = pad2(idx + 1) + " / " + pad2(TRACKS.length);
       }
       trackRows.forEach(function (r, i) {
-        r.classList.toggle("is-active", i === idx);
+        r.classList.toggle("is-active", loaded && i === idx);
         r.classList.toggle("is-locked", !hasPreview(TRACKS[i]));
       });
     }
@@ -202,7 +212,7 @@
         }
       }
       var featured = firstPlayable();
-      if (featured >= 0) setActive(featured);
+      if (featured >= 0 && !loaded) setActive(featured);
     }
 
     ensurePauseIcon(consolePlay);
@@ -284,12 +294,14 @@
       }
       var t = d.track;
       if (!t || t.releaseId !== RELEASE_ID) {
+        setLoaded(false);
         setPlaying(false);
         return;
       }
       var idx = TRACKS.findIndex(function (tr) {
         return tr.id === t.id || tr.title === t.title;
       });
+      loaded = true;
       if (idx >= 0) setActive(idx);
       setPlaying(!!d.playing);
       if (artistEl && t.artist) artistEl.textContent = t.artist;
