@@ -86,8 +86,8 @@ export function ribbon(b, pts, o = {}) {
       const j = sd > 0 ? i + 1 : i, k = sd > 0 ? i : i + 1; // looking outwards: left end, right end
       if (o.bank && Math.max(P[i].y, P[i + 1].y) > 0.02) {
         const w = 1, y0 = o.floor === undefined ? -0.08 : o.floor, d = (q) => 1.4 + (P[q].y - y0) * 1.35;
-        b.quad(o.verge || "grass", out(k, sd, 0), out(k, sd, w), out(j, sd, w), out(j, sd, 0), { surf: SURF.woods, tile: 6, cell: 8 });
-        b.quad(o.slope || "grass", out(k, sd, d(k), y0), out(j, sd, d(j), y0), out(j, sd, w), out(k, sd, w), { surf: Math.max(P[i].y, P[i + 1].y) < 1.3 ? SURF.woods : SURF.out, tile: 7, cell: 9, tint: [0.92, 0.95, 0.92] });
+        b.quad(o.verge || "grass", out(k, sd, 0), out(k, sd, w), out(j, sd, w), out(j, sd, 0), { surf: o.wilds || SURF.woods, tile: 6, cell: 8 });
+        b.quad(o.slope || "grass", out(k, sd, d(k), y0), out(j, sd, d(j), y0), out(j, sd, w), out(k, sd, w), { surf: Math.max(P[i].y, P[i + 1].y) < 1.3 ? o.wilds || SURF.woods : SURF.out, tile: 7, cell: 9, tint: [0.92, 0.95, 0.92] });
       }
       if (o.deck) b.quad(o.fascia || "concrete", out(k, sd, 0.3, P[k].y - o.deck), out(j, sd, 0.3, P[j].y - o.deck), out(j, sd, 0.3), out(k, sd, 0.3), { surf: SURF.wall, tile: 6, cell: 7 });
       if (!kind || (o.skip && o.skip(i, sd))) continue;

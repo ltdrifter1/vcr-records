@@ -162,7 +162,7 @@ export class Hud {
       this.string(c.items, cx, y + 15, max, -1);
       /* On the ground with a combo: this is how long you have to link it. Gold while a jump will do it. */
       const sk = g.sk;
-      if (sk.state === 0 && !sk.manual && sk.linkT > 0) { const lw = 92 * clamp(sk.linkT / (sk.sea ? 2.6 : 0.34)); ui.rect(cx - 47, y - 27, 94, 5, C.ink, 0.8); ui.rect(cx - lw / 2, y - 26, lw, 3, sk.sea ? C.aqua : sk.canHop ? C.gold : C.grey); }
+      if (sk.state === 0 && !sk.manual && sk.linkT > 0) { const lw = 92 * clamp(sk.linkT / (sk.sea ? 2.6 : sk.ride === "foot" ? sk.linkMax : 0.34)); ui.rect(cx - 47, y - 27, 94, 5, C.ink, 0.8); ui.rect(cx - lw / 2, y - 26, lw, 3, sk.sea || sk.ride === "foot" ? C.aqua : sk.canHop ? C.gold : C.grey); }
       else if (this.linked > 0) ui.text("LINKED", cx, y - 22, { size: 10, align: "center", col: C.gold, out: C.ink, outW: 3, alpha: clamp(this.linked * 5) });
     } else if (this.out) {
       const o = this.out, t = o.t;

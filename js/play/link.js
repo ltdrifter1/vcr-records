@@ -32,7 +32,7 @@ export function progress(get = (k) => read("localStorage", k)) {
   return {
     skate: { best: best(s.pb), a: [size(s.spots), 32, "PLACES"], b: [size(s.goals), 22, "GOALS"] },
     surf: { best: best(s.surf), a: [SURFED.filter((n) => obj(s.tricks)[n]).length, SURFED.length, "TRICKS"], b: [["wv", "sa", "ht"].filter((k) => obj(s.goals)[k]).length, 3, "GOALS"] },
-    snow: { best: best(w.best, obj(c.day).best, obj(c.tour).best, obj(c.abel).best), a: [size(c.lines, medal), 28, "MEDALS"], b: null },
+    snow: { best: best(w.best, obj(c.day).best, obj(c.tour).best, obj(c.abel).best), a: [size(c.lines, medal), 28, "MEDALS"], b: [[w, obj(c.day), obj(c.tour), obj(c.abel)].filter((m) => m.best > 0).length, 4, "WAYS DOWN"] },
     bike: { best: best(b.best, ...Object.values(obj(b.modes)).map((m) => obj(m).best)), a: [size(b.lines, medal), 91, "MEDALS"], b: [size(b.found), 183, "PLACES"] },
     rally: { best: best(...Object.values(obj(r.p)).map((q) => obj(q).v)), a: [size(r.t, medal), 6, "STAGES"], b: [size(r.p, medal), 4, "STREETS"] },
   };

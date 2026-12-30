@@ -7,7 +7,7 @@ import { Car, SURF, clamp, wrap, PI, TAU } from "./car.js";
 import { Body } from "./body.js";
 import { Roads, Village } from "./world.js";
 import { speeds, say, GRIP } from "./notes.js";
-import { STAGES, STREETS, HEAT, TIMES, points, medalT, medalP } from "./stages.js";
+import { OUT, STAGES, STREETS, HEAT, TIMES, points, medalT, medalP } from "./stages.js";
 import { CarUI, CarStore, clock, LIST, MED } from "./ui.js";
 import { CarSfx } from "./sfx.js";
 import { Drift } from "./drift.js";
@@ -61,7 +61,7 @@ class Game {
     window.addEventListener("blur", () => { this.keys = {}; }); document.addEventListener("visibilitychange", () => { if (document.hidden && (this.state === "run" || this.state === "count")) this.pause(true); }); window.addEventListener("pagehide", () => this.sfx.quiet()); window.addEventListener("pointerdown", () => this._gesture(), { passive: true });
     for (const b of ui.modes.children) on(b, () => { if (this.mode === b.dataset.mode) this.startRun(); else this.choose(b.dataset.mode, 0); });
     on(document.getElementById("stL"), () => this.choose(this.mode, -1)); on(document.getElementById("stR"), () => this.choose(this.mode, 1)); on(document.getElementById("btnGo"), () => this.startRun());
-    on(ui.btnMenu, () => this.toTitle()); on(ui.btnQuit, () => this.toTitle()); on(ui.btnRetry, () => this.startRun()); on(ui.btnResume, () => this.pause(false));
+    on(ui.btnMenu, () => this.toTitle()); on(document.getElementById("btnOut"), () => this.link.to(OUT[this.S.id][1])); on(ui.btnQuit, () => this.toTitle()); on(ui.btnRetry, () => this.startRun()); on(ui.btnResume, () => this.pause(false));
     on(ui.dkPlay, () => { this._gesture(); if (!this._woke()) this.music.toggle(); this.sfx.ui(); }); on(ui.dkSkip, () => { this._gesture(); if (!this._woke()) this.music.skip(); this.sfx.ui(); });
     ui.dkMusic.addEventListener("input", () => { const v = +ui.dkMusic.value; this.store.data.music = v; this.store.save(); this.music.setVolume(v / 10); }); ui.dkSfx.addEventListener("input", () => { const v = +ui.dkSfx.value; this.store.data.sfx = v; this.store.save(); this.sfx.setVolume(v / 10); this.sfx.blip(4); });
   }
@@ -77,6 +77,7 @@ class Game {
       case "KeyT": if (this.state === "run") this._recover(); break;
       case "KeyC": this.store.data.cam = (this.store.data.cam + 1) % 3; this.store.save(); break;
       case "KeyV": this.sfx.voice = !this.sfx.voice; this.store.data.voice = this.sfx.voice ? 1 : 0; this.store.save(); if (!this.sfx.voice) this.sfx.quiet(); if (this.state === "run") this.ui.toast("CO-DRIVER", this.sfx.voice ? "ON" : "OFF"); break;
+      case "KeyE": if (this.state === "over" && go && !this.link.comp) this.link.to(OUT[this.S.id][1]); break; // out of the car and into another tape
       case "KeyQ": if (this.paused || go) this.toTitle(); break;
       case "Enter": case "NumpadEnter": if (e.target && e.target.tagName === "BUTTON") break; if (this.paused) this.pause(false); else if (go) this.startRun(); break;
       case "Space": if (this.paused) this.pause(false); else if (go) this.startRun(); break;
@@ -185,7 +186,7 @@ class Game {
     const was = res.was, nx = md < 3 ? (m === "rally" ? MED[md + 1] + " IS " + clock(inf.t * TIMES[md]) : MED[md + 1] + " IS " + fmt(points(S)[md])) : "GOLD. NOW GO FASTER";
     const rows = m === "rally" ? [["AVERAGE", Math.round(((this.W.end - this.W.go) / v) * 3.6) + " KM/H"], ["TOP SPEED", Math.round(run.top * 3.6) + " KM/H"], ["SIDEWAYS", Math.round((run.side / (this.W.end - this.W.go)) * 100) + "%"], ["LONGEST AIR", run.air ? run.air.toFixed(1) + " S" : "-"], ["HITS", String(run.hits)]] : [["LONGEST DRIFT", this.drift.longest.toFixed(1) + " S"], ["BIGGEST ANGLE", Math.round(this.drift.wide) + "\u00b0"], ["BEST CHAIN", fmt(this.drift.best)], ["TOP SPEED", Math.round(run.top * 3.6) + " KM/H"], ["HITS", String(run.hits)]];
     this.res = { head: dnf ? "OUT OF TIME" : S.n + (m === "rally" ? "" : ", " + S.town), good: !dnf, best: res.better, bestL: "YOUR BEST", bestT: was ? (m === "rally" ? clock(was.v) : fmt(was.v)) : "-", big: dnf ? "DNF" : m === "rally" ? clock(v) : fmt(v), next: md === 3 && m === "drift" ? "GOLD. NOW GO AGAIN" : nx, newT: res.was ? "NEW PERSONAL BEST" : "ON THE BOARD", m: md, rows };
-    clearTimeout(this._ot); this._ot = setTimeout(() => { if (this.state !== "over") return; if (this.link.comp) this.link.done(dnf ? 0 : v); else this.ui.result(this.res); }, 900);
+    clearTimeout(this._ot); this._ot = setTimeout(() => { if (this.state !== "over") return; if (this.link.comp) this.link.done(dnf ? 0 : v); else { document.getElementById("btnOut").lastChild.textContent = OUT[S.id][0]; this.ui.result(this.res); } }, 900);
   }
 
   /* --- the picture ---------------------------------------------------------------------------------------- */

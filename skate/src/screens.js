@@ -4,7 +4,7 @@ import { C, fmt } from "./ui.js";
 import { GAP_NAMES, GOALS, TRICKS } from "./progress.js";
 import { SPOTS } from "./places.js";
 import { pin, you } from "./chart.js";
-import { FLIPS, GRABS, GRINDS, SPECIALS, SURF } from "./tricks.js";
+import { BUTTERS, DROPS, FLIPS, GRABS, GRINDS, SLIDES, SNOW_FLIPS, SPECIALS, SURF } from "./tricks.js";
 import { DECKS, KITS } from "./wardrobe.js";
 import { MAX, cleanCode, cleanName, goodCode } from "./net.js";
 
@@ -242,7 +242,8 @@ const PAGES = [
   { name: "FLIPS", how: "In the air: a direction and [X]. Tap [X] again mid-flip to double it.", rows: () => [...line(FLIPS, "X"), { name: "Double Kickflip", pts: 260, how: "X X" }, { name: "Triple Kickflip", pts: 480, how: "X X X" }, { name: "Double Heelflip", pts: 280, how: "→ X X" }, { name: "Triple Heelflip", pts: 500, how: "→ X X X" }, { name: "360 Shove-It", pts: 220, how: "↓ X X" }, { name: "540 Shove-It", pts: 400, how: "↓ X X X" }] },
   { name: "GRABS", how: "In the air: a direction and keep holding [X], or [K] for a grab on its own. Longer is worth more.", rows: () => line(GRABS, "hold X") },
   { name: "GRINDS", how: "Hold [X] near a rail or ledge, with a direction. Turn sideways first to slide.", rows: () => [...line(GRINDS.along, "hold X"), ...line(GRINDS.across, "sideways")] },
-  { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold X, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold X" }, { name: "Revert", pts: 100, how: "X off a ramp" }, { name: "Skitch", pts: 150, how: "hold X by a bumper" }, ...line(SPECIALS, "X, red"), { name: "Locked Groove", pts: 1200, how: "X on a rail, red" }] },
+  { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold X, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold X" }, { name: "Revert", pts: 100, how: "X off a ramp" }, { name: "Skitch", pts: 150, how: "hold X by a bumper" }, { name: SLIDES.deck.name, pts: 90, how: "↓ and turn, fast" }, { name: DROPS.cave.name, pts: 90, how: "jump off sand" }, { name: DROPS.bomb.name, pts: 240, how: "from high up" }, ...line(SPECIALS, "X, red"), { name: "Locked Groove", pts: 1200, how: "X on a rail, red" }] },
+  { name: "SNOW", how: "Mount Washington. On snow you are strapped in: in the air, a direction and [X] turns all of you over.", rows: () => [...line(SNOW_FLIPS, "X"), ...line(BUTTERS, "hold X, rolling"), { name: SLIDES.snow.name, pts: 110, how: "↓ and turn, fast" }] },
   { name: "SURF", how: "In the sea at Tofino or Ucluelet. Turns name themselves. The rest is [X], and the top of the wave.", rows: () => Object.values(SURF).map((t) => ({ name: t.name, pts: t.pts, how: SURF_HOW[t.name] || "" })) },
   { name: "GAPS", gap: true, how: "Places to jump from and land on. Some take a rail.", rows: () => GAP_NAMES.map((n) => ({ name: n, how: "" })) },
 ];

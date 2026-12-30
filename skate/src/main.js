@@ -29,6 +29,7 @@ import { Touch } from "./touch.js";
 import { Friends } from "./friends.js";
 import { SurfReport } from "./surf.js";
 import { DRY } from "./places.js";
+import { FOOT, SNOW, WALK, boardOf } from "./ground.js";
 import * as screens from "./screens.js";
 
 const $ = (id) => document.getElementById(id);
@@ -47,7 +48,7 @@ const LESSONS = [
 
 /* The same, in the water. */
 const SEA = [
-  ["wade", "Skate into the sea to surf", "Skate into the sea to surf"],
+  ["wade", "No wheels on sand. Run into the sea to surf", "No wheels on sand. Run into the sea to surf"],
   ["dive", "[↑] paddle out  [X] dive under white water", "Push up to paddle out. [DIVE] under white water"],
   ["wave", "[↓] paddle for shore just as a wave reaches you", "Pull down just as a wave reaches you"],
   ["turn", "[←][→] up and down the face: stay ahead of the white water", "Left and right: up and down the face"],
@@ -56,12 +57,20 @@ const SEA = [
   ["nose", "[X] hold out on the open face: hang five, then ten", "[TRICK] hold out on the open face: hang five, then ten"],
 ];
 
+/* On foot, and strapped in. */
+const CARRY = ["foot", "[SPACE] jump. Get to something hard before the combo runs out", "[JUMP] jump. Get to something hard and the combo carries on"];
+const PISTE = [
+  ["snow", "Strapped in: [←][→] carve, and the hill does the rest", "Strapped in: left and right carve, the hill does the rest"],
+  ["over", "[X] in the air with [↑] [↓] [←] or [→]: all of you goes over", "[TRICK] in the air, pointing somewhere: all of you goes over"],
+];
+
 const SKITCH = ["skitch", "[X] hold behind a truck or a van: it tows you", "[TRICK] hold behind a truck or a van: it tows you"];
 
 /* Places that are a way into the other two tapes, in free skate. */
 const DOORS = {
   cumberland: ["[E] grab a bike: Cumberland's trails", "/washout?mode=day&go=1"],
   river: ["[E] dirt bikes: every logging road on the Island", "/washout?mode=island&at=CAMPBELL%20RIVER&go=1"],
+  nanaimo: ["[E] borrow the rally car: Commercial Street, sideways", "/rally?go=1&mode=drift&at=nanaimo"],
   washington: ["[E] the van to Mount Cain: snow", "/whiteout?mode=day&go=1"],
   seylynn: ["[E] grab a bike: up to Mount Fromme", "/washout?mode=shore&at=fromme&go=1"],
   horseshoe: ["[E] grab a bike: up to Cypress", "/washout?mode=shore&at=cypress&go=1"],
@@ -254,6 +263,7 @@ class Game {
   heat() {
     this.go("run");
     if (this.link.id !== "surf") return;
+    this.sk.carry = 0.9; // it is about the waves, so no running round the beach with a combo
     const spot = SPOTS.find((s) => s.id === this.park.breaks[0].spot), b = this.park.breaks[0], x = b.edge + 7;
     this.sk.reset({ p: this.sk.p.clone().set(x, b.floor(x), b.mid), f: this.sk.f.clone().set(-1, 0, 0) });
     this.arrive(); this.suited = true; this.here = spot; this.ferry.reset("b"); this.clock = 180; this.sailed = 2; this.aim = null;
@@ -486,8 +496,16 @@ class Game {
         say("pop", 0.7 + (d || 0) * 0.35, vary * (1.08 - (d || 0) * 0.14));
         this.taught("ollie");
         break;
+      case "swap":
+        this.taught(d.to === FOOT ? "foot" : d.to === SNOW ? "snow" : "deck");
+        if (d.to === FOOT) { say("grab", 0.9, 0.8); if (!demo && !this.progress.d.taught.foot2 && (this.progress.d.taught.foot2 = 1)) this.hud.call(sk.surf.ride === FOOT ? "NO WHEELS ON SAND" : "HIKE IT", "board under your arm", C.aqua, 1.6); }
+        else { say("clack", 0.8, d.to === SNOW ? 0.7 : 1.1); if (d.to === SNOW && !demo) this.hud.call("STRAPPED IN", "", C.aqua, 0.9); }
+        break;
+      case "leap": say("flick", 0.7, 0.8); this.puff(sk, 5); break;
+      case "slide": say("screech", 0.7, vary * (sk.ride === SNOW ? 0.6 : 1)); break;
       case "land":
         this.rig.onLand(d.impact);
+        if (d.foot || (sk.surf && sk.surf.ride)) { say("step", Math.min(1.2, 0.6 + d.impact * 0.05), vary * 0.8); this.puff(sk, d.impact > 5 ? 14 : 7); if (d.impact > 9) this.cam.kick(0.25); break; }
         say("land", Math.min(1.2, 0.35 + d.impact * 0.07), vary * (d.impact > 8 ? 0.86 : 1));
         if (d.wet) { say("splash", 0.6, 0.9); this.spray(sk, 16, 2.6); break; }
         fx.emit(d.impact > 6 ? 9 : 4, sk.p, { vy: 0.9, spread: 1.4, g: 2, life: 0.4, size: 0.05, grow: 0.16, colours: DUST });
@@ -542,7 +560,7 @@ class Game {
       case "lost": if (!demo) { this.glitch = this.calm ? 0.15 : 0.6; this.fade = 0.16; } break;
       case "bonk": say("clack", 0.9, 0.7); this.cam.kick(0.25); break;
       case "scrape": say("scrape", 0.6, vary); break;
-      case "trick": if (d.kind === "surf") { if (/Turn|Lip|Snap|Cutback|Roundhouse|360/.test(d.name)) this.taught("turn"); if (d.name === "Hand Drag" || d.name === "Floater") this.taught("stall"); if (d.name === "Hang Five") this.taught("nose"); break; } if (d.kind === "flip" || d.kind === "special") this.taught("flip"); if (d.kind === "grab") this.taught("grab"); if (d.kind === "special") { this.glitch = Math.max(this.glitch, 0.25); this.hud.call(d.name.toUpperCase(), "", C.rust, 1.1); } break;
+      case "trick": if (d.kind === "surf") { if (/Turn|Lip|Snap|Cutback|Roundhouse|360/.test(d.name)) this.taught("turn"); if (d.name === "Hand Drag" || d.name === "Floater") this.taught("stall"); if (d.name === "Hang Five") this.taught("nose"); break; } if (sk.ride === SNOW && d.kind === "flip") this.taught("over"); if (d.kind === "flip" || d.kind === "special") this.taught("flip"); if (d.kind === "grab") this.taught("grab"); if (d.kind === "special") { this.glitch = Math.max(this.glitch, 0.25); this.hud.call(d.name.toUpperCase(), "", C.rust, 1.1); } break;
       default:
     }
   }
@@ -581,6 +599,7 @@ class Game {
         break;
       case "spin": run.flags.spin = Math.max(run.flags.spin, d); if (d >= 540) this.checkGoals(); break;
       case "sketchy": hud.call("SKETCHY", "", C.mist, 0.7); break;
+      case "steeze": hud.call(d.marks.length > 2 ? "SO STEEZY" : "STEEZY", d.marks.join(" + ").toLowerCase() + "  +" + d.pts, C.gold, 1.1); sfx.play("gap", 0.6, 1.2); break;
       case "red": if (d) { hud.call("IN THE RED", "flip and grab together: special", C.rust, 1.6); sfx.play("red"); } break;
       default:
     }
@@ -617,6 +636,11 @@ class Game {
       const s = this.sk.sea, left = !s ? SEA[0] : SEA.slice(s.mode === "paddle" ? 1 : 3, s.mode === "paddle" ? 3 : 7).find(([k]) => !t[k]);
       this.hint = left && (!s || s.mode === "paddle" || s.mode === "ride") ? left[this.input.touched ? 2 : 1] : null;
       return;
+    }
+    if (this.playing && (this.sk.ride === FOOT || this.sk.ride === SNOW) && !this.sk.sea) {
+      const touch = this.input.touched ? 2 : 1;
+      if (this.sk.ride === FOOT) { this.hint = this.score.combo ? CARRY[touch] : null; return; }
+      const l = PISTE.find(([k]) => !t[k] || (k === "snow" && this.sk.swapT < 5)); this.hint = l ? l[touch] : null; return;
     }
     const next = this.playing ? LESSONS.find(([k]) => !t[k]) : null;
     if (!next) { this.hint = null; return; }
@@ -677,6 +701,7 @@ class Game {
       if (Math.abs(late) > 1.5) { if (sk.tow) { this.on("towEnd", sk.tow); sk.tow = null; } this.road += late; } else pace += Math.max(-0.12, Math.min(0.12, late * 0.6));
     }
     if (this.slow > 0) { this.slow -= real; dt *= 0.18; }
+    dt *= this.hang(real);
 
     this.acc += dt;
     while (this.acc >= STEP) {
@@ -706,7 +731,7 @@ class Game {
     if (dt) {
       this.rig.beat = this.music.level(this.time);
       this.suited = this.suited && (!!sk.sea || sk.p.x < DRY);
-      this.rig.change(this.suited, !!sk.sea, this.suited ? this.suitFor(KITS.find((k) => k.id === this.progress.d.kit)) : null);
+      this.rig.change(this.suited, !!sk.sea, this.suited ? this.suitFor(KITS.find((k) => k.id === this.progress.d.kit)) : null, boardOf(sk, this.suited));
       this.rig.update(dt, sk, p, this.park);
       this.shade(dt, p);
       this.trails(dt, p);
@@ -723,7 +748,7 @@ class Game {
     if (sk.sea) this.world.blob.visible = false; else this.world.placeShadow(p, sk.f);
     /* Draw the waves at that same moment, or the board chatters on the face. */
     if (sk.p.x < -1200) for (const b of this.park.breaks) b.set(this.road - (STEP - this.acc) * pace);
-    this.touchpad.water(sk.sea && this.playing ? sk.sea.mode : null);
+    this.touchpad.water(!this.playing ? null : sk.sea ? sk.sea.mode : sk.ride === FOOT ? "foot" : null);
     this.world.update(dt || real, this.time, cam, this.music.level(this.time));
     this.sfx.ride(sk, this.playing || (this.screen === screens.results && dt > 0), cars && sk.p.x < -1000 ? cars.near(sk.p) : null, sk.p.x < -1200 ? this.roar(p) : null);
 
@@ -746,6 +771,16 @@ class Game {
     if (room) this.showroom.update(real, this.con.aspect);
     this.con.render(this.world.scene, cam, this.time, room ? [[this.showroom.scene, this.showroom.cam]] : null);
   }
+
+  /* Hold a grab in a big one and the tape drags for a moment at the top. Only when nobody else is on the clock. */
+  hang(real) {
+    const sk = this.sk, big = this.playing && !this.calm && !this.friends.on && !this.link.comp && !sk.sea && sk.state === AIR && sk.grab && sk.grab.t > 0.18 && sk.airPeak - sk.takeoff.y > 1.1 && Math.abs(sk.v.y) < 3.4;
+    this.drag = (this.drag || 0) + ((big ? 1 : 0) - (this.drag || 0)) * (1 - Math.exp(-real * (big ? 9 : 7)));
+    return 1 - 0.42 * this.drag;
+  }
+
+  /* Sand or snow, whichever they have just landed in. */
+  puff(sk, n) { const snow = sk.surf && sk.surf.ride === "snow"; this.world.particles.emit(n, sk.p, { vy: snow ? 2 : 1.3, spread: 1.6, g: snow ? 4 : 7, life: snow ? 0.7 : 0.45, size: 0.055, grow: snow ? 0.2 : 0.05, colours: snow ? FOAM : SAND }); }
 
   /* The rider goes dark indoors and under things, like everything else in the lot already does. */
   shade(dt, p) {
@@ -773,11 +808,21 @@ class Game {
       else if (s.go && Math.random() < 0.4) fx.emit(1, { x: p.x + sk.f.x * 0.4 + (Math.random() - 0.5) * 0.7, y: p.y + 0.1, z: p.z + sk.f.z * 0.4 + (Math.random() - 0.5) * 0.7 }, { vy: 0.9, spread: 0.4, g: 7, life: 0.3, size: 0.045, colours: FOAM });
       return;
     }
+    if (sk.state === GROUND && sk.ride === FOOT) {
+      if (this.stepN !== this.rig.foot) { this.stepN = this.rig.foot; this.sfx.play("step", this.playing ? 0.35 + sk.speed * 0.05 : 0, 0.92 + Math.random() * 0.16); this.puff(sk, sk.speed > 5 ? 4 : 2); }
+      return;
+    }
+    if (sk.state === GROUND && sk.ride === SNOW && sk.surf && sk.surf.ride === SNOW) {
+      /* A plume off the edge that is doing the work, more of it the harder it is asked. */
+      const hard = Math.max(Math.abs(sk.turn), sk.slideT > 0 ? 1.6 : 0) * Math.min(1, sk.speed / 9), side = Math.sign(sk.turn || 1);
+      if (hard > 0.3) fx.emit(1 + Math.round(hard * 5), { x: p.x + sk.f.z * side * 0.3 - sk.f.x * 0.4, y: p.y + 0.06, z: p.z - sk.f.x * side * 0.3 - sk.f.z * 0.4 }, { vx: sk.f.z * side * 2.4 * hard + sk.f.x * sk.speed * 0.3, vz: -sk.f.x * side * 2.4 * hard + sk.f.z * sk.speed * 0.3, vy: 1 + 1.8 * hard, spread: 0.9, g: 6, life: 0.55, size: 0.035, grow: 0.07, colours: FOAM });
+      else if (sk.speed > 5) fx.emit(1, p, { ...back, vy: 0.5, spread: 0.4, g: 2, life: 0.4, size: 0.03, grow: 0.06, colours: FOAM });
+    } else if (sk.slideT > 0) fx.emit(3, p, { ...back, vy: 0.5, spread: 0.7, g: 0.6, life: 0.5, size: 0.05, grow: 0.3, colours: DUST });
     if (sk.state === GRIND) {
       const metal = sk.grind.rail.kind === "metal" || sk.grind.rail.kind === "coping";
       if (metal) fx.emit(2, p, { ...back, vy: 1.5, spread: 1.1, g: 12, life: 0.3, size: 0.022, colours: SPARKS });
       else fx.emit(1, p, { ...back, vy: 0.7, spread: 0.6, g: 5, life: 0.35, size: 0.035, grow: 0.08, colours: sk.grind.rail.kind === "wood" ? CHIPS : DUST });
-    } else if (sk.state === GROUND && Math.abs(sk.turn) > 0.85 && sk.speed > 10.5) fx.emit(1, p, { vy: 0.4, spread: 0.5, g: 1, life: 0.3, size: 0.03, grow: 0.15, colours: DUST });
+    } else if (sk.state === GROUND && sk.ride !== SNOW && Math.abs(sk.turn) > 0.85 && sk.speed > 10.5) fx.emit(1, p, { vy: 0.4, spread: 0.5, g: 1, life: 0.3, size: 0.03, grow: 0.15, colours: DUST });
     if (sk.red && sk.state !== BAIL && Math.random() < 0.3) fx.emit(1, { x: p.x, y: p.y + (sk.state === AIR ? 0 : 0.05), z: p.z }, { ...back, vy: 0.9, spread: 0.5, g: -1, life: 0.35, size: 0.026, colours: [[0.86, 0.36, 0.2], [0.95, 0.68, 0.3]] });
   }
 
@@ -807,6 +852,7 @@ const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // semitones up from the 
 const DUST = [[0.72, 0.72, 0.66], [0.62, 0.64, 0.6], [0.8, 0.79, 0.72]];
 const SPARKS = [[1, 0.86, 0.5], [1, 0.68, 0.3], [1, 0.95, 0.8]];
 const FOAM = [[0.93, 0.95, 0.92], [0.82, 0.88, 0.86], [0.7, 0.8, 0.78]];
+const SAND = [[0.78, 0.7, 0.53], [0.7, 0.62, 0.46], [0.86, 0.79, 0.62]];
 const WET = [[0.42, 0.54, 0.53], [0.56, 0.68, 0.65]];
 const CHIPS = [[0.53, 0.69, 0.65], [0.79, 0.38, 0.25], [0.86, 0.84, 0.77], [0.85, 0.7, 0.36]];
 

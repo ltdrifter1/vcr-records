@@ -50,6 +50,7 @@ export class Sfx {
 
     { const k = lp(0.55); this.tone("pop", 0.16, (t, i, n) => k(n()) * exp(-t * 90) * 1.5 + sin(TAU * (210 - t * 500) * t) * exp(-t * 34) * 0.9 + (i < 26 ? n() * 0.9 : 0)); }
     { const k = lp(0.35); this.tone("land", 0.22, (t, i, n) => k(n()) * exp(-t * 42) * 1.5 + sin(TAU * (118 - t * 160) * t) * exp(-t * 24) + (t > 0.028 ? k(n()) * exp(-(t - 0.028) * 70) * 0.9 : 0)); }
+    { const k = lp(0.28); this.tone("step", 0.13, (t, i, n) => k(n()) * sin(Math.min(1, t / 0.13) * Math.PI) * exp(-t * 18) * 1.5); }
     { const k = lp(0.4); this.tone("slam", 0.5, (t, i, n) => k(n()) * exp(-t * 14) * 1.3 + sin(TAU * (84 - t * 60) * t) * exp(-t * 11) * 0.9 + (t > 0.13 ? k(n()) * exp(-(t - 0.13) * 22) * 0.8 : 0) + (t > 0.27 ? k(n()) * exp(-(t - 0.27) * 30) * 0.5 : 0)); }
     { const k = lp(0.7); this.tone("clatter", 0.7, (t, i, n) => { let v = 0; for (const [a, f] of [[0, 640], [0.09, 520], [0.21, 700], [0.3, 480], [0.46, 610], [0.52, 540]]) if (t > a) v += (sin(TAU * f * (t - a)) * 0.5 + k(n()) * 0.7) * exp(-(t - a) * 60); return v * 0.8; }); }
     { const k = bp(2600, 0.5); this.tone("flick", 0.12, (t, i, n) => k(n()) * sin(Math.min(1, t / 0.12) * Math.PI) * 0.22); }
@@ -134,11 +135,12 @@ export class Sfx {
     /* The surf, from as far off as the road; loud and close when it is on top of you. */
     this.set("surf", live && sea ? +sea.roar.toFixed(2) : 0, sea ? +sea.rate.toFixed(2) : 1);
     const wet = live && sk.sea && sk.sea.mode === "ride" ? Math.min(1, sk.speed / 11) : 0;
-    this.set("hiss", wet ? +(0.05 + wet * 0.2 + Math.abs(sk.turn) * wet * 0.22).toFixed(2) : 0, +(0.7 + wet * 0.6).toFixed(2));
+    const snow = live && !sk.sea && sk.state === 0 && sk.ride === "snow" ? Math.min(1, sk.speed / 14) : 0, h = wet || snow; // an edge in snow is the same noise, lower
+    this.set("hiss", h ? +(0.05 + h * 0.2 + Math.abs(sk.turn) * h * 0.22).toFixed(2) : 0, +((snow ? 0.45 : 0.7) + h * 0.6).toFixed(2));
     /* A diesel or a flat four, whichever is closest. */
     const m = near && near.d < 40 ? near : null;
     this.set("motor", m && live ? +(0.62 * (1 - m.d / 40) ** 2).toFixed(2) : 0, m ? +((m.car.kind === "van" ? 1.15 : 0.7) + m.car.v * 0.022).toFixed(2) : 0);
-    const g = live && sk.state === 0 && !sk.sea && sk.speed > 0.4, v = Math.min(1, sk.speed / 12);
+    const g = live && sk.state === 0 && !sk.sea && sk.ride !== "foot" && sk.ride !== "snow" && sk.speed > 0.4, v = Math.min(1, sk.speed / 12);
     const ply = g && sk.surf && sk.surf.id === "wood";
     const r = +(0.55 + v * 0.75).toFixed(2), vol = +(Math.pow(v, 1.2) * 0.4).toFixed(2);
     this.set("roll", g && !ply ? vol : 0, r);

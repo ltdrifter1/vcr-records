@@ -2,8 +2,8 @@
 
 const BUTTONS = [["trick", "TRICK"], ["jump", "JUMP"]];
 
-/* The same two, in the water. */
-const WATER = { paddle: ["DIVE", "UP"], ride: ["TRICK", "POP"], air: ["TRICK", "POP"] };
+/* The same two, in the water and on foot. */
+const WATER = { paddle: ["DIVE", "UP"], ride: ["TRICK", "POP"], air: ["TRICK", "POP"], foot: ["HOP ON", "JUMP"] };
 
 export class Touch {
   constructor(root, input) {

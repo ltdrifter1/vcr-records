@@ -4,7 +4,8 @@
 import { Vector3 } from "../vendor/three.min.js";
 import { TUNE as T } from "./config.js";
 import { seaTime, stepSea, wade } from "./surfer.js";
-import { FLIPS, UPGRADES, GRABS, GRINDS, MANUALS, SPECIALS, RAIL_SPECIAL, REVERT, SKITCH, dirKey } from "./tricks.js";
+import { DECK, FOOT, SNOW, WALK, stepFoot, suits, swap, underfoot } from "./ground.js";
+import { BUTTERS, DROPS, FLIPS, UPGRADES, GRABS, GRINDS, MANUALS, SLIDES, SNOW_FLIPS, SNOW_GRABS, SPECIALS, RAIL_SPECIAL, REVERT, SKITCH, dirKey } from "./tricks.js";
 
 export const GROUND = 0, AIR = 1, GRIND = 2, BAIL = 3;
 
@@ -26,6 +27,7 @@ export class Skater {
     this.col = park.col;
     this.emit = emit;
     this.rng = rng;
+    this.carry = WALK.carry;
     this.p = new Vector3();
     this.v = new Vector3();
     this.n = new Vector3(0, 1, 0); // surface normal on the ground, body up in the air
@@ -92,6 +94,15 @@ export class Skater {
     this.sling = 0; // the speed you were let go at, wearing off
     this.honkT = 0;
     this.sea = null; // in the water, on the other board: see surfer.js
+    this.ride = null; // what is on their feet, once they have looked down: see ground.js
+    this.arm = null; // and what they are carrying, on foot
+    this.off = this.swapT = 0;
+    this.carries = 0; // times this combo has been carried from one board to another
+    this.held = 0; // what was left of that when they jumped
+    this.linkMax = T.linkWindow;
+    this.slideT = 0; // sideways and stopping: long enough and it is a powerslide
+    this.tweak = 0; // the longest grab of this air
+    this.offBack = false; // left the ground backwards
   }
 
   get heading() { return this.f; }
@@ -133,13 +144,15 @@ export class Skater {
 
   stepGround(dt, inp) {
     if (this.tow) return this.stepTow(dt, inp);
+    if (!this.ride) underfoot(this, 0); // just put here: look down
+    if (this.ride === FOOT) { stepFoot(this, dt, inp); return underfoot(this, dt); }
     this.groundT += dt;
     const { n, f, p } = this;
 
     if (this.linkT > 0) {
       this.linkT -= dt;
       if (inp.grabP && this.fromVert) this.revert();
-      if (this.linkT <= 0 && !this.manual) { this.hops = this.manuals = 0; this.emit("bank"); }
+      if (this.linkT <= 0 && !this.manual) this.rest();
     }
     if (this.revertT > 0) this.revertT = Math.max(0, this.revertT - dt);
 
@@ -170,7 +183,7 @@ export class Skater {
     if (this.manual) {
       this.speed -= 0.35 * dt;
     } else if (inp.y < 0 && !this.freeze) {
-      this.speed = Math.max(0, this.speed - T.brake * dt);
+      this.speed = Math.max(0, this.speed - T.brake * (this.slideT > 0 ? T.slideBrake : 1) * dt);
     } else if (this.freeze) {
       this.speed = Math.max(0, this.speed - 3.2 * dt);
     } else if (flat) {
@@ -181,7 +194,9 @@ export class Skater {
         this.pushing = !this.charging && this.speed < goal - 0.4;
       } else this.speed -= (this.speed - goal) * T.overspeedDrag * dt;
     }
+    if (this.ride === SNOW) this.pushing = false; // both feet are done up
     this.pushT = this.pushing ? this.pushT + dt : 0;
+    this.stepSlide(dt, inp);
     if (this.speed < 0) {
       f.negate();
       this.speed = -this.speed;
@@ -198,11 +213,34 @@ export class Skater {
     this.move(dt);
     this.unstick(dt, inp);
 
+    this.mark(dt);
+    underfoot(this, dt);
+  }
+
+  /* Remember the last good ground, and notice if this is not it. */
+  mark(dt) {
+    const { p, f, n } = this;
     this.offT = this.state === GROUND && this.surf && this.surf.out ? this.offT + dt : 0;
     if (this.state === GROUND && n.y > 0.92 && this.surf && !this.surf.ramp && !this.surf.out && !this.surf.wild) {
       this.safeT += dt;
       if (this.safeT > 0.35) { this.safeT = 0; this.safeP.copy(p); this.safeF.copy(f); }
     }
+  }
+
+  /* The combo is over: legs back, and into the bank with it. */
+  rest() { this.hops = this.manuals = this.carries = 0; this.emit("bank"); }
+
+  /* Brake and turn at speed and the board comes round sideways. Hold it there and it is a trick, and it keeps a combo going. */
+  stepSlide(dt, inp) {
+    const on = inp.y < 0 && !this.manual && !this.charging && this.n.y > 0.8 && Math.abs(this.turn) > 0.7 && this.speed > (this.slideT > 0 ? 3 : T.slideSpeed);
+    if (!on) { if (this.slideT > T.slideTime) { this.linkT = T.linkWindow + 0.16; this.groundT = 0; } this.slideT = 0; return; }
+    const was = this.slideT;
+    this.slideT += dt;
+    if (this.slideT < T.slideTime) return;
+    const d = SLIDES[this.ride] || SLIDES.deck;
+    if (was < T.slideTime) { this.emit("trick", { name: d.name, pts: d.pts, kind: "ground", rate: d.rate }); this.emit("slide", this.speed); }
+    this.linkT = T.linkWindow;
+    this.emit("hold", dt);
   }
 
   /* ---------------- traffic ---------------- */
@@ -214,7 +252,7 @@ export class Skater {
       const dx = p.x - c.p.x, dz = p.z - c.p.z, dy = p.y - c.p.y;
       if (dx * dx + dz * dz > 90 || dy < -1.6 || dy > c.tall) continue;
       const l = Math.hypot(c.f.x, c.f.z) || 1, fx = c.f.x / l, fz = c.f.z / l, along = dx * fx + dz * fz, side = -dx * fz + dz * fx, face = f.x * fx + f.z * fz;
-      if (this.state === GROUND && inp.grind && this.towWait <= 0 && c.v > 4 && face > -0.25 && along > -c.half - T.towReach && along < -c.half + 2.4 && Math.abs(side) < c.wide + T.towSide) return this.hitch(c, side, -along - c.half);
+      if (this.state === GROUND && this.ride !== FOOT && inp.grind && this.towWait <= 0 && c.v > 4 && face > -0.25 && along > -c.half - T.towReach && along < -c.half + 2.4 && Math.abs(side) < c.wide + T.towSide) return this.hitch(c, side, -along - c.half);
       const room = c.wide + 0.34;
       if (Math.abs(side) >= room || Math.abs(along) > c.half + 0.3) continue;
       if (this.state === GROUND && face < -0.4 && along > c.half - 1.6 && Math.abs(side) < c.wide * 0.85) { if (this.manual) this.emit("manualEnd"); return this.bail("traffic"); }
@@ -352,7 +390,7 @@ export class Skater {
       if (this.speed > 3 && this.wallT <= 0) this.emit("bonk", this.speed);
       f.addScaledVector(a, 2 * into).normalize();
       this.speed = Math.max(1.6, this.speed * 0.38);
-      if (this.manual) { this.manual = null; this.emit("manualEnd"); this.hops = this.manuals = 0; this.emit("bank"); }
+      if (this.manual) { this.manual = null; this.emit("manualEnd"); this.rest(); }
     } else {
       f.addScaledVector(a, into + 0.06).normalize();
       this.speed *= 1 - into * 0.12;
@@ -392,7 +430,7 @@ export class Skater {
     v.copy(f).multiplyScalar(this.speed);
     const vert = surf && surf.vert && f.y > 0.3 && this.n.y < 0.5 ? surf.vert : null;
     this.leaveGround(vert);
-    this.popped = false;
+    this.popped = this.ride === FOOT; // no board, nothing to pop
   }
 
   leaveGround(vert) {
@@ -409,9 +447,12 @@ export class Skater {
     this.takeoff.copy(this.p);
     this.takeoffRail = null;
     this.railTravel = 0;
+    this.tweak = 0; this.slideT = 0; this.offBack = this.fakie;
+    this.held = 0;
+    if (this.ride === FOOT) { this.held = this.linkT; this.linkT = 0; } // a jump is not the end of a run
     if (this.linkT > 0) {
       this.linkT = 0;
-      if (this.hopped) { this.hops++; this.emit("hop", this.hops); } else { this.hops = this.manuals = 0; this.emit("bank"); }
+      if (this.hopped) { this.hops++; this.emit("hop", this.hops); } else this.rest();
     }
     this.hopped = false;
     this.setVert(vert);
@@ -429,10 +470,10 @@ export class Skater {
   }
 
   startManual(inp) {
-    const m = MANUALS[inp.y > 0 ? "u" : ""];
+    const m = (this.ride === SNOW ? BUTTERS : MANUALS)[inp.y > 0 ? "u" : ""];
     /* Every manual in a row starts further off balance, so flat ground runs out. Rails give you your legs back. */
     const lean = (this.rng() - 0.5) * 0.16, sign = this.rng() < 0.5 ? -1 : 1, tired = this.manuals++, side = Math.sign(lean) || 1;
-    this.manual = { def: m, nose: m.name === "Nose Manual", bal: lean + side * tired * T.manualTired, vel: side * tired * T.manualTired * 2, t: 0, sign };
+    this.manual = { def: m, nose: inp.y > 0, bal: lean + side * tired * T.manualTired, vel: side * tired * T.manualTired * 2, t: 0, sign };
     this.linkT = 0;
     this.want = null;
     this.emit("trick", { name: m.name, pts: m.pts, kind: "manual", rate: m.rate });
@@ -494,7 +535,7 @@ export class Skater {
     /* Spin */
     const special = this.flip && this.flip.def.body;
     const max = this.vert ? T.spinRateVert : T.spinRate;
-    this.spinV += ((special ? 0 : -inp.x) * max - this.spinV) * ease(inp.x ? T.spinEase : T.spinEase * 1.5, dt);
+    this.spinV += ((special || this.ride === FOOT ? 0 : -inp.x) * max - this.spinV) * ease(inp.x ? T.spinEase : T.spinEase * 1.5, dt);
     if (Math.abs(this.spinV) > 0.02) {
       const s = this.spinV * dt;
       f.applyAxisAngle(n, s);
@@ -545,7 +586,8 @@ export class Skater {
   }
 
   stepTricks(dt, inp) {
-    const w = this.want;
+    if (this.ride === FOOT) { this.want = null; return; } // it is under your arm
+    const w = this.want, snow = this.ride === SNOW;
 
     if (this.flip) {
       const fl = this.flip;
@@ -573,13 +615,14 @@ export class Skater {
         if (g.out <= 0) this.grab = null;
       } else {
         g.t += dt;
+        this.tweak = Math.max(this.tweak, g.t);
         this.emit("hold", dt);
         if (!inp.grab || (w && w.flip)) g.out = 0.12;
       }
       return;
     }
     if (this.red && inp.flip && inp.grab && (inp.flipP || inp.grabP)) {
-      const s = SPECIALS[inp.y > 0 ? "u" : inp.y < 0 ? "d" : inp.x < 0 ? "l" : inp.x > 0 ? "r" : ""];
+      const s = SPECIALS[inp.y > 0 ? "u" : inp.y < 0 || snow ? "d" : inp.x < 0 ? "l" : inp.x > 0 ? "r" : ""]; // strapped in, the whole of you goes round
       this.want = null;
       this.flip = { def: s, t: 0, rush: 1 };
       this.emit("trick", { name: s.name, pts: s.pts, kind: "special" });
@@ -588,7 +631,8 @@ export class Skater {
     }
     if (!w) return;
     if (w.flip) {
-      const t = FLIPS[w.key], rush = this.rush(t, 0);
+      let t = (snow ? SNOW_FLIPS : FLIPS)[w.key], rush = this.rush(t, 0);
+      if (snow && rush > 1.15) { t = SNOW_FLIPS[""]; rush = this.rush(t, 0); } // no room to go over: twist it and bring it back
       /* Too low to flip: treat it as an early manual. One that had to wait its turn only goes if it can be landed. */
       if (this.timeToLand() < 0.2 || (!inp.flipP && rush > T.flipRush)) return;
       this.want = null;
@@ -596,7 +640,7 @@ export class Skater {
       this.emit("trick", { name: t.name, pts: t.pts, kind: "flip" });
       this.emit("flick");
     } else if (inp.grabP || (inp.grab && this.timeToLand() > 0.25)) {
-      const g = GRABS[w.key];
+      const g = (snow ? SNOW_GRABS : GRABS)[w.key];
       this.want = null;
       this.grab = { def: g, t: 0, out: 0 };
       this.emit("trick", { name: g.name, pts: g.pts, kind: "grab", rate: g.rate });
@@ -735,7 +779,8 @@ export class Skater {
     const wasVert = !!this.fromVertAir;
     this.fromVertAir = false;
     const impact = -(v.x * h.nx + v.y * h.ny + v.z * h.nz);
-    const body = n.clone();
+    const body = n.clone(), walked = this.ride === FOOT, off0 = this.offBack;
+    let crooked = 0;
 
     a.set(h.nx, h.ny, h.nz);
     b.copy(v).addScaledVector(a, -v.dot(a));
@@ -756,11 +801,13 @@ export class Skater {
     if (speed > 1.2) {
       b.divideScalar(speed);
       const ang = Math.abs(angleAbout(d, b, a));
-      const off = Math.min(ang, Math.PI - ang);
+      const off = (crooked = Math.min(ang, Math.PI - ang));
       if (off > T.landSketchy) fail = fail || "angle";
       else if (off > T.landClean) sketchy = true;
-      if (!fail && ang > Math.PI / 2) this.fakie = !this.fakie;
       f.copy(b);
+      /* Onto sand you run it out, whichever way the board was pointing. A flip still in the air is another matter. */
+      if (walked || (suits(this, h.surf) === FOOT && fail !== "flip")) { fail = null; sketchy = false; this.fakie = false; }
+      else if (!fail && ang > Math.PI / 2) this.fakie = !this.fakie;
     } else {
       f.copy(d);
       speed = Math.max(speed, 0.6);
@@ -788,9 +835,17 @@ export class Skater {
     if (!this.charging) this.want = null;
     this.fromVert = wasVert;
     this.manualBuf = true;
-    this.linkT = T.linkWindow;
+    this.linkT = this.linkMax = T.linkWindow;
+    this.slideT = 0;
+    const to = suits(this, h.surf);
+    if (walked) {
+      this.spun = false;
+      if (to === FOOT) { this.linkT = this.held; this.linkMax = Math.max(this.held, this.carry); }
+      else { const t = DROPS[this.takeoff.y - this.p.y > WALK.bomb ? "bomb" : "cave"]; this.emit("trick", { name: t.name, pts: t.pts, kind: "drop" }); }
+    }
     this.settleAir();
-    this.emit("land", { impact, sketchy, air: this.airT, from: this.takeoff, fromRail: this.takeoffRail, body, vert: wasVert, height: this.airPeak - this.p.y });
+    this.emit("land", { impact, sketchy, air: this.airT, from: this.takeoff, fromRail: this.takeoffRail, body, vert: wasVert, height: this.airPeak - this.p.y, off: crooked, tweak: this.tweak, back: off0, foot: walked && to === FOOT });
+    if (to !== this.ride && !(this.ride === SNOW && to === DECK)) { const cave = walked; swap(this, to); if (cave) this.linkT = Math.max(T.linkWindow, this.held); }
   }
 
   /* ---------------- rails ---------------- */
@@ -856,6 +911,12 @@ export class Skater {
 
     const from = { p: this.takeoff.clone(), rail: this.takeoffRail };
     const airborne = this.state === AIR;
+    if (this.ride === FOOT) { // run at it, throw the board down on it, stand on that
+      const t = DROPS[airborne && this.takeoff.y - this.p.y > WALK.bomb ? "bomb" : "cave"];
+      this.emit("trick", { name: t.name, pts: t.pts, kind: "drop" });
+      this.held = 0; this.spun = false;
+      swap(this, this.arm === SNOW ? SNOW : DECK);
+    } else if (!this.ride) this.ride = DECK;
     const airT = this.airT;
     if (airborne) {
       this.settleAir();
@@ -967,6 +1028,7 @@ export class Skater {
     this.vert = null;
     this.takeoff.copy(p);
     this.takeoffRail = g.rail;
+    this.tweak = 0; this.offBack = this.fakie;
     n.copy(UP);
     f.set(v.x, 0, v.z).normalize();
     this.emit("grindEnd", { rail: g.rail, travel: this.railTravel, pipe: g.pipe || 0, jumped });
@@ -996,7 +1058,8 @@ export class Skater {
     this.bailBounce = 0;
     this.want = null;
     this.hop = 0;
-    this.hops = this.manuals = 0;
+    this.slideT = this.held = 0;
+    this.hops = this.manuals = this.carries = 0;
     this.n.copy(UP);
     this.emit("bail", why);
   }
@@ -1077,6 +1140,7 @@ export class Skater {
     this.smooth = 0;
     this.grace = 0.5;
     this.flip = this.grab = this.manual = this.grind = this.vert = this.tow = null;
+    this.ride = this.arm = null;
     this.emit("recover");
   }
 }

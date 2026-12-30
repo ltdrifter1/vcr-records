@@ -14,20 +14,18 @@ h1 { font: 400 calc(var(--h) * 17)/.72 "Jersey 10", monospace; letter-spacing: 0
 .brand { color: var(--straw); align-self: start; justify-self: start; text-shadow: .1em .1em 0 var(--ink); }
 .now { text-align: right; color: var(--mint); align-self: start; text-shadow: .1em .1em 0 var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 2em; }
 
-/* tapes on the first row, a price tag under each */
+/* tapes on the first row, a price tag under each. All five are cut the same: the one you are on lights up, it never changes size. */
 .shelf { display: grid; grid-template-columns: repeat(5, calc(var(--h) * 27.2)); justify-content: center; align-content: center; column-gap: calc(var(--h) * 3.7); row-gap: calc(var(--h) * 2.4); padding-top: calc(var(--h) * 3); }
-.tape { position: relative; display: block; height: calc(var(--h) * 39); background: var(--ink); outline: 0; box-shadow: calc(var(--h) * -2.2) 0 0 #2b3335, calc(var(--h) * -2.2) calc(var(--h) * .8) 0 var(--ink), 0 calc(var(--h) * .8) 0 var(--ink); transition: transform .16s steps(4); transform-origin: 50% 100%; }
-.tape img { position: absolute; inset: calc(var(--h) * 1.1); width: calc(100% - var(--h) * 2.2); height: calc(100% - var(--h) * 2.2); object-fit: cover; image-rendering: pixelated; filter: saturate(.85) brightness(.84); }
-.tape i { position: absolute; right: 0; top: calc(var(--h) * 3); font: 400 calc(var(--h) * 4.4)/.9 "Jersey 10", monospace; letter-spacing: 0; padding: .28em .5em .16em; background: var(--straw); color: var(--ink); }
+.tape { position: relative; display: block; height: calc(var(--h) * 39); background: var(--ink); outline: 0; box-shadow: calc(var(--h) * -2.2) 0 0 #2b3335, calc(var(--h) * -2.2) calc(var(--h) * .8) 0 var(--ink), 0 calc(var(--h) * .8) 0 var(--ink); }
+.tape img { position: absolute; inset: calc(var(--h) * 1.1); width: calc(100% - var(--h) * 2.2); height: calc(100% - var(--h) * 2.2); object-fit: cover; image-rendering: pixelated; filter: saturate(.8) brightness(.7); }
 .tape b { position: absolute; left: calc(var(--h) * 2.6); right: calc(var(--h) * 2); bottom: calc(var(--h) * 3.2); font: 400 calc(var(--h) * 11.4)/.74 "Jersey 10", monospace; letter-spacing: 0; text-shadow: .06em .06em 0 var(--ink); }
-.tape.on { transform: translateY(calc(var(--h) * -2.4)) scale(1.05); z-index: 1; }
 .tape.on img { filter: none; }
-.tape.on i { background: var(--rust); color: var(--paper); }
-.tape.on::after, .tape:focus-visible::after { content: ""; position: absolute; inset: 0; border: calc(var(--h) * .55) solid var(--straw); }
-.tape.off { opacity: .5; }
+.tape.on b { color: var(--straw); }
+.tape.on::after, .tape:focus-visible::after { content: ""; position: absolute; inset: 0; border: calc(var(--h) * .8) solid var(--straw); }
+.tape.off img { filter: saturate(.25) brightness(.42); }
 
 .tags { display: contents; }
-.tags div { order: 1; min-height: calc(var(--h) * 7.6); background: var(--paper); color: var(--ink); padding: calc(var(--h) * .9) calc(var(--h) * 1.4) calc(var(--h) * .7); display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: calc(var(--h) * 1.2); letter-spacing: .02em; }
+.tags div { order: 1; height: calc(var(--h) * 8); background: var(--paper); color: var(--ink); padding: calc(var(--h) * .9) calc(var(--h) * 1.4) calc(var(--h) * .7); display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: calc(var(--h) * 1.2); letter-spacing: .02em; }
 .tags b { font: 400 calc(var(--h) * 5.4)/.8 "Jersey 10", monospace; letter-spacing: 0; }
 .tags span { text-align: right; font-size: calc(var(--h) * 2.3); line-height: 1; white-space: nowrap; }
 .tags small, .tags u { display: block; text-decoration: none; }
@@ -90,16 +88,16 @@ kbd { font: inherit; background: var(--paper); color: var(--ink); padding: 0 .3e
   main { height: auto; min-height: 100%; grid-template-rows: none; padding: calc(var(--h) * 5) calc(var(--h) * 4) calc(var(--h) * 8); font-size: calc(var(--h) * 3.4); }
   header { grid-template-columns: 1fr 1fr; row-gap: calc(var(--h) * 4); }
   h1 { grid-column: 1 / -1; grid-row: 2; font-size: calc(var(--h) * 15); }
-  /* two by two, each pair with its tags */
-  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--h) * 4); padding-top: calc(var(--h) * 6); }
-  .tape { height: calc(var(--h) * 38); box-shadow: 0 calc(var(--h) * .8) 0 var(--ink); }
+  /* two, two and one in the middle, each row with its tags. Four half columns, so the last one is as big as the rest */
+  .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: calc(var(--h) * 4); padding-top: calc(var(--h) * 6); }
+  .tape, .tags div { grid-column: span 2; }
+  .tape { height: calc(var(--h) * 40); box-shadow: 0 calc(var(--h) * .8) 0 var(--ink); }
   .tape:nth-child(n+3) { order: 2; margin-top: calc(var(--h) * 2.4); }
   .tags div:nth-child(n+3) { order: 3; }
-  .tape:last-of-type { grid-column: 1 / -1; order: 4; height: calc(var(--h) * 26); } .tags div:last-child { grid-column: 1 / -1; order: 5; }
+  .tape:last-of-type { grid-column: 2 / 4; order: 4; } .tags div:last-child { grid-column: 2 / 4; order: 5; }
   .bd { width: 100%; grid-template-columns: 1fr; } .evs span, .fine, .top small { font-size: calc(var(--h) * 3); } .evs u { font-size: calc(var(--h) * 2.8); }
   .counter { flex-direction: column; align-items: stretch; gap: calc(var(--h) * 5); }
   .comp b { font-size: calc(var(--h) * 11); }
   .comp span, .comp em { font-size: calc(var(--h) * 3.4); }
 }
 .phone #keys, .phone #keys + p { display: none; }
-@media (prefers-reduced-motion: reduce) { .tape { transition: none; } }

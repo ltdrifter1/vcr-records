@@ -19,7 +19,7 @@ function paint() {
   const p = progress(); $("tags").textContent = "";
   for (const g of GAMES) {
     const q = p[g.id], d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span"), row = ([n, of, w]) => { const e = document.createElement("u"); e.textContent = Math.min(n, of) + "/" + of + " " + w; return e; };
-    const used = q.best || q.a[0] || (q.b && q.b[0]); b.textContent = q.best ? fmt(q.best) : used ? "-" : "NEW"; s.append(...[q.a, q.b].filter(Boolean).map(row));
+    const used = q.best || q.a[0] || q.b[0]; b.textContent = q.best ? fmt(q.best) : used ? "-" : "NEW"; s.append(...[q.a, q.b].map(row));
     const m = document.createElement("small"); m.textContent = phone && !PHONE.has(g.id) ? "NEEDS A KEYBOARD" : !used ? "NEVER RENTED" : g.id === "rally" ? "BEST DRIFT" : "YOUR BEST"; s.prepend(m); d.append(b, s); $("tags").append(d);
   }
   $("tip").textContent = any = phone ? "SKATE AND SURF WORK ON A PHONE. SNOW, BIKE AND RALLY WANT A KEYBOARD." : TIPS[(Math.random() * TIPS.length) | 0];

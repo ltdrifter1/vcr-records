@@ -412,7 +412,6 @@ function falseCreek(b) {
   flat(b, "sand", -470, 27, -418, 60, 0.03, { surf: SURF.sand, tile: 7, cell: 6 });
   for (const [x, z, a, L] of [[-428, 40, 0.1, 9], [-428, 50, -0.12, 9], [-443, 45, 0.06, 10], [-443, 54, 0, 10], [-456, 38, -0.1, 9], [-458, 49, 0.1, 9]]) b.at(x, 0.03, z, a, () => log(b, L, 0.36, { name: "beach log" }));
   for (const [x, z] of [[-416, 30], [-416, 46], [-434, 32], [-448, 31]]) tree(b, "palm", x, 0, z, 7);
-  b.at(-438, 0.03, 48, PI / 2, () => kick(b, 2.6, 2.4, 0.8));
   b.at(-420, 0, 29, PI / 2, () => sign(b, signFor("englishbay"), SPOTS.length));
 }
 

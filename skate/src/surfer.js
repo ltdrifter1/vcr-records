@@ -1,4 +1,4 @@
-/* Surfing. Skate into the sea at a break and you are lying on a surfboard; ride a wave to the sand and you are back on wheels.
+/* Surfing. Skate into the sea at a break and you are lying on a surfboard; ride a wave to the sand and you are running up it with the board under your arm: see ground.js.
    The waves are swell.js's, so they are as big, as far apart and as clean as the report says. Everything after take-off
    happens in the wave's own frame: it is a ramp that keeps coming, steepest beside the part that is breaking.
    No DOM and no drawing. `sk` is the Skater; what is only true in the water lives on sk.sea. */
@@ -7,6 +7,7 @@ import { Vector3 } from "../vendor/three.min.js";
 import { TUNE as T } from "./config.js";
 import { SURF } from "./tricks.js";
 import { AIR, BAIL, GROUND } from "./skater.js";
+import { FOOT, carry } from "./ground.js";
 
 const UP = new Vector3(0, 1, 0), a = new Vector3(), b = new Vector3(), c = new Vector3(), was = new Vector3();
 const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
@@ -47,7 +48,8 @@ export function wade(sk) {
 function drop(sk) {
   sk.manual = sk.grind = sk.flip = sk.grab = sk.vert = sk.tow = sk.want = null;
   sk.charging = sk.pushing = sk.fakie = false;
-  sk.hops = sk.manuals = 0; sk.hop = 0; sk.offT = 0;
+  sk.hops = sk.manuals = sk.carries = 0; sk.hop = 0; sk.offT = 0; sk.slideT = sk.held = 0;
+  sk.ride = sk.arm = null;
   sk.surf = null;
 }
 
@@ -119,7 +121,8 @@ function ashore(sk, s, speed) {
   sk.n.copy(UP);
   sk.speed = speed;
   sk.groundT = 0; sk.surf = null; sk.manual = null; sk.charging = false; sk.fakie = false;
-  if (combo) sk.linkT = 0.9; // step off still in it: a manual up the beach carries the combo on
+  sk.ride = FOOT; sk.arm = null; // up the beach with it under your arm
+  if (combo) sk.linkT = carry(sk); // step off still in it: get to something hard and the combo goes on
   sk.emit("ashore");
 }
 

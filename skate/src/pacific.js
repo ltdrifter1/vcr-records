@@ -59,7 +59,9 @@ function tofino(b) {
   b.at(-1364, 0.06, -213, 0, () => ledge(b, 10, 0.9, 0.45, { name: "shack ledge" }));
   b.at(-1364, 0.06, -234, 0, () => rail(b, 10, 0.5, { mat: "railYellow", name: "shack rail" }));
   wood(b, [[-1376, -150, 1.5, 12], [-1364, -148, 1.7, 10], [-1382, -262, 1.6, 12], [-1366, -270, 1.45, 11], [-1392, -246, 1.55, 11], [-1380, -288, 0.1, 13], [-1392, -186, 1.62, 11]]);
-  b.at(-1370, 0.03, -254, 0, () => kick(b, 2.6, 2.6, 0.9)); b.at(-1364, 0.03, -160, PI, () => kick(b, 2.6, 2.6, 0.9));
+  /* Wheels are no good on sand, so there are boards down from the shack to the ramp, and a kicker where you can get a run at it. */
+  flat(b, "planks", -1380, -208, -1372, -179.2, 0.06, { surf: SURF.deck, tile: 3, cell: 5 });
+  b.at(-1371, 0.06, -232, PI, () => kick(b, 2.6, 2.6, 0.9));
   b.at(-1357, 0.02, -247, PI / 2, () => sign(b, signFor("tofino"), SPOTS.length));
   for (let i = 0; i < 40; i++) card(b, "conifer" + (i % 3), -1328 + r() * 12, -0.1, -138 - r() * 160 > -236 && i % 2 ? -146 - r() * 40 : -250 - r() * 48, 9 + r() * 8, PI / 2 + (r() - 0.5) * 0.6, 0.84);
 }
@@ -88,7 +90,7 @@ function ucluelet(b) {
     b.solid(-3.4, 0, -3.4, 3.4, 6.4, 3.4);
   });
   wood(b, [[-1386, -40, 1.5, 12], [-1376, -52, 1.62, 11], [-1388, 38, 1.6, 13], [-1374, 52, 1.45, 11], [-1390, -20, 1.55, 10], [-1384, 66, 0.12, 12]]);
-  b.at(-1376, 0.03, -28, 0, () => kick(b, 2.6, 2.6, 0.9));
+  b.at(-1339, 0.03, 36, 0, () => kick(b, 2.6, 2.6, 0.9));
   b.at(-1346, 0, 13, PI / 2, () => sign(b, signFor("ukee"), SPOTS.length));
   for (let i = 0; i < 46; i++) { const z = -100 + r() * 206; card(b, "conifer" + (i % 3), -1306 + r() * 12, -0.1, z, 9 + r() * 9, PI / 2 + (r() - 0.5) * 0.6, 0.84); }
 }

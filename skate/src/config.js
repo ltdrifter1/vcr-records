@@ -64,6 +64,11 @@ export const TUNE = {
   towSide: 1.95,
   towGap: 0.62,
 
+  /* Powerslides: how fast you have to be going, how long before it counts, and how much of the brake you get while it lasts. */
+  slideSpeed: 8.5,
+  slideTime: 0.22,
+  slideBrake: 0.55,
+
   bailTime: 1.15,
 };
 
