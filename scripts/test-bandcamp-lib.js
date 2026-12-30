@@ -438,7 +438,7 @@ assert.deepStrictEqual(
 const favoriteThings = catalog.releases.find((r) => r.id === "my-favorite-things");
 assert.deepStrictEqual(
   [favoriteThings.catalogue, favoriteThings.title, favoriteThings.artistId, favoriteThings.kind, favoriteThings.genre, favoriteThings.released, favoriteThings.page, favoriteThings.formats.digital.price, favoriteThings.formats.digital.sku, favoriteThings.bandcampUrl, favoriteThings.previewTrackId, favoriteThings.tracks.length, products[favoriteThings.formats.digital.sku].unitAmount, products[favoriteThings.formats.digital.sku].name],
-  ["CC078", "My Favorite Things / To Keep Me Warm", "art-nouveaux", "Album", "UK Garage", "2026-12-18", "/my-favorite-things", 3, "dg-my-favorite-things", "https://artnouveaux.bandcamp.com/album/my-favorite-things-to-keep-me-warm", "mft-01", 2, 300, "My Favorite Things / To Keep Me Warm: Digital (Album)"]
+  ["CC078", "My Favorite Things / To Keep Me Warm", "art-nouveaux", "Album", "Drum & Bass", "2026-12-18", "/my-favorite-things", 3, "dg-my-favorite-things", "https://artnouveaux.bandcamp.com/album/my-favorite-things-to-keep-me-warm", "mft-01", 2, 300, "My Favorite Things / To Keep Me Warm: Digital (Album)"]
 );
 assert.deepStrictEqual(
   favoriteThings.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
