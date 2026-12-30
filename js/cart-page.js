@@ -304,7 +304,7 @@
         btn.textContent = 'Check out';
         return;
       }
-      window.location.href = data.url;
+      window.top.location.href = data.url;   /* Stripe will not open inside a window */
     } catch (e) {
       err.textContent = 'Could not reach checkout. Try again in a moment.';
       err.hidden = false;

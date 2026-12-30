@@ -18,13 +18,13 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
-  <link rel="stylesheet" href="/css/play.css?v=5"/>
+  <link rel="stylesheet" href="/css/play.css?v=6"/>
 </head>
 <body>
 <canvas id="shop" aria-hidden="true"></canvas>
 <main>
   <header>
-    <a class="brand" href="/">CLUB COPY</a>
+    <div class="left"><a class="brand" href="/">CLUB COPY</a><section class="surf" id="surf" aria-label="Surf report" hidden></section></div>
     <h1>SHRED OR DIE</h1>
     <p id="now" class="now" aria-live="polite"></p>
   </header>
@@ -63,6 +63,7 @@
   </div>
 </section>
 <noscript><p class="nojs">Pick a tape. The games need JavaScript.</p></noscript>
+<script src="/js/surf.js?v=1" defer></script>
 <script type="module" src="/js/play/main.js?v=6"></script>
 </body>
 </html>

@@ -261,7 +261,7 @@
         syncJoin();
         return;
       }
-      window.location.href = data.url;
+      window.top.location.href = data.url;   /* Stripe will not open inside a window */
     } catch (e) {
       showStatus('Could not reach checkout. Try again.', true);
       joinBtn.disabled = false;

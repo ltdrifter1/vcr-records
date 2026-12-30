@@ -268,6 +268,13 @@
       row.setAttribute("role", "button");
       row.setAttribute("tabindex", "0");
       row.addEventListener("click", function (e) {
+        var wave = e.target.closest("[data-wave]");
+        if (wave && VCRPlayer.playAt && hasPreview(TRACKS[idx])) {
+          var box = wave.getBoundingClientRect();
+          setActive(idx);
+          VCRPlayer.playAt(RELEASE_ID, trackIdAt(idx), Math.max(0, Math.min(0.995, (e.clientX - box.left) / box.width)));
+          return;
+        }
         if (e.target.closest(".track-play-btn") || e.currentTarget === row) {
           var cur = VCRPlayer.current && VCRPlayer.current();
           if (idx === activeIdx && cur && cur.releaseId === RELEASE_ID && hasPreview(TRACKS[idx])) {
@@ -281,6 +288,10 @@
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           row.click();
+        } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && loaded && idx === activeIdx) {
+          e.preventDefault();
+          var st = VCRPlayer.getState();
+          VCRPlayer.seek(Math.max(0, Math.min((st.duration || 0) - 1, st.currentTime + (e.key === "ArrowRight" ? 10 : -10))));
         }
       });
     });
@@ -318,6 +329,32 @@
           : "90s preview · full file after checkout.");
       }
     });
+
+    /* "Mixes in this style": the same player as everything else. */
+    var mixData = $("nearMixes");
+    if (mixData) {
+      var near = JSON.parse(mixData.textContent);
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-near-mix]");
+        if (!b) return;
+        var mix = near[Number(b.getAttribute("data-near-mix"))];
+        var cur = VCRPlayer.current && VCRPlayer.current();
+        if (cur && cur.id === mix.id) VCRPlayer.toggle();
+        else VCRPlayer.playMix(mix, near);
+      });
+      window.addEventListener("vcr:player", function (ev) {
+        var d = ev.detail || {};
+        document.querySelectorAll("[data-near-mix]").forEach(function (b, i) {
+          b.classList.toggle("is-playing", !!(d.playing && d.track && d.track.id === near[i].id));
+        });
+      });
+    }
+
+    /* Opened over a tune that is already going: light its row now. */
+    var now = VCRPlayer.getState && VCRPlayer.getState();
+    if (now && now.track && now.track.releaseId === RELEASE_ID) {
+      setTimeout(function () { window.dispatchEvent(new CustomEvent("vcr:player", { detail: VCRPlayer.getState() })); }, 0);
+    }
 
     if (TRACKS.length) setActive(firstPlayable() >= 0 ? firstPlayable() : 0);
 
