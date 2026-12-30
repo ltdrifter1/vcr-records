@@ -377,14 +377,14 @@ export const report = {
     ui.panel(rx, y, rw, bh, { col: no ? C.ink2 : C.rust, a: 1 }); ui.text(no ? "THE CLOCK IS ON" : "PADDLE OUT", rx + rw / 2, y + bh * 0.76, { face: "big", size: bh * 0.7, align: "center", col: no ? C.grey : C.white }); ui.hit("go", rx, y, rw, bh, "Paddle out at " + w.name, () => this.ok(g));
     y += bh + 16;
     if (warn && !s.firing && y < foot0 - 60) { ui.rect(rx, y - 11, rw, 15, C.rust, 0.95); ui.text(warn.toUpperCase() + ", FROM ENVIRONMENT CANADA", rx + 6, y, { size: 8.5, shadow: 0, max: rw - 10 }); y += 18; }
-    const rows = s.rows(b), rs = Math.min(up ? 22 : 17, (foot0 - 24 - y) / rows.length);
+    const rows = s.rows(b), rs = Math.min(up ? 22 : 17, (foot0 - (up ? 24 : 6) - y) / rows.length);
     if (rs > 8) rows.forEach(([tag, a, v, c], i) => {
       ui.rect(rx, y - rs * 0.7, rw, rs - 1, i % 2 ? C.ink : C.ink2, 0.9);
       ui.text(tag, rx + 6, y, { size: 7.5, col: C[TAG[tag]], shadow: 0 }); ui.text(a, rx + 62, y, { size: 8.5, col: C.mist, shadow: 0 });
       ui.text(v, rx + 122, y, { size: 8.5, col: C.white, shadow: 0, max: rw > 380 ? rw * 0.42 : rw - 128 }); if (rw > 380) ui.text(c, rx + rw - 5, y, { size: 7.5, align: "right", col: C.mist, shadow: 0, max: rw * 0.56 - 128 });
       y += rs;
     });
-    ["Data: Government of Canada (ECCC, CHS, DFO), NOAA. Shoreline: OpenStreetMap contributors.", "This is a game. Check a real forecast before you surf."].forEach((t, i) => ui.text(t, rx, foot0 - 8 + i * 10, { size: 7.5, col: C.paper, shadow: 0, max: rw }));
+    ["Data: Government of Canada (ECCC, CHS, DFO), NOAA. Shore: OpenStreetMap contributors.", "This is a game. Check a real forecast before you surf."].forEach((t, i) => ui.text(t, up ? rx : 100, up ? foot0 - 8 + i * 10 : 73 + i * 9, { size: up ? 7.5 : 7, col: C.paper, shadow: 0, max: up ? rw : W - 294 }));
     foot(g, (no ? "" : "[ENTER] paddle out  [↑][↓] beach  [←][→] today / firing  ") + "[ESC] back");
   },
   ok(g) { if (g.mode === "run") { g.sfx.play("back"); return; } g.go("surf", [...SPOTS, ...SHORES].find((s) => s.id === this.list(g)[g.sel].spot)); },

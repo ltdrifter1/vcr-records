@@ -1,7 +1,7 @@
 /* SHRED OR DIE, by Club Copy. Boot, loop, the rules of a run, and the wiring between everything else. */
 
 import { Vector3 } from "../vendor/three.min.js";
-import { HOUSE_SCORES, RUN_SECONDS, STEP } from "./config.js";
+import { EASY, TUNE, HOUSE_SCORES, RUN_SECONDS, STEP } from "./config.js";
 import { buildPark, spawnAt } from "./map.js";
 import { HIDDEN, SPOTS } from "./places.js";
 import { SHORES } from "./swell.js";
@@ -28,7 +28,10 @@ import { DEMO } from "./demo.js";
 import { playTape, seeded } from "./tape.js";
 import { Touch } from "./touch.js";
 import { buzz } from "../../js/play/pad.js";
-import { find, secret } from "../../js/play/secrets.js";
+import { find } from "../../js/play/secrets.js";
+import { daily, report as today } from "../../js/play/daily.js";
+import { pace } from "../../js/play/pace.js";
+import { Dares } from "./dares.js";
 import { Friends } from "./friends.js";
 import { SurfReport } from "./surf.js";
 import { DRY } from "./places.js";
@@ -143,6 +146,7 @@ class Game {
     this.chart = new Chart();
     this.sk = new Skater(this.park, (n, v) => this.on(n, v));
     this.score = new Score(this.sk, (n, v) => this.said(n, v));
+    this.dares = new Dares((n, v) => this.dared(n, v));
     this.cam = new ChaseCam(this.park.col);
 
     this.atlases = {};
@@ -341,7 +345,7 @@ class Game {
   /* Zero to rolling in one frame. The music is not touched. */
   start(spot, line) {
     const d = this.progress.d;
-    this.sk.rng = Math.random;
+    this.sk.rng = Math.random; this.sk.K = EASY; this.dares.reset();
     if (this.mode === "run" || this.friends.on) this.surf.fire(false); // a score that counts, or company, gets the real sea
     /* Timed runs always drop in at the Plaza. Free skate goes where you say, or back to the last place you reached. */
     const s = this.mode === "free" && !line ? spot || this.here || SPOTS[0] : SPOTS[0];
@@ -351,6 +355,7 @@ class Game {
     this.spotT = 0;
     this.sailed = false;
     this.free = false;
+    this.bestWave = 0;
     this.run = { timed: this.mode === "run", score: 0, stats: this.score.stats, flags: { spin: 0, stairflip: false, hill: 0, bridge: false, north: false }, been: d.spots, goals: [], unlocks: [], rank: 0, best: false };
     this.aim = this.mode === "run" && d.runs && !line ? this.progress.nextGoal() : null;
     this.clock = RUN_SECONDS;
@@ -396,7 +401,7 @@ class Game {
   demo() {
     this.mode = "demo";
     this.here = null;
-    this.sk.rng = seeded(DEMO.seed);
+    this.sk.rng = seeded(DEMO.seed); this.sk.K = TUNE;
     this.ferry.reset();
     this.reset();
     this.tape = playTape(DEMO.runs);
@@ -517,6 +522,7 @@ class Game {
         if (!demo && d.air > 0.5) buzz(Math.min(40, 8 + d.impact * 3));
         if (d.foot || (sk.surf && sk.surf.ride)) { say("step", Math.min(1.2, 0.6 + d.impact * 0.05), vary * 0.8); this.puff(sk, d.impact > 5 ? 14 : 7); if (d.impact > 9) this.cam.kick(0.25); break; }
         say("land", Math.min(1.2, 0.35 + d.impact * 0.07), vary * (d.impact > 8 ? 0.86 : 1));
+        if (!demo && !d.sketchy && d.air > 0.85 && this.score.combo && !this.friends.on && !CALM) { this.slow = 0.075; this.cam.kick(0.3); say("land", 0.9, 0.55); } // it lands like it weighs something
         if (d.wet) { say("splash", 0.6, 0.9); this.spray(sk, 16, 2.6); break; }
         fx.emit(d.impact > 6 ? 9 : 4, sk.p, { vy: 0.9, spread: 1.4, g: 2, life: 0.4, size: 0.05, grow: 0.16, colours: DUST });
         if (d.impact > 9) this.cam.kick(0.35);
@@ -577,6 +583,17 @@ class Game {
     }
   }
 
+  /* Somebody has an idea. */
+  dared(what, d) {
+    if (what === "done") { this.score.score += d.pts; this.hud.dared = { text: d.text, pts: d.pts, row: d.row, t: 1.8 }; this.sfx.play("goal", 0.7, 1 + Math.min(0.5, d.row * 0.06)); this.kick(); buzz([15, 30, 40]); }
+    else if (what === "new") this.sfx.play("tick", 0.7, 1.3);
+  }
+  /* Today's tape: see js/play/daily.js. */
+  job() {
+    const { stats, score } = this.score, L = [["skate", { score, combo: stats.bestCombo, tricks: stats.tricks, grind: stats.grind }], ["surf", { waves: stats.waves, wave: this.bestWave || 0 }]];
+    for (const [g, v] of L) { const s = today(g, v); if (!s) continue; this.hud.call(s.n === 5 ? "FULL TAPE" : "TODAY'S TAPE", s.n === 5 ? "all five, " + s.row + " days in a row" : s.n + " of 5 done. day " + s.row, C.gold, 2.6); this.sfx.play("goal"); buzz([20, 40, 60]); }
+  }
+
   said(name, d) {
     if (name === "bank") this.rig.onBank(d.combo.mult >= 4);
     if (this.mode === "demo") return;
@@ -585,6 +602,9 @@ class Game {
       case "bank":
         if (this.link.comp && this.link.id === "surf" && !d.combo.items.some((i) => i.kind === "surf")) { this.score.score -= d.total; break; } // the surf event is surfing
         hud.bank(d);
+        if (d.combo.items.some((i) => i.kind === "surf")) this.bestWave = Math.max(this.bestWave || 0, d.total);
+        if (this.daring) this.dares.bank(d);
+        if (!this.link.comp) this.job();
         this.friends.bank(d.total);
         if (d.combo.items.some((i) => i.kind === "surf")) this.progress.d.surf = Math.max(this.progress.d.surf, d.total);
         sfx.play(d.total >= 12000 ? "big" : "bank", Math.min(1.1, 0.4 + d.total / 9000), 1 + Math.min(0.35, d.combo.mult * 0.025));
@@ -628,6 +648,9 @@ class Game {
   taught(k) { if (this.mode !== "demo") this.progress.d.taught[k] = 1; }
 
   /* Standing somewhere that leads to another tape? */
+  /* Alone, on a run or not, once you know how to jump. Never in the comp or a battle: those have rules. */
+  get daring() { return this.playing && this.mode !== "demo" && !this.link.comp && !this.friends.on && !!this.progress.d.taught.ollie; }
+
   door() {
     if (this.mode !== "free" || !this.playing || this.friends.on || this.link.comp) return null;
     const { p, sea } = this.sk, s = this.park.spotAt(p), D = (this.ways = this.ways || {}), way = (k, t, fn) => D[k] || (D[k] = [t, fn]); // the same array each time, or the hint starts again
@@ -637,7 +660,7 @@ class Game {
       if (far && b.id === "sombrio" && p.z > b.z1 - 12) return way("deadwax", "[E] there is something round the rocks", () => this.secret("deadwax"));
       return null;
     }
-    for (const d of this.park.doors) if (Math.hypot(p.x - d.x, p.z - d.z) < 5 && Math.abs(p.y - d.y) < 3) return way(d.id, "[E] a way through the trees", () => this.secret(d.id));
+    for (const d of this.park.doors) if (Math.hypot(p.x - d.x, p.z - d.z) < 8 && Math.abs(p.y - d.y) < 3) return way(d.id, "[E] a way through the trees", () => this.secret(d.id));
     if (s && (s.secret || s.beach || s.id === "tofino" || s.id === "ukee")) {
       if (s.secret) return way("home", "[E] back to the world", () => this.go("free", SPOTS.find((q) => q.id === { runout: "qe", locked: "scott", bside: "tofino" }[s.id]) || SHORES.find((q) => q.id === "sombrio")));
       if (p.x > -1385) return way("van", "[E] the van: every break on the Island", () => this.go("report"));
@@ -718,6 +741,7 @@ class Game {
   frame(now) {
     requestAnimationFrame((t) => this.frame(t));
     const real = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
+    if (pace((now - this.last) / 1000)) this.con.resize();
     this.last = now;
     this.tick(real);
   }
@@ -757,7 +781,7 @@ class Game {
       if (this.playing) this.tickRun(STEP);
     }
     this.surf.tick(sk);
-    if (this.playing) { this.pickups(); this.place(dt); }
+    if (this.playing) { this.pickups(); this.place(dt); if (this.daring) this.dares.step(dt, sk.sea ? "sea" : sk.ride === FOOT ? null : sk.ride === SNOW ? "snow" : "deck", !!this.score.combo || sk.state === AIR); }
     this.world.sail(this.ferry);
     if (dt) this.lesson(dt);
 
@@ -887,6 +911,7 @@ class Game {
   kick() { this.world.particles.emit(30, this.sk.p, { vy: 4, spread: 2.6, g: 5, life: 1.1, size: 0.05, colours: CHIPS }); }
 }
 
+const CALM = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const WAIT = { ...IDLE, y: -1 }; // on the line, brake on
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // semitones up from the first linked trick
 const DUST = [[0.72, 0.72, 0.66], [0.62, 0.64, 0.6], [0.8, 0.79, 0.72]];

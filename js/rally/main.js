@@ -19,6 +19,8 @@ import { Music } from "../whiteout/music.js";
 import { fmt } from "../whiteout/ui.js";
 import { Link } from "../play/link.js";
 import { Pad } from "../play/pad.js";
+import { Extras } from "../play/extras.js";
+import { dpr as density, pace } from "../play/pace.js";
 
 const KEYMAP = { KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", KeyW: "gas", ArrowUp: "gas", KeyS: "brake", ArrowDown: "brake", Space: "hand" };
 /* the light. Which one a stage gets is part of the stage */
@@ -87,7 +89,7 @@ class Game {
     }
   }
   _resize() {
-    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2); this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); const px = this.tape.resize(Math.round(w * dpr), Math.round(h * dpr)); this.ui.setPx(px / dpr);
+    const w = innerWidth, h = innerHeight, dpr = density(); this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); const px = this.tape.resize(Math.round(w * dpr), Math.round(h * dpr)); this.ui.setPx(px / dpr);
     const k = this.tape.rt.height / h; this.spray.points.material.size = 0.24 * k; this.dust.points.material.size = 0.8 * k; this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
   }
 
@@ -226,7 +228,7 @@ class Game {
     const v = (k, q) => { const a = G[i * 6 + k] / q, b = G[(i + 1) * 6 + k] / q; return k === 3 ? a + wrap(b - a) * u : a + (b - a) * u; }, g = this.gcar; Object.assign(g, { x: v(0, 10), d: v(1, 10), y: v(2, 20), ph: v(3, 100), p: v(4, 100), q: v(5, 100), down: 0 }); const far = Math.hypot(g.x - this.car.x, g.d - this.car.d); this.gh = g; this.gbody.show(far > 4.5 && far < 240); this.gbody.pose(g, 1, 0);
   }
   _frame(now) {
-    requestAnimationFrame((n) => this._frame(n)); const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000)); this.last = now; if (!this.ready || !this.W || !this.run) return; if (this.paused) { this.tape.render(this.scene, this.camera, this.t); return; } this.t += dt;
+    requestAnimationFrame((n) => this._frame(n)); const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000)); if (pace((now - this.last) / 1000)) this._resize(); this.last = now; if (!this.ready || !this.W || !this.run) return; if (this.paused) { this.tape.render(this.scene, this.camera, this.t); return; } this.t += dt;
     if (this.loaded || this.state !== "title") { const n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n; for (let i = 0; i < n; i++) this._step(h); } if (this.state === "over") this.overT += dt; const c = this.car; if (this.loaded || this.state !== "title") this.world_(c.x, c.d, c.v > 20 ? 5 : 3, dt);
     if (this.W === this.village) this.village.crowd.eye = this.camera; this.body.pose(c, dt, this.i.brake || this.state === "count"); this._ghosts(); this._mess(dt); this.dust.update(dt, 0.7); this.spray.update(dt); this._camera(dt); this.body.show(this.attract || this.state === "over" || this.store.data.cam !== 2); this.rain.update(dt, this.camera, this.wet); this.backdrop.follow(this.camera, this.camera.position.y); if (this.sky.lamp) { this.lamp.at({ x: c.x + Math.sin(c.ph) * 1.6, d: c.d + Math.cos(c.ph) * 1.6, y: c.y - 0.6, ph: c.ph, slope: c.slope + (c.p - Math.atan(c.slope)) * 0.6 }, this.sky.lamp); }
     this.sfx.ride(c, !this.attract && (this.state === "run" || this.state === "count"), dt, { rain: this.wet, pop: () => { this.body.pop = 0.16; } }); if (!this.attract && (this.state === "run" || this.state === "count")) this._hud(dt); this.tape.render(this.scene, this.camera, this.t);
@@ -234,3 +236,4 @@ class Game {
 }
 window.__rl = new Game();
 window.__rl.pad = new Pad(window.__rl, { kind: "rally" });
+window.__rl.extras = new Extras(THREE, window.__rl, "rally");

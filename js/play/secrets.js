@@ -6,12 +6,12 @@ export const SECRETS = [
   { id: "locked", g: "skate", n: "THE LOCKED GROOVE", clue: "WHERE THE ROAD ENDS AT CAPE SCOTT, SOMETHING IS STILL TURNING." },
   { id: "bside", g: "surf", n: "THE B-SIDE", clue: "LONG BEACH. PADDLE OUT AS FAR AS IT GOES, THEN RIGHT AS FAR AS THAT GOES." },
   { id: "deadwax", g: "surf", n: "DEAD WAX", clue: "SOMBRIO. OUT PAST THE LAST WAVE, HARD LEFT, ROUND THE ROCKS." },
-  { id: "vault", g: "snow", n: "THE VAULT", clue: "MOUNT CAIN. LEAVE THE LAST RUN ON THE LEFT AND LOOK FOR GOLD IN THE TREES." },
-  { id: "acetate", g: "snow", n: "THE ACETATE", clue: "MOUNT CAIN. LEAVE THE LAST RUN ON THE RIGHT, LOW DOWN, WHERE NOBODY GOES." },
-  { id: "matrix", g: "bike", n: "MATRIX NUMBER", clue: "THE FOREST. OFF THE TRAIL, WHERE THE MUSIC GETS LOUDER." },
-  { id: "whitelabel", g: "bike", n: "WHITE LABEL", clue: "THE FOREST. NOBODY SIGNED IT. LOOK BETWEEN TWO TRAILS, NOT ON ONE." },
+  { id: "vault", g: "snow", n: "THE VAULT", clue: "MOUNT CAIN. OLD GLORY, HALF WAY DOWN, THEN INTO THE TREES. LOOK FOR LAMPS." },
+  { id: "acetate", g: "snow", n: "THE ACETATE", clue: "MOUNT CAIN. THE TREES BESIDE TOBAGO. NOBODY GOES THERE." },
+  { id: "matrix", g: "bike", n: "MATRIX NUMBER", clue: "CUMBERLAND. SLICK ROCK, HALF WAY, THEN OFF THE SIDE OF IT." },
+  { id: "whitelabel", g: "bike", n: "WHITE LABEL", clue: "CUMBERLAND. BEAR BUNS, HALF WAY. NOT ON THE TRAIL. NEAR IT." },
   { id: "bootleg", g: "rally", n: "THE BOOTLEG", clue: "COMOX LAKE. SOMETHING GOLD BESIDE THE ROAD, PAST HALF WAY. SLOW DOWN." },
-  { id: "testcut", g: "rally", n: "THE TEST CUT", clue: "DRIFT NANAIMO. SOMETHING GOLD WHERE A CAR SHOULD NOT FIT." },
+  { id: "testcut", g: "rally", n: "THE TEST CUT", clue: "DRIFT IN NANAIMO. DOWN SKINNER STREET, WHERE NOBODY IS JUDGING." },
 ];
 const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
 export const has = (id) => !!store()[id];

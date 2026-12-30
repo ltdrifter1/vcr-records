@@ -1,5 +1,6 @@
 /* The console. Vertex snapping, part-affine texturing, 15-bit ordered dither, then a tired CRT. */
 
+import { dpr as density } from "../../js/play/pace.js";
 import {
   ClampToEdgeWrapping, DoubleSide, FrontSide, LinearFilter, LinearSRGBColorSpace, Mesh, NearestFilter, OrthographicCamera,
   BufferAttribute, BufferGeometry, RepeatWrapping, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
@@ -199,7 +200,7 @@ export class Console {
 
   /* 3D at ~272 lines, interface at 360. Everything is laid out in interface pixels. */
   resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = density();
     const w = Math.max(320, this.canvas.clientWidth), h = Math.max(240, this.canvas.clientHeight);
     let pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     const cap = Math.min(1, 1600 / ph);

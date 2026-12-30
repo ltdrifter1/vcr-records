@@ -13,6 +13,8 @@ import { Tape, Backdrop, Spray, Trail, Slide } from "../whiteout/fx.js";
 import { Music } from "../whiteout/music.js";
 import { Link, LEG } from "../play/link.js";
 import { Pad } from "../play/pad.js";
+import { Extras } from "../play/extras.js";
+import { dpr as density, pace } from "../play/pace.js";
 import { fmt } from "../whiteout/ui.js";
 import { TREE, WALL } from "./land.js";
 import { BikeRider, BIKES } from "./bike.js";
@@ -135,7 +137,7 @@ class Game {
     }
   }
   _resize() {
-    const w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth, h = window.innerHeight, dpr = density();
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false);
     const px = this.tape.resize(Math.round(w * dpr), Math.round(h * dpr)); this.ui.setPx(px / dpr);
     const k = this.tape.rt.height / h; this.spray.points.material.size = 0.22 * k; this.dust.points.material.size = 0.62 * k;
@@ -274,7 +276,7 @@ class Game {
 
   _frame(now) {
     requestAnimationFrame((n) => this._frame(n));
-    const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000)); this.last = now;
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000)); if (pace((now - this.last) / 1000)) this._resize(); this.last = now;
     if (this.paused || this.ui.screenName === "atlas") { if (this.ui.screenName === "atlas") this.atlas.draw(dt); this.tape.render(this.scene, this.camera, this.t); return; }
     this.t += dt; const st = this.st, W = this.world, run = this.run, end = this.endless_;
     const styling = this.state === "run" && !st.grounded && st.crash <= 0 && st.grab && st.bone > 0.35 && st.alt > 1.1;
@@ -311,3 +313,4 @@ Object.assign(Game.prototype, BikeDares, RideMode, EndlessMode, ModeMode);
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(ShoreMode));
 window.__ww = new Game();
 window.__ww.pad = new Pad(window.__ww, { kind: "bike" });
+window.__ww.extras = new Extras(THREE, window.__ww, "bike");

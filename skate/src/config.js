@@ -81,6 +81,20 @@ export const SCORE_TIERS = [
   [2500, "B-SIDE"],
 ];
 
+/* What people play with. The demo and the tests keep to the strict numbers above, so the recorded lap still lands. */
+export const EASY = {
+  ...TUNE,
+  landClean: (64 * Math.PI) / 180,
+  landSketchy: (83 * Math.PI) / 180,
+  grindReach: 1.45,
+  grindReachGround: 1.65,
+  grindUp: 1.15,
+  linkWindow: 0.44,
+  hopWindow: 0.38,
+  bailTime: 0.85,
+  bailUp: 0.28, // press anything this soon after a slam and you are up
+};
+
 /* House scores. Fictional pressing-plant departments to chase before you are chasing yourself. */
 export const HOUSE_SCORES = [
   ["THE INTERN", 4000],

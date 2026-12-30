@@ -78,6 +78,15 @@ crew links included. `scripts/build-site.js` leaves this page alone.
   In skate it also grinds, tows and does specials (`skate/src/simple.js`). The older separate keys still work.
 - **Test:** `node scripts/test-play.mjs`.
 
+### What ties the five together
+
+- **What you ride is decided by the ground.** Wheels in the city, a snowboard on snow, on foot on sand, a surfboard in the sea. No skating on the beach.
+- **Thumbs:** `js/play/pad.js` puts a stick and buttons on SNOW, BIKE and RALLY by sending the same key presses a keyboard would, so the games did not change. SKATE and SURF have their own in `skate/src/touch.js`, which uses the same stick. BIKE pedals itself and RALLY holds the gas on a phone.
+- **Slow phones:** `js/play/pace.js` draws the last pass at fewer pixels when frames come late. It only steps down.
+- **Today's tape:** `js/play/daily.js`, one small job in each game, new at midnight in BC, with a count of days in a row. Kept in the browser.
+- **Secret spots:** `js/play/secrets.js` lists ten, two in each game, with a clue on the shelf for the next one. All made up. `js/play/extras.js` puts the ones in SNOW, BIKE and RALLY on the ground; the others are in `skate/src`.
+- **Test:** `node scripts/test-extras.mjs`.
+
 ### The comp
 
 Six events (skate, surf, snow, bike, rally, drift), one board, a new one every Monday at 08:00 UTC. Everybody gets the same course: the week picks the sea, the seeds, the
@@ -93,7 +102,7 @@ rally stage and the street. As many goes as you like and the best one counts. Ea
 
 ## DUSTOUT
 
-`rally.html` is a standalone rally and drift game (`/rally`), on WASHOUT's Vancouver Island. It needs a keyboard. `scripts/build-site.js` does not touch it.
+`rally.html` is a standalone rally and drift game (`/rally`), on WASHOUT's Vancouver Island. Keyboard, or thumbs on a phone. `scripts/build-site.js` does not touch it.
 
 - **RALLY** is six stages on real logging mainlines, about three kilometres each, against the clock, with a co-driver and your own ghost. **DRIFT** is ninety seconds on a main street for points:
   Dunsmuir Avenue in Cumberland, First Avenue in Ladysmith, Commercial Street in Nanaimo and Main Street in Tofino.
@@ -110,7 +119,7 @@ rally stage and the street. As many goes as you like and the best one counts. Ea
 
 `whiteout.html` is a standalone arcade snowboarding game (`/whiteout`). It is not built by
 `scripts/build-site.js`; `/play` links to it, and it shares only the catalogue and the
-stream endpoint with the rest of the site. It needs a keyboard, and that menu is hidden on phones.
+stream endpoint with the rest of the site. Keyboard, or thumbs on a phone.
 
 - **Code:** `js/whiteout/` (ES modules, no bundler) and `css/whiteout.css`.
   `main.js` is the game loop, physics, scoring and camera; `world.js` the endless seeded mountain;
@@ -201,7 +210,7 @@ stream endpoint with the rest of the site. It needs a keyboard, and that menu is
 
 `washout.html` is WHITEOUT's sibling (`/washout`, linked from `/play`): mountain biking on Cumberland's trails and
 through the village, on the North Shore above Vancouver, and along the logging roads of Vancouver Island by dirt bike, mountain bike or e-bike. It is not built by
-`scripts/build-site.js`. It uses WHITEOUT's tape shader, music and menus unchanged and has its own everything else. It needs a keyboard.
+`scripts/build-site.js`. It uses WHITEOUT's tape shader, music and menus unchanged and has its own everything else. Keyboard, or thumbs on a phone.
 
 - **Code:** `js/washout/` and `css/washout.css` (on top of `css/whiteout.css`). `main.js` is the game loop, scoring and camera;
   `ride.js` the bike physics; `bike.js` the bikes and rider; `land.js` the ground engine (terrain, roads and trails with a grade, forest);

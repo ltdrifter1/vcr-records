@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   <link rel="preload" href="/fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/fonts/VT323.woff2" as="font" type="font/woff2" crossorigin/>
-  <link rel="stylesheet" href="/css/play.css?v=4"/>
+  <link rel="stylesheet" href="/css/play.css?v=5"/>
 </head>
 <body>
 <canvas id="shop" aria-hidden="true"></canvas>
@@ -37,6 +37,8 @@
     <a class="tape" data-id="rally" href="/rally"><img src="/img/play/rally.webp" width="480" height="600" alt=""/><b>RALLY</b></a>
     <div class="tags" id="tags"></div>
   </div>
+
+  <div class="day" id="day" aria-label="Today's tape"></div>
 
   <div class="counter">
     <button type="button" id="comp" class="comp"><b>THE COMP</b><span id="compT">SIX EVENTS. ONE BOARD. NEW EVERY MONDAY.</span><em id="compMe"></em></button>
@@ -61,6 +63,6 @@
   </div>
 </section>
 <noscript><p class="nojs">Pick a tape. The games need JavaScript.</p></noscript>
-<script type="module" src="/js/play/main.js?v=5"></script>
+<script type="module" src="/js/play/main.js?v=6"></script>
 </body>
 </html>

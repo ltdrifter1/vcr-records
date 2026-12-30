@@ -360,9 +360,9 @@ function air(sk, s, dt, inp) {
   const off = Math.min(t, PI - t);
   if (sk.flip && sk.flip.t < sk.flip.def.time * 0.72) why = "flip";
   else if (sk.grab && sk.grab.out <= 0 && sk.grab.t > 0.14) why = "grab";
-  else if (off > T.landSketchy) why = "angle";
+  else if (off > sk.K.landSketchy) why = "angle";
   else if (L.ahead < -3 && sh.H > 0.85) why = "foam";
-  else if (off > T.landClean) rough = true;
+  else if (off > sk.K.landClean) rough = true;
   if (why) return wipe(sk, s, w, why);
   sk.flip = sk.grab = null; sk.state = GROUND; sk.stateT = 0; sk.groundT = 0;
   sk.settleAir();
