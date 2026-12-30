@@ -773,7 +773,7 @@
       '<div class="vcr-player__wheel" data-dock-wheel>' +
       '<button type="button" class="vcr-player__key vcr-player__key--menu" data-act="ipod" aria-label="Menu, browse the iPod"><span>MENU</span></button>' +
       '<button type="button" class="vcr-player__key vcr-player__key--prev" data-act="prev" aria-label="Previous"><span><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M0 .5h2.4v13H0zM12 .4 3.2 7l8.8 6.6zm11.6 0L14.8 7l8.8 6.6z"/></svg></span></button>' +
-      '<button type="button" class="vcr-player__key vcr-player__key--play" data-act="toggle" aria-label="Play"><span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M.8.7v12.6L10.2 7 .8.7zm12.1.5h2.5v11.6h-2.5zm4.1 0H20v11.6h-3z"/></svg></span></button>' +
+      '<button type="button" class="vcr-player__key vcr-player__key--play" data-act="toggle" aria-label="Play"><span><svg viewBox="0 0 22 14" aria-hidden="true"><path class="key-play" d="M.8.7v12.6L10.2 7z"/><path class="key-pause" d="M12.9 1.2h2.5v11.6h-2.5zm4.1 0H20v11.6h-3z"/></svg></span></button>' +
       '<button type="button" class="vcr-player__key vcr-player__key--next" data-act="next" aria-label="Next"><span><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M21.6.5H24v13h-2.4zM.4.4v13.2L9.2 7zm11.6 0v13.2L20.8 7z"/></svg></span></button>' +
       // Same action as the play key, so it stays out of the tab order.
       '<button type="button" class="vcr-player__center" data-act="toggle" tabindex="-1" aria-hidden="true"></button>' +
@@ -1050,6 +1050,8 @@
     });
     wheel.addEventListener("pointermove", function (e) {
       if (!drag || e.pointerId !== drag.id) return;
+      // On a phone the wheel is one play button: nothing to turn.
+      if (wheel.offsetWidth < 80) return;
       var notches = turnWheel(drag, ipodAngle(e, wheel));
       if (drag.moved > WHEEL_SLOP && !turned) {
         turned = true;

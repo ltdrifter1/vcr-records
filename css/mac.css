@@ -2192,30 +2192,82 @@ html.mac .vcr-player__center {
 }
 html.mac .vcr-player__center:active { background: var(--pod-center-on); }
 
-/* Phones: the same object, edge to edge under the thumbs. */
+/* Phones: one line of the screen and a play button. Tapping the line opens
+   the full iPod, which has the wheel, the times and the rest. */
 @media (max-width: 860px) {
   html.mac .vcr-player {
-    --pod-pad: 10px;
-    --pod-wheel: clamp(108px, 33.5vw, 150px);
-    gap: 11px;
-    width: min(440px, calc(100vw - 20px));
-    padding-right: 12px;
+    --pod-pad: 6px;
+    --pod-wheel: 44px;
+    gap: 8px;
+    width: min(480px, calc(100vw - 20px));
+    padding-right: 8px;
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    border-radius: 20px;
+    border-radius: 14px;
   }
-  html.mac .vcr-player__face { grid-template-columns: 54px minmax(0, 1fr); gap: 8px; margin: 7px 8px 0; }
-  html.mac .vcr-player__jewel { width: 54px; height: 54px; }
-  html.mac .vcr-player__copy { gap: 2px; }
-  html.mac .vcr-player .vcr-player__title { font-size: 13px; }
-  html.mac .vcr-player :is(.vcr-player__by, .vcr-player__sub, .vcr-player__foot, .vcr-player__err) { font-size: 11px; }
-  html.mac .vcr-player .vcr-player__progress-wrap { margin: 8px 8px 0; }
-  html.mac .vcr-player__times { font-size: 11px; }
-  html.mac .vcr-player__buy { width: calc(100% - 24px); min-height: 32px; margin: 10px 12px 11px; }
-}
-@media (max-width: 359px) {
-  html.mac .vcr-player__battery { display: none; }
-  html.mac .vcr-player__face { grid-template-columns: 44px minmax(0, 1fr); gap: 7px; }
-  html.mac .vcr-player__jewel { width: 44px; height: 44px; }
+  html.mac .vcr-player__lcd,
+  html.mac .vcr-player__lcd:has(.vcr-player__buy[hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 50px;
+    padding: 4px 8px 6px 11px;
+    border-width: 2px;
+  }
+  html.mac .vcr-player__bar { display: contents; }
+  html.mac .vcr-player :is(.vcr-player__pin, .vcr-player__led, .vcr-player__battery, .vcr-player__foot, .vcr-player__sub, .vcr-player__times, .vcr-player__head) { display: none; }
+  html.mac .vcr-player__close::before { inset: -20px -8px -20px -14px; }
+  html.mac .vcr-player__face {
+    flex: 1 1 0;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 9px;
+    min-width: 0;
+    margin: 0;
+  }
+  html.mac .vcr-player__jewel { width: 36px; height: 36px; }
+  html.mac .vcr-player__copy { gap: 3px; }
+  html.mac .vcr-player .vcr-player__title { font-size: 14px; }
+  html.mac .vcr-player :is(.vcr-player__by, .vcr-player__err) { font-size: 11px; }
+  html.mac .vcr-player__err br { display: none; }
+  html.mac .vcr-player__err :is(a, button) { min-height: 0; padding: 4px 2px; }
+  /* The place in the track: a rule along the foot of the screen. The slider
+     stays for keyboards; a thumb would only catch it by accident. */
+  html.mac .vcr-player .vcr-player__progress-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  html.mac .vcr-player__progress-wrap::before {
+    height: 3px;
+    border: 0;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(var(--lcd-ink), var(--lcd-ink)) 0 0 / var(--scrub, 0%) 100% no-repeat, rgba(14, 22, 36, .18);
+  }
+  html.mac .vcr-player__scrub { pointer-events: none; }
+  html.mac .vcr-player__buy {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 46%;
+    min-width: 0;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 9px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html.mac .vcr-player__buy::before { content: none; }
+  html.mac .vcr-player .vcr-player__buy:focus-visible { outline: 2px solid var(--pod-focus); outline-offset: 1px; }
+
+  html.mac .vcr-player__wheel { touch-action: manipulation; }
+  html.mac .vcr-player :is(.vcr-player__key--menu, .vcr-player__key--prev, .vcr-player__key--next, .vcr-player__center) { display: none; }
+  html.mac .vcr-player__key--play { clip-path: none; }
+  html.mac .vcr-player__key--play span { top: 50%; bottom: auto; width: 22px; height: 14px; transform: translate(-50%, -50%); }
+  html.mac .vcr-player__key--play .key-play { transform: translateX(6px); }
+  html.mac .vcr-player__key--play .key-pause { display: none; transform: translateX(-5.5px); }
+  html.mac .vcr-player__key--play.is-playing .key-play { display: none; }
+  html.mac .vcr-player__key--play.is-playing .key-pause { display: inline; }
 }
 
 html.mac .ipod__unit:focus,
@@ -2288,8 +2340,8 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
 @media (max-width: 860px) {
   html.mac {
     --menu-row: 48px;
-    --report-h: 36px;
-    --dock-h: 124px;
+    --report-h: 0px;
+    --dock-h: 72px;
     --gutter: 14px;
   }
   html.mac .desk-icons { display: none; }
@@ -2317,36 +2369,6 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
   html.mac #nav .nav-logo { padding-left: 12px; }
   html.mac #nav .nav-logo img { height: 26px; }
 
-  /* One-line weather strip; surf detail lives in the drawer era, not the chrome */
-  html.mac #sky {
-    display: flex;
-    align-items: center;
-    max-width: none;
-    position: relative;
-    padding: 0 10px 0 14px;
-    height: var(--report-h);
-  }
-  html.mac #sky .sky-theme {
-    position: static;
-    flex: none;
-    min-height: 28px;
-    padding: 0 10px;
-  }
-  html.mac #sky .sky-live {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0;
-    overflow: hidden;
-    width: auto;
-    flex: 1 1 auto;
-    min-width: 0;
-    padding-right: 8px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  html.mac #sky .sky-surf { display: none !important; }
-  html.mac #sky .sky-home { display: none; }
 
   /* Full-bleed content window — no tiny close boxes to fat-finger */
   html.mac #win {
@@ -2442,14 +2464,6 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
      actually fits a hand. Releases first, mixtapes second, no banners. */
   html.mac body.home {
     --gutter: 14px;
-    --report-h: 30px;
-  }
-  html.mac body.home #sky {
-    height: var(--report-h);
-    padding: 0 8px 0 12px;
-  }
-  html.mac body.home #sky .sky-live {
-    font-size: 11px;
   }
   html.mac body.home #win .sec.sec--list {
     padding: 14px 14px 26px;
@@ -4173,7 +4187,7 @@ html.mac .home-filters[hidden] { display: none !important; }
 @media (max-width: 860px) {
   html.mac {
     --menu-row: 46px;
-    --report-h: 34px;
+    --report-h: 0px;
     --chrome-h: calc(var(--menu-row) + var(--report-h) + env(safe-area-inset-top, 0px));
     --nav-h: var(--chrome-h);
     --dock-h: 72px;
@@ -4185,36 +4199,13 @@ html.mac .home-filters[hidden] { display: none !important; }
     --nav-h: var(--chrome-h);
   }
 
-  /* Menu row, then a slim surf strip: badge, break picker, size and wind. */
-  html.mac body,
-  html.mac body.home { --report-h: 34px; }
+  /* The menu row is the whole chrome. Weather, surf and Day/Night are in the
+     menu, so the page starts one strip higher. */
   html.mac #nav .nav-inner {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
-    grid-template-rows: var(--menu-row) var(--report-h);
+    grid-template-rows: var(--menu-row);
   }
-  html.mac #sky,
-  html.mac body.home #sky {
-    display: flex !important;
-    height: var(--report-h);
-    padding: 0 8px 0 10px;
-    gap: 8px;
-  }
-  html.mac #sky .sky-theme,
-  html.mac #sky .sky-live > :not(.sky-surf) { display: none !important; }
-  html.mac #sky .sky-live,
-  html.mac body.home #sky .sky-live {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding-right: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    font-size: 13px;
-  }
-  html.mac #sky .sky-surf { display: inline-flex !important; flex: none; }
-  html.mac #sky .sky-surf-pick { max-width: 9.5em; height: 24px; font-size: 14px; }
-  html.mac #sky .sky-surf::before { content: none !important; margin: 0 !important; }
-  html.mac #sky .sky-surf-day,
-  html.mac #sky .sky-surf-wind { display: none; }
+  html.mac #sky { display: none !important; }
   html.mac #nav .nav-logo img { height: 28px; }
   html.mac #navHam {
     display: flex !important;
@@ -4297,6 +4288,7 @@ html.mac .home-filters[hidden] { display: none !important; }
     box-shadow: 0 18px 40px rgba(0, 0, 0, .3);
   }
   html.mac #navDrawer.on { display: block; }
+  html.mac body.has-vcr-player #navDrawer { padding-bottom: calc(var(--dock-h) + 14px + env(safe-area-inset-bottom, 0px)); }
   html.mac .nav-scrim {
     inset: var(--chrome-h) 0 0;
     background: rgba(0, 0, 0, .4);
@@ -5096,15 +5088,26 @@ html.mac-list body.home #win .sleeve-card:is(:hover, .is-air) .sleeve-formats { 
   html.mac body.home #win .home-lead--sleeve { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 10px 0 16px; }
   html.mac body.home #win .home-lead:not(.home-lead--sleeve) .home-lead-shot--sleeve { display: none; }
   html.mac body.home #win .home-lead-shot { order: -1; }
-  html.mac body.home #win .home-lead-shot--tape { aspect-ratio: 5 / 4; }
+  html.mac body.home #win .home-lead-shot--tape { aspect-ratio: 4 / 3; }
   html.mac body.home #win .home-lead-shot--tape img { object-position: 50% 45%; }
   html.mac body.home #win .home-lead-copy { gap: 12px; }
-  html.mac body.home #win .home-lead .lead-no { margin-bottom: 6px; font-size: 16px; }
+  /* The number sits on the corner of the picture, like a price sticker. */
+  html.mac body.home #win .home-lead-copy { position: relative; }
+  html.mac body.home #win .home-lead .lead-no { position: absolute; bottom: calc(100% + 20px); left: 8px; z-index: 1; margin: 0; font-size: 16px; }
   html.mac body.home #win .home-lead-artist,
   html.mac body.home #win .home-lead-title { font-size: clamp(22px, 6.8vw, 32px); }
   html.mac body.home #win .home-lead-facts { margin-top: 6px; }
   html.mac body.home #win .home-lead-keys .btn { flex: 1 1 calc(50% - 8px); min-width: 0; padding: 0 8px; }
   html.mac body.home #win .sleeve-formats { order: 2; width: 100%; margin-top: 2px; font-size: 11px; }
+}
+/* An iPhone in Safari has about 660px between the bars. Keep the keys above
+   the player there. */
+@media (max-width: 480px) and (max-height: 720px) {
+  html.mac body.home #win .home-lead-shot--tape { aspect-ratio: 3 / 2; }
+  html.mac body.home #win .home-lead,
+  html.mac body.home #win .home-lead-copy { gap: 9px; }
+  html.mac body.home #win .home-lead-artist,
+  html.mac body.home #win .home-lead-title { font-size: 6vw; }
 }
 
 /* After Hours -------------------------------------------------------------
