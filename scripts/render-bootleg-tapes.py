@@ -23,12 +23,12 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "merch" / "formats"
-FONT = str(ROOT / "scripts" / "bootleg-tapes" / "MPLUSRounded1c-ExtraBold.ttf")
+FONT = str(ROOT / "scripts" / "bootleg-tapes" / "MPLUSRounded1c-Bold.ttf")
 TMP = Path(tempfile.mkdtemp(prefix="tapes-"))
 DRAFT = "--draft" in sys.argv
 
 # How each one was dubbed: shell, label tape, and where the strips break. Anything not here gets a black shell and red tape.
-SHELLS = {"black": (0.012, 0.012, 0.013), "white": (0.74, 0.72, 0.67), "grey": (0.19, 0.195, 0.2), "red": (0.42, 0.018, 0.014), "blue": (0.015, 0.05, 0.22), "yellow": (0.78, 0.47, 0.02)}
+SHELLS = {"black": (0.012, 0.012, 0.013), "white": (0.50, 0.475, 0.415), "grey": (0.19, 0.195, 0.2), "red": (0.42, 0.018, 0.014), "blue": (0.015, 0.05, 0.22), "yellow": (0.62, 0.34, 0.015)}
 VINYL = {"red": (176, 18, 22), "black": (20, 20, 22), "blue": (14, 52, 140), "green": (10, 92, 58), "orange": (214, 84, 10), "yellow": (232, 178, 12)}
 DUBS = {
     "my-favorite-things": ("black", "red", ["MY FAVORITE THINGS /", "TO KEEP ME WARM"]),
@@ -48,11 +48,88 @@ DUBS = {
 }
 
 
+# ---------------------------------------------------------------- dirt
+def scatter(w, h, px, rng, specks, hairs):
+    """Dust and lint, as a mask."""
+    im = Image.new("L", (w, h), 0); d = ImageDraw.Draw(im)
+    for _ in range(int(specks * w * h / px / px)):
+        x, y, r = rng.uniform(0, w), rng.uniform(0, h), min(0.16, 0.022 * rng.pareto(2.3) + 0.018) * px
+        d.ellipse((x - r, y - r * rng.uniform(0.5, 1), x + r, y + r), fill=int(rng.uniform(60, 230)))
+    for _ in range(hairs):
+        x, y, a, k = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(0, 6.3), rng.normal(0, 0.12)
+        pts = []
+        for _ in range(int(rng.uniform(8, 34))):
+            pts.append((x, y)); x += math.cos(a) * px * 0.16; y += math.sin(a) * px * 0.16; a += k + rng.normal(0, 0.1)
+        d.line(pts, fill=int(rng.uniform(70, 170)), width=max(1, int(px * 0.035)))
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(px * 0.012)), np.float32) / 255
+
+
+def grime(rgb, rng, px, much):
+    h, w = rgb.shape[:2]
+    k = scatter(w, h, px, rng, 0.35 * much, int(2 * much))[..., None] * 0.7
+    return rgb * (1 - k) + np.array((176, 170, 158), np.float32) * k
+
+
+def handled(seed, w_mm=104, h_mm=68, px=26):
+    """Two maps for a shell: how rough it is (scratches, thumbprints, wiped patches) and where the dust is."""
+    rng = np.random.default_rng(seed)
+    w, h = int(w_mm * px), int(h_mm * px)
+    soft = lambda r: np.asarray(Image.fromarray((rng.random((int(h / r / px) + 2, int(w / r / px) + 2)) * 255).astype(np.uint8)).resize((w, h), Image.Resampling.BICUBIC), np.float32) / 255
+    rough = 0.40 + 0.16 * (soft(16) - 0.5) + 0.10 * (soft(5) - 0.5) + 0.05 * (soft(0.4) - 0.5)
+    lines = Image.new("L", (w, h), 0); d = ImageDraw.Draw(lines)
+    for _ in range(900):  # hairline scratches from years in a box with other tapes
+        x, y, a, n = rng.uniform(0, w), rng.uniform(0, h), rng.normal(0.15, 0.9), rng.exponential(5) * px + px
+        b = rng.normal(0, 0.12)
+        d.line([(x + math.cos(a + b * t) * n * t, y + math.sin(a + b * t) * n * t) for t in np.linspace(0, 1, 7)], fill=int(rng.uniform(25, 200) * rng.random()), width=1)
+    scr = np.asarray(lines.filter(ImageFilter.GaussianBlur(0.6)), np.float32) / 255
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) / px
+    for _ in range(5):  # thumbs
+        cx, cy, t = rng.uniform(8, w_mm - 8), rng.uniform(6, h_mm - 6), rng.uniform(-0.9, 0.9)
+        u, v = (xx - cx) * math.cos(t) + (yy - cy) * math.sin(t), -(xx - cx) * math.sin(t) + (yy - cy) * math.cos(t)
+        r = np.hypot(u / 6.5, v / 9)
+        ridge = np.sin(np.hypot(u * 1.15, v * 0.8 + 3) * 13 + 1.6 * np.sin(u * 0.7 + v * 0.35))
+        rough -= np.clip(1 - r, 0, 1) ** 0.6 * (0.09 + 0.035 * np.clip(ridge, -0.2, 1)) * rng.uniform(0.5, 1)
+    rough = np.clip(rough + scr * 0.45, 0.14, 0.9)
+    dust = np.clip(scatter(w, h, px, rng, 0.30, 9) + scr * 0.16, 0, 1)
+    out = []
+    for name, m in (("r", rough), ("d", dust)):
+        p = TMP / f"{name}{seed}.png"; Image.fromarray((m * 255).astype(np.uint8)).save(p); out.append(p)
+    return out
+
+
+def cardboard(seed, side=210, px=11):
+    """The flap of a shipping box."""
+    rng = np.random.default_rng(seed)
+    n = side * px
+    soft = lambda r: np.asarray(Image.fromarray((rng.random((int(side / r) + 2,) * 2) * 255).astype(np.uint8)).resize((n, n), Image.Resampling.BICUBIC), np.float32) / 255
+    lum = 0.80 + 0.13 * (soft(38) - 0.5) + 0.07 * (soft(6) - 0.5) + 0.10 * (soft(0.35) - 0.5)
+    fib = Image.new("L", (n, n), 128); d = ImageDraw.Draw(fib)
+    for _ in range(26000):
+        x, y, a, k = rng.uniform(0, n), rng.uniform(0, n), rng.normal(0, 0.55), rng.uniform(0.3, 2.2) * px
+        d.line((x, y, x + math.cos(a) * k, y + math.sin(a) * k), fill=int(np.clip(rng.normal(128, 42), 0, 255)), width=1)
+    fib = np.asarray(fib.filter(ImageFilter.GaussianBlur(0.5)), np.float32) / 255 - 0.5
+    yy = np.arange(n)[:, None] / px
+    flute = np.sin(yy * 2 * math.pi / 6.6 + 0.35 * soft(50) * 6)
+    lum = lum + 0.62 * fib + 0.05 * (rng.random((n, n)).astype(np.float32) - 0.5) + 0.016 * flute
+    scuff = Image.new("L", (n, n), 0); d = ImageDraw.Draw(scuff)
+    for _ in range(70):  # dragged across other boxes
+        x, y, a, k = rng.uniform(0, n), rng.uniform(0, n), rng.normal(0.5, 0.5), rng.uniform(2, 26) * px
+        d.line((x, y, x + math.cos(a) * k, y + math.sin(a) * k), fill=int(rng.uniform(20, 110)), width=int(rng.uniform(1, 4)))
+    lum += 0.16 * np.asarray(scuff.filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255 * (0.4 + soft(0.5))
+    spots = scatter(n, n, px, rng, 0.05, 3)
+    lum -= 0.35 * spots
+    rgb = np.clip(lum[..., None], 0, 1) * np.array((196, 152, 106), np.float32)
+    a, b = TMP / f"k{seed}.png", TMP / f"kb{seed}.png"
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(a)
+    Image.fromarray(np.clip((0.5 + 0.5 * fib + 0.16 * flute + 0.25 * (soft(0.35) - 0.5)) * 255, 0, 255).astype(np.uint8)).save(b)
+    return a, b
+
+
 # ---------------------------------------------------------------- the strips
 def strip_maps(text, colour, big, seed):
     """Colour and height of one embossed strip. The plastic goes white where the wheel stretches it."""
     rng = np.random.default_rng(seed)
-    px, tall, pitch, cap = 40, (12.0 if big else 9.0), (6.0 if big else 4.45), (7.0 if big else 5.5)
+    px, tall, pitch, cap = 40, (12.0 if big else 9.0), (6.0 if big else 4.45), (6.3 if big else 5.0)
     w, h = int((len(text) * pitch + (7 if big else 4)) * px), int(tall * px)
     font = ImageFont.truetype(FONT, 400)
     mask = Image.new("L", (w, h), 0)
@@ -65,19 +142,28 @@ def strip_maps(text, colour, big, seed):
         ImageDraw.Draw(g).text((20 - l, 40), ch, font=font, fill=255)
         s = cap * px / (bot - top)
         # every letter gets the same slot on the wheel, so wide ones are squeezed
-        gw = min((r - l + 40) * s, pitch * px * 0.9 * (r - l + 40) / (r - l))
+        gw = min((r - l + 40) * s, pitch * px * 0.84 * (r - l + 40) / (r - l))
         g = g.resize((max(1, int(gw)), int(640 * s)), Image.Resampling.LANCZOS).rotate(rng.normal(0, 0.5), resample=Image.Resampling.BICUBIC)
         cx = (w - len(text) * pitch * px) / 2 + (i + 0.5) * pitch * px
         y = (h - cap * px) / 2 - (40 + top) * s + rng.normal(0, 0.05) * px
         mask.paste(255, (int(cx - g.width / 2), int(y)), g)
-    m = np.asarray(mask.filter(ImageFilter.GaussianBlur(px * 0.05)), np.float32) / 255
-    halo = np.asarray(mask.filter(ImageFilter.GaussianBlur(px * 0.22)), np.float32) / 255
+    m = np.asarray(mask.filter(ImageFilter.GaussianBlur(px * 0.035)), np.float32) / 255
+    mid = np.asarray(mask.filter(ImageFilter.GaussianBlur(px * 0.11)), np.float32) / 255
+    halo = np.asarray(mask.filter(ImageFilter.GaussianBlur(px * 0.24)), np.float32) / 255
     soft = lambda r: np.asarray(Image.fromarray((rng.random((h // r + 2, w // r + 2)) * 255).astype(np.uint8)).resize((w, h), Image.Resampling.BICUBIC), np.float32) / 255
-    patch = 0.86 + 0.14 * soft(26) - 0.16 * (soft(7) > 0.86)
-    white = np.clip(m * patch + np.clip(halo - 0.32, 0, 1) * 0.35 * soft(9), 0, 1)[..., None]
-    base = np.array(colour, np.float32) * (0.97 + 0.05 * soft(60))[..., None]
-    rgb = base * (1 - white) + np.array((238, 236, 228), np.float32) * white
-    height = np.clip(halo * 0.45 + m * 0.55, 0, 1)
+    # each letter was squeezed a bit harder or softer than the last
+    press = np.repeat(rng.uniform(0.84, 1.06, len(text) + 2), int(pitch * px) + 1)[: w][None, :]
+    press = np.pad(press, ((0, 0), (0, max(0, w - press.shape[1]))), mode="edge")
+    crack = (soft(4) * 0.5 + soft(11) * 0.5)
+    white = m * np.clip(press * (0.62 + 0.55 * mid) - 0.55 * np.clip(crack - 0.62, 0, 1), 0, 1) + np.clip(halo - 0.2, 0, 1) * 0.16 * soft(6)
+    white = np.clip(white, 0, 0.96)[..., None]
+    base = np.array(colour, np.float32) * (0.93 + 0.1 * soft(70) + 0.03 * soft(5))[..., None]
+    rgb = base * (1 - white) + np.array((226, 223, 212), np.float32) * white
+    # raw edges where it was cut out of the reel, grime where the glue caught it
+    yy = np.minimum(np.arange(h), np.arange(h)[::-1])[:, None] / px
+    rgb *= (1 - 0.35 * np.exp(-yy / 0.12))[..., None]
+    rgb = grime(rgb, rng, px, 0.6)
+    height = np.clip(halo * 0.35 + mid * 0.65, 0, 1)
     a, b = TMP / f"c{seed}.png", TMP / f"h{seed}.png"
     Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(a)
     return a, height, w / px, tall
@@ -140,6 +226,45 @@ def material(name, colour, rough, coat=0.0, grain=0.0, scale=3.0, spec=0.5):
     return m
 
 
+def flat_image(n, l, path, w, h, data=True):
+    """A picture laid flat over the tape, w by h millimetres, centred."""
+    co, mp, t = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeMapping"), n.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(str(path))
+    if data:
+        t.image.colorspace_settings.name = "Non-Color"
+    mp.inputs["Scale"].default_value, mp.inputs["Location"].default_value = (1 / w, 1 / h, 1), (0.5, 0.5, 0)
+    l.new(co.outputs["Object"], mp.inputs["Vector"]); l.new(mp.outputs["Vector"], t.inputs["Vector"])
+    return t
+
+
+def plastic(name, colour, maps, shine):
+    """Moulded polystyrene that has been in pockets and glove boxes."""
+    m = material(name, colour, 0.4, grain=0.16, scale=7)
+    n, l = m.node_tree.nodes, m.node_tree.links
+    p = n["Principled BSDF"]
+    r, d = flat_image(n, l, maps[0], 104, 68), flat_image(n, l, maps[1], 104, 68)
+    k = n.new("ShaderNodeMath"); k.operation, k.inputs[1].default_value = "MULTIPLY", shine
+    l.new(r.outputs["Color"], k.inputs[0]); l.new(k.outputs[0], p.inputs["Roughness"])
+    x = n.new("ShaderNodeMix"); x.data_type = "RGBA"
+    lum = sum(colour) / 3
+    x.inputs[6].default_value = (*colour, 1); x.inputs[7].default_value = (0.36, 0.345, 0.31, 1) if lum < 0.4 else (0.12, 0.10, 0.075, 1)
+    f = n.new("ShaderNodeMath"); f.operation, f.inputs[1].default_value = "MULTIPLY", 0.62
+    l.new(d.outputs["Color"], f.inputs[0]); l.new(f.outputs[0], x.inputs[0])
+    # muck settles in the corners, and pale plastic yellows unevenly
+    ao, mr, nz, y = n.new("ShaderNodeAmbientOcclusion"), n.new("ShaderNodeMapRange"), n.new("ShaderNodeTexNoise"), n.new("ShaderNodeMix")
+    ao.samples, ao.inputs["Distance"].default_value = 6, 0.9
+    mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value, mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 0.35, 0.92, 0.72 if lum > 0.3 else 0.4, 0.0
+    l.new(ao.outputs["AO"], mr.inputs["Value"])
+    y.data_type, y.blend_type = "RGBA", "MULTIPLY"
+    nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = 0.05, 8
+    co = n.new("ShaderNodeTexCoord"); l.new(co.outputs["Object"], nz.inputs["Vector"])
+    y.inputs[7].default_value = (0.80, 0.70, 0.52, 1) if lum > 0.3 else (0.8, 0.8, 0.8, 1)
+    l.new(nz.outputs["Fac"], y.inputs[0]); l.new(x.outputs[2], y.inputs[6])
+    z = n.new("ShaderNodeMix"); z.data_type = "RGBA"; z.inputs[7].default_value = (0.05, 0.04, 0.03, 1)
+    l.new(mr.outputs["Result"], z.inputs[0]); l.new(y.outputs[2], z.inputs[6]); l.new(z.outputs[2], p.inputs["Base Color"])
+    return m
+
+
 def clear_material():
     m = bpy.data.materials.new("clear")
     m.use_nodes = True
@@ -147,7 +272,7 @@ def clear_material():
     n.clear()
     out, mix, tr, gl, fr = (n.new(k) for k in ("ShaderNodeOutputMaterial", "ShaderNodeMixShader", "ShaderNodeBsdfTransparent", "ShaderNodeBsdfGlossy", "ShaderNodeFresnel"))
     tr.inputs[0].default_value = (0.9, 0.92, 0.92, 1)
-    gl.inputs["Roughness"].default_value = 0.07
+    gl.inputs["Roughness"].default_value = 0.03
     fr.inputs["IOR"].default_value = 1.55
     l.new(fr.outputs[0], mix.inputs[0]); l.new(tr.outputs[0], mix.inputs[1]); l.new(gl.outputs[0], mix.inputs[2]); l.new(mix.outputs[0], out.inputs[0])
     return m
@@ -155,12 +280,12 @@ def clear_material():
 
 def tape_material():
     """The wound tape: brown, shiny, with the edge of every turn just showing."""
-    m = material("tape", (0.05, 0.022, 0.012), 0.32)
+    m = material("tape", (0.055, 0.021, 0.010), 0.5, spec=0.22)
     n, l = m.node_tree.nodes, m.node_tree.links
     co, w, b = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeTexWave"), n.new("ShaderNodeBump")
     w.wave_type, w.rings_direction = "RINGS", "Z"
-    w.inputs["Scale"].default_value, w.inputs["Distortion"].default_value = 1.1, 0.4
-    b.inputs["Strength"].default_value, b.inputs["Distance"].default_value = 0.25, 0.05
+    w.inputs["Scale"].default_value, w.inputs["Distortion"].default_value = 3.4, 1.5
+    b.inputs["Strength"].default_value, b.inputs["Distance"].default_value = 0.10, 0.03
     l.new(co.outputs["Object"], w.inputs["Vector"]); l.new(w.outputs["Fac"], b.inputs["Height"]); l.new(b.outputs["Normal"], n["Principled BSDF"].inputs["Normal"])
     return m
 
@@ -172,6 +297,8 @@ def strip(text, colour, big, seed, x, y, z, turn, parent):
     hh = np.asarray(Image.fromarray((height * 255).astype(np.uint8)).resize((nx + 1, ny + 1), Image.Resampling.LANCZOS), np.float32) / 255
     cut0, cut1, lift = rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), rng.uniform(0.25, 0.7)
     verts, faces, uv = [], [], []
+    ph = [rng.uniform(0, 6) for _ in range(4)]
+    wave = lambda a, b: 0.045 * (1 + math.sin(a * 0.21 + b * 0.33 + ph[0])) + 0.02 * (1 + math.sin(a * 0.63 - b * 0.5 + ph[1])) # thumbed down, not ironed
     for j in range(ny + 1):
         v = j / ny
         for i in range(nx + 1):
@@ -179,7 +306,7 @@ def strip(text, colour, big, seed, x, y, z, turn, parent):
             # scissor cuts are never square, and one end never quite sticks
             px = -w / 2 + u * w + (1 - u) ** 30 * cut0 * (v - 0.5) * 2 + u ** 30 * cut1 * (v - 0.5) * 2
             curl = lift * max(0.0, (u * w - (w - 4.5)) / 4.5) ** 2
-            verts.append((px, (v - 0.5) * tall, 0.16 + curl + 0.34 * float(hh[ny - j, i])))
+            verts.append((px, (v - 0.5) * tall, 0.16 + curl + wave(u * w, (v - 0.5) * tall) + 0.3 * float(hh[ny - j, i])))
             uv.append((u, v))
     for j in range(ny):
         for i in range(nx):
@@ -191,7 +318,7 @@ def strip(text, colour, big, seed, x, y, z, turn, parent):
     for lp in me.loops:
         layer.data[lp.index].uv = uv[lp.vertex_index]
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    m = material("vinyl", (1, 1, 1), 0.24, coat=0.5)
+    m = material("vinyl", (1, 1, 1), 0.3, coat=0.06, spec=0.3)
     n, l = m.node_tree.nodes, m.node_tree.links
     t = n.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(path)); l.new(t.outputs["Color"], n["Principled BSDF"].inputs["Base Color"])
     me.materials.append(m)
@@ -202,7 +329,7 @@ def strip(text, colour, big, seed, x, y, z, turn, parent):
 
 
 def screw(x, y, z, mat, dark, parent, turn):
-    a, b = 0.95, 0.24
+    a, b = 0.86, 0.17
     cross = [(a, b), (b, b), (b, a), (-b, a), (-b, b), (-a, b), (-a, -b), (-b, -b), (-b, -a), (b, -a), (b, -b), (a, -b)]
     c, s = math.cos(turn), math.sin(turn)
     plate("screw", circle(x, y, 1.75, 40), [[(x + p * c - q * s, y + p * s + q * c) for p, q in cross]], z - 0.7, z - 0.25, mat, 0.1, parent)
@@ -216,10 +343,11 @@ def cassette(shell, seed):
     rng = random.Random(seed)
     root = bpy.data.objects.new("cassette", None)
     bpy.context.collection.objects.link(root)
-    body = material("shell", SHELLS[shell], 0.42, grain=0.35, scale=5)
-    panel = material("panel", tuple(c * 0.92 for c in SHELLS[shell]), 0.3, grain=0.12, scale=2)
+    maps = handled(seed)
+    body = plastic("shell", SHELLS[shell], maps, 1.0)
+    panel = plastic("panel", tuple(c * 0.95 for c in SHELLS[shell]), maps, 0.8)
     dark = material("dark", (0.006, 0.006, 0.006), 0.7)
-    metal = material("metal", (0.42, 0.42, 0.43), 0.34); metal.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1
+    metal = material("metal", (0.30, 0.295, 0.285), 0.42, grain=0.5, scale=1.5); metal.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1
     hubm = material("hub", (0.78, 0.77, 0.72) if shell != "white" else (0.05, 0.05, 0.055), 0.4, grain=0.1)
     hubs = [circle(-HUB, HY, 5.5), circle(HUB, HY, 5.5)]
     feet = [circle(-23.5, -25.6, 2.5, 40), circle(23.5, -25.6, 2.5, 40), rrect(-14, -26.8, 3.6, 3.6, 0.5), rrect(14, -26.8, 3.6, 3.6, 0.5)]
@@ -258,9 +386,9 @@ def cassette(shell, seed):
         inner = []
         for k in range(6):  # six teeth
             a = turn + k * math.pi / 3
-            for da, rr in ((-0.42, 4.75), (-0.2, 4.75), (-0.15, 3.1), (0.15, 3.1), (0.2, 4.75), (0.42, 4.75)):
+            for da, rr in ((-0.48, 4.9), (-0.3, 4.9), (-0.155, 4.8), (-0.13, 3.55), (0, 3.42), (0.13, 3.55), (0.155, 4.8), (0.3, 4.9), (0.48, 4.9)):
                 inner.append((x + rr * math.cos(a + da), HY + rr * math.sin(a + da)))
-        plate("hub", circle(x, HY, 11), [inner], -2.4, 2.6, hubm, 0.2, root)
+        plate("hub", circle(x, HY, 11), [inner], -2.6, 1.9, hubm, 0.14, root)
     liner = material("liner", (0.10, 0.10, 0.105), 0.5)
     plate("liner", rrect(0, 0, 97, 60, 1.5), hubs + feet, -2.9, -2.6, liner, 0.02, root)
     return root
@@ -298,26 +426,36 @@ def build(rel, seed):
         strip(t, VINYL[vinyl], big, seed * 10 + i, x + rng.uniform(-0.25, 0.25) * slack, y + rng.uniform(-0.2, 0.2), 4.06, rng.uniform(-1, 1) * (1.3 if big else 0.55), root)
     root.rotation_euler.z = math.radians(rng.choice([-1, 1]) * rng.uniform(3, 7))
     root.location.z = 4.4
-    # a sheet of paper
-    bpy.ops.mesh.primitive_plane_add(size=900)
-    bpy.context.object.data.materials.append(material("paper", (0.40, 0.385, 0.355), 0.85, grain=0.5, scale=2.2, spec=0.2))
-    # one hard flash up and to the left, and a dim room
-    light("flash", (-150, 210, 330), (20, 20), 2.9e6, (1, 0.985, 0.96))
-    light("room", (260, -60, 380), (420, 300), 5.5e5, (0.9, 0.95, 1))
-    light("sheen", (-40, 330, 210), (300, 60), 4.5e5)
+    # the flap of a cardboard box
+    ca, cb = cardboard(seed + 500)
+    bpy.ops.mesh.primitive_plane_add(size=600)
+    card = material("card", (1, 1, 1), 0.88, spec=0.18)
+    n, l = card.node_tree.nodes, card.node_tree.links
+    k, kb, bump = flat_image(n, l, ca, 210, 210, False), flat_image(n, l, cb, 210, 210), n.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.5, 0.18
+    l.new(k.outputs["Color"], n["Principled BSDF"].inputs["Base Color"]); l.new(kb.outputs["Color"], bump.inputs["Height"]); l.new(bump.outputs["Normal"], n["Principled BSDF"].inputs["Normal"])
+    bpy.context.object.data.materials.append(card)
+    bpy.context.object.rotation_euler.z = math.radians(rng.uniform(-9, 9))
+    # a phone flash right beside the lens, a window off to one side, a warm bulb behind
+    light("flash", (-26, 34, 236), (5, 5), 8.5e5, (1, 0.97, 0.93), (0, 6, 0))
+    light("window", (-420, 190, 300), (260, 340), 1.9e6, (0.86, 0.93, 1))
+    light("bulb", (300, 330, 420), (60, 60), 4.5e5, (1, 0.78, 0.55))
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = (0.6, 0.63, 0.67, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.25
-    cam = bpy.data.cameras.new("c"); cam.lens, cam.clip_end = 94, 2000
+    w.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.6, 0.56, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.16
+    # sensor and lens both ten times life size: the same view, and a real blur on what is not in focus
+    cam = bpy.data.cameras.new("c"); cam.sensor_width, cam.lens, cam.clip_end = 360, 668, 2000
     o = bpy.data.objects.new("c", cam); bpy.context.collection.objects.link(o)
     from mathutils import Vector
-    o.location = (0, -44, 300); o.rotation_euler = (Vector((0, -0.6, 4)) - o.location).to_track_quat("-Z", "Y").to_euler()
+    aim = Vector((rng.uniform(-1, 1), rng.uniform(-2, 0.5), 4))
+    o.location = (0, -62, 205); o.rotation_euler = (aim - o.location).to_track_quat("-Z", "Y").to_euler()
+    cam.dof.use_dof, cam.dof.focus_distance, cam.dof.aperture_fstop = True, (Vector((0, 12, 9)) - o.location).length, 0.19
     sc.camera = o
     r = sc.render
     r.engine, r.resolution_x, r.resolution_y = "CYCLES", (700 if DRAFT else 1600), (700 if DRAFT else 1600)
-    sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = (40 if DRAFT else 26), True, 6
+    sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = (40 if DRAFT else 36), True, 6
     sc.view_settings.view_transform = "AgX"
-    sc.view_settings.look = "AgX - High Contrast"
-    sc.view_settings.exposure = -0.55
+    sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.exposure = -0.38
     r.image_settings.file_format = "PNG"
     r.filepath = str(TMP / f"{rel['id']}.png")
     bpy.ops.render.render(write_still=True)
@@ -325,15 +463,23 @@ def build(rel, seed):
 
 
 def develop(im, seed):
-    """Cheap camera: a little grain, corners a little darker."""
+    """What a phone does to a picture: a soft glow, colour fringing in the corners, noise, too much sharpening."""
+    w, h = im.size
+    k = w / 1600
+    r, g, b = im.split()
+    grow = lambda c, d: c.resize((w + 2 * d, h + 2 * d), Image.Resampling.BICUBIC).crop((d, d, d + w, d + h)) if d else c
+    im = Image.merge("RGB", (grow(r, max(1, round(k))), g, b))
     a = np.asarray(im, np.float32)
-    h, w = a.shape[:2]
+    hot = Image.fromarray(np.clip((a - 205) * 4, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14 * k))
+    a = 255 - (255 - a) * (255 - np.asarray(hot, np.float32) * 0.16) / 255
     rng = np.random.default_rng(seed)
-    g = Image.fromarray(np.clip(rng.normal(128, 30, (h, w)), 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w / 1800 * 0.8))
-    a += (np.asarray(g, np.float32)[..., None] - 128) * 0.13
+    dark = 1.25 - a.mean(axis=2, keepdims=True) / 255
+    n1 = Image.fromarray(np.clip(rng.normal(128, 40, (h, w)), 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.75 * k))
+    n2 = np.stack([np.asarray(Image.fromarray(np.clip(rng.normal(128, 50, (h, w)), 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2 * k)), np.float32) - 128 for _ in range(3)], -1)
+    a += ((np.asarray(n1, np.float32)[..., None] - 128) * 0.17 + n2 * 0.26) * dark
     yy, xx = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]
-    a *= (1 - 0.10 * np.clip(np.hypot(xx, yy) - 0.55, 0, 1) ** 1.5)[..., None]
-    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    a *= (1 - 0.20 * np.clip(np.hypot(xx, yy + 0.1) - 0.45, 0, 1) ** 1.4)[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(1.6 * k, 55, 2))
 
 
 def main():
