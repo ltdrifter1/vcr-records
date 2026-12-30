@@ -1,3 +1,5 @@
+import { Stick, buzz, held } from "../../js/play/pad.js";
+
 /* Thumb controls for phones and tablets: a floating stick on the left, two buttons on the right. */
 
 const BUTTONS = [["trick", "TRICK"], ["jump", "JUMP"]];
@@ -12,28 +14,21 @@ export class Touch {
     if (!root) return;
     window.addEventListener("pointerdown", (e) => { if (e.pointerType !== "touch" || input.touched) return; input.touched = true; document.body.classList.add("touch"); }, { capture: true });
 
-    const pad = document.createElement("div"), nub = document.createElement("i");
-    pad.className = "stick"; pad.append(nub);
-    let id = null, ox = 0, oy = 0;
-    const move = (e) => {
-      if (e.pointerId !== id) return;
-      const dx = e.clientX - ox, dy = e.clientY - oy, l = Math.hypot(dx, dy), k = Math.min(1, 44 / (l || 1));
-      nub.style.transform = `translate(${dx * k}px,${dy * k}px)`;
-      const on = l > 13, a = Math.atan2(-dy, dx), x = Math.cos(a), y = Math.sin(a);
-      input.stick.x = on && Math.abs(x) > 0.38 ? Math.sign(x) : 0;
-      input.stick.y = on && Math.abs(y) > 0.5 ? Math.sign(y) : 0;
-    };
-    const drop = (e) => { if (e.pointerId !== id) return; id = null; input.stick.x = input.stick.y = 0; nub.style.transform = ""; };
-    pad.addEventListener("pointerdown", (e) => { e.preventDefault(); id = e.pointerId; pad.setPointerCapture(id); const r = pad.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; move(e); });
-    pad.addEventListener("pointermove", move);
-    pad.addEventListener("pointerup", drop); pad.addEventListener("pointercancel", drop);
-    root.append(pad);
+    this.stick = new Stick(root, (x, y) => { input.stick.x = x; input.stick.y = y; });
+    const wake = () => { input.touched = true; document.body.classList.add("touch"); };
+    if (held()) wake();
+
+    /* A way into another game, or the ferry: only there when there is one. */
+    const door = (this.door = document.createElement("button"));
+    door.type = "button"; door.className = "door"; door.hidden = true;
+    door.addEventListener("click", () => input.command("use"));
+    root.append(door);
 
     const box = document.createElement("div"); box.className = "btns";
     for (const [a, label] of BUTTONS) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "tb " + a; b.textContent = label;
-      b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add("on"); input.set(a, true, "touch"); });
+      b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add("on"); buzz(6); input.set(a, true, "touch"); });
       const up = () => { b.classList.remove("on"); input.set(a, false, "touch"); };
       b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
       b.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -48,6 +43,12 @@ export class Touch {
       root.append(b);
     }
   }
+
+  /* text: where it goes, or null. */
+  way(text) { if (!this.door) return; const t = text || ""; if (this.door.textContent !== t) this.door.textContent = t; this.door.hidden = !t; }
+
+  /* The thumb is let go of when a screen comes up over the game. */
+  drop() { if (this.stick && this.stick.id !== null) this.stick.drop(); }
 
   water(mode) {
     if (!this.box || this.mode === mode) return;

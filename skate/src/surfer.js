@@ -24,7 +24,7 @@ export const WAVE = {
   turn: 4.1, turnFast: 2.7,
   link: 2.6, // seconds between turns before a combo banks
   air: 12.5,
-  foam: 0.42, // seconds in the white water before it has you
+  foam: 0.6, // seconds in the white water before it has you
 };
 
 /* Is there enough water here to swim in? */
@@ -88,7 +88,7 @@ function paddle(sk, s, dt, inp) {
     if (d > sh.L * 1.15 + 1 || d < -1.5) continue;
     const ready = w.X < w.Xb * 1.45 + 6 && w.h > 0.3 && w.X > 9;
     /* A wave under you, and you are going its way: up you get. */
-    if ((back || inp.jumpP) && ready && s.wait <= 0 && s.dive <= 0 && d > sh.L * 0.08 && look.ahead > -3.5 && look.steep > 0.24) return catchIt(sk, s, w, look, d, inp);
+    if ((back || inp.jumpP) && ready && s.wait <= 0 && s.dive <= 0 && d > sh.L * 0.08 && look.ahead > -4 && look.steep > 0.19) return catchIt(sk, s, w, look, d, inp);
     if (s.hit === w.n || !look.broken || d > w.h * 1.1) continue;
     s.hit = w.n;
     if (s.dive > 0) { s.vx = Math.min(s.vx, -1); sk.emit("ducked", w.h); continue; }
@@ -137,7 +137,7 @@ function catchIt(sk, s, w, look, d, inp) {
   s.q = clamp(1 - d / sh.L, 0.45, 0.92);
   s.phi = side > 0 ? -0.95 : PI + 0.95;
   s.v = Math.max(5.2, w.c * 0.85); // it is moving, so you are
-  s.landed = false; s.climb = false; s.foam = 0; s.tube = 0; s.float = 0; s.snap = 0; s.pump = 0; s.nose = 0; s.drag = 0; s.pop = 0; s.jumpT = 9; s.far = 0; s.top = 0; s.wheel = 0;
+  s.flow = 0; s.did = null; s.landed = false; s.climb = false; s.foam = 0; s.tube = 0; s.float = 0; s.snap = 0; s.pump = 0; s.nose = 0; s.drag = 0; s.pop = 0; s.jumpT = 9; s.far = 0; s.top = 0; s.wheel = 0;
   s.late = look.steep > 0.86;
   sk.linkT = WAVE.link + 1.2;
   sk.manual = null; sk.charging = false;
@@ -145,14 +145,20 @@ function catchIt(sk, s, w, look, d, inp) {
   sk.emit("catch-wave", { h: w.h, side });
 }
 
-const trick = (sk, t, k = 1) => { sk.linkT = WAVE.link; sk.emit("trick", { name: t.name, pts: Math.round(t.pts * k), kind: "surf", rate: t.rate }); };
+/* Flow: go from one turn into a different one and each is worth more and leaves you faster. Stand there and it drains away. */
+const FLOW = 8;
+const trick = (sk, t, k = 1) => {
+  const s = sk.sea;
+  if (s && s.mode === "ride" && t.name !== s.did) { s.did = t.name; s.flow = Math.min(FLOW, (s.flow || 0) + 1); s.v = Math.min(17, s.v + 0.12 * s.flow); if (s.flow === 4 || s.flow === FLOW) sk.emit("flow", s.flow); }
+  sk.linkT = WAVE.link; sk.emit("trick", { name: t.name, pts: Math.round(t.pts * k * (1 + 0.07 * ((s && s.flow) || 0))), kind: "surf", rate: t.rate });
+};
 
 function ride(sk, s, dt, inp) {
   const q = s.brk, w = q.waves.find((v) => v.n === s.n), { p, f, n } = sk;
   if (!w) return leave(sk, s, "end");
   const L = q.look(w, s.z, s.side), ahead = L.ahead, steep = L.steep, sh = q.shape(w, steep), H = sh.H, W = sh.L, e = sh.e;
   s.ahead = ahead; s.steep = steep; s.h = H; s.X = w.X;
-  if (sk.linkT > 0 && (sk.linkT -= dt) <= 0) sk.emit("bank");
+  if (sk.linkT > 0 && (sk.linkT -= dt) <= 0) { sk.emit("bank"); s.flow = 0; s.did = null; }
 
   /* The slope where you are standing. */
   const on = s.q > 0, u = clamp(s.q, 0.001, 1), rise = on ? H * e * u ** (e - 1) : 0, dS = Math.hypot(W, rise), sin = rise / dS;
@@ -242,7 +248,7 @@ function ride(sk, s, dt, inp) {
     if (!inp.grind || s.float > 1.7 || ahead < -11) { s.float = 0; s.q = 0.97; s.snap = 0.3; }
   } else if (s.q >= 1) {
     const up = s.v * sy;
-    if (up > 2.2 && (s.jumpT < 0.22 || sk.charging) && steep > 0.16) return launch(sk, s, w, up);
+    if (up > 2.2 && (s.jumpT < 0.34 || sk.charging) && steep > 0.16) return launch(sk, s, w, up);
     if (inp.grind && steep > 0.3 && up > 0.6) { s.float = 0.001; trick(sk, SURF.floater); sk.emit("lip", 0.5); s.q = 1; }
     else if (steep < 0.2 || s.v < 2.6 || inp.y < 0) return leave(sk, s, "kick"); // pull back at the top and you are off
     else {
@@ -408,7 +414,7 @@ function under(sk, s, dt, inp) {
   p.y += (q.level + q.height(p.x, p.z) * 0.6 - deep - p.y) * ease(9, dt);
   sk.speed = s.roll;
   const dry = p.x > q.edge - WAVE.wade / 0.05;
-  if (s.t < s.secs && !dry && !(s.t > 0.8 && inp.jumpP)) return;
+  if (s.t < s.secs && !dry && !(s.t > 0.45 && inp.jumpP)) return;
   sk.state = GROUND; sk.stateT = 0;
   sk.f.set(-1, 0, 0); sk.n.copy(UP);
   sk.emit("recover");

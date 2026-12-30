@@ -134,21 +134,24 @@ export class Sea {
       foam: material(pixelTexture(foamCanvas(), { mips: true }), { warp: 0.1, double: true }),
       lace: material(lace, { warp: 0, cut: true, double: true, decal: true }),
     };
-    this.list = park.breaks.map((b) => { const s = new Surf(b, this.mats); parent.add(s.group); return s; });
+    this.list = park.breaks.map((brk) => ({ brk, on: null })); // drawn the first time you are near enough to see them
+    this.parent = parent;
   }
 
   /* How far the sheet of still water has gone up or down with the tide, for somebody standing here. */
   tide(x, z) {
     if (!this.list.length) return 0;
-    const near = clamp((-1240 - x) / 80) * clamp((190 - z) / 60) * clamp((z + 430) / 60);
+    const near = clamp((-1240 - x) / 80) * Math.max(clamp((190 - z) / 60) * clamp((z + 430) / 60), clamp((z - 500) / 40));
     return near * (this.list[0].brk.level - SEA);
   }
 
   update(time, x, z) {
     for (const s of this.list) {
       const q = s.brk, near = x < -1235 && z > q.z0 - 200 && z < q.z1 + 200;
-      s.group.visible = near;
-      if (near) s.update(time);
+      if (near && !s.on) { s.on = new Surf(q, this.mats); this.parent.add(s.on.group); }
+      if (!s.on) continue;
+      s.on.group.visible = near;
+      if (near) s.on.update(time);
     }
   }
 }

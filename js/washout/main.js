@@ -12,6 +12,7 @@ import { World, PAL } from "../whiteout/world.js";
 import { Tape, Backdrop, Spray, Trail, Slide } from "../whiteout/fx.js";
 import { Music } from "../whiteout/music.js";
 import { Link, LEG } from "../play/link.js";
+import { Pad } from "../play/pad.js";
 import { fmt } from "../whiteout/ui.js";
 import { TREE, WALL } from "./land.js";
 import { BikeRider, BIKES } from "./bike.js";
@@ -309,3 +310,4 @@ class Game {
 Object.assign(Game.prototype, BikeDares, RideMode, EndlessMode, ModeMode);
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(ShoreMode));
 window.__ww = new Game();
+window.__ww.pad = new Pad(window.__ww, { kind: "bike" });

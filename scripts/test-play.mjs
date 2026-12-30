@@ -18,7 +18,7 @@ const saves = {
 };
 const p = progress((k) => saves[k]);
 assert.deepEqual(p.skate, { best: 900, a: [2, 32, "PLACES"], b: [1, 22, "GOALS"] });
-assert.deepEqual(p.surf, { best: 640, a: [1, 17, "TRICKS"], b: [1, 3, "GOALS"] });
+assert.deepEqual(p.surf, { best: 640, a: [1, 17, "TRICKS"], b: [0, 17, "BREAKS"] });
 assert.deepEqual(p.snow.b, [3, 4, "WAYS DOWN"]);
 assert.deepEqual([p.snow.best, p.snow.a[0], p.bike.best, p.bike.a[0], p.bike.b[0]], [700, 1, 4000, 1, 1]);
 
@@ -31,7 +31,7 @@ const [{ SPOTS }, { GOALS }] = await Promise.all([import("../skate/src/places.js
 assert.deepEqual([p.skate.a[1], p.skate.b[1]], [SPOTS.length, GOALS.length]);
 const { SURF } = await import("../skate/src/tricks.js");
 assert.deepEqual([...SURFED].sort(), Object.values(SURF).map((t) => t.name).sort(), "surf's tricks are the ones in the trick book");
-assert.deepEqual(["wv", "sa", "ht"].map((k) => GOALS.find((g) => g.id === k).name), ["Catch a wave at Tofino or Ucluelet", "Ride a wave all the way to the sand", "Hang ten"]);
+assert.deepEqual(["wv", "sa", "ht"].map((k) => GOALS.find((g) => g.id === k).name), ["Catch a wave, any beach", "Ride a wave all the way to the sand", "Hang ten"]);
 
 /* every tape on the shelf is built the same: a cover, a name and two rows on the tag */
 for (const g of GAMES) for (const k of ["a", "b"]) assert.ok(Array.isArray(p[g.id][k]) && p[g.id][k].length === 3, g.id + " has both rows");

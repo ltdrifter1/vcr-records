@@ -28,7 +28,7 @@ export const GOALS = [
   { id: "fe", name: "Catch the ferry", live: (r) => r.stats.ferry > 0 },
   { id: "hi", name: "Hit 75 km/h down Lonsdale", live: (r) => r.flags.hill >= 75 },
   { id: "sk", name: "Skitch 500 metres behind a truck or a van", live: (r) => r.stats.skitch >= 500 },
-  { id: "wv", name: "Catch a wave at Tofino or Ucluelet", live: (r) => r.stats.waves > 0 },
+  { id: "wv", name: "Catch a wave, any beach", live: (r) => r.stats.waves > 0 },
   { id: "sa", name: "Ride a wave all the way to the sand", live: (r) => r.stats.sand > 0 },
   { id: "ht", name: "Hang ten", live: (r) => !!r.stats.names["Hang Ten"] },
   { id: "ex", name: "Grind the Expo Line for 90 metres", live: (r) => !!r.stats.gaps["Ride the Expo Line"] },

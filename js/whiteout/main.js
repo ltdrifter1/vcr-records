@@ -14,6 +14,7 @@ import { Tape, Backdrop, Snowfall, Spray, Trail, Slide } from "./fx.js";
 import { Sfx } from "./sfx.js";
 import { Music } from "./music.js";
 import { Link, LEG } from "../play/link.js";
+import { Pad } from "../play/pad.js";
 import { UI, Store, fmt } from "./ui.js";
 
 const PI = Math.PI, TAU = PI * 2;
@@ -1204,3 +1205,4 @@ class Game {
 
 Object.assign(Game.prototype, DareMode, CainMode, CrewMode);
 window.__wo = new Game();
+window.__wo.pad = new Pad(window.__wo, { kind: "snow" });

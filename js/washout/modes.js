@@ -25,6 +25,8 @@ const WAYS = [
   ["Tofino", "E  LEAVE IT IN THE SAND: SURF AND SKATE", "/skate?go=1&at=tofino", null, 1100],
   ["Ladysmith", "E  THE RALLY CAR: FIRST AVENUE, SIDEWAYS", "/rally?go=1&mode=drift&at=ladysmith", null, 1100],
   ["Port Renfrew", "E  THE RALLY CAR: GORDON RIVER", "/rally?go=1&mode=rally&at=gordon", null, 1100],
+  ["Campbell River", "E  STORIES BEACH: SURF, IF IT IS BLOWING", "/skate?go=1&at=stories", null, 1100],
+  ["Holberg", "E  A LONG WALK TO RAFT COVE: SURF", "/skate?go=1&at=raft", null, 1100],
   ["Gold River", "E  THE RALLY CAR: HEBER MAIN", "/rally?go=1&mode=rally&at=heber", null, 1100],
   ["Sayward", "E  THE RALLY CAR: A BRANCH, LAMPS ON", "/rally?go=1&mode=rally&at=abranch", null, 1100],
   ["Sproat Lake", "E  THE RALLY CAR: TAYLOR MAIN", "/rally?go=1&mode=rally&at=taylor", null, 1100],

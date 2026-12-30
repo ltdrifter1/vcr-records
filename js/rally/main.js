@@ -18,6 +18,7 @@ import { TREE, ROCK, WALL, STUMP } from "../washout/land.js";
 import { Music } from "../whiteout/music.js";
 import { fmt } from "../whiteout/ui.js";
 import { Link } from "../play/link.js";
+import { Pad } from "../play/pad.js";
 
 const KEYMAP = { KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", KeyW: "gas", ArrowUp: "gas", KeyS: "brake", ArrowDown: "brake", Space: "hand" };
 /* the light. Which one a stage gets is part of the stage */
@@ -232,3 +233,4 @@ class Game {
   }
 }
 window.__rl = new Game();
+window.__rl.pad = new Pad(window.__rl, { kind: "rally" });

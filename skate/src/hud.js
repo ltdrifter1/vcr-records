@@ -262,7 +262,7 @@ export class Hud {
     if (dead) { a = "NO SIGNAL"; b = "Could not reach the catalogue"; }
     else if (!t) { a = "TUNING IN"; b = "Club Copy radio"; }
     else { a = t.title; b = t.artist; }
-    if (m.state === "waiting" && !m.gestured && Math.floor(g.time * 1.6) % 2) b = "Press any key for sound";
+    if (m.state === "waiting" && !m.gestured && Math.floor(g.time * 1.6) % 2) b = g.input.touched ? "Tap anywhere for sound" : "Press any key for sound";
     const aw = ui.width(a, "ui", 10);
     /* long titles crawl once, then rest */
     const over = Math.max(0, aw - tw), cyc = over ? (g.time % (6 + over / 16)) : 0, off = over ? clamp((cyc - 2) * 22, 0, over) : 0;

@@ -211,7 +211,8 @@ export class Console {
     U.uGrid.value.set(sw / 2, sh / 2);
     this.uiH = 360;
     this.uiW = Math.round(360 * aspect);
-    if (this.uiW < 560) { this.uiW = 560; this.uiH = Math.round(560 / aspect); }
+    const min = this.narrow ? 430 : 560; // most screens need the width; the game itself and its first menus can be read closer up
+    if (this.uiW < min) { this.uiW = min; this.uiH = Math.round(min / aspect); }
     this.ui.width = this.uiW;
     this.ui.height = this.uiH;
     this.uiTex.dispose();
