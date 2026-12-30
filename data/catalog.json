@@ -24,8 +24,8 @@
           "sku": "cs-my-favorite-things",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/my-favorite-things_cassette.webp",
-          "imageThumb": "merch/formats/my-favorite-things_cassette-480.webp"
+          "image": "merch/formats/my-favorite-things_cassette.webp?v=2",
+          "imageThumb": "merch/formats/my-favorite-things_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-my-favorite-things",
@@ -90,8 +90,8 @@
           "sku": "cs-setting-sun",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/setting-sun_cassette.webp",
-          "imageThumb": "merch/formats/setting-sun_cassette-480.webp"
+          "image": "merch/formats/setting-sun_cassette.webp?v=2",
+          "imageThumb": "merch/formats/setting-sun_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-setting-sun",
@@ -172,8 +172,8 @@
           "sku": "cs-time-is",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/time-is_cassette.webp",
-          "imageThumb": "merch/formats/time-is_cassette-480.webp"
+          "image": "merch/formats/time-is_cassette.webp?v=2",
+          "imageThumb": "merch/formats/time-is_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-time-is",
@@ -254,8 +254,8 @@
           "sku": "cs-most-gutter",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/most-gutter_cassette.webp",
-          "imageThumb": "merch/formats/most-gutter_cassette-480.webp"
+          "image": "merch/formats/most-gutter_cassette.webp?v=2",
+          "imageThumb": "merch/formats/most-gutter_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-most-gutter",
@@ -336,8 +336,8 @@
           "sku": "cs-art-nouveaux",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/art-nouveaux_cassette.webp",
-          "imageThumb": "merch/formats/art-nouveaux_cassette-480.webp"
+          "image": "merch/formats/art-nouveaux_cassette.webp?v=2",
+          "imageThumb": "merch/formats/art-nouveaux_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-art-nouveaux",
@@ -418,8 +418,8 @@
           "sku": "cs-art-nouveaux-2",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/art-nouveaux-2_cassette.webp",
-          "imageThumb": "merch/formats/art-nouveaux-2_cassette-480.webp"
+          "image": "merch/formats/art-nouveaux-2_cassette.webp?v=2",
+          "imageThumb": "merch/formats/art-nouveaux-2_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-art-nouveaux-2",
@@ -523,8 +523,8 @@
           "sku": "cs-modern-sounds",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/modern-sounds_cassette.webp",
-          "imageThumb": "merch/formats/modern-sounds_cassette-480.webp"
+          "image": "merch/formats/modern-sounds_cassette.webp?v=2",
+          "imageThumb": "merch/formats/modern-sounds_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-modern-sounds",
@@ -885,8 +885,8 @@
           "sku": "cs-lt-invades-blue-note",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/lt-invades-blue-note_cassette.webp",
-          "imageThumb": "merch/formats/lt-invades-blue-note_cassette-480.webp"
+          "image": "merch/formats/lt-invades-blue-note_cassette.webp?v=2",
+          "imageThumb": "merch/formats/lt-invades-blue-note_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-lt-invades-blue-note",
@@ -1227,8 +1227,8 @@
           "sku": "cs-pitch-black",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/pitch-black_cassette.webp",
-          "imageThumb": "merch/formats/pitch-black_cassette-480.webp"
+          "image": "merch/formats/pitch-black_cassette.webp?v=2",
+          "imageThumb": "merch/formats/pitch-black_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-pitch-black",
@@ -1308,8 +1308,8 @@
           "sku": "cs-tell-me",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/tell-me_cassette.webp",
-          "imageThumb": "merch/formats/tell-me_cassette-480.webp"
+          "image": "merch/formats/tell-me_cassette.webp?v=2",
+          "imageThumb": "merch/formats/tell-me_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-tell-me",
@@ -1389,8 +1389,8 @@
           "sku": "cs-you-are-love",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/you-are-love_cassette.webp",
-          "imageThumb": "merch/formats/you-are-love_cassette-480.webp"
+          "image": "merch/formats/you-are-love_cassette.webp?v=2",
+          "imageThumb": "merch/formats/you-are-love_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-you-are-love",
@@ -1480,8 +1480,8 @@
           "sku": "cs-classic-jazz",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/classic-jazz_cassette.webp",
-          "imageThumb": "merch/formats/classic-jazz_cassette-480.webp"
+          "image": "merch/formats/classic-jazz_cassette.webp?v=2",
+          "imageThumb": "merch/formats/classic-jazz_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-classic-jazz",
@@ -1594,8 +1594,8 @@
           "sku": "cs-j-adore",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/j-adore_cassette.webp",
-          "imageThumb": "merch/formats/j-adore_cassette-480.webp"
+          "image": "merch/formats/j-adore_cassette.webp?v=2",
+          "imageThumb": "merch/formats/j-adore_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-j-adore",
@@ -1672,8 +1672,8 @@
           "sku": "cs-summer-madness",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/summer-madness_cassette.webp",
-          "imageThumb": "merch/formats/summer-madness_cassette-480.webp"
+          "image": "merch/formats/summer-madness_cassette.webp?v=2",
+          "imageThumb": "merch/formats/summer-madness_cassette-480.webp?v=2"
         },
         "cd": {
           "sku": "cd-summer-madness",

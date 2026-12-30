@@ -80,7 +80,7 @@ function homeLead(rel) {
     </div>
   </div>
   ${shot(rel.cover, rel.coverThumb, rel.title + " sleeve", "home-lead-shot--sleeve", !tape)}
-  ${tape ? shot(f.cassette.image, f.cassette.imageThumb, rel.title + " cassette and case", "home-lead-shot--tape", true) : ""}
+  ${tape ? shot(f.cassette.image, f.cassette.imageThumb, rel.title + " cassette, titled with a label maker", "home-lead-shot--tape", true) : ""}
 </article>`;
 }
 
