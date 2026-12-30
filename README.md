@@ -43,7 +43,7 @@ The dock (`js/player.js`, styled in `css/mac.css` under "Player dock") is an iPo
 
 ### Cassette pictures
 
-Every tape is the same plain blank with its title on label-maker strips. They are a 3D model rendered in Blender (no AI, no stock photos): `pip install bpy pillow`, then `python scripts/render-bootleg-tapes.py <release-id>`. The title comes from `data/catalog.json`; shell and label colours, and where a long title breaks, are in `DUBS` at the top of the script. Pictures are cached for a day, so when you change one, raise its `?v=` in `data/catalog.json` and rebuild. The scuffs, dust, thumbprints and cardboard are drawn by the script too, different on every tape. The letters are M PLUS Rounded 1c (OFL).
+Cassette product photos live in `merch/formats/<release-id>_cassette.webp` (1200) and `_cassette-480.webp`. The main photo is the tilted case and tape on a coloured ground. The second photo, case above tape on white, is stored beside it as `_cassette-2.webp` and `_cassette-2-480.webp`. Release pages, the cart, and checkout use the main photo. Pictures are cached for a day, so when you change one, raise its `?v=` in `data/catalog.json` and rebuild.
 
 ### Mix genre tags
 
