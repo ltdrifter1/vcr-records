@@ -388,6 +388,9 @@
     var href = rel.page || '#';
     var alt = esc(rel.title + ' — ' + rel.artist);
     var cue = formatCue(rel);
+    var no = rel.catalogue
+      ? '<span class="cat-id cat-no">' + esc(rel.catalogue) + '</span>'
+      : '';
     var genre = rel.genre
       ? '<span class="cat-id cat-genre">' + esc(rel.genre) + '</span>'
       : '';
@@ -421,7 +424,7 @@
         '</div>' +
         '<div class="cat-main">' +
           '<a class="cat-title" href="' + esc(href) + '">' + esc(rel.title) + '</a>' +
-          '<p class="cat-line"><span class="cat-artist">' + esc(rel.artist) + '</span>' + genre + '</p>' +
+          '<p class="cat-line">' + no + '<span class="cat-artist">' + esc(rel.artist) + '</span>' + genre + '</p>' +
           '<div class="cat-tags">' +
             (cue ? '<span class="cat-cue">' + esc(cue) + '</span>' : '') +
           '</div>' +

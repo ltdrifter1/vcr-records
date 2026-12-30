@@ -212,7 +212,7 @@
     return {
       genre: row.getAttribute("data-genre") || "",
       artistId: row.getAttribute("data-artist-id") || "",
-      artist: (row.querySelector(".row-artist") || {}).textContent || ""
+      artist: (row.querySelector(".sleeve-artist, .row-artist") || {}).textContent || ""
     };
   }
 

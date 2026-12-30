@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc78";
-const CSS_VERSION = "cc78";
+const VERSION = "cc79";
+const CSS_VERSION = "cc79";
 
 function esc(value) {
   return String(value == null ? "" : value)

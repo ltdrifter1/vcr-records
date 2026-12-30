@@ -64,8 +64,8 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc78"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc78"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc79"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc79"/>
   <link rel="preload" as="image" href="/time-is-cover.webp" fetchpriority="high"/>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicAlbum","name":"Time Is","byArtist":{"@type":"MusicGroup","name":"DW","url":"https://www.clubcopy.ca/artists/dw"},"albumReleaseType":"AlbumRelease","datePublished":"2026-12-18","image":"https://www.clubcopy.ca/time-is-cover.webp","recordLabel":{"@type":"Organization","name":"Club Copy"},"catalogNumber":"CC077","numTracks":4,"track":[{"@type":"MusicRecording","name":"Time Is","position":1,"duration":"PT3M20S"},{"@type":"MusicRecording","name":"Greensleeves","position":2,"duration":"PT3M57S"},{"@type":"MusicRecording","name":"Snowday","position":3,"duration":"PT4M10S"},{"@type":"MusicRecording","name":"That Song","position":4,"duration":"PT3M47S"}],"offers":[{"@type":"Offer","price":"4.5","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"Time Is: Digital"}},{"@type":"Offer","price":"12","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"Time Is: Cassette"}},{"@type":"Offer","price":"15","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"Time Is: CD"}}]}</script>
 </head>
@@ -191,6 +191,7 @@
   <div class="lead-body listen-plate">
     <div class="lead-copy">
       <div class="lead-lockup">
+        <p class="lead-no">CC077</p>
         <p class="lead-artist"><a href="/artists/dw">DW</a></p>
         <h1 class="lead-title">Time Is</h1>
       </div>
@@ -243,7 +244,7 @@
   <a class="sec-link" href="/artists/dw">Artist page</a>
 </header><div class="rows"><article class="row row--release" data-release="lions-gate" data-artist-id="dw" data-genre="downtempo">
   <div class="row-main">
-    <p class="mono row-meta"><span class="row-genre">Downtempo</span><span>Single</span><span class="row-extra">3:09</span><span>14 Nov 2026</span></p>
+    <p class="mono row-meta"><span class="row-no">CC061</span> <span class="row-genre">Downtempo</span> <span>Single</span><span class="row-extra">3:09</span><span>14 Nov 2026</span></p>
     
     <p class="row-title"><a href="/lions-gate">Lions' Gate</a></p>
     <div class="row-actions">
@@ -314,12 +315,12 @@
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>
-<script src="/js/site.js?v=cc78"></script>
-<script src="/js/cart.js?v=cc78"></script>
-<script src="/js/member.js?v=cc78"></script>
-<script src="/js/player.js?v=cc78"></script>
-<script src="/js/cc.js?v=cc78"></script>
-<script src="/js/release-bind.js?v=cc78"></script>
+<script src="/js/site.js?v=cc79"></script>
+<script src="/js/cart.js?v=cc79"></script>
+<script src="/js/member.js?v=cc79"></script>
+<script src="/js/player.js?v=cc79"></script>
+<script src="/js/cc.js?v=cc79"></script>
+<script src="/js/release-bind.js?v=cc79"></script>
 <script>VCRReleaseBind({"releaseId":"time-is","previewTrackId":"tis-01","tracks":[{"id":"tis-01","title":"Time Is"},{"id":"tis-02","title":"Greensleeves"},{"id":"tis-03","title":"Snowday"},{"id":"tis-04","title":"That Song"}]});
 (function(){var F={"cassette":{"sku":"cs-time-is","name":"Time Is: Cassette","price":12,"image":"/merch/formats/time-is_cassette.webp"},"cd":{"sku":"cd-time-is","name":"Time Is: CD","price":15,"image":"/merch/formats/time-is_cd.webp"},"digital":{"sku":"dg-time-is","name":"Time Is: Digital (Album)","price":4.5,"image":"/time-is-cover.webp"}};var P={"digital":{"src":"/time-is-cover.webp","alt":"Time Is cover"},"cassette":{"src":"/merch/formats/time-is_cassette.webp","alt":"Time Is cassette"},"cd":{"src":"/merch/formats/time-is_cd.webp","alt":"Time Is CD"},"vinyl":null};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");function show(k){var p=P[k]||P.digital;if(!img||!p)return;img.src=p.src;img.alt=p.alt;if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");bind("buyCdBtn","cd");document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();</script>
 </body>

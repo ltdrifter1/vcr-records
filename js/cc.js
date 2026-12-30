@@ -32,7 +32,8 @@
     var rows = document.querySelectorAll(".track-row[data-duration]");
     for (var r = 0; r < rows.length; r++) {
       var row = rows[r];
-      var mineRow = playing && row.classList.contains("is-active");
+      var host = row.closest("[data-release]");
+      var mineRow = playing && row.classList.contains("is-active") && (!host || host.getAttribute("data-release") === rel);
       var elapsed = row.querySelector("[data-track-elapsed]");
       if (mineRow) {
         var dur = Number(row.getAttribute("data-duration")) || 0;

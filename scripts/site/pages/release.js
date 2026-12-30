@@ -66,6 +66,7 @@ module.exports = function release(rel, data) {
   <div class="lead-body listen-plate">
     <div class="lead-copy">
       <div class="lead-lockup">
+        ${rel.catalogue ? `<p class="lead-no">${esc(rel.catalogue)}</p>` : ""}
         <p class="lead-artist"><a href="/artists/${attr(rel.artistId)}">${esc(rel.artist)}</a></p>
         <h1 class="lead-title">${esc(L.dashTitle(rel.title))}</h1>
       </div>
