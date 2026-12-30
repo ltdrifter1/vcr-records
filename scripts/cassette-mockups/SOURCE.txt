@@ -5,23 +5,25 @@ The product images are composites of two real photographs. No image
 generator was used for the case, the tape, the scene, or the covers.
 The Blender scene is not used for these pictures.
 
-Each photograph is stood upright, cut out, and printed with our own
-J-card and shell label. Maxell marks on the case insert are covered by
-the J-card. The cassette photograph has a blank label, and our label
-covers it. No third-party brand mark is left visible.
+Each photograph is stood upright and cut out. The case is masked to its
+rounded plastic outline. Our J-card is seated behind the clear lid, and
+our label covers the blank shell label, including the chamfered corners.
+No third-party brand mark is left visible.
 
 Case
 ----
 
-DiscoA340, Blank Maxell Compact Cassette Case (Front – With Compact Cassette)
-https://commons.wikimedia.org/wiki/File:Blank_Maxell_Compact_Cassette_Case_(Front_–_With_Compact_Cassette).jpg
+DiscoA340, Blank Maxell Compact Cassette Case (Back)
+https://commons.wikimedia.org/wiki/File:Blank_Maxell_Compact_Cassette_Case_(Back).jpg
 Author: DiscoA340
 Licence: CC0 1.0 Universal Public Domain Dedication
-Original size: 4572 x 3003 px
-Local file: photos/case-front.jpg
+Original size: 4195 x 2795 px
+Local file: photos/case-back.jpg
 
-The clear Norelco shell, hinge edge, spine, and plastic rim come from
-this photograph. The photographed insert is replaced by our J-card.
+This photograph is the straight-on case. The clear rim, rounded corners,
+hinge edge, and thin spine come from it. The photographed index card is
+covered by our J-card. The earlier front photograph showed the spine as a
+wide column, so it is not used.
 
 Tape
 ----
@@ -52,7 +54,8 @@ The other eight catalogue covers are dubplates, record labels, or picture
 discs. Seven were converted by hand into a rectangular card. The disc,
 circular edge, spindle hole, and grooves were removed. Colours, graphics,
 and lettering come from the original cover file. No new imagery was added,
-and no card shows a record. J'adore uses the label-maker backup.
+and no card shows a record. Vinyl-only wording from the Blue Note label,
+including the speed and side marks, is left off the cassette card.
 
 - my-favorite-things: conversion
 - time-is: conversion
@@ -64,7 +67,7 @@ and no card shows a record. J'adore uses the label-maker backup.
 - summer-madness: conversion
 
 Where the converted front carries only a logo, the artist and title are
-added on small embossed label-maker strips: classic-jazz, time-is, and
+added on embossed label-maker strips: classic-jazz, time-is, and
 my-favorite-things.
 
 J'adore is the backup. A portrait crop inside the picture disc cuts the

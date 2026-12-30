@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Composite Club Copy J-cards and labels onto real cassette photographs.
 
-Case: DiscoA340, Blank Maxell Compact Cassette Case (Front – With Compact Cassette)
-  https://commons.wikimedia.org/wiki/File:Blank_Maxell_Compact_Cassette_Case_(Front_–_With_Compact_Cassette).jpg
+Case: DiscoA340, Blank Maxell Compact Cassette Case (Back)
+  https://commons.wikimedia.org/wiki/File:Blank_Maxell_Compact_Cassette_Case_(Back).jpg
   CC0 1.0
 Tape: Namroud Gorguis, black cassette with a blank label
   https://unsplash.com/photos/photo-of-black-and-brown-cassette-tape-FZWivbri0Xk
   Unsplash License
 
-The photographs are cut out, stood upright, and printed with our own card
-and label. Brand marks on the case insert are covered. No image generator.
+The case photograph is stood upright, masked to the rounded shell, and
+printed with our J-card behind the clear lid. The cassette photograph keeps
+its shell, and our label covers the blank label, including the chamfered
+corners. No image generator.
 """
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 CARDS = ROOT / "scripts" / "cassette-mockups" / "cards"
@@ -26,14 +28,15 @@ FONT_MED = "/usr/share/fonts/truetype/macos/Inter-Medium.ttf"
 FONT_BOLD = "/usr/share/fonts/truetype/macos/Inter-Bold.ttf"
 FONT_REG = "/usr/share/fonts/truetype/macos/Inter-Regular.ttf"
 
-# Upright case photo (source rotated clockwise). Quads clockwise from top-left.
-# The photographed insert shows the spine card face-on, so the spine stays
-# on that panel and the front card fills the opening beside it.
-CASE_OUTER = [(292, 332), (2772, 318), (2796, 4252), (268, 4264)]
-# Spine and front overlap by a few pixels so the Maxell insert cannot show
-# through the seam between them.
-CASE_FRONT = [(1062, 410), (2690, 398), (2702, 4155), (1050, 4166)]
-CASE_SPINE = [(400, 430), (1074, 418), (1086, 4138), (392, 4150)]
+BG = (246, 245, 242)
+
+# Upright case, clockwise from the top-left. Spine is the thin left edge.
+# Outer corners follow the plastic, inside the cast shadow.
+CASE_OUTER = [(334, 354), (2534, 374), (2536, 3754), (332, 3774)]
+CASE_RADIUS = 52
+# J-card sits just inside the clear lip and covers the photographed insert.
+CASE_CARD = [(530, 450), (2496, 460), (2492, 3704), (526, 3712)]
+CASE_CARD_RADIUS = 34
 
 # Unsplash cassette, landscape, head section at the bottom.
 TAPE_BOX = (1278, 887, 2702, 1778)
@@ -67,47 +70,46 @@ def quad_mask(size, quad) -> Image.Image:
     return mask
 
 
-def rotate_quad(quad, src_size, turns_clockwise: int):
-    """Map landscape points into a photo rotated clockwise."""
-    w, h = src_size
-    out = []
-    for x, y in quad:
-        if turns_clockwise % 4 == 1:
-            out.append((h - 1 - y, x))
-        elif turns_clockwise % 4 == 2:
-            out.append((w - 1 - x, h - 1 - y))
-        elif turns_clockwise % 4 == 3:
-            out.append((y, w - 1 - x))
+def rounded_case_mask(size, quad, radius: int) -> Image.Image:
+    """Hand-fitted rounded outline. Corners are circular arcs, not a box."""
+    scale = 3
+    big = (size[0] * scale, size[1] * scale)
+    mask = Image.new("L", big, 0)
+    draw = ImageDraw.Draw(mask)
+    pts = [(x * scale, y * scale) for x, y in quad]
+    r = radius * scale
+    draw.polygon(pts, fill=255)
+    # Cut square corners back to the photographed radius.
+    corners = [
+        (pts[0], 180, 270),
+        (pts[1], 270, 360),
+        (pts[2], 0, 90),
+        (pts[3], 90, 180),
+    ]
+    for (cx, cy), start, end in corners:
+        # Clear the square corner, then restore the quarter disc.
+        if start == 180:
+            box = (cx, cy, cx + 2 * r, cy + 2 * r)
+            clear = (cx, cy, cx + r, cy + r)
+        elif start == 270:
+            box = (cx - 2 * r, cy, cx, cy + 2 * r)
+            clear = (cx - r, cy, cx, cy + r)
+        elif start == 0:
+            box = (cx - 2 * r, cy - 2 * r, cx, cy)
+            clear = (cx - r, cy - r, cx, cy)
         else:
-            out.append((x, y))
-    return out
+            box = (cx, cy - 2 * r, cx + 2 * r, cy)
+            clear = (cx, cy - r, cx + r, cy)
+        draw.rectangle(clear, fill=0)
+        draw.pieslice(box, start, end, fill=255)
+    mask = mask.resize(size, Image.Resampling.LANCZOS)
+    return mask.filter(ImageFilter.GaussianBlur(0.6))
 
 
-def polygon_alpha(size, quad, feather=1.2) -> Image.Image:
-    mask = quad_mask(size, quad)
-    if feather:
-        mask = mask.filter(ImageFilter.GaussianBlur(feather))
-    return mask
-
-
-def highlights(photo: Image.Image) -> Image.Image:
-    """Specular streaks from the clear plastic, as a lighten overlay.
-
-    The insert is blurred first. Letter edges on the Maxell card are local
-    contrast, and a plain high-pass reprints them onto our artwork.
-    """
-    printed = Image.new("L", photo.size, 0)
-    draw = ImageDraw.Draw(printed)
-    draw.polygon(CASE_SPINE, fill=255)
-    draw.polygon(CASE_FRONT, fill=255)
-    flat = photo.filter(ImageFilter.GaussianBlur(14))
-    cleaned = Image.composite(flat, photo, printed)
-    lum = cleaned.convert("L")
-    blur = lum.filter(ImageFilter.GaussianBlur(6))
-    a = np.asarray(lum).astype(np.int16)
-    b = np.asarray(blur).astype(np.int16)
-    lift = np.clip((a - b - 4) * 4, 0, 255).astype(np.uint8)
-    return Image.fromarray(lift, "L")
+def upright_box(box, src_h: int):
+    """Map a landscape box into the photo after a clockwise quarter turn."""
+    x0, y0, x1, y1 = box
+    return (src_h - y1, x0, src_h - y0, x1)
 
 
 def fit_lines(draw, text, path, max_w, max_lines, start, minimum):
@@ -133,12 +135,6 @@ def fit_lines(draw, text, path, max_w, max_lines, start, minimum):
     return fnt, [text]
 
 
-def upright_box(box, src_h: int):
-    """Map a landscape box into the photo after a clockwise quarter turn."""
-    x0, y0, x1, y1 = box
-    return (src_h - y1, x0, src_h - y0, x1)
-
-
 def shell_label(artist: str, title: str, catalogue: str, label_box, window_box) -> Image.Image:
     """Upright label. Type sits in the full-width bands above and below the window."""
     x0, y0, x1, y1 = label_box
@@ -149,8 +145,6 @@ def shell_label(artist: str, title: str, catalogue: str, label_box, window_box) 
     wy0 = window_box[1] - y0
     wx1 = window_box[2] - x0
     wy1 = window_box[3] - y0
-    # The window is tall once the tape stands up. The bands above and below it
-    # are wide enough for the title; the strip beside the window is not.
     margin = 32
     max_w = w - margin * 2
     ink = (28, 24, 20, 255)
@@ -173,7 +167,6 @@ def shell_label(artist: str, title: str, catalogue: str, label_box, window_box) 
     cat_font = font(FONT_MED, 26)
     cat_y = wy1 + max(28, (h - wy1 - cat_font.size) // 2)
     draw.text((margin, cat_y), catalogue, font=cat_font, fill=ink)
-    # Punch the window so the photographed hubs and tape stay visible.
     hole = Image.new("L", (w, h), 255)
     ImageDraw.Draw(hole).rounded_rectangle((wx0, wy0, wx1, wy1), radius=18, fill=0)
     im.putalpha(hole)
@@ -193,53 +186,133 @@ def light_label(label: Image.Image, photo: Image.Image, label_box) -> Image.Imag
     return out
 
 
-def in_case_front(front: Image.Image, catalogue: str) -> Image.Image:
-    """Fit the J-card to the case opening without cropping or stretching the art."""
-    fw = 1602
-    fh = 3745
-    card_h = int(round(fw * front.height / front.width))
-    panel_colour = front.getpixel((front.width // 2, front.height - 8))
-    panel = Image.new("RGB", (fw, fh), panel_colour)
-    scaled = front.convert("RGB").resize((fw, card_h), Image.Resampling.LANCZOS)
-    panel.paste(scaled, (0, 0))
-    return panel
+def label_cover_mask(size, label_box) -> Image.Image:
+    """Cover the photographed label, including its dark border and chamfered corners."""
+    x0, y0, x1, y1 = label_box
+    # The source label is a hair larger than the yellow face, and the two
+    # right-hand corners are cut on a diagonal.
+    pad = 11
+    chamfer = 46
+    x0 -= pad
+    y0 -= pad
+    x1 += pad
+    y1 += pad
+    poly = [
+        (x0, y0),
+        (x1 - chamfer, y0),
+        (x1, y0 + chamfer),
+        (x1, y1 - chamfer),
+        (x1 - chamfer, y1),
+        (x0, y1),
+    ]
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).polygon(poly, fill=255)
+    return mask
 
 
-def prepare_case(front: Image.Image, spine: Image.Image, catalogue: str) -> Image.Image:
-    photo = Image.open(PHOTOS / "case-front.jpg").convert("RGB").rotate(-90, expand=True)
-    canvas = photo.copy()
-    spine_im = warp(spine.convert("RGB"), CASE_SPINE, photo.size)
-    canvas.paste(spine_im, (0, 0), quad_mask(photo.size, CASE_SPINE))
-    card = warp(in_case_front(front, catalogue), CASE_FRONT, photo.size)
-    canvas.paste(card, (0, 0), quad_mask(photo.size, CASE_FRONT))
-    # Put the clear-plastic highlights back over the printed card.
-    hi = highlights(photo)
-    printed = np.maximum(
-        np.asarray(quad_mask(photo.size, CASE_FRONT)),
-        np.asarray(quad_mask(photo.size, CASE_SPINE)),
+def neutralize_rim(photo: Image.Image, case_mask: Image.Image, card_mask: Image.Image) -> Image.Image:
+    """Shift grey studio background showing through the clear rim to near-white."""
+    arr = np.asarray(photo).astype(np.float32)
+    h, w = arr.shape[:2]
+    # Sample the photographed background just outside the case.
+    samples = np.concatenate(
+        [
+            arr[20:80, 20:80].reshape(-1, 3),
+            arr[20:80, w - 80 : w - 20].reshape(-1, 3),
+            arr[h - 80 : h - 20, 20:80].reshape(-1, 3),
+            arr[h - 80 : h - 20, w - 80 : w - 20].reshape(-1, 3),
+        ],
+        axis=0,
     )
-    hi = Image.fromarray(np.minimum(np.asarray(hi), printed), "L")
-    white = Image.new("RGB", photo.size, (255, 255, 255))
-    canvas = Image.composite(white, canvas, hi.point(lambda v: int(v * 0.42)))
-    alpha = polygon_alpha(photo.size, CASE_OUTER, feather=1.1)
+    src_bg = np.median(samples, axis=0)
+    dst = np.array(BG, dtype=np.float32)
+    delta = dst - src_bg
+    case = np.asarray(case_mask).astype(np.float32) / 255.0
+    card = np.asarray(card_mask).astype(np.float32) / 255.0
+    rim = np.clip(case - card, 0, 1)
+    dist = np.linalg.norm(arr - src_bg, axis=2)
+    # Clear plastic that is mostly the grey background moves toward near-white.
+    # Specular highlights and dark edges stay where they are.
+    weight = np.clip(1.0 - dist / 46.0, 0, 1) * rim
+    shifted = arr + delta * weight[..., None]
+    return Image.fromarray(np.clip(shifted, 0, 255).astype(np.uint8), "RGB")
+
+
+def lid_highlight(photo: Image.Image, card_mask: Image.Image) -> Image.Image:
+    """Soft specular from the photographed clear lid, with the insert blurred away."""
+    printed = card_mask.point(lambda v: 255 if v > 20 else 0)
+    flat = photo.filter(ImageFilter.GaussianBlur(18))
+    cleaned = Image.composite(flat, photo, printed)
+    lum = cleaned.convert("L")
+    blur = lum.filter(ImageFilter.GaussianBlur(10))
+    a = np.asarray(lum).astype(np.int16)
+    b = np.asarray(blur).astype(np.int16)
+    lift = np.clip((a - b - 6) * 2.2, 0, 255).astype(np.uint8)
+    hi = Image.fromarray(lift, "L")
+    hi = ImageChops.multiply(hi, card_mask)
+    return hi.filter(ImageFilter.GaussianBlur(1.4))
+
+
+def seat_card(canvas: Image.Image, card_mask: Image.Image) -> Image.Image:
+    """Thin soft shadow where the card meets the clear rim."""
+    edge = card_mask.filter(ImageFilter.GaussianBlur(7))
+    inner = card_mask.filter(ImageFilter.MinFilter(9))
+    ring = np.clip(
+        np.asarray(edge).astype(np.int16) - np.asarray(inner).astype(np.int16),
+        0,
+        255,
+    ).astype(np.uint8)
+    ring = Image.fromarray(ring, "L").filter(ImageFilter.GaussianBlur(2.2))
+    shade = Image.new("RGB", canvas.size, (28, 26, 24))
+    return Image.composite(shade, canvas, ring.point(lambda v: int(v * 0.28)))
+
+
+def prepare_case(front: Image.Image) -> Image.Image:
+    photo = Image.open(PHOTOS / "case-back.jpg").convert("RGB").rotate(-90, expand=True)
+    case_mask = rounded_case_mask(photo.size, CASE_OUTER, CASE_RADIUS)
+    card_mask = rounded_case_mask(photo.size, CASE_CARD, CASE_CARD_RADIUS)
+    photo = neutralize_rim(photo, case_mask, card_mask)
+
+    # Fit the card to the opening. The card art is already the opening's shape.
+    card = front.convert("RGB")
+    warped = warp(card, CASE_CARD, photo.size)
+    canvas = photo.copy()
+    canvas.paste(warped, (0, 0), card_mask)
+    canvas = seat_card(canvas, card_mask)
+
+    hi = lid_highlight(Image.open(PHOTOS / "case-back.jpg").convert("RGB").rotate(-90, expand=True), card_mask)
+    # Screen a restrained highlight so artwork colour stays put.
+    base = np.asarray(canvas).astype(np.float32)
+    lift = np.asarray(hi).astype(np.float32) / 255.0
+    screened = 255.0 - (255.0 - base) * (1.0 - lift[..., None] * 0.46)
+    canvas = Image.fromarray(np.clip(screened, 0, 255).astype(np.uint8), "RGB")
+
     out = canvas.convert("RGBA")
-    out.putalpha(alpha)
+    out.putalpha(case_mask)
     return crop_alpha(out)
 
 
 def prepare_tape(artist: str, title: str, catalogue: str) -> Image.Image:
     photo = Image.open(PHOTOS / "cassette-front.jpg").convert("RGB")
     src_h = photo.height
-    # Stand upright first, then set the label so the type stays horizontal.
     photo = photo.rotate(-90, expand=True)
     label_box = upright_box(LABEL_BOX, src_h)
     window_box = upright_box(WINDOW_BOX, src_h)
     tape_box = upright_box(TAPE_BOX, src_h)
+
+    # Paint over the whole photographed label first, including chamfered corners.
+    cover = label_cover_mask(photo.size, label_box)
+    # Leave the window open so the photographed hubs and tape stay visible.
+    ImageDraw.Draw(cover).rounded_rectangle(window_box, radius=16, fill=0)
+    cover = cover.filter(ImageFilter.GaussianBlur(0.4))
+    cream = Image.new("RGB", photo.size, (244, 240, 232))
+    canvas = Image.composite(cream, photo, cover)
+
     label = shell_label(artist, title, catalogue, label_box, window_box)
     label = light_label(label, photo, label_box)
-    canvas = photo.convert("RGBA")
+    canvas = canvas.convert("RGBA")
     canvas.paste(label, (label_box[0], label_box[1]), label)
-    # Silhouette of the shell. The cream label stays inside this mask.
+
     x0, y0, x1, y1 = tape_box
     mask = Image.new("L", photo.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((x0, y0, x1, y1), radius=46, fill=255)
@@ -264,15 +337,12 @@ def contact_shadow(size, box, blur=28, opacity=70) -> Image.Image:
 
 def compose(rid: str, artist: str, title: str, catalogue: str) -> Image.Image:
     front = Image.open(CARDS / f"{rid}-front.png")
-    spine = Image.open(CARDS / f"{rid}-spine.png")
-    case = prepare_case(front, spine, catalogue)
+    case = prepare_case(front)
     tape = prepare_tape(artist, title, catalogue)
 
-    # Fill about 88% of a 1600 px frame.
     frame = 1600
     target_w = int(frame * 0.88)
     gap = 46
-    # Keep real relative widths: case is a little wider than the shell.
     case_w = int((target_w - gap) * 0.54)
     tape_w = target_w - gap - case_w
     case_h = int(case.height * case_w / case.width)
@@ -280,7 +350,7 @@ def compose(rid: str, artist: str, title: str, catalogue: str) -> Image.Image:
     case = case.resize((case_w, case_h), Image.Resampling.LANCZOS)
     tape = tape.resize((tape_w, tape_h), Image.Resampling.LANCZOS)
 
-    bg = Image.new("RGB", (frame, frame), (246, 245, 242))
+    bg = Image.new("RGB", (frame, frame), BG)
     total_h = max(case_h, tape_h)
     top = (frame - total_h) // 2
     case_x = (frame - target_w) // 2
@@ -288,7 +358,6 @@ def compose(rid: str, artist: str, title: str, catalogue: str) -> Image.Image:
     case_y = top + (total_h - case_h) // 2
     tape_y = top + (total_h - tape_h) // 2
 
-    shadow = Image.new("L", (frame, frame), 0)
     shadow = Image.fromarray(
         np.maximum(
             np.asarray(contact_shadow((frame, frame), (case_x, case_y, case_x + case_w, case_y + case_h))),

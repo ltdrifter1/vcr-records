@@ -28,9 +28,10 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data" / "catalog.json"
 OUT = ROOT / "scripts" / "cassette-mockups" / "cards"
 
-# Card front is the case face, 70 x 109 mm. Spine is the 17 mm edge.
-FRONT = (1400, 2180)
-SPINE = (340, 2180)
+# Card front matches the photographed case opening. The spine is not shown
+# from straight on, so the front card carries the full design.
+FRONT = (1400, 2340)
+SPINE = (340, 2340)
 LABEL = (1600, 520)
 
 FONT_REG = "/usr/share/fonts/truetype/macos/Inter-Regular.ttf"
@@ -245,64 +246,81 @@ def picture_rectangle(im: Image.Image) -> Image.Image:
     return im.crop(box).resize(FRONT, Image.Resampling.LANCZOS)
 
 
-def label_maker_card(paper, strip, artist: str, title: str) -> Image.Image:
-    """Backup: flat card, artist and title on embossed label-maker strips."""
-    card = Image.new("RGB", FRONT, paper)
-    draw = ImageDraw.Draw(card)
-
-    def strip_with(text: str, y: int, size: int):
+def embossed_strip(text: str, size: int, fill, max_w: int) -> Image.Image:
+    """Glossy label-maker strip with raised white capitals and a thick edge."""
+    text = text.upper()
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    while size > 28:
         fnt = font(FONT_DYMO, size)
-        # Dymo-style tracking: capitals, spaced out.
-        text = text.upper()
-        widths = [draw.textlength(ch, font=fnt) for ch in text]
-        gap = size * 0.22
+        widths = [probe.textlength(ch, font=fnt) for ch in text]
+        gap = size * 0.18
         total = sum(widths) + gap * max(0, len(text) - 1)
-        pad_x, pad_y = 52, 30
-        sw, sh = int(total + pad_x * 2), int(size + pad_y * 2)
-        x = (FRONT[0] - sw) // 2
-        # Solid plastic strip. A darker lip under the strip reads as thickness.
-        draw.rounded_rectangle((x + 3, y + 5, x + sw + 3, y + sh + 5), radius=8, fill=(8, 8, 10))
-        draw.rounded_rectangle((x, y, x + sw, y + sh), radius=8, fill=strip)
-        draw.line((x + 10, y + 3, x + sw - 10, y + 3), fill=(58, 58, 62), width=2)
-        tx = x + pad_x
-        ty = y + pad_y - 6
-        for ch, cw in zip(text, widths):
-            # Raised capitals: shadow below, highlight above, white face.
-            draw.text((tx + 2, ty + 3), ch, font=fnt, fill=(0, 0, 0))
-            draw.text((tx - 1, ty - 1), ch, font=fnt, fill=(255, 255, 255))
-            draw.text((tx, ty), ch, font=fnt, fill=(236, 236, 232))
-            tx += cw + gap
+        pad_x = int(size * 0.72)
+        if total + pad_x * 2 <= max_w:
+            break
+        size -= 2
+    fnt = font(FONT_DYMO, size)
+    widths = [probe.textlength(ch, font=fnt) for ch in text]
+    gap = size * 0.18
+    total = sum(widths) + gap * max(0, len(text) - 1)
+    pad_x = int(size * 0.72)
+    pad_y = int(size * 0.42)
+    sw, sh = int(total + pad_x * 2), int(size + pad_y * 2)
+    lip = 7
+    im = Image.new("RGBA", (sw + lip, sh + lip), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(im)
+    radius = max(8, sh // 7)
+    # Thickness: a darker lip under the right and bottom edges.
+    draw.rounded_rectangle((lip, lip, sw + lip - 1, sh + lip - 1), radius=radius, fill=(10, 10, 12, 255))
+    # Glossy body, lighter along the top.
+    body = Image.new("RGB", (sw, sh), fill)
+    px = body.load()
+    for y in range(sh):
+        t = y / max(1, sh - 1)
+        lift = int(38 * (1 - t) - 16 * t)
+        for x in range(sw):
+            px[x, y] = tuple(max(0, min(255, c + lift)) for c in fill)
+    mask = Image.new("L", (sw, sh), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, sw - 1, sh - 1), radius=radius, fill=255)
+    im.paste(body, (0, 0), mask)
+    draw = ImageDraw.Draw(im)
+    draw.rounded_rectangle((1, 1, sw - 2, sh - 2), radius=radius, outline=(255, 255, 255, 70), width=2)
+    draw.line((radius, 4, sw - radius, 4), fill=(255, 255, 255, 110), width=2)
+    tx = pad_x
+    ty = pad_y - 4
+    for ch, cw in zip(text, widths):
+        # Raised capitals: dark seat, bright crown, white face.
+        draw.text((tx + 2, ty + 3), ch, font=fnt, fill=(0, 0, 0, 210))
+        draw.text((tx - 1, ty - 2), ch, font=fnt, fill=(255, 255, 255, 230))
+        draw.text((tx, ty), ch, font=fnt, fill=(248, 248, 244, 255))
+        tx += cw + gap
+    return im
 
-    strip_with(artist, 820, 78)
-    strip_with(title, 1048, 70)
+
+def paste_centered(card: Image.Image, strip: Image.Image, y: int):
+    x = (card.width - strip.width) // 2
+    card.paste(strip, (x, y), strip)
+
+
+def label_maker_card(paper, strip, artist: str, title: str) -> Image.Image:
+    """Backup: flat card, artist and title on large embossed label-maker strips."""
+    card = Image.new("RGB", FRONT, paper)
+    artist_strip = embossed_strip(artist, 108, strip, FRONT[0] - 160)
+    title_strip = embossed_strip(title, 96, strip, FRONT[0] - 160)
+    gap = 48
+    block = artist_strip.height + gap + title_strip.height
+    y = (FRONT[1] - block) // 2
+    paste_centered(card, artist_strip, y)
+    paste_centered(card, title_strip, y + artist_strip.height + gap)
     return card
 
 
-def add_release_strips(card: Image.Image, artist: str, title: str, y: int, strip=(28, 28, 30)):
-    """Small embossed label-maker strips so a logo-only front still names the release."""
-    draw = ImageDraw.Draw(card)
-
-    def one(text: str, top: int, size: int):
-        fnt = font(FONT_DYMO, size)
-        text = text.upper()
-        widths = [draw.textlength(ch, font=fnt) for ch in text]
-        gap = size * 0.16
-        total = sum(widths) + gap * max(0, len(text) - 1)
-        pad_x, pad_y = 28, 16
-        sw, sh = int(total + pad_x * 2), int(size + pad_y * 2)
-        x = (FRONT[0] - sw) // 2
-        draw.rounded_rectangle((x + 2, top + 3, x + sw + 2, top + sh + 3), radius=6, fill=(12, 12, 12))
-        draw.rounded_rectangle((x, top, x + sw, top + sh), radius=6, fill=strip)
-        tx = x + pad_x
-        ty = top + pad_y - 4
-        for ch, cw in zip(text, widths):
-            draw.text((tx + 1, ty + 2), ch, font=fnt, fill=(0, 0, 0))
-            draw.text((tx, ty), ch, font=fnt, fill=(240, 240, 236))
-            tx += cw + gap
-        return sh
-
-    h = one(artist, y, 56)
-    one(title, y + h + 32, 48)
+def add_release_strips(card: Image.Image, artist: str, title: str, y: int, strip=(36, 36, 40)):
+    """Embossed label-maker strips so a logo-only front still names the release."""
+    artist_strip = embossed_strip(artist, 78, strip, FRONT[0] - 180)
+    title_strip = embossed_strip(title, 70, strip, FRONT[0] - 180)
+    paste_centered(card, artist_strip, y)
+    paste_centered(card, title_strip, y + artist_strip.height + 28)
 
 
 def convert_my_favorite_things(rel: dict) -> Image.Image:
@@ -312,9 +330,14 @@ def convert_my_favorite_things(rel: dict) -> Image.Image:
     # The two original label-maker strips, lifted off the white dubplate.
     art = src.crop((286, 270, 588, 354))
     nouveaux = src.crop((448, 362, 912, 446))
-    paste_sticker(card, art, (250, 620), 2.35)
-    paste_sticker(card, nouveaux, (390, 900), 2.15)
-    add_release_strips(card, rel["artist"], rel["title"], 1680, strip=(28, 28, 30))
+    art_s = art.resize((int(art.width * 2.7), int(art.height * 2.7)), Image.Resampling.LANCZOS)
+    nou_s = nouveaux.resize((int(nouveaux.width * 2.45), int(nouveaux.height * 2.45)), Image.Resampling.LANCZOS)
+    # Keep the original stagger, centred as a pair on the full card.
+    pair_w = max(art_s.width, nou_s.width) + 80
+    left = (FRONT[0] - pair_w) // 2
+    paste_sticker(card, art, (left, 640), 2.7)
+    paste_sticker(card, nouveaux, (left + pair_w - nou_s.width, 900), 2.45)
+    add_release_strips(card, rel["artist"], rel["title"], 1760, strip=(28, 28, 30))
     return card
 
 
@@ -325,7 +348,7 @@ def convert_time_is(rel: dict) -> Image.Image:
     sticker = src.crop((688, 868, 956, 932))
     sw = int(sticker.width * 2.6)
     paste_sticker(card, sticker, ((FRONT[0] - sw) // 2, 980), 2.6)
-    add_release_strips(card, rel["artist"], rel["title"], 1680, strip=(52, 52, 54))
+    add_release_strips(card, rel["artist"], rel["title"], 1760, strip=(78, 78, 82))
     return card
 
 
@@ -342,8 +365,8 @@ def convert_classic_jazz(rel: dict) -> Image.Image:
     logo = Image.fromarray(np.dstack([arr, alpha * 255]).astype(np.uint8), "RGBA")
     logo = logo.resize((820, int(820 * logo.height / logo.width)), Image.Resampling.LANCZOS)
     x = (FRONT[0] - logo.width) // 2
-    card.paste(logo, (x, 780), logo)
-    add_release_strips(card, rel["artist"], rel["title"], 1680, strip=(52, 52, 54))
+    card.paste(logo, (x, 760), logo)
+    add_release_strips(card, rel["artist"], rel["title"], 1680, strip=(78, 78, 82))
     return card
 
 
@@ -447,11 +470,6 @@ def convert_blue_note(rel: dict) -> Image.Image:
     draw.text((band + 70, 420), "TRACKS FROM", font=font(FONT_SANS, 40), fill=ink)
     draw.text((band + 70, 490), "SHADES OF BLUE", font=font(FONT_SANS, 78), fill=ink)
     draw.text((band + 70, 600), "LT DRIFTA INVADES BLUE NOTE", font=font(FONT_SANS, 40), fill=ink)
-
-    draw.text((band + 70, 820), "33⅓ RPM", font=font(FONT_SANS_REG, 36), fill=ink)
-    side = "SIDE A"
-    sf = font(FONT_SANS, 36)
-    draw.text((FRONT[0] - 90 - draw.textlength(side, font=sf), 820), side, font=sf, fill=ink)
 
     tracks = [
         "1.  PLEASE SET ME AT EASE    4:51",
