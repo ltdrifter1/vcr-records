@@ -41,6 +41,10 @@ The dock (`js/player.js`, styled in `css/mac.css` under "Player dock") is an iPo
 - Screen: tap it for Now Playing on the full-screen iPod. The close box is top left. Lines too long for the screen scroll while music plays, unless reduced motion is on.
 - Covers are dithered to one bit in the browser. A cover served from another host can't be read back, so it is shown greyed instead.
 
+### Cassette pictures
+
+Every tape is the same plain blank with its title on label-maker strips. They are a 3D model rendered in Blender (no AI, no stock photos): `pip install bpy pillow`, then `python scripts/render-bootleg-tapes.py <release-id>`. The title comes from `data/catalog.json`; shell and label colours, and where a long title breaks, are in `DUBS` at the top of the script. Pictures are cached for a day, so when you change one, raise its `?v=` in `data/catalog.json` and rebuild. The scuffs, dust, thumbprints and cardboard are drawn by the script too, different on every tape. The letters are M PLUS Rounded 1c (OFL).
+
 ### Mix genre tags
 
 The genre tags under each mix are SoundCloud's own genre + tags for that mix. The RSS feed doesn't carry them, so they are snapshotted from the track pages: `node scripts/sync-soundcloud-genres.js` writes `data/mix-genres.json` (run it when mixes are added or retagged, then commit the file). The summary line reports how many mixes came back with tags; it exits non-zero if none did. A mix with no SoundCloud tags falls back to genre words in its title (`GENRE_RULES` in `js/tapes.js`), and shows no tags if there are none.
