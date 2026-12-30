@@ -7,6 +7,7 @@ import { DECKS, KITS } from "./wardrobe.js";
 import { AIR, GRIND, GROUND } from "./skater.js";
 import { C } from "./ui.js";
 import { DRY } from "./places.js";
+import { boardOf } from "./ground.js";
 
 /* One each, in the order people turned up. */
 export const COLOURS = ["#93aed0", "#d9744f", "#d8b45c", "#a9bf7c", "#c2a3b8", "#efecdf"];
@@ -73,7 +74,7 @@ class Mate {
     this.was = t.state === GRIND;
     if (t.wet) t.wet.brk = g.park.breakAt(raw, 40);
     this.suited = !!t.wet || (!!this.suited && raw.x < DRY);
-    rig.change(this.suited, !!t.wet, this.suited ? g.suitFor(this.kit) : null);
+    rig.change(this.suited, !!t.wet, this.suited ? g.suitFor(this.kit) : null, boardOf(t, this.suited));
     if (dt) {
       rig.beat = g.rig.beat;
       rig.update(dt, t, this.p, g.park);

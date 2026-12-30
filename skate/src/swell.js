@@ -32,6 +32,54 @@ export const BREAKS = [
   { id: "florencia", spot: "ukee", name: "FLORENCIA BAY", town: "Ucluelet", face: 215, x: -1402, z0: -78, z1: 74, board: [-1368.4, 2.6, 6.4, 1.75] },
 ];
 
+/* The rest of the coast. They are too far apart for the map, so each has a stretch of sand to itself south of it and you go by van.
+   face: which way the shore looks, worked out from the terrain the bike game uses, good to about 20 degrees (it puts Long Beach at 206).
+   lee: how much of the open swell gets in. Our estimate, from what the surf guides say about which are sheltered.
+   coast: whose swell and wind it gets. shore: what it looks like: sand, rock, cliff or stones. */
+const AWAY = [
+  ["cox", "COX BAY", "Tofino", 250, 1.08, "mid", "sand", "the biggest and the most reliable"],
+  ["northchest", "NORTH CHESTERMAN", "Tofino", 230, 0.82, "mid", "sand", "a bit smaller, a bit friendlier"],
+  ["southchest", "SOUTH CHESTERMAN", "Tofino", 228, 0.72, "mid", "sand", "gentle. a good place to learn"],
+  ["mackenzie", "MACKENZIE BEACH", "Tofino", 240, 0.42, "mid", "sand", "tucked in. winter only, mostly"],
+  ["incinerator", "INCINERATOR ROCK", "Tofino", 224, 1.04, "mid", "rock", "the busy end of Long Beach"],
+  ["wick", "WICKANINNISH", "Ucluelet", 250, 0.86, "mid", "sand", "softer, and it comes and goes"],
+  ["raft", "RAFT COVE", "Holberg", 265, 1.08, "north", "rock", "a long walk in. currents and reef"],
+  ["josef", "SAN JOSEF BAY", "Cape Scott", 245, 0.72, "north", "cliff", "sea stacks, and nobody else"],
+  ["grant", "GRANT BAY", "Winter Harbour", 205, 0.7, "north", "sand", "surfed since the sixties"],
+  ["renfrew", "PORT RENFREW", "Port Renfrew", 228, 0.95, "south", "stones", "lefts and rights. mind the rips"],
+  ["sombrio", "SOMBRIO", "Juan de Fuca", 220, 0.85, "south", "stones", "reef and cobble. best in the cold"],
+  ["jordan", "JORDAN RIVER", "Juan de Fuca", 192, 0.8, "south", "rock", "the point. wait your turn"],
+  ["stories", "STORIES BEACH", "Campbell River", 85, 1, "east", "stones", "flat, until a southeaster"],
+  ["kitty", "KITTY COLEMAN", "Courtenay", 45, 1, "east", "stones", "flat, until a southeaster"],
+  ["goose", "GOOSE SPIT", "Comox", 170, 0.8, "east", "sand", "flat, until a southeaster"],
+  /* Not on any chart, because we made them up. See js/play/secrets.js. */
+  ["bside", "THE B-SIDE", "nowhere", 235, 1.15, "mid", "cliff", "you did not see this", 1],
+  ["deadwax", "DEAD WAX", "nowhere", 215, 1.1, "south", "rock", "you did not see this either", 1],
+];
+export const GAP = 190; // metres from the middle of one to the middle of the next
+export const FAR = 650; // where the first one is
+AWAY.forEach(([id, name, town, face, lee, coast, shore, say, secret], i) => { const m = FAR + i * GAP; BREAKS.push({ id, spot: id, name, town, face, lee, coast, shore, say, secret: !!secret, away: true, x: -1402, z0: m - 62, z1: m + 62, board: [-1383, 1.4, m - 9, 1.2] }); });
+for (const b of BREAKS) b.coast = b.coast || "mid";
+/* Somewhere to stand at each of those. Same shape as a place on the map, but not one of them. */
+export const SHORES = BREAKS.filter((b) => b.away).map((b) => ({ id: b.id, n: b.name, s: b.say, box: [-1720, b.z0 - 26, -1322, b.z1 + 26], go: [-1376, 0, (b.z0 + b.z1) / 2, -1, 0], isle: 1, beach: 1, secret: b.secret }));
+
+/* The inside of the Island has no swell at all. What it gets is what the wind can raise down the Strait of Georgia: next to nothing,
+   until it blows a gale from the southeast with a hundred kilometres of open water behind it. Fetch-limited growth, JONSWAP. */
+export function strait(w) {
+  if (!w || w.ms < 1) return { kind: "wind", h: 0.02, tp: 3, dir: 130 };
+  const a = Math.abs(wrap(w.dir - 130)), F = a < 60 ? 100e3 * Math.cos(a * 1.4 * RAD) + 6e3 : 6e3;
+  return { kind: "wind", h: 0.0016 * Math.sqrt(F / G) * w.ms, tp: 0.286 * ((G * F) / (w.ms * w.ms)) ** (1 / 3) * (w.ms / G), dir: w.dir };
+}
+/* Which wind each stretch of coast goes by, of the ones in the report. */
+const WIND = { cox: "long", northchest: "long", southchest: "long", mackenzie: "long", incinerator: "long", bside: "long", wick: "florencia", north: "north", south: "south", east: "strait" };
+export const windAt = (q, b) => q.wind[b.id] || q.wind[WIND[b.id] || WIND[b.coast]] || null;
+
+/* Not real: every break on its best day. On the inside that is the hour after a southeast gale drops. */
+export function firing(b) {
+  const east = b.coast === "east", to = east ? 118 : b.face + wrap(258 - b.face) * 0.45;
+  return { live: false, dream: true, trains: [east ? { kind: "wind", h: 2.3, tp: 8, dir: to } : { kind: "swell", h: 1.7, tp: 14, dir: (to + 360) % 360 }], scale: 1, tide: MEAN_TIDE, wind: { [b.id]: { ms: 4, dir: (b.face + 180) % 360 } }, water: 9, reach: {} };
+}
+
 /* The report, or what is usual for the month if there is none. */
 export function reading(r, now = Date.now()) {
   const m = new Date(now).getMonth(), sea = r && r.sea, buoy = r && r.buoy;
@@ -44,6 +92,7 @@ export function reading(r, now = Date.now()) {
     checked: !!near,
     tide: r && r.tide ? r.tide.m : MEAN_TIDE,
     wind: (r && r.wind) || {},
+    reach: (r && r.reach) || {}, // how the north and south ends compare with the middle, from the same wave model
     water: r && r.water ? r.water.c : TYPICAL.c[m],
   };
 }
@@ -53,11 +102,12 @@ export const compass = (d) => ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
 /* What all that does at one beach. Angles are from straight in: + comes from the right as you look out to sea. */
 export function atBeach(q, brk) {
   let flux = 0, main = null, best = -1;
-  for (const w of q.trains) {
+  const lee = (brk.lee || 1) * ((q.reach && q.reach[brk.coast]) || 1);
+  for (const w of brk.coast === "east" && !q.dream ? [strait(windAt(q, brk))] : q.trains) {
     const off = wrap(w.dir - brk.face), sd = SPREAD[w.kind] || 20;
     let e = 0, n = 0;
     for (let k = -3; k <= 3.01; k += 0.5) { const g = Math.exp(-k * k / 2), th = off + k * sd; n += g; if (Math.abs(th) < 90) e += g * Math.cos(th * RAD); } // how much of it gets in, and refraction spreading it thinner
-    const p = w.tp * (w.h * q.scale) ** 2 * (e / n);
+    const p = w.tp * (w.h * (brk.coast === "east" ? 1 : q.scale) * lee) ** 2 * (e / n);
     flux += p;
     if (p > best) { best = p; main = { ...w, off }; }
   }
@@ -65,7 +115,7 @@ export function atBeach(q, brk) {
   const slow = Math.sqrt((G * Math.min(H, BIGGEST)) / GAMMA) / ((G * T) / (2 * Math.PI));
   const angle = Math.asin(Math.sin(clamp(main.off, -80, 80) * RAD) * Math.min(1, slow)) / RAD;
 
-  const w = q.wind[brk.id] || null, d = w ? wrap(w.dir - (brk.face + 180)) : 0, ms = w ? w.ms : 0;
+  const w = windAt(q, brk), d = w ? wrap(w.dir - (brk.face + 180)) : 0, ms = w ? w.ms : 0;
   const off = ms * Math.cos(d * RAD), a = Math.abs(d);
   const chop = clamp((ms - 1.5) / 13) * (off > 0 ? 1 - 0.6 * (off / Math.max(ms, 0.1)) : 1);
   const wind = !w ? null : ms < 1.5 ? "calm" : a < 30 ? "offshore" : a < 67.5 ? "cross-offshore" : a < 112.5 ? "cross-shore" : a < 150 ? "cross-onshore" : "onshore";
@@ -105,6 +155,8 @@ export class Break {
     this.set(this.t);
   }
 
+  /* Close enough to matter, or to see. */
+  near(p) { return p.x < -1200 && Math.abs(p.z - this.mid) < 330; }
   has(p, pad = 0) { return p.x < this.x + pad && p.x > this.x - 235 && p.z > this.z0 - pad && p.z < this.z1 + pad; }
   floor(x) { return x > this.x ? 0.02 : 0.02 - (this.x - x) * BED; }
   depth(x) { return this.level - this.floor(x); }

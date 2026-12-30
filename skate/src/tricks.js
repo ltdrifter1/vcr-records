@@ -35,6 +35,28 @@ export const GRABS = {
   dr: { name: "Roastbeef", pts: 140, rate: 360, pose: "roastbeef" },
 };
 
+/* Strapped in: the board cannot leave your feet, so all of you goes. body: turns end over end, about `axis` if it is off-axis. */
+export const SNOW_FLIPS = {
+  "": { name: "Shifty", pts: 130, time: 0.5, turns: [0, 0, 0], pose: "shifty" },
+  u: { name: "Front Flip", pts: 400, time: 0.82, turns: [0, 0, 0], body: 1, pose: "tuck" },
+  d: { name: "Backflip", pts: 380, time: 0.82, turns: [0, 0, 0], body: -1, pose: "tuck" },
+  l: { name: "Cork", pts: 480, time: 0.86, turns: [0, 0, 0], body: -1, axis: [0.8, 0.12, 0.6], pose: "cork" },
+};
+SNOW_FLIPS.r = { ...SNOW_FLIPS.l, axis: [0.8, -0.12, -0.6] };
+SNOW_FLIPS.dl = SNOW_FLIPS.l; SNOW_FLIPS.dr = SNOW_FLIPS.r;
+SNOW_FLIPS.ul = SNOW_FLIPS.ur = { name: "Rodeo", pts: 520, time: 0.9, turns: [0, 0, 0], body: 1, axis: [0.75, 0.3, 0.55], pose: "cork" };
+/* Every grab but the two that need a foot off. */
+export const SNOW_GRABS = { ...GRABS, ur: GRABS.ul, dl: GRABS.d };
+export const BUTTERS = {
+  "": { name: "Butter", pts: 90, rate: 180 },
+  u: { name: "Nose Butter", pts: 120, rate: 210 },
+};
+
+/* Off your feet and on to your board: from a run, or from a height. */
+export const DROPS = { cave: { name: "Caveman", pts: 90 }, bomb: { name: "Bomb Drop", pts: 240 } };
+/* Sideways, on purpose. */
+export const SLIDES = { deck: { name: "Powerslide", pts: 90, rate: 190 }, snow: { name: "Pow Slash", pts: 110, rate: 210 } };
+
 /* along: board parallel to the rail. across: board sideways. */
 export const GRINDS = {
   along: {
@@ -114,6 +136,8 @@ export function allTricks() {
   for (const t of Object.values(MANUALS)) add("GROUND", t.name);
   add("GROUND", REVERT.name);
   add("GROUND", SKITCH.name);
+  for (const t of [...Object.values(SLIDES).slice(0, 1), ...Object.values(DROPS)]) add("GROUND", t.name);
+  for (const t of [...Object.values(SNOW_FLIPS), ...Object.values(BUTTERS), SLIDES.snow]) add("SNOW", t.name);
   for (const t of Object.values(SURF)) add("SURF", t.name);
   for (const t of Object.values(SPECIALS)) add("SPECIAL", t.name);
   add("SPECIAL", RAIL_SPECIAL.name);

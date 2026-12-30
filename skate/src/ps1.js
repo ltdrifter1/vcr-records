@@ -1,5 +1,6 @@
 /* The console. Vertex snapping, part-affine texturing, 15-bit ordered dither, then a tired CRT. */
 
+import { dpr as density } from "../../js/play/pace.js";
 import {
   ClampToEdgeWrapping, DoubleSide, FrontSide, LinearFilter, LinearSRGBColorSpace, Mesh, NearestFilter, OrthographicCamera,
   BufferAttribute, BufferGeometry, RepeatWrapping, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
@@ -199,7 +200,7 @@ export class Console {
 
   /* 3D at ~272 lines, interface at 360. Everything is laid out in interface pixels. */
   resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = density();
     const w = Math.max(320, this.canvas.clientWidth), h = Math.max(240, this.canvas.clientHeight);
     let pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     const cap = Math.min(1, 1600 / ph);
@@ -211,7 +212,8 @@ export class Console {
     U.uGrid.value.set(sw / 2, sh / 2);
     this.uiH = 360;
     this.uiW = Math.round(360 * aspect);
-    if (this.uiW < 560) { this.uiW = 560; this.uiH = Math.round(560 / aspect); }
+    const min = this.narrow ? 430 : 560; // most screens need the width; the game itself and its first menus can be read closer up
+    if (this.uiW < min) { this.uiW = min; this.uiH = Math.round(min / aspect); }
     this.ui.width = this.uiW;
     this.ui.height = this.uiH;
     this.uiTex.dispose();

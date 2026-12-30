@@ -4,7 +4,7 @@ import { C, fmt } from "./ui.js";
 import { GAP_NAMES, GOALS, TRICKS } from "./progress.js";
 import { SPOTS } from "./places.js";
 import { pin, you } from "./chart.js";
-import { FLIPS, GRABS, GRINDS, SPECIALS, SURF } from "./tricks.js";
+import { BUTTERS, DROPS, FLIPS, GRABS, GRINDS, SLIDES, SNOW_FLIPS, SPECIALS, SURF } from "./tricks.js";
 import { DECKS, KITS } from "./wardrobe.js";
 import { MAX, cleanCode, cleanName, goodCode } from "./net.js";
 
@@ -12,6 +12,8 @@ import { MAX, cleanCode, cleanName, goodCode } from "./net.js";
 const here = typeof location === "undefined" ? "" : location.hostname;
 export const siteHome = (host, origin) => (/^(www\.)?clubcopy\.ca$/.test(host) ? origin + "/" : "https://www.clubcopy.ca/");
 const HOME = siteHome(here, here && location.origin);
+import { SHORES } from "./swell.js";
+import { has } from "../../js/play/secrets.js";
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /* Vertical list with the 45 as a cursor. */
@@ -41,6 +43,12 @@ function head(g, title, sub) {
 
 function foot(g, s, back = true) {
   const { ui } = g, y = ui.H - 24;
+  if (g.input.touched) { // a thumb needs something to hit, not the name of a key
+    const k = ui.W / 844 > 1 || ui.H > ui.W ? 1.5 : 1.1, w = 74 * k, h = 30 * k, x = 20, t = ui.H - 14 - h;
+    if (back) { ui.panel(x, t, w, h, { col: C.rust, a: 1 }); ui.text("BACK", x + w / 2, t + h * 0.72, { face: "big", size: 18 * k, align: "center" }); ui.hit("back", x - 6, t - 6, w + 12, h + 12, "Back", () => g.back()); }
+    const more = s.replace(/\[ESC\] back/g, "").trim(); if (/ENTER/.test(more) && g.screen.ok) { const o = x + w + 10; ui.panel(o, t, w, h, { col: C.aquaD, a: 1 }); ui.text("OK", o + w / 2, t + h * 0.72, { face: "big", size: 18 * k, align: "center" }); ui.hit("okay", o, t - 6, w, h + 12, "OK", () => g.screen.ok(g)); }
+    return;
+  }
   const w = ui.keys(s, 24, y, { size: 10 });
   if (back) ui.hit("back", 20, y - 14, Math.max(60, w), 22, "Back", () => g.back());
 }
@@ -66,6 +74,7 @@ export const title = {
   count(g) { return this.items(g).length; },
   draw(g) {
     const { ui } = g, { W, H } = ui, pw = 236;
+    if (H > W) return this.tall(g);
     ui.panel(0, 0, pw, H, { a: 0.88, edge: false });
     ui.rect(pw, 0, 2, H, C.rust); ui.rect(pw + 2, 0, 3, H, C.aquaD);
     ui.logo("stacked", 22, 20, 176);
@@ -86,6 +95,19 @@ export const title = {
     if (!pb) ui.text("THE INTERN", W - 15, 86, { size: 9, align: "right", col: C.mist, out: C.ink, outW: 3 });
     if (g.touch && !g.input.touched) ui.text("Best with a keyboard. Touch works too.", pw + 16, 23, { size: 9, col: C.paper, out: C.ink, outW: 3 });
   },
+  /* A phone held upright: the game on top, and rows a thumb can hit below it. */
+  tall(g) {
+    const { ui } = g, { W, H } = ui, y0 = Math.round(H * 0.3), it = this.items(g), step = Math.min(58, (H - y0 - 168) / it.length), pb = g.progress.d.pb;
+    ui.panel(0, y0, W, H - y0, { a: 0.93, edge: false }); ui.rect(0, y0, W, 3, C.rust); ui.rect(0, y0 + 3, W, 4, C.aquaD);
+    ui.logo("oval", W - 122, y0 + 20, 96, C.paper);
+    ui.text("SHRED", 22, y0 + 62, { face: "big", size: 58, col: C.aqua });
+    const c = ui.x; c.save(); c.translate(190, y0 + 66); c.rotate(-0.09); ui.text("or die", 0, 0, { face: "pen", size: 29, col: C.rust, shadow: 1 }); c.restore();
+    list(g, it, 22, y0 + 80 + step * 0.72, { w: W - 36, step, size: Math.min(30, step * 0.62) });
+    ui.text(pb ? "YOUR BEST" : "TO BEAT", W - 18, 34, { size: 12, align: "right", col: C.paper, out: C.ink, outW: 3 });
+    ui.text(fmt(pb || 4000), W - 17, 68, { face: "big", size: 34, align: "right", out: C.ink, outW: 5 });
+    ui.text("CLUBCOPY.CA", 22, H - 22, { size: 12, col: C.aqua, shadow: 0 });
+    ui.hit("shop", 12, H - 44, 130, 36, "Go to the Club Copy shop, clubcopy.ca", () => g.leave(), { href: HOME });
+  },
   ok(g) { g.go(this.items(g)[g.sel].act); },
   back() {},
 };
@@ -101,6 +123,12 @@ export const pause = {
   draw(g) {
     const { ui } = g, { W, H } = ui;
     ui.rect(0, 0, W, H, "#0c1010", 0.55);
+    if (H > W || g.input.touched) { // big rows
+      const it = this.items(g), up = H > W, w = up ? W - 48 : 300, step = up ? 58 : Math.min(44, (H - 74) / it.length), h = step * it.length + 58, x = Math.round((W - w) / 2), y = Math.max(6, Math.round((H - h) / 2) - (up ? 30 : 0));
+      g.sel = Math.min(g.sel, it.length - 1);
+      ui.panel(x, y, w, h, { a: 0.94 }); ui.rect(x, y, w, 38, C.aquaD); ui.text("PAUSED", x + 14, y + 29, { face: "big", size: 26 }); ui.logo("oval", x + w - 86, y + 8, 76, C.paper);
+      return list(g, it, x + 18, y + 48 + step * 0.72, { w: w - 28, id: "pa", step, size: Math.min(30, step * 0.62) });
+    }
     const x = Math.round(W / 2 - 120), y = Math.round(H / 2 - 116);
     ui.panel(x, y, 240, 222, { a: 0.94 });
     ui.rect(x, y, 240, 32, C.aquaD);
@@ -175,6 +203,11 @@ export const results = {
       if (next && t > 1.1) ui.text("Next goal: " + next.name, RX, y, { size: 10, col: C.aqua, max: RW });
     }
 
+    if (g.input.touched) { // the two things a thumb wants, as big as they will go
+      const up = H > W, h = up ? 86 : 44, w1 = up ? W - 48 : 220, w2 = up ? w1 : 110, y1 = up ? H - 286 : H - 56;
+      [["RUN IT BACK", "restart", w1, up ? 24 : L, y1], ["MENU", "title", w2, up ? 24 : L + w1 + 12, up ? y1 + h + 12 : y1]].forEach(([label, act, w, x, yy], i) => { ui.panel(x, yy, w, h, { col: i ? C.ink2 : C.rust, a: 1 }); ui.text(label, x + w / 2, yy + h * 0.7, { face: "big", size: h * 0.55, align: "center", col: C.white }); ui.hit("re" + i, x, yy, w, h, label, () => g.go(act)); });
+      return;
+    }
     const by = H - 62, bw = 166;
     [["RUN IT BACK", "R", "restart"], ["MENU", "ESC", "title"]].forEach(([label, k2, act], i) => {
       const x = L + i * (bw + 10), on = g.sel === i, w = i ? 104 : bw;
@@ -242,8 +275,9 @@ const PAGES = [
   { name: "FLIPS", how: "In the air: a direction and [X]. Tap [X] again mid-flip to double it.", rows: () => [...line(FLIPS, "X"), { name: "Double Kickflip", pts: 260, how: "X X" }, { name: "Triple Kickflip", pts: 480, how: "X X X" }, { name: "Double Heelflip", pts: 280, how: "→ X X" }, { name: "Triple Heelflip", pts: 500, how: "→ X X X" }, { name: "360 Shove-It", pts: 220, how: "↓ X X" }, { name: "540 Shove-It", pts: 400, how: "↓ X X X" }] },
   { name: "GRABS", how: "In the air: a direction and keep holding [X], or [K] for a grab on its own. Longer is worth more.", rows: () => line(GRABS, "hold X") },
   { name: "GRINDS", how: "Hold [X] near a rail or ledge, with a direction. Turn sideways first to slide.", rows: () => [...line(GRINDS.along, "hold X"), ...line(GRINDS.across, "sideways")] },
-  { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold X, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold X" }, { name: "Revert", pts: 100, how: "X off a ramp" }, { name: "Skitch", pts: 150, how: "hold X by a bumper" }, ...line(SPECIALS, "X, red"), { name: "Locked Groove", pts: 1200, how: "X on a rail, red" }] },
-  { name: "SURF", how: "In the sea at Tofino or Ucluelet. Turns name themselves. The rest is [X], and the top of the wave.", rows: () => Object.values(SURF).map((t) => ({ name: t.name, pts: t.pts, how: SURF_HOW[t.name] || "" })) },
+  { name: "LINKS", how: "Jump right as you land, manual or revert: the combo carries on. A rail makes each easy again.", rows: () => [{ name: "Manual", pts: 80, how: "hold X, rolling" }, { name: "Nose Manual", pts: 110, how: "↑ hold X" }, { name: "Revert", pts: 100, how: "X off a ramp" }, { name: "Skitch", pts: 150, how: "hold X by a bumper" }, { name: SLIDES.deck.name, pts: 90, how: "↓ and turn, fast" }, { name: DROPS.cave.name, pts: 90, how: "jump off sand" }, { name: DROPS.bomb.name, pts: 240, how: "from high up" }, ...line(SPECIALS, "X, red"), { name: "Locked Groove", pts: 1200, how: "X on a rail, red" }] },
+  { name: "SNOW", how: "Mount Washington. On snow you are strapped in: in the air, a direction and [X] turns all of you over.", rows: () => [...line(SNOW_FLIPS, "X"), ...line(BUTTERS, "hold X, rolling"), { name: SLIDES.snow.name, pts: 110, how: "↓ and turn, fast" }] },
+  { name: "SURF", how: "In the sea, at any of the breaks. Turns name themselves. The rest is [X], and the top of the wave.", rows: () => Object.values(SURF).map((t) => ({ name: t.name, pts: t.pts, how: SURF_HOW[t.name] || "" })) },
   { name: "GAPS", gap: true, how: "Places to jump from and land on. Some take a rail.", rows: () => GAP_NAMES.map((n) => ({ name: n, how: "" })) },
 ];
 const BOOK = PAGES.map((p) => ({ ...p, rows: p.rows() }));
@@ -299,40 +333,61 @@ export const goals = {
 };
 
 /* What the sea is doing, who says so, and a way into it. */
-const BEACHES = ["tofino", "ukee"], TAG = { MEASURED: "aqua", FORECAST: "gold", "OUR MATHS": "rust", AVERAGE: "mist", "NO DATA": "grey" };
+const BEACHES = ["tofino", "ukee"], TAG = { "MADE UP": "rust", MEASURED: "aqua", FORECAST: "gold", "OUR MATHS": "rust", AVERAGE: "mist", "NO DATA": "grey" };
+const SIDES = { north: "NORTH", mid: "WEST", south: "SOUTH", east: "EAST" };
 export const report = {
-  horizontal: true,
-  enter(g) { g.sel = g.here && g.here.id === "ukee" ? 1 : 0; if (g.surf.state !== "live") g.surf.ask(); },
-  count() { return 2; },
+  /* Every break on the Island, and the secret ones once you have been. */
+  list(g) { return g.park.breaks.filter((b) => !b.secret || has(b.id)); },
+  enter(g) { const L = this.list(g); g.sel = Math.max(0, L.findIndex((b) => g.here && b.spot === g.here.id)); if (g.surf.state !== "live") g.surf.ask(); },
+  count(g) { return this.list(g).length; },
+  side(g) { this.flip(g); },
+  flip(g) { if (g.mode === "run" || g.friends.on || g.sk.sea) { g.sfx.play("back"); return; } g.surf.fire(!g.surf.firing); g.sfx.play("ok"); },
   draw(g) {
-    const { ui } = g, { W, H } = ui, s = g.surf, X = 20, cw = Math.min(296, (W - 52) / 2), warn = s.warning;
-    head(g, "SURF REPORT", s.stamp());
-    g.park.breaks.forEach((b, i) => {
-      const x = X + i * (cw + 12), y = 68, w = s.words(b), on = i === g.sel, h = 108;
-      ui.panel(x, y, cw, h, { a: 0.93 }); ui.rect(x, y, cw, 20, on ? C.rust : C.aquaD);
-      ui.text(w.name, x + 9, y + 15, { face: "big", size: 15 }); ui.text(w.town.toUpperCase(), x + cw - 8, y + 13.5, { size: 9, align: "right", col: C.paper, shadow: 0 });
-      ui.text(w.size, x + 9, y + 57, { face: "big", size: 34, col: s.live ? C.white : C.mist });
-      const tx = x + 14 + ui.width(w.size, "big", 34) + 8;
-      ui.text("every " + w.swell, tx, y + 38, { size: 10, col: C.paper, shadow: 0 });
-      ui.text(w.face + ", " + w.shape, tx, y + 52, { size: 10, col: C.paper, shadow: 0, max: x + cw - tx - 6 });
-      ui.text(/^(no|calm)/.test(w.wind) ? w.wind : "wind " + w.wind, x + 9, y + 74, { size: 10, col: C.mist, shadow: 0, max: cw - 16 });
-      const go = on && g.mode !== "run";
-      ui.panel(x + 8, y + 82, cw - 16, 21, { col: go ? C.rust : C.ink2, a: 1 }); ui.text(g.mode === "run" ? "THE CLOCK IS ON" : "PADDLE OUT", x + cw / 2, y + 98, { face: "big", size: 15, align: "center", col: g.mode === "run" ? C.grey : C.white });
-      ui.hit("br" + i, x, y, cw, h, `${w.name}, ${w.town}: ${w.size} every ${w.swell}, ${w.wind}. Paddle out`, () => { g.sel = i; this.ok(g); }, { hover: () => g.hover(i) });
+    const { ui } = g, { W, H } = ui, s = g.surf, L = this.list(g), up = H > W, X = 20, warn = s.warning, surfed = g.progress.d.surfed || {};
+    head(g, "SURF REPORT", s.firing ? "a dream day. not real" : s.stamp());
+    g.sel = Math.min(g.sel, L.length - 1);
+    /* today, or as good as it gets */
+    const tw = up ? 128 : 86, th = up ? 34 : 19, tx = W - X - tw * 2 - 4, can = g.mode !== "run" && !g.friends.on && !g.sk.sea;
+    ["TODAY", "FIRING"].forEach((t, i) => { const on = !!i === !!s.firing; ui.panel(tx + i * (tw + 4), 66, tw, th, { col: on ? (i ? C.rust : C.aquaD) : C.ink2, a: 1 }); ui.text(t, tx + i * (tw + 4) + tw / 2, 66 + th * 0.76, { face: "big", size: th * 0.7, align: "center", col: on ? C.white : can ? C.mist : C.grey }); ui.hit("day" + i, tx + i * (tw + 4), 62, tw, th + 8, i ? "Firing: every break at its best, made up" : "Today: the real forecast", () => { if (!on) this.flip(g); }); });
+    ui.text(`${L.filter((b) => surfed[b.id] && !b.secret).length} OF 17 SURFED`, X, 66 + th * 0.72, { size: up ? 13 : 10, col: C.gold });
+
+    const y0 = 66 + th + 7, foot0 = H - (up ? 70 : 44), lw = up ? W - X * 2 : Math.min(300, W * 0.42), step = Math.min(up ? 33 : 24, (up ? H * 0.52 : foot0 - y0) / L.length), z = Math.min(up ? 19 : 14, step * 0.74);
+    L.forEach((b, i) => {
+      const w = s.words(b), y = y0 + i * step, on = i === g.sel;
+      ui.rect(X, y, lw, step - 1, on ? C.rust : i % 2 ? C.ink : C.ink2, 0.93);
+      if (surfed[b.id] || b.secret) ui.tick(X + 7, y + step * 0.5, b.secret ? C.rust : C.gold);
+      ui.text(w.name, X + 22, y + step * 0.76, { face: "big", size: z, col: on ? C.white : w.flat ? C.grey : C.paper, max: lw - 118 });
+      ui.text(w.flat ? "FLAT" : w.size, X + lw - 44, y + step * 0.76, { face: "big", size: z, align: "right", col: w.flat ? C.grey : C.white });
+      ui.text(b.secret ? "?" : SIDES[b.coast], X + lw - 5, y + step * 0.68, { size: up ? 9 : 7.5, align: "right", col: on ? C.white : C.mist, shadow: 0 });
+      ui.hit("br" + i, X, y, lw, step, `${w.name}, ${w.town}: ${w.flat ? "flat" : w.size + " every " + w.swell}, ${w.wind}`, () => { if (g.sel === i) this.ok(g); else { g.sel = i; g.sfx.play("move"); } }, { hover: () => { if (!g.input.touched) g.hover(i); } });
     });
-    let y = 192;
-    if (warn) { ui.rect(X, y - 10, cw * 2 + 12, 15, C.rust, 0.95); ui.text(warn.toUpperCase() + ", FROM ENVIRONMENT CANADA", X + 8, y + 1, { size: 9, shadow: 0, max: cw * 2 }); y += 18; }
-    const rows = s.rows(), step = Math.min(18, (H - 62 - y) / rows.length);
-    rows.forEach(([tag, a, b, c], i) => {
-      ui.rect(X, y - 11, cw * 2 + 12, step - 1, i % 2 ? C.ink : C.ink2, 0.9);
-      ui.text(tag, X + 7, y + 1, { size: 8, col: C[TAG[tag]], shadow: 0 }); ui.text(a, X + 70, y + 1, { size: 9, col: C.mist, shadow: 0 });
-      ui.text(b, X + 138, y + 1, { size: 9, col: C.white, shadow: 0, max: cw * 2 - 340 }); ui.text(c, X + cw * 2 + 5, y + 1, { size: 8, align: "right", col: C.mist, shadow: 0, max: 200 });
-      y += step;
+
+    /* the one you are looking at */
+    const b = L[g.sel], w = s.words(b), rx = up ? X : X + lw + 12, rw = up ? lw : W - rx - X, k = up ? 1.35 : 1; let y = up ? y0 + L.length * step + 10 : y0;
+    ui.panel(rx, y, rw, 92 * k, { a: 0.93 }); ui.rect(rx, y, rw, 20 * k, C.aquaD);
+    ui.text(w.name, rx + 9, y + 15 * k, { face: "big", size: 15 * k }); ui.text(w.town.toUpperCase(), rx + rw - 8, y + 13.5 * k, { size: 9 * k, align: "right", col: C.paper, shadow: 0 });
+    ui.text(w.flat ? "FLAT" : w.size, rx + 9, y + 52 * k, { face: "big", size: 32 * k, col: s.live || s.firing ? C.white : C.mist });
+    const ax = rx + 17 + ui.width(w.flat ? "FLAT" : w.size, "big", 32 * k), aw = rx + rw - ax - 6;
+    ui.text("every " + w.swell, ax, y + 35 * k, { size: 10 * k, col: C.paper, shadow: 0, max: aw });
+    ui.text(w.face + ", " + w.shape, ax, y + 49 * k, { size: 10 * k, col: C.paper, shadow: 0, max: aw });
+    ui.text(/^(no|calm)/.test(w.wind) ? w.wind : "wind " + w.wind, rx + 9, y + 68 * k, { size: 10 * k, col: C.mist, shadow: 0, max: rw - 16 });
+    ui.text(w.say || "you know this one", rx + 9, y + 83 * k, { size: 10 * k, col: C.gold, shadow: 0, max: rw - 16 });
+    y += 98 * k;
+    const bh = up ? 52 : 26, no = g.mode === "run";
+    ui.panel(rx, y, rw, bh, { col: no ? C.ink2 : C.rust, a: 1 }); ui.text(no ? "THE CLOCK IS ON" : "PADDLE OUT", rx + rw / 2, y + bh * 0.76, { face: "big", size: bh * 0.7, align: "center", col: no ? C.grey : C.white }); ui.hit("go", rx, y, rw, bh, "Paddle out at " + w.name, () => this.ok(g));
+    y += bh + 16;
+    if (warn && !s.firing && y < foot0 - 60) { ui.rect(rx, y - 11, rw, 15, C.rust, 0.95); ui.text(warn.toUpperCase() + ", FROM ENVIRONMENT CANADA", rx + 6, y, { size: 8.5, shadow: 0, max: rw - 10 }); y += 18; }
+    const rows = s.rows(b), rs = Math.min(up ? 22 : 17, (foot0 - (up ? 24 : 6) - y) / rows.length);
+    if (rs > 8) rows.forEach(([tag, a, v, c], i) => {
+      ui.rect(rx, y - rs * 0.7, rw, rs - 1, i % 2 ? C.ink : C.ink2, 0.9);
+      ui.text(tag, rx + 6, y, { size: 7.5, col: C[TAG[tag]], shadow: 0 }); ui.text(a, rx + 62, y, { size: 8.5, col: C.mist, shadow: 0 });
+      ui.text(v, rx + 122, y, { size: 8.5, col: C.white, shadow: 0, max: rw > 380 ? rw * 0.42 : rw - 128 }); if (rw > 380) ui.text(c, rx + rw - 5, y, { size: 7.5, align: "right", col: C.mist, shadow: 0, max: rw * 0.56 - 128 });
+      y += rs;
     });
-    ["Data: Government of Canada (ECCC, CHS, DFO), NOAA. Shoreline: OpenStreetMap contributors.", "This is a game. Check a real forecast before you surf."].forEach((t, i) => ui.text(t, X, H - 53 + i * 10, { size: 8, col: C.paper, shadow: 0, max: W - 256 }));
-    foot(g, (g.mode === "run" ? "" : "[ENTER] paddle out  [←][→] beach  ") + "[ESC] back");
+    ["Data: Government of Canada (ECCC, CHS, DFO), NOAA. Shore: OpenStreetMap contributors.", "This is a game. Check a real forecast before you surf."].forEach((t, i) => ui.text(t, up ? rx : 100, up ? foot0 - 8 + i * 10 : 73 + i * 9, { size: up ? 7.5 : 7, col: C.paper, shadow: 0, max: up ? rw : W - 294 }));
+    foot(g, (no ? "" : "[ENTER] paddle out  [↑][↓] beach  [←][→] today / firing  ") + "[ESC] back");
   },
-  ok(g) { if (g.mode === "run") { g.sfx.play("back"); return; } g.go("surf", SPOTS.find((s) => s.id === g.park.breaks[g.sel].spot)); },
+  ok(g) { if (g.mode === "run") { g.sfx.play("back"); return; } g.go("surf", [...SPOTS, ...SHORES].find((s) => s.id === this.list(g)[g.sel].spot)); },
   back(g) { if (g.link.id === "surf" && g.from === "title") return g.link.to("/play"); g.up(); },
 };
 
@@ -392,6 +447,12 @@ const KEYS = [
   ["[Z] [K] [SHIFT]", "only flip, only grab, only grind"],
 ];
 
+/* The same thing for thumbs. */
+const TOUCH_KEYS = [
+  ["Stick", "steer, spin, balance"], ["Stick up", "go faster"], ["Stick down", "brake, powerslide"], ["JUMP", "hold it, let go"],
+  ["TRICK", "flip, grab, grind, manual, tow"], ["TRICK + a way", "a different trick each way"], ["In the sea", "down to catch it, TRICK to dive or tube"], ["Yellow button", "a door to somewhere else"], ["R, II", "start over, pause"],
+];
+
 export const options = {
   enter(g) { g.sel = 0; this.sure = false; },
   items(g) {
@@ -421,7 +482,8 @@ export const options = {
     });
     const x = 246, w = Math.min(400, W - x - 20);
     ui.panel(x, 72, w, 220, { a: 0.86 });
-    KEYS.forEach(([k, v], i) => { const y = 90 + i * 19; ui.keys(k, x + 10, y, { size: 9 }); ui.keys(v, x + 112, y, { size: 10, col: C.paper }); });
+    if (g.input.touched) TOUCH_KEYS.forEach(([k, v], i) => { const y = 90 + i * 19; ui.text(k, x + 10, y, { size: 10, col: C.gold, shadow: 0 }); ui.text(v, x + 112, y, { size: 10, col: C.paper, shadow: 0 }); });
+    else KEYS.forEach(([k, v], i) => { const y = 90 + i * 19; ui.keys(k, x + 10, y, { size: 9 }); ui.keys(v, x + 112, y, { size: 10, col: C.paper }); });
     foot(g, "[←][→] change  [ESC] back");
   },
   ok(g) { const it = this.items(g)[g.sel]; if (it.press) it.press(); else this.side(g, 1); },

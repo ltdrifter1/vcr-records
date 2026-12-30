@@ -85,12 +85,13 @@ export class Hud {
     if (st.press) ui.disc(98, 92, 7, g.time * 3, C.gold);
 
     const small = g.input.touched, my = st.records || st.press ? 106 : 90;
-    g.chart.mini(g, 16, my, small ? 58 : 76);
+    if (g.sk.p.z < 480) g.chart.mini(g, 16, my, small ? 58 : 76); else { const q = small ? 58 : 76; ui.rect(14, my - 2, q + 4, q + 4, C.ink, 0.8); ui.text("OFF THE", 16 + q / 2, my + q / 2 - 2, { size: 9, align: "center", col: C.mist }); ui.text("MAP", 16 + q / 2, my + q / 2 + 11, { size: 9, align: "center", col: C.mist }); }
     ui.hit("mini", 14, my - 2, small ? 62 : 80, small ? 62 : 80, "Open the map", () => g.command("map"));
     this.vu(g, 14, H - 62, dt);
     /* Hills are for numbers. */
     const kmh = g.sk.speed * 3.6;
     if (g.sk.state !== 3 && kmh > 65) { const hot = kmh > 74; ui.text(Math.round(kmh) + "", 96, H - 34, { face: "big", size: hot ? 24 : 20, col: hot ? C.gold : C.white, out: C.ink, outW: 5 }); ui.text("KM/H", 98, H - 24, { size: 8, col: C.paper, out: C.ink, outW: 3 }); }
+    this.dare(g, dt);
     this.sea(g, W / 2, H - 20);
     this.combo(g, W / 2, H - 77);
     this.balance(g);
@@ -101,6 +102,21 @@ export class Hud {
     /* Thumb buttons have the right-hand edge to themselves: lists go to the left of them. */
     const thumb = g.input.touched, right = thumb ? W - 116 : W - 14, end = g.friends.on ? g.friends.roster(ui, right, thumb ? 22 : g.mode === "run" ? 66 : 54) : 0;
     this.drawFeed(right, Math.max(thumb ? 66 : 84, end + 4));
+  }
+
+  /* What somebody has dared you to do, and how long you have. */
+  dare(g, dt) {
+    const { ui } = this, k = g.dares.cur, won = this.dared, small = g.input.touched, x = 14, y = (g.score.stats.records || g.score.stats.press ? 106 : 90) + (small ? 70 : 90);
+    if (won) {
+      won.t -= dt; if (won.t <= 0) this.dared = null;
+      const p = clamp((1.8 - won.t) * 8); ui.rect(x, y, 150, 31, C.gold, 0.95); ui.text(won.text, x + 8, y + 12, { size: 9, col: C.ink, shadow: 0, max: 136 }); ui.text("+" + fmt(won.pts) + (won.row > 1 ? "   " + won.row + " IN A ROW" : ""), x + 8, y + 26, { face: "big", size: 14 + (1 - p) * 6, col: C.ink, shadow: 0 });
+      return;
+    }
+    if (!k || !g.daring) return;
+    const low = k.t < 6;
+    ui.panel(x, y, 150, 31, { a: 0.85 }); ui.rect(x, y, 3, 31, C.gold);
+    ui.text(k.text, x + 10, y + 13, { size: 9, col: C.white, max: 134 }); ui.text("DARE  +" + fmt(k.pts * Math.min(5, 1 + g.dares.row)), x + 10, y + 25, { size: 8, col: C.gold, shadow: 0 });
+    ui.rect(x + 3, y + 29, 147 * clamp(k.t / k.of), 2, low && Math.floor(g.time * 6) % 2 ? C.rust : C.gold);
   }
 
   /* Lying out the back, the only question is what is next. */
@@ -162,7 +178,7 @@ export class Hud {
       this.string(c.items, cx, y + 15, max, -1);
       /* On the ground with a combo: this is how long you have to link it. Gold while a jump will do it. */
       const sk = g.sk;
-      if (sk.state === 0 && !sk.manual && sk.linkT > 0) { const lw = 92 * clamp(sk.linkT / (sk.sea ? 2.6 : 0.34)); ui.rect(cx - 47, y - 27, 94, 5, C.ink, 0.8); ui.rect(cx - lw / 2, y - 26, lw, 3, sk.sea ? C.aqua : sk.canHop ? C.gold : C.grey); }
+      if (sk.state === 0 && !sk.manual && sk.linkT > 0) { const lw = 92 * clamp(sk.linkT / (sk.sea ? 2.6 : sk.ride === "foot" ? sk.linkMax : 0.34)); ui.rect(cx - 47, y - 27, 94, 5, C.ink, 0.8); ui.rect(cx - lw / 2, y - 26, lw, 3, sk.sea || sk.ride === "foot" ? C.aqua : sk.canHop ? C.gold : C.grey); }
       else if (this.linked > 0) ui.text("LINKED", cx, y - 22, { size: 10, align: "center", col: C.gold, out: C.ink, outW: 3, alpha: clamp(this.linked * 5) });
     } else if (this.out) {
       const o = this.out, t = o.t;
@@ -262,7 +278,7 @@ export class Hud {
     if (dead) { a = "NO SIGNAL"; b = "Could not reach the catalogue"; }
     else if (!t) { a = "TUNING IN"; b = "Club Copy radio"; }
     else { a = t.title; b = t.artist; }
-    if (m.state === "waiting" && !m.gestured && Math.floor(g.time * 1.6) % 2) b = "Press any key for sound";
+    if (m.state === "waiting" && !m.gestured && Math.floor(g.time * 1.6) % 2) b = g.input.touched ? "Tap anywhere for sound" : "Press any key for sound";
     const aw = ui.width(a, "ui", 10);
     /* long titles crawl once, then rest */
     const over = Math.max(0, aw - tw), cyc = over ? (g.time % (6 + over / 16)) : 0, off = over ? clamp((cyc - 2) * 22, 0, over) : 0;

@@ -2,15 +2,16 @@
    which plays the rows back a moment late so that everything between them can be filled in. No DOM, no network. */
 
 import { Vector3 } from "../vendor/three.min.js";
-import { FLIPS, GRABS, GRINDS, RAIL_SPECIAL, SPECIALS, UPGRADES } from "./tricks.js";
+import { FLIPS, GRABS, GRINDS, RAIL_SPECIAL, SNOW_FLIPS, SPECIALS, UPGRADES } from "./tricks.js";
+import { DECK, FOOT, SNOW } from "./ground.js";
 import { AIR, BAIL, GRIND, GROUND } from "./skater.js";
 
 /* Every trick that has a pose. Both ends build the same list from the same trick book. */
 const DEFS = [];
-for (const book of [FLIPS, UPGRADES, SPECIALS, GRABS, GRINDS.along, GRINDS.across, { x: RAIL_SPECIAL }]) for (const k in book) if (!DEFS.includes(book[k])) DEFS.push(book[k]);
+for (const book of [FLIPS, UPGRADES, SPECIALS, GRABS, GRINDS.along, GRINDS.across, { x: RAIL_SPECIAL }, SNOW_FLIPS]) for (const k in book) if (!DEFS.includes(book[k])) DEFS.push(book[k]);
 const GRAB_SET = new Set(Object.values(GRABS)), RAIL_SET = new Set([...Object.values(GRINDS.along), ...Object.values(GRINDS.across), RAIL_SPECIAL]);
 
-const BITS = ["fakie", "charging", "pushing", "popped", "vert", "cross", "left", "red", "manual", "nose", "still"];
+const BITS = ["fakie", "charging", "pushing", "popped", "vert", "cross", "left", "red", "manual", "nose", "still", "foot", "snow"];
 export const WIDTH = 25;
 
 const int = (v, k) => Math.round((Number.isFinite(v) ? v : 0) * k);
@@ -18,7 +19,7 @@ const int = (v, k) => Math.round((Number.isFinite(v) ? v : 0) * k);
 /* sea: 0 on land, 1 bound for the Island, 2 bound for the mainland. still: not moving because the game is paused. */
 export function pack(sk, t, sea = 0, sail = 0, still = false) {
   const g = sk.state === GRIND ? sk.grind : null, trick = g || sk.flip || (sk.grab && sk.grab.out <= 0 ? sk.grab : null), m = sk.manual || (g && g.m);
-  const on = { fakie: sk.fakie, charging: sk.charging, pushing: sk.pushing, popped: sk.popped, vert: !!sk.vert, cross: !!(g && g.cross), left: sk.slideSide < 0, red: sk.red, manual: !!sk.manual, nose: !!(sk.manual && sk.manual.nose), still };
+  const on = { fakie: sk.fakie, charging: sk.charging, pushing: sk.pushing, popped: sk.popped, vert: !!sk.vert, cross: !!(g && g.cross), left: sk.slideSide < 0, red: sk.red, manual: !!sk.manual, nose: !!(sk.manual && sk.manual.nose), still, foot: sk.ride === FOOT, snow: sk.ride === SNOW || sk.arm === SNOW };
   const v = still ? 0 : 10;
   return [
     Math.round(t),
@@ -119,6 +120,7 @@ export class Track {
     const same = s[13] === b[13] && s[13] === a[13], el = s === a ? t / 1000 : 0;
     BITS.forEach((n, i) => { this[n] = !!(s[14] & (1 << i)); });
     this.state = s[13];
+    this.ride = this.foot ? FOOT : this.snow ? SNOW : DECK; this.arm = this.foot && this.snow ? SNOW : null; // both: carrying it
     this.speed = mix(15) / 10; this.turn = mix(16) / 100; this.spinV = mix(17) / 10;
     /* Timers run on by themselves between rows. */
     const clock = same && b[18] >= a[18] ? mix(18) / 100 : s[18] / 100 + (this.still ? 0 : el);

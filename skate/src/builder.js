@@ -22,8 +22,11 @@ export const SURF = {
   deck: { id: "wood", ramp: false, pace: 1.22 },
   grass: { id: "grass", ramp: false, pace: 0.8 },
   woods: { id: "grass", ramp: false, pace: 0.8, wild: true }, // you can ride it, but it is not somewhere to be put back
-  sand: { id: "grass", ramp: false, pace: 0.72 },
-  snow: { id: "grass", ramp: false, pace: 1.1, road: true },
+  /* ride: what you are on when it is under you, if that is not a skateboard. See ground.js. */
+  sand: { id: "sand", ramp: false, ride: "foot" },
+  snow: { id: "snow", ramp: false, pace: 1.1, road: true, ride: "snow" },
+  drift: { id: "snow", ramp: false, pace: 0.9, road: true, ride: "snow", wild: true }, // beside the piste
+  lip: { id: "snow", ramp: true, pace: 1.1, road: true, ride: "snow" }, // a kicker somebody has shaped
   pool: { id: "concrete", ramp: true, pace: 1.1 },
   water: { id: "water", ramp: false, wet: true },
   out: { id: "grass", ramp: false, out: true },

@@ -1,4 +1,4 @@
-/* Surfing. Skate into the sea at a break and you are lying on a surfboard; ride a wave to the sand and you are back on wheels.
+/* Surfing. Skate into the sea at a break and you are lying on a surfboard; ride a wave to the sand and you are running up it with the board under your arm: see ground.js.
    The waves are swell.js's, so they are as big, as far apart and as clean as the report says. Everything after take-off
    happens in the wave's own frame: it is a ramp that keeps coming, steepest beside the part that is breaking.
    No DOM and no drawing. `sk` is the Skater; what is only true in the water lives on sk.sea. */
@@ -7,6 +7,7 @@ import { Vector3 } from "../vendor/three.min.js";
 import { TUNE as T } from "./config.js";
 import { SURF } from "./tricks.js";
 import { AIR, BAIL, GROUND } from "./skater.js";
+import { FOOT, carry } from "./ground.js";
 
 const UP = new Vector3(0, 1, 0), a = new Vector3(), b = new Vector3(), c = new Vector3(), was = new Vector3();
 const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
@@ -23,7 +24,7 @@ export const WAVE = {
   turn: 4.1, turnFast: 2.7,
   link: 2.6, // seconds between turns before a combo banks
   air: 12.5,
-  foam: 0.42, // seconds in the white water before it has you
+  foam: 0.6, // seconds in the white water before it has you
 };
 
 /* Is there enough water here to swim in? */
@@ -47,7 +48,8 @@ export function wade(sk) {
 function drop(sk) {
   sk.manual = sk.grind = sk.flip = sk.grab = sk.vert = sk.tow = sk.want = null;
   sk.charging = sk.pushing = sk.fakie = false;
-  sk.hops = sk.manuals = 0; sk.hop = 0; sk.offT = 0;
+  sk.hops = sk.manuals = sk.carries = 0; sk.hop = 0; sk.offT = 0; sk.slideT = sk.held = 0;
+  sk.ride = sk.arm = null;
   sk.surf = null;
 }
 
@@ -86,7 +88,7 @@ function paddle(sk, s, dt, inp) {
     if (d > sh.L * 1.15 + 1 || d < -1.5) continue;
     const ready = w.X < w.Xb * 1.45 + 6 && w.h > 0.3 && w.X > 9;
     /* A wave under you, and you are going its way: up you get. */
-    if ((back || inp.jumpP) && ready && s.wait <= 0 && s.dive <= 0 && d > sh.L * 0.08 && look.ahead > -3.5 && look.steep > 0.24) return catchIt(sk, s, w, look, d, inp);
+    if ((back || inp.jumpP) && ready && s.wait <= 0 && s.dive <= 0 && d > sh.L * 0.08 && look.ahead > -4 && look.steep > 0.19) return catchIt(sk, s, w, look, d, inp);
     if (s.hit === w.n || !look.broken || d > w.h * 1.1) continue;
     s.hit = w.n;
     if (s.dive > 0) { s.vx = Math.min(s.vx, -1); sk.emit("ducked", w.h); continue; }
@@ -119,7 +121,8 @@ function ashore(sk, s, speed) {
   sk.n.copy(UP);
   sk.speed = speed;
   sk.groundT = 0; sk.surf = null; sk.manual = null; sk.charging = false; sk.fakie = false;
-  if (combo) sk.linkT = 0.9; // step off still in it: a manual up the beach carries the combo on
+  sk.ride = FOOT; sk.arm = null; // up the beach with it under your arm
+  if (combo) sk.linkT = carry(sk); // step off still in it: get to something hard and the combo goes on
   sk.emit("ashore");
 }
 
@@ -134,7 +137,7 @@ function catchIt(sk, s, w, look, d, inp) {
   s.q = clamp(1 - d / sh.L, 0.45, 0.92);
   s.phi = side > 0 ? -0.95 : PI + 0.95;
   s.v = Math.max(5.2, w.c * 0.85); // it is moving, so you are
-  s.landed = false; s.climb = false; s.foam = 0; s.tube = 0; s.float = 0; s.snap = 0; s.pump = 0; s.nose = 0; s.drag = 0; s.pop = 0; s.jumpT = 9; s.far = 0; s.top = 0; s.wheel = 0;
+  s.flow = 0; s.did = null; s.landed = false; s.climb = false; s.foam = 0; s.tube = 0; s.float = 0; s.snap = 0; s.pump = 0; s.nose = 0; s.drag = 0; s.pop = 0; s.jumpT = 9; s.far = 0; s.top = 0; s.wheel = 0;
   s.late = look.steep > 0.86;
   sk.linkT = WAVE.link + 1.2;
   sk.manual = null; sk.charging = false;
@@ -142,14 +145,20 @@ function catchIt(sk, s, w, look, d, inp) {
   sk.emit("catch-wave", { h: w.h, side });
 }
 
-const trick = (sk, t, k = 1) => { sk.linkT = WAVE.link; sk.emit("trick", { name: t.name, pts: Math.round(t.pts * k), kind: "surf", rate: t.rate }); };
+/* Flow: go from one turn into a different one and each is worth more and leaves you faster. Stand there and it drains away. */
+const FLOW = 8;
+const trick = (sk, t, k = 1) => {
+  const s = sk.sea;
+  if (s && s.mode === "ride" && t.name !== s.did) { s.did = t.name; s.flow = Math.min(FLOW, (s.flow || 0) + 1); s.v = Math.min(17, s.v + 0.12 * s.flow); if (s.flow === 4 || s.flow === FLOW) sk.emit("flow", s.flow); }
+  sk.linkT = WAVE.link; sk.emit("trick", { name: t.name, pts: Math.round(t.pts * k * (1 + 0.07 * ((s && s.flow) || 0))), kind: "surf", rate: t.rate });
+};
 
 function ride(sk, s, dt, inp) {
   const q = s.brk, w = q.waves.find((v) => v.n === s.n), { p, f, n } = sk;
   if (!w) return leave(sk, s, "end");
   const L = q.look(w, s.z, s.side), ahead = L.ahead, steep = L.steep, sh = q.shape(w, steep), H = sh.H, W = sh.L, e = sh.e;
   s.ahead = ahead; s.steep = steep; s.h = H; s.X = w.X;
-  if (sk.linkT > 0 && (sk.linkT -= dt) <= 0) sk.emit("bank");
+  if (sk.linkT > 0 && (sk.linkT -= dt) <= 0) { sk.emit("bank"); s.flow = 0; s.did = null; }
 
   /* The slope where you are standing. */
   const on = s.q > 0, u = clamp(s.q, 0.001, 1), rise = on ? H * e * u ** (e - 1) : 0, dS = Math.hypot(W, rise), sin = rise / dS;
@@ -239,7 +248,7 @@ function ride(sk, s, dt, inp) {
     if (!inp.grind || s.float > 1.7 || ahead < -11) { s.float = 0; s.q = 0.97; s.snap = 0.3; }
   } else if (s.q >= 1) {
     const up = s.v * sy;
-    if (up > 2.2 && (s.jumpT < 0.22 || sk.charging) && steep > 0.16) return launch(sk, s, w, up);
+    if (up > 2.2 && (s.jumpT < 0.34 || sk.charging) && steep > 0.16) return launch(sk, s, w, up);
     if (inp.grind && steep > 0.3 && up > 0.6) { s.float = 0.001; trick(sk, SURF.floater); sk.emit("lip", 0.5); s.q = 1; }
     else if (steep < 0.2 || s.v < 2.6 || inp.y < 0) return leave(sk, s, "kick"); // pull back at the top and you are off
     else {
@@ -351,9 +360,9 @@ function air(sk, s, dt, inp) {
   const off = Math.min(t, PI - t);
   if (sk.flip && sk.flip.t < sk.flip.def.time * 0.72) why = "flip";
   else if (sk.grab && sk.grab.out <= 0 && sk.grab.t > 0.14) why = "grab";
-  else if (off > T.landSketchy) why = "angle";
+  else if (off > sk.K.landSketchy) why = "angle";
   else if (L.ahead < -3 && sh.H > 0.85) why = "foam";
-  else if (off > T.landClean) rough = true;
+  else if (off > sk.K.landClean) rough = true;
   if (why) return wipe(sk, s, w, why);
   sk.flip = sk.grab = null; sk.state = GROUND; sk.stateT = 0; sk.groundT = 0;
   sk.settleAir();
@@ -405,7 +414,7 @@ function under(sk, s, dt, inp) {
   p.y += (q.level + q.height(p.x, p.z) * 0.6 - deep - p.y) * ease(9, dt);
   sk.speed = s.roll;
   const dry = p.x > q.edge - WAVE.wade / 0.05;
-  if (s.t < s.secs && !dry && !(s.t > 0.8 && inp.jumpP)) return;
+  if (s.t < s.secs && !dry && !(s.t > 0.45 && inp.jumpP)) return;
   sk.state = GROUND; sk.stateT = 0;
   sk.f.set(-1, 0, 0); sk.n.copy(UP);
   sk.emit("recover");

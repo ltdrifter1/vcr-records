@@ -55,6 +55,8 @@ export function buildPark(only) {
     traffic: only === "lot" ? null : new Traffic(col),
     breaks,
     breakAt,
+    /* Ways into the places nobody mentions: see js/play/secrets.js. */
+    doors: only === "lot" ? [] : [["runout", -190, 262], ["locked", -1230, -690]].map(([id, x, z]) => { const h = col.ray(x, 60, z, 0, -1, 0, 80); return { id, x, y: h ? h.y : 0, z }; }),
     gaps: GAPS,
     spots: SPOTS,
     spawn: spawnAt(START),

@@ -131,7 +131,7 @@ export class World {
 
   /* The report, chalked up at each beach. */
   chalk(surf) {
-    this.chalks = this.chalks || this.park.breaks.map((b) => {
+    this.chalks = this.chalks || this.park.breaks.filter((b) => !b.secret).map((b) => {
       const [c, x] = canvas(128, 88), t = pixelTexture(c, { clamp: true }), m = new Mesh(quadGeo(1.9, 1.3, 1), material(t, { warp: 0, double: true }));
       m.position.set(b.board[0], b.board[1], b.board[2]); m.rotation.y = b.board[3];
       this.land.add(m);
@@ -142,7 +142,7 @@ export class World {
       x.fillStyle = "#6f5a42"; x.fillRect(0, 0, 128, 88); x.fillStyle = "#28302e"; x.fillRect(4, 4, 120, 80);
       x.fillStyle = "rgba(220,226,214,.07)"; for (let i = 0; i < 9; i++) x.fillRect(8 + ((i * 37) % 80), 8 + i * 8, 34, 4);
       const put = (s, y, size, col) => { let z = size; do { x.font = `${z}px "Marker"`; z--; } while (x.measureText(s).width > 112 && z > 7); x.fillStyle = col; x.fillText(s, 9, y); };
-      put(b.town + (surf.live ? " today" : " usually"), 17, 13, "#d8b45c");
+      put(b.town + (surf.firing ? ", firing" : surf.live ? " today" : " usually"), 17, 13, "#d8b45c");
       put(w.size, 43, 25, "#e8eadf"); put(w.swell, 57, 12, "#b9cfc6"); put(w.wind.replace(/^\S+ km\/h \S+, /, "wind " ), 69, 11, "#b9cfc6"); put(surf.now.water ? Math.round(surf.now.water) + "° water, " + w.face : w.face, 80, 11, "#d98f6d");
       t.needsUpdate = true;
     }
@@ -178,6 +178,8 @@ export class World {
       this.land.add(m);
       return m;
     });
+    /* Not on the map. The gold ones are doors. */
+    this.doors = (this.park.doors || []).map((d) => { const m = mk(disc("#d9b65c", "#d8b45c", "#b08c3a"), 1.1); m.position.set(d.x, d.y + 1.3, d.z); m.userData.y = d.y + 1.3; this.land.add(m); return m; });
     this.press = mk(disc("#d9b65c", "#e6e2d0", "#b9b5a4"), 1.35);
     this.press.position.copy(this.park.testPressing);
     this.press.userData.y = this.park.testPressing.y;
@@ -246,7 +248,7 @@ export class World {
       c.scale.set(k, k, 1);
       c.position.z = this.park.speakers[i].z - 0.03 - this.level * 0.09;
     });
-    for (const m of [...this.records, this.press]) {
+    for (const m of [...this.records, this.press, ...this.doors]) {
       if (!m.visible) continue;
       m.rotation.y = time * 2.6;
       m.position.y = m.userData.y + Math.sin(time * 2.2 + m.position.x) * 0.08;

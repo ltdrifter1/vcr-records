@@ -18,7 +18,8 @@ const saves = {
 };
 const p = progress((k) => saves[k]);
 assert.deepEqual(p.skate, { best: 900, a: [2, 32, "PLACES"], b: [1, 22, "GOALS"] });
-assert.deepEqual(p.surf, { best: 640, a: [1, 17, "TRICKS"], b: [1, 3, "GOALS"] });
+assert.deepEqual(p.surf, { best: 640, a: [1, 17, "TRICKS"], b: [0, 17, "BREAKS"] });
+assert.deepEqual(p.snow.b, [3, 4, "WAYS DOWN"]);
 assert.deepEqual([p.snow.best, p.snow.a[0], p.bike.best, p.bike.a[0], p.bike.b[0]], [700, 1, 4000, 1, 1]);
 
 const { STAGES, STREETS } = await import("../js/rally/stages.js");
@@ -30,10 +31,14 @@ const [{ SPOTS }, { GOALS }] = await Promise.all([import("../skate/src/places.js
 assert.deepEqual([p.skate.a[1], p.skate.b[1]], [SPOTS.length, GOALS.length]);
 const { SURF } = await import("../skate/src/tricks.js");
 assert.deepEqual([...SURFED].sort(), Object.values(SURF).map((t) => t.name).sort(), "surf's tricks are the ones in the trick book");
-assert.deepEqual(["wv", "sa", "ht"].map((k) => GOALS.find((g) => g.id === k).name), ["Catch a wave at Tofino or Ucluelet", "Ride a wave all the way to the sand", "Hang ten"]);
+assert.deepEqual(["wv", "sa", "ht"].map((k) => GOALS.find((g) => g.id === k).name), ["Catch a wave, any beach", "Ride a wave all the way to the sand", "Hang ten"]);
+
+/* every tape on the shelf is built the same: a cover, a name and two rows on the tag */
+for (const g of GAMES) for (const k of ["a", "b"]) assert.ok(Array.isArray(p[g.id][k]) && p[g.id][k].length === 3, g.id + " has both rows");
 
 /* the page has the same tapes as the list, in the same order, and a cover for each */
 const page = readFileSync(new URL("../play.html", import.meta.url), "utf8");
+for (const t of page.match(/<a class="tape".*<\/a>/g)) assert.match(t, /^<a class="tape" data-id="\w+" href="[^"]+"><img src="\/img\/play\/\w+\.webp(\?v=\d+)?" width="480" height="600" alt=""\/><b>[A-Z]+<\/b><\/a>$/);
 assert.deepEqual([...page.matchAll(/class="tape" data-id="(\w+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]), GAMES.map((g) => [g.id, g.url]));
 for (const g of GAMES) assert.ok(page.includes(`/img/play/${g.id}.webp`) && existsSync(new URL(`../img/play/${g.id}.webp`, import.meta.url)), g.id + " has a cover");
 const data = (f) => JSON.parse(readFileSync(new URL("../data/" + f, import.meta.url)));

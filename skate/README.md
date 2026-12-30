@@ -63,6 +63,19 @@ The SURF REPORT screen marks every line MEASURED, FORECAST or OUR MATHS and give
 - `src/swell.js` is the waves. They depend on the report and the clock and nothing else, so everyone in a room sees the same wave at the same moment.
 - `src/surfer.js` is paddling, riding, airs and wipeouts (`WAVE` is the tuning). `waves.js` draws the water, `surfrig.js` the poses, wetsuit and board, `pacific.js` the two beaches.
 
+### Seventeen breaks
+
+- **Getting there.** `E` (or the button) at the back of any beach is the van: a list of every break and its size today. `?go=1&at=raft` goes straight to one.
+- **Where.** Tofino and Ucluelet: Long Beach, Florencia Bay, Cox Bay, North and South Chesterman, Mackenzie Beach, Incinerator Rock, Wickaninnish. North: Raft Cove, San Josef Bay, Grant Bay. South: Port Renfrew, Sombrio, Jordan River. East: Stories Beach, Kitty Coleman, Goose Spit.
+- **Not on the map.** The new ones each have their own stretch of sand past the north edge (`SHORES` in `swell.js`), so `SPOTS` and the 32 places stay as they were.
+- **The east side is flat** until it blows hard from the southeast down the Strait of Georgia. Those waves come from the live wind and a standard fetch formula (JONSWAP, about 100 km).
+- **What is a guess.** Which way each new beach faces was measured off our own terrain, good to about 20°. How sheltered each one is (`lee`) is our estimate. Nobody has surfed these numbers.
+- **FIRING** is a made-up best day, and says so. It is off in timed runs, the comp and rooms.
+
+### Easier for people
+
+`EASY` in `config.js` is what people play with: wider landings, longer rail reach, quicker get-ups. The demo and the older tests keep `TUNE`, so the recorded lap still lands. Dares are in `src/dares.js`: on your own only, never in the comp or a battle.
+
 ## Friends
 
 WITH FRIENDS on the title screen makes a room with a five-letter code and a link (`/skate?room=CODE`). Anyone with either is in, up to six. In a room you share the map with no clock: names over heads, marks on the map, MEET UP in the pause menu to drop in beside someone. Anyone can call a battle: six seconds' notice, everybody lined up at the plaza, two minutes, best score. Someone who arrives half way through one waits for the next.
@@ -133,6 +146,12 @@ node scripts/test-skate-friends.mjs
 
 ```bash
 node scripts/test-skate-surf.mjs
+```
+
+What you ride where, all the breaks, dares, today's tape and the secret spots:
+
+```sh
+node scripts/test-extras.mjs
 ```
 
 The first replays the demo, drives every road both ways, sails there and back, starts at all 32 places, mashes buttons all over the map, drives the trucks and vans and rides behind one of each, checks named gaps, scoring, saves, and that every track and file the game asks for exists. If you change physics on purpose the demo will drift off its line and the test says so. The second is the room endpoint. The third (about twenty seconds) puts up to six players in a room over pretend connections, breaks some of them, and checks that everyone agrees who is where and who won. The fourth reads made-up reports in the shape of the real ones, with sources missing, checks the waves against the formulas, and has a robot surf both beaches on good, big, small, blown-out and flat days.

@@ -6,6 +6,8 @@ import { BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, Quaternion, Vect
 import { material } from "./ps1.js";
 import { GROUND, AIR, GRIND, BAIL } from "./skater.js";
 import { SEA_POSES, buildSuit, buildSurfboard, floatBoard, seaPose, suitMaterial } from "./surfrig.js";
+import { FOOT_POSES, SUNK, buildSnowboard, strapped, walk } from "./footrig.js";
+import { FOOT, SNOW } from "./ground.js";
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 const PI = Math.PI;
@@ -245,7 +247,7 @@ const TWEAK = {
   benihana: { bp: 0.7, by: 0.54, fbx: -0.2, fby: -0.2, fbz: -0.55, py_: 1.0, pr: 0.2, hlx: 0.34, hly: 0.46, hlz: 0.0, kb: -0.3 },
   roastbeef: { br: 0.5, bp: 0.45, bw: 0.3, by: 0.42, py_: 0.94, pr: 0.2, hlx: 0.36, hly: 0.4, hlz: -0.16, kf: 0.6, kb: -0.5 },
 };
-Object.assign(P, SEA_POSES);
+Object.assign(P, SEA_POSES, FOOT_POSES);
 const KEYS = Object.keys(BASE), N = KEYS.length;
 /* t becomes pose p, or goes k of the way there. No new objects: this runs for everyone on screen, every frame. */
 export const take = (t, p) => { for (let i = 0; i < N; i++) t[KEYS[i]] = p[KEYS[i]]; };
@@ -328,8 +330,10 @@ export class Rig {
     this.nod = 0;
   }
 
-  /* Into a wetsuit, onto a surfboard, or back out of either: nobody has to change to skate up the beach. tex: the suit, painted. */
-  change(suit, wet, tex) {
+  /* Into a wetsuit, or back out: nobody has to change to skate away from the beach. tex: the suit, painted.
+     board: "deck", "surf" or "snow", whichever is under him or under his arm. wet: he is on the surfboard, in the water. */
+  change(suit, wet, tex, board = wet ? "surf" : "deck") {
+    if (board === "snow" && !this.snowboard) this.root.add((this.snowboard = buildSnowboard(this.board.userData.mat, this.board.userData.deck)));
     if (suit && !this.suit) {
       this.matW = suitMaterial(tex);
       this.suit = buildSuit(this.matW);
@@ -340,10 +344,11 @@ export class Rig {
       this.root.add(this.surfboard);
     }
     if (suit) this.matW.uniforms.map.value = tex;
-    if (this.inSuit === suit && this.inSea === wet) return;
-    this.inSuit = suit; this.inSea = wet;
-    this.dry.visible = !suit; this.board.visible = !wet;
-    if (this.suit) { this.wetRoot.visible = suit; this.surfboard.visible = wet; }
+    if (this.inSuit === suit && this.inSea === wet && this.with === board) return;
+    this.inSuit = suit; this.inSea = wet; this.with = board;
+    this.dry.visible = !suit; this.board.visible = board === "deck";
+    if (this.suit) { this.wetRoot.visible = suit; this.surfboard.visible = board === "surf"; }
+    if (this.snowboard) this.snowboard.visible = board === "snow";
   }
 
   addTo(scene) { scene.add(this.root, this.bodyRoot); return this; }
@@ -389,7 +394,8 @@ export class Rig {
     this.fix = Math.max(0, this.fix - dt);
     const c = this.cur, t = this.to, st = sk.state, fk = sk.fakie ? -1 : 1, T = this.time + this.own, sp = sk.speed || 0;
     const a = (sk.turn || 0) * fk, hard = Math.abs(a); // a: + leans to the toes
-    const land = st === GROUND && !sk.wet, free = land && !sk.manual && !sk.charging && !sk.tow, cruising = free && !sk.pushing && this.landT > 0.2;
+    const foot = sk.ride === FOOT && !sk.wet, snow = sk.ride === SNOW && !sk.wet;
+    const land = st === GROUND && !sk.wet && !foot, free = land && !sk.manual && !sk.charging && !sk.tow, cruising = free && !sk.pushing && this.landT > 0.2;
     let rate = 15;
 
     this.nod += (this.beat - this.nod) * ease(14, dt);
@@ -398,7 +404,7 @@ export class Rig {
     this.load = sk.charging && st !== BAIL ? this.load + dt : 0;
 
     /* Lean on a turn at speed and he gets right down into it. Hit the brakes and the board goes sideways. */
-    this.carve = cruising && sk.n.y > 0.9 && sp > 8 && hard > 0.85 && this.skid < 0.3 ? this.carve + dt : 0;
+    this.carve = cruising && sk.n.y > 0.85 && sp > (snow ? 6 : 8) && hard > (snow ? 0.6 : 0.85) && this.skid < 0.3 ? this.carve + dt : 0;
     if (dt > 0) this.dec += (Math.max(-20, Math.min(20, (this.v0 - sp) / dt)) - this.dec) * ease(16, dt);
     this.v0 = sp;
     const brake = free && sk.n.y > 0.9 && this.dec > 8.5 && sp > 1.6;
@@ -406,7 +412,8 @@ export class Rig {
     this.skid += ((brake ? 1 : 0) - this.skid) * ease(brake ? 13 : 8, dt);
     this.idle += ((free && sp < 0.5 ? 1 : 0) - this.idle) * ease(5, dt);
 
-    if (st === AIR) rate = this.fly(t, sk, p, park, fk);
+    if (foot && st !== BAIL && st !== GRIND) rate = walk(this, sk, t, P, this.with === "surf", st === AIR);
+    else if (st === AIR) rate = this.fly(t, sk, p, park, fk);
     else if (st === GRIND) {
       const g = sk.grind;
       take(t, P[g.def.pose]);
@@ -416,6 +423,7 @@ export class Rig {
     } else if (st === BAIL) take(t, P.bail);
     else if (sk.wet) take(t, P.ride);
     else rate = this.roll(t, sk, a, sp, cruising);
+    if (snow && st !== BAIL) strapped(sk, t);
     this.stiff = false;
     const sea = sk.wet && st !== BAIL ? seaPose(this, sk, t, P) : 0;
     if (sea) rate = sea;
@@ -473,7 +481,7 @@ export class Rig {
       t.py_ += q - (sk.charging ? 0.14 : 0); t.tr -= sk.turn * 0.18; t.px += sk.turn * -0.06; t.hry += hard * 0.2 + q * 2; t.hrz -= sk.turn * 0.12;
       return 11;
     }
-    if (sk.manual) { take(t, sk.manual.nose ? P.nosemanual : P.manual); t.py_ -= 0.1 * this.dip(); return 13; }
+    if (sk.manual) { take(t, sk.ride === SNOW ? (sk.manual.nose ? P.nosebutter : P.butter) : sk.manual.nose ? P.nosemanual : P.manual); t.py_ -= 0.1 * this.dip(); return 13; }
     if (sk.charging) { // sink into it, and keep sinking
       take(t, P.crouch);
       const w = ss(0.05, 0.45, this.load);
@@ -482,7 +490,7 @@ export class Rig {
     }
     if (sk.n.y < 0.75) { take(t, P.tuckdown); t.py_ += 0.24 * Math.max(0, sk.f.y) - 0.06 * Math.max(0, -sk.f.y); t.pp -= 0.12 * sk.f.y; return 13; } // squash in the curve, stand up it
     take(t, P.ride);
-    if (this.carve > 0.42) { take(t, a > 0 ? P.slashToe : P.slashHeel); t.hly += Math.sin(T * 3) * 0.05; rate = 9; }
+    if (this.carve > (sk.ride === SNOW ? 0.1 : 0.42)) { take(t, a > 0 ? P.slashToe : P.slashHeel); t.hly += Math.sin(T * 3) * 0.05; rate = 9; }
     else {
       /* The faster, the lower. */
       t.py_ -= 0.1 * fast; t.pp += 0.12 * fast; t.tp += 0.1 * fast; t.hp -= 0.16 * fast; t.hlx += 0.05 * fast; t.hly += 0.08 * fast; t.hry += 0.12 * fast; t.hrz -= 0.06 * fast;
@@ -582,7 +590,7 @@ export class Rig {
     qa.setFromAxisAngle(Y, this.slide + this.spinRoot + rev);
     q0.multiply(qa);
 
-    const lean = st === GROUND ? sk.turn * (sk.wet ? this.tilt : this.carve > 0.42 ? 0.46 : 0.3) * Math.min(1, sk.speed / 8) * fk * (1 - this.skid) - 0.24 * this.skid * this.skidS : 0;
+    const lean = st === GROUND ? sk.turn * (sk.wet ? this.tilt : sk.ride === SNOW ? (this.carve > 0.1 ? 0.7 : 0.42) : sk.ride === FOOT ? 0 : this.carve > 0.42 ? 0.46 : 0.3) * Math.min(1, sk.speed / 8) * fk * (1 - this.skid) - 0.24 * this.skid * this.skidS : 0;
     this.lean += (lean - this.lean) * (1 - Math.exp(-dt * 12));
     qa.setFromAxisAngle(Z, this.lean);
     q0.multiply(qa);
@@ -591,7 +599,7 @@ export class Rig {
     this.q.slerp(q0, st === AIR ? 1 - Math.exp(-dt * 40) : 1 - Math.exp(-dt * 20));
     this.pos.copy(p);
     const base = v3.copy(this.pos);
-    base.y += sk.smooth - (sk.wet ? 0.08 : 0); // a surfboard sits in the water, not on it
+    base.y += sk.smooth - (sk.wet ? 0.08 : sk.ride === SNOW ? SUNK : 0); // a surfboard sits in the water, not on it, and a snowboard has no wheels
     this.root.matrix.compose(base, this.q, v4.set(1, 1, 1));
     this.root.matrixWorldNeedsUpdate = true;
 
@@ -610,7 +618,8 @@ export class Rig {
       this.bodyRoot.matrix.compose(v5, q1, v4.set(1, 1, 1));
     } else if (sk.flip && sk.flip.def.body) {
       const t = Math.min(1, sk.flip.t / sk.flip.def.time), e = t * t * (3 - 2 * t);
-      qa.setFromAxisAngle(X, e * 2 * PI * sk.flip.def.body);
+      const ax = sk.flip.def.axis;
+      qa.setFromAxisAngle(ax ? v4.set(ax[0], ax[1], ax[2]).normalize() : X, e * 2 * PI * sk.flip.def.body);
       q1.copy(this.q).multiply(qa);
       m1.makeRotationFromQuaternion(q1);
       v4.set(0, 0.55, 0).applyMatrix4(m1);
@@ -661,6 +670,7 @@ export class Rig {
     B.matrix.copy(m0);
     B.matrixWorldNeedsUpdate = true;
     if (this.inSuit) { this.surfboard.matrix.copy(m0); this.surfboard.matrixWorldNeedsUpdate = true; }
+    if (this.snowboard) { this.snowboard.matrix.copy(m0); this.snowboard.matrixWorldNeedsUpdate = true; }
     const boardM = UNDER.copy(m0);
     if (sk.flip && !sk.flip.def.body && sk.flip.def.turns[2] % 1 && sk.flip.t > sk.flip.def.time * 0.5) { m1.makeRotationY(PI); boardM.multiply(m1); } // half way round, he lands on the other end of it
 
@@ -675,7 +685,7 @@ export class Rig {
     /* Feet, before anything that has to stand on them */
     for (let i = 0; i < 2; i++) {
       const L = LEGS[i], f = i === 0, x = f ? c.ffx : c.fbx, y = f ? c.ffy : c.fby, z = f ? c.ffz : c.fbz, a = (L.a = f ? c.fa : c.ba), up = f ? c.qf : c.qb;
-      v1.set(x, DY + TH + 0.095 + (this.inSea ? Math.max(0, z - 0.45) * 0.2 : Math.max(0, Math.abs(z) - 0.31) * 0.5), z).applyMatrix4(boardM);
+      v1.set(x, DY + TH + 0.095 + (this.inSea ? Math.max(0, z - 0.45) * 0.2 : this.with === "snow" ? 0 : Math.max(0, Math.abs(z) - 0.31) * 0.5), z).applyMatrix4(boardM);
       L.ank.set(x, DY + TH + 0.095 + y, z).lerp(v1, a);
       /* Shoe: flat to the deck when on it, hanging naturally when not. The heel comes up off the ball of the foot. */
       m1.extractRotation(boardM);
