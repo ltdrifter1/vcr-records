@@ -96,14 +96,19 @@ def fit(draw, text, path, max_w, max_lines, start, minimum=28):
 
 
 def sample_panel(cover: Image.Image) -> tuple[int, int, int]:
-    """One flat colour from the cover edge, kept readable for small type."""
-    small = cover.convert("RGB").resize((32, 32), Image.Resampling.BOX)
-    pixels = list(small.get_flattened_data())
-    edge = pixels[:32] + pixels[-32:] + pixels[0::32] + pixels[31::32]
-    r = sum(p[0] for p in edge) // len(edge)
-    g = sum(p[1] for p in edge) // len(edge)
-    b = sum(p[2] for p in edge) // len(edge)
-    return (r, g, b)
+    """Flat panel colour taken from the cover itself, not a washed edge average."""
+    arr = np.asarray(cover.convert("RGB"))
+    h, w = arr.shape[:2]
+    # Inset past a pale border so the panel keeps the artwork's own colour.
+    inset = arr[h // 12 : h - h // 12, w // 12 : w - w // 12]
+    pixels = inset.reshape(-1, 3)
+    # Use the median of the more saturated half so a cream margin cannot dull the red.
+    sat = pixels.max(axis=1) - pixels.min(axis=1)
+    chosen = pixels[sat >= np.median(sat)]
+    if len(chosen) < 20:
+        chosen = pixels
+    med = np.median(chosen, axis=0)
+    return tuple(int(v) for v in med)
 
 
 def ink_for(paper: tuple[int, int, int]) -> tuple[int, int, int]:
@@ -273,6 +278,33 @@ def label_maker_card(paper, strip, artist: str, title: str) -> Image.Image:
     return card
 
 
+def add_release_strips(card: Image.Image, artist: str, title: str, y: int, strip=(28, 28, 30)):
+    """Small embossed label-maker strips so a logo-only front still names the release."""
+    draw = ImageDraw.Draw(card)
+
+    def one(text: str, top: int, size: int):
+        fnt = font(FONT_DYMO, size)
+        text = text.upper()
+        widths = [draw.textlength(ch, font=fnt) for ch in text]
+        gap = size * 0.16
+        total = sum(widths) + gap * max(0, len(text) - 1)
+        pad_x, pad_y = 28, 16
+        sw, sh = int(total + pad_x * 2), int(size + pad_y * 2)
+        x = (FRONT[0] - sw) // 2
+        draw.rounded_rectangle((x + 2, top + 3, x + sw + 2, top + sh + 3), radius=6, fill=(12, 12, 12))
+        draw.rounded_rectangle((x, top, x + sw, top + sh), radius=6, fill=strip)
+        tx = x + pad_x
+        ty = top + pad_y - 4
+        for ch, cw in zip(text, widths):
+            draw.text((tx + 1, ty + 2), ch, font=fnt, fill=(0, 0, 0))
+            draw.text((tx, ty), ch, font=fnt, fill=(240, 240, 236))
+            tx += cw + gap
+        return sh
+
+    h = one(artist, y, 56)
+    one(title, y + h + 32, 48)
+
+
 def convert_my_favorite_things(rel: dict) -> Image.Image:
     src = load_cover(rel)
     paper = (228, 228, 230)
@@ -280,8 +312,9 @@ def convert_my_favorite_things(rel: dict) -> Image.Image:
     # The two original label-maker strips, lifted off the white dubplate.
     art = src.crop((286, 270, 588, 354))
     nouveaux = src.crop((448, 362, 912, 446))
-    paste_sticker(card, art, (250, 700), 2.35)
-    paste_sticker(card, nouveaux, (390, 980), 2.15)
+    paste_sticker(card, art, (250, 620), 2.35)
+    paste_sticker(card, nouveaux, (390, 900), 2.15)
+    add_release_strips(card, rel["artist"], rel["title"], 1680, strip=(28, 28, 30))
     return card
 
 
@@ -291,7 +324,8 @@ def convert_time_is(rel: dict) -> Image.Image:
     card = Image.new("RGB", FRONT, paper)
     sticker = src.crop((688, 868, 956, 932))
     sw = int(sticker.width * 2.6)
-    paste_sticker(card, sticker, ((FRONT[0] - sw) // 2, 1180), 2.6)
+    paste_sticker(card, sticker, ((FRONT[0] - sw) // 2, 980), 2.6)
+    add_release_strips(card, rel["artist"], rel["title"], 1680, strip=(52, 52, 54))
     return card
 
 
@@ -308,7 +342,8 @@ def convert_classic_jazz(rel: dict) -> Image.Image:
     logo = Image.fromarray(np.dstack([arr, alpha * 255]).astype(np.uint8), "RGBA")
     logo = logo.resize((820, int(820 * logo.height / logo.width)), Image.Resampling.LANCZOS)
     x = (FRONT[0] - logo.width) // 2
-    card.paste(logo, (x, 920), logo)
+    card.paste(logo, (x, 780), logo)
+    add_release_strips(card, rel["artist"], rel["title"], 1680, strip=(52, 52, 54))
     return card
 
 

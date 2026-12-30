@@ -1,22 +1,45 @@
 Cassette product photos
 =======================
 
-These photos are modelled and rendered in Blender Cycles. No photograph
-is composited into the product image, and no image generator was used
-for the case, the tape, the scene, or the covers.
+The product images are composites of two real photographs. No image
+generator was used for the case, the tape, the scene, or the covers.
+The Blender scene is not used for these pictures.
 
-Real compact-cassette proportions are used: case about 109 x 70 x 17 mm,
-shell about 100 x 64 x 12 mm.
+Each photograph is stood upright, cut out, and printed with our own
+J-card and shell label. Maxell marks on the case insert are covered by
+the J-card. The cassette photograph has a blank label, and our label
+covers it. No third-party brand mark is left visible.
 
-Two CC0 photographs were used only as geometry references while modelling.
-They are not part of the product images:
+Case
+----
 
-- DiscoA340, Blank Maxell Compact Cassette (Side 1)
-  https://commons.wikimedia.org/wiki/File:Blank_Maxell_Compact_Cassette_(Side_1).jpg
-  CC0 1.0
-- DiscoA340, Blank Maxell Compact Cassette Case (Front – With Compact Cassette)
-  https://commons.wikimedia.org/wiki/File:Blank_Maxell_Compact_Cassette_Case_(Front_–_With_Compact_Cassette).jpg
-  CC0 1.0
+DiscoA340, Blank Maxell Compact Cassette Case (Front – With Compact Cassette)
+https://commons.wikimedia.org/wiki/File:Blank_Maxell_Compact_Cassette_Case_(Front_–_With_Compact_Cassette).jpg
+Author: DiscoA340
+Licence: CC0 1.0 Universal Public Domain Dedication
+Original size: 4572 x 3003 px
+Local file: photos/case-front.jpg
+
+The clear Norelco shell, hinge edge, spine, and plastic rim come from
+this photograph. The photographed insert is replaced by our J-card.
+
+Tape
+----
+
+Namroud Gorguis, Black audio cassette with blank label
+https://unsplash.com/photos/photo-of-black-and-brown-cassette-tape-FZWivbri0Xk
+Author: Namroud Gorguis
+Licence: Unsplash License
+  https://unsplash.com/license
+  Free to download, copy, modify, and use, including for commercial
+  purposes. Not a share-alike licence. The licence does not grant
+  trademark rights; this photograph shows no brand mark, and our label
+  covers the blank label area.
+Original size: 4000 x 2667 px
+Local file: photos/cassette-front.jpg
+
+The shell, cross-head screws, hubs, window, and tape pack come from
+this photograph.
 
 J-cards
 -------
@@ -39,6 +62,10 @@ and no card shows a record. J'adore uses the label-maker backup.
 - classic-jazz: conversion
 - j-adore: label-maker backup
 - summer-madness: conversion
+
+Where the converted front carries only a logo, the artist and title are
+added on small embossed label-maker strips: classic-jazz, time-is, and
+my-favorite-things.
 
 J'adore is the backup. A portrait crop inside the picture disc cuts the
 car, and filling the circle so the photograph could sit edge to edge left
