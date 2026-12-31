@@ -303,7 +303,7 @@ async function post(items, extra) {
 
   const tapeMockup = await post([{ sku: "cs-setting-sun", qty: 1, image: "https://www.clubcopy.ca/setting-sun-cover.webp" }]);
   assert.strictEqual(tapeMockup.status, 200, JSON.stringify(tapeMockup.payload));
-  assert.strictEqual(tapeMockup.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/setting-sun_cassette.webp?v=4");
+  assert.strictEqual(tapeMockup.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/setting-sun_cassette.webp?v=5");
 
   const renamed = await post([{ sku: "dg-modern-sounds", qty: 1 }]);
   assert.strictEqual(renamed.status, 200, JSON.stringify(renamed.payload));
