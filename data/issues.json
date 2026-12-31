@@ -23,7 +23,9 @@
       "dateLabel": "January 2026",
       "coverSlug": "/news/leftism",
       "coverHeadline": "Leftism",
-      "filed": "21 Oct 2026"
+      "filed": "21 Oct 2026",
+      "coverImage": "news-leftism.webp",
+      "coverImageAlt": "Leftfield on a wide stage in blue and violet light, a singer with one arm raised at the front."
     },
     {
       "number": 2,
@@ -33,7 +35,9 @@
       "dateLabel": "February 2026",
       "coverSlug": "/news/maxinquaye",
       "coverHeadline": "Maxinquaye",
-      "filed": "21 Oct 2026"
+      "filed": "21 Oct 2026",
+      "coverImage": "news-maxinquaye.webp",
+      "coverImageAlt": "Tricky and a singer share one microphone, faces almost touching, in red and violet light."
     },
     {
       "number": 3,
@@ -43,7 +47,9 @@
       "dateLabel": "March 2026",
       "coverSlug": "/news/madvillainy",
       "coverHeadline": "Madvillainy",
-      "filed": "21 Oct 2026"
+      "filed": "21 Oct 2026",
+      "coverImage": "news-madvillainy.webp",
+      "coverImageAlt": "MF DOOM’s metal mask on a stand behind glass in a museum case."
     },
     {
       "number": 4,
@@ -53,7 +59,9 @@
       "dateLabel": "April 2026",
       "coverSlug": "/news/blue-lines",
       "coverHeadline": "Blue Lines",
-      "filed": "21 Oct 2026"
+      "filed": "21 Oct 2026",
+      "coverImage": "news-blue-lines.webp",
+      "coverImageAlt": "A drummer almost hidden behind a kit and microphone stands, lit blue."
     },
     {
       "number": 5,
@@ -63,7 +71,9 @@
       "dateLabel": "May 2026",
       "coverSlug": "/news/the-cold-vein",
       "coverHeadline": "The Cold Vein",
-      "filed": "21 Oct 2026"
+      "filed": "21 Oct 2026",
+      "coverImage": "news-the-cold-vein.webp",
+      "coverImageAlt": "A person in a hooded blue parka waits at a Manhattan crossing covered in grey slush while others stand under umbrellas."
     },
     {
       "number": 6,
@@ -73,7 +83,9 @@
       "dateLabel": "June 2026",
       "coverSlug": "/news/new-forms",
       "coverHeadline": "New Forms",
-      "filed": "21 Oct 2026"
+      "filed": "21 Oct 2026",
+      "coverImage": "news-new-forms.webp",
+      "coverImageAlt": "Roni Size close up behind the decks, eyes down, headphones around one ear, against green light."
     },
     {
       "number": 7,
@@ -83,7 +95,9 @@
       "dateLabel": "July 2026",
       "coverSlug": "/news/music-for-the-jilted-generation",
       "coverHeadline": "Music for the Jilted Generation",
-      "filed": "21 Oct 2026"
+      "filed": "21 Oct 2026",
+      "coverImage": "news-music-for-the-jilted-generation.webp",
+      "coverImageAlt": "Maxim lit cyan against a red stage with yellow beams behind him, holding a microphone."
     },
     {
       "number": 8,
@@ -93,7 +107,9 @@
       "dateLabel": "August 2026",
       "coverSlug": "/news/snivilisation",
       "coverHeadline": "Snivilisation",
-      "filed": "21 Oct 2026"
+      "filed": "21 Oct 2026",
+      "coverImage": "news-snivilisation.webp",
+      "coverImageAlt": "Orbital in silhouette on a raised platform in front of a huge burning sun on the screen, above a crowd."
     },
     {
       "number": 9,
@@ -125,8 +141,8 @@
       "dateLabel": "November 2026",
       "coverSlug": "/news/the-basement-holds-210",
       "coverHeadline": "The Basement Holds 210",
-      "coverImage": "news-the-basement-holds-210.webp",
-      "coverImageAlt": "A typographic plate on warm paper: a thin rule, the line Hush, 1325 Government Street, 2012, and the number 210 in large type, with the words the door at the foot.",
+      "coverImage": "news-the-basement-holds-210.webp?v=2",
+      "coverImageAlt": "A red and yellow neon restaurant sign glowing on a dark street, with string lights and a paper lantern above.",
       "coverLine": "Rent is due either way.",
       "note": "November belongs to this coast. A door of 210 in Victoria, a shop on Gore that lasted a year, a collective that meant to stay in the city. The canon is behind the cover. The chart is in the back."
     },
