@@ -326,7 +326,7 @@
 
   function loadCatalog() {
     if (catalogCache) return Promise.resolve(catalogCache);
-    return fetch("/data/catalog.json")
+    return fetch("/data/catalog.json?v=1")
       .then(function (r) {
         if (!r.ok) throw new Error("catalog");
         return r.json();
@@ -415,7 +415,8 @@
       encodeURIComponent(releaseId) +
       "&t=" +
       encodeURIComponent(trackId) +
-      "&pipe=1"
+      "&pipe=1" +
+      (trackId === "suma-03" ? "&v=1" : "")
     );
   }
 
@@ -448,7 +449,8 @@
         encodeURIComponent(release.id) +
         "&t=" +
         encodeURIComponent(t.id) +
-        "&pipe=1"
+        "&pipe=1" +
+        (t.id === "suma-03" ? "&v=1" : "")
       );
     }
     return file;
@@ -1220,7 +1222,7 @@
     if (peakWant === track.id) return;
     peakWant = track.id;
     clearDockPeaks();
-    fetch("/data/peaks/" + encodeURIComponent(track.id) + ".json")
+    fetch("/data/peaks/" + encodeURIComponent(track.id) + ".json" + (track.id === "suma-03" ? "?v=1" : ""))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         var peaks = data && data.peaks;

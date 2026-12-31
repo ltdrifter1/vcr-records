@@ -76,6 +76,64 @@ function downloadFilename(title) {
   return base + ".mp3";
 }
 
+function localReplacementPath(track) {
+  if (!track || track.id !== "suma-03") return null;
+  const abs = path.join(process.cwd(), "previews", "summer-madness", "03-summer-madness.mp3");
+  if (!abs.startsWith(process.cwd())) return null;
+  if (!fs.existsSync(abs)) return null;
+  return abs;
+}
+
+function pipeLocal(req, res, filePath, opts) {
+  opts = opts || {};
+  const stat = fs.statSync(filePath);
+  const size = stat.size;
+  let start = 0;
+  let end = size - 1;
+  let status = 200;
+  const range = !opts.downloadName && req.headers.range ? String(req.headers.range) : "";
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (match) {
+    if (match[1]) start = Number(match[1]);
+    if (match[2]) end = Number(match[2]);
+    if (!match[1] && match[2]) {
+      start = Math.max(0, size - Number(match[2]));
+      end = size - 1;
+    }
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end >= size || start > end) {
+      res.statusCode = 416;
+      res.setHeader("Content-Range", "bytes */" + size);
+      return res.end();
+    }
+    status = 206;
+  }
+  res.statusCode = status;
+  res.setHeader("Content-Type", "audio/mpeg");
+  res.setHeader("Accept-Ranges", "bytes");
+  res.setHeader("Content-Length", String(end - start + 1));
+  if (status === 206) res.setHeader("Content-Range", "bytes " + start + "-" + end + "/" + size);
+  if (opts.downloadName) {
+    const name = String(opts.downloadName).replace(/"/g, "");
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="' + name + "\"; filename*=UTF-8''" + encodeURIComponent(name)
+    );
+    res.setHeader("Cache-Control", "private, no-store");
+  } else {
+    res.setHeader("Cache-Control", "private, max-age=60");
+  }
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  if (req.method === "HEAD") return res.end();
+  return new Promise(function (resolve, reject) {
+    const body = fs.createReadStream(filePath, { start: start, end: end });
+    body.on("error", reject);
+    res.on("error", reject);
+    res.on("finish", resolve);
+    body.pipe(res);
+  });
+}
+
 async function pipeStream(req, res, streamUrl, opts) {
   opts = opts || {};
   const allow = opts.allow || bc.streamAllowed;
@@ -164,6 +222,32 @@ module.exports = async function handler(req, res) {
   }
   if (cue.error) {
     return json(res, cue.status || 404, { error: cue.error });
+  }
+
+  const replacement = localReplacementPath(cue.track);
+  if (replacement) {
+    if (download) {
+      return json(res, 403, { error: "This release is not a free download." });
+    }
+    if (asJson) {
+      res.setHeader("Cache-Control", "private, max-age=60");
+      return json(res, 200, {
+        src: "/previews/summer-madness/03-summer-madness.mp3?v=1",
+        releaseId: cue.release.id,
+        trackId: cue.track.id,
+        title: cue.track.title,
+        duration: 331.016621,
+      });
+    }
+    if (pipe || req.method === "HEAD") {
+      return pipeLocal(req, res, replacement);
+    }
+    res.statusCode = 302;
+    res.setHeader("Location", "/previews/summer-madness/03-summer-madness.mp3?v=1");
+    res.setHeader("Cache-Control", "private, max-age=60");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    return res.end();
   }
 
   try {
