@@ -69,11 +69,13 @@ out("decks.html", desk.decks());
 out("crate.html", desk.crate());
 out("contact.html", misc.contact());
 out("shipping.html", misc.shipping());
-out("cart.html", misc.cart());
+out("cart.html", misc.cart(data));
 out("account.html", misc.account());
 out("thank-you.html", misc.thankYou(data));
 out("planet.html", misc.planet());
 out("404.html", misc.notFound(data));
+
+L.write("data/find.json", require("./site/find")(data));
 
 /* Sitemap ---------------------------------------------------------------- */
 const today = new Date().toISOString().slice(0, 10);

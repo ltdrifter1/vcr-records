@@ -35,7 +35,7 @@ function decks() {
     ${deck(1)}
   </div>
   <div class="dk-fade"><b>A</b><label><span class="sr-only">Crossfader</span><input type="range" min="0" max="1000" step="1" value="500" data-fader list="dkMid"/></label><b>B</b><datalist id="dkMid"><option value="500"></option></datalist></div>
-  <div class="dk-tape"><button type="button" class="btn dk-rec" data-rec aria-pressed="false"><i aria-hidden="true"></i><span>Record a mix</span></button><p data-say role="status">Two records, one crossfader. Put one on each deck.</p></div>
+  <div class="dk-tape"><button type="button" class="btn dk-rec" data-rec aria-pressed="false"><i aria-hidden="true"></i><span>Record a mix</span></button><p data-say role="status">Two records, one crossfader. Put one on each deck.</p><button type="button" class="btn dk-vis" data-open="visuals">Visuals</button></div>
 </div>
 <section class="sec dk-shelf" aria-labelledby="dk-shelf">
   <header class="sec-head"><h2 class="sec-title" id="dk-shelf">Record box</h2>

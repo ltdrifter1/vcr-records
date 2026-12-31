@@ -1,46 +1,13 @@
 "use strict";
 const L = require("../lib");
 const { esc, attr, asset, money } = L;
+const W = require("../rooms");
 
 /** Same inbox as the footer list. Subject marks these as restock requests. */
 const RESTOCK_FORM = "https://formspree.io/f/xdkwjzzr";
 
 function soldOut(p) {
   return p.stockQty != null && Number(p.stockQty) <= 0;
-}
-
-function productCard(p) {
-  const dataAttrs = [
-    ["data-type", p.type],
-    ["data-sku", p.sku],
-    ["data-name", p.name],
-    ["data-price", p.price],
-    ["data-sort", p.sort],
-    ["data-fit", p.fit],
-    ["data-ships", p.ships],
-    ["data-stock", p.stock],
-    ["data-stock-qty", p.stockQty],
-    ["data-sizes", p.sizes.join(",")],
-    ["data-colours", p.colours.join(",")],
-  ]
-    .filter(([, v]) => v !== "" && v != null)
-    .map(([k, v]) => `${k}="${attr(v)}"`)
-    .join(" ");
-  const colourImgs = Object.entries(p.imageByColour || {}).map(([k, v]) => `data-img-${attr(k)}="${attr(v)}"`).join(" ");
-  const facts = [p.typeLabel, p.fit, p.stock].filter(Boolean);
-  const sold = soldOut(p);
-  return `<li class="product row row--product${p.featured ? " product--featured" : ""}${sold ? " product--sold" : ""} is-shown" ${dataAttrs} ${colourImgs}>
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>
-    <h3 class="product-title row-artist"><a href="/merch/${attr(p.slug)}">${esc(p.name)}</a></h3>
-    ${p.lede ? `<p class="row-dek">${esc(p.lede)}</p>` : ""}
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/${attr(p.slug)}">${sold ? "Sold out" : "View"} · $${money(p.price)}</a>
-      <span class="product-price sr-only">$${money(p.price)}</span>
-    </div>
-  </div>
-  <a class="product-visual row-art" href="/merch/${attr(p.slug)}" aria-label="${attr(p.name)}"><img src="${asset(p.image)}" alt="${attr(p.title)}" width="1200" height="1200" loading="lazy"/></a>
-</li>`;
 }
 
 function shopIndex(data) {
@@ -68,8 +35,8 @@ function shopIndex(data) {
     </select>
   </div>
 </section>
-<ul class="store-grid" id="storeGrid" aria-label="Products">
-${merch.products.map(productCard).join("\n")}
+<ul class="plates" id="storeGrid" aria-label="Products">
+${W.shopOrder(merch.products).map((p, i) => W.shopPlate(p, { lead: i === 0, level: 2 })).join("\n")}
 </ul>
 <p class="page-lede" id="storeEmpty" hidden>Nothing in this filter yet.</p>
 `;
@@ -79,7 +46,8 @@ ${merch.products.map(productCard).join("\n")}
     path: "/merch",
     bodyClass: "shop-page",
     main,
-    scripts: ["shop.js"],
+    styles: W.STYLES,
+    scripts: ["cc.js", "shop.js"],
     jsonld: [{ "@context": "https://schema.org", "@type": "ItemList", name: "Club Copy shop", numberOfItems: merch.products.length, itemListElement: merch.products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: L.ORIGIN + "/merch/" + p.slug, name: p.name })) }],
   });
 }
@@ -142,7 +110,7 @@ function productPage(p, data) {
     ${gallery.length > 1 ? `<div class="pdp-thumbs" id="pdpThumbs" role="group" aria-label="Product images">${gallery.map((g, i) => `<button type="button" class="pdp-thumb${i === 0 ? " is-active" : ""}" aria-pressed="${i === 0}" data-src="${attr(g.src)}" data-alt="${attr(g.alt || "")}"${g.colour ? ` data-colour="${attr(g.colour)}"` : ""}${g.cover ? ' data-cover="1"' : ""}><img src="${attr(g.src)}" alt="" loading="lazy"/></button>`).join("")}</div>` : ""}
   </div>
 </section>
-${related.length ? `<section class="sec" aria-labelledby="more-title">${L.sectionHead("Also in the shop", { titleId: "more-title", link: ["/merch", "All"] })}<ul class="store-grid store-grid--related">${related.map(productCard).join("\n")}</ul></section>` : ""}
+${related.length ? `<section class="sec" aria-labelledby="more-title">${L.sectionHead("Also in the shop", { titleId: "more-title", link: ["/merch", "All"] })}<ul class="plates plates--row">${related.map((x) => W.shopPlate(x)).join("\n")}</ul></section>` : ""}
 `;
   return L.page({
     title: p.name,
@@ -152,7 +120,8 @@ ${related.length ? `<section class="sec" aria-labelledby="more-title">${L.sectio
     main,
     image: p.heroImage || p.image,
     ogType: "product",
-    scripts: ["product.js"],
+    styles: W.STYLES,
+    scripts: ["cc.js", "product.js"],
     jsonld: [{ "@context": "https://schema.org", "@type": "Product", name: p.name, image: L.ORIGIN + asset(p.heroImage || p.image), description: L.bioText(p.description || p.lede), sku: p.sku, brand: { "@type": "Brand", name: "Club Copy" }, offers: { "@type": "Offer", priceCurrency: "CAD", price: String(p.price), availability: sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock", url: L.ORIGIN + "/merch/" + p.slug } }],
   });
 }

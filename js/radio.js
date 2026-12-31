@@ -155,7 +155,6 @@
       box.hidden = false;
       box.classList.toggle("is-live", live);
       box.querySelector("[data-radio]").setAttribute("aria-pressed", live ? "true" : "false");
-      box.querySelector("[data-radio]").setAttribute("aria-label", live ? "Stop Club Copy Radio" : "Listen to Club Copy Radio");
       var key = box.querySelector("[data-radio-key]");
       if (key) key.textContent = live ? "Stop" : "Listen";
       var no = box.querySelector("[data-radio-no]");
@@ -175,7 +174,7 @@
         if (dig && buy.getAttribute("data-for") !== r.id) {
           buy.setAttribute("data-for", r.id);
           buy.textContent = Number(dig.price) === 0 ? "Free" : "Buy " + money(dig.price);
-          buy.setAttribute("aria-label", (Number(dig.price) === 0 ? "Download " : "Add to cart: ") + r.title);
+          buy.setAttribute("aria-label", buy.textContent + ": " + r.title);
         }
       }
     });

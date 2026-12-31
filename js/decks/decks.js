@@ -71,7 +71,12 @@
     post({ act: [OP.stop, 0] });
     post({ act: [OP.stop, 1] });
   }
-  window.CCDecks = { stop: stop };
+  window.CCDecks = { stop: stop, now: function () {       /* for the Visuals: the record you hear most */
+    var i = lead(), s = i >= 0 && st.decks[i], t = s && tracks[s.id];
+    if (!t) return null;
+    var r = t.release;
+    return { decks: true, id: t.id, title: t.title, artist: r.artist, art: "/" + String(r.cover).replace(/^\//, ""), release: r.id, len: s.len, on: s.on, rate: s.rate, pos: Math.max(0, s.pos + s.rate * Math.min(0.2, Math.max(0, ctx.currentTime - stAt))) };
+  } };
 
   /* ---- Records ---- */
   function pull(id) {                                    /* fetch, decode, hand to the engine */

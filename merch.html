@@ -73,8 +73,9 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc84"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc84"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc85"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc85"/>
+  <link rel="stylesheet" href="/css/rooms.css?v=cc85"/>
   
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Club Copy shop","numberOfItems":9,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://www.clubcopy.ca/merch/hoodie","name":"Club Copy Hoodie"},{"@type":"ListItem","position":2,"url":"https://www.clubcopy.ca/merch/micro-tee","name":"Club Copy Micro Tee"},{"@type":"ListItem","position":3,"url":"https://www.clubcopy.ca/merch/long-sleeve","name":"Club Copy Long Sleeve"},{"@type":"ListItem","position":4,"url":"https://www.clubcopy.ca/merch/sleeve-tee","name":"Club Copy Sleeve Tee"},{"@type":"ListItem","position":5,"url":"https://www.clubcopy.ca/merch/crewneck","name":"Club Copy Crewneck"},{"@type":"ListItem","position":6,"url":"https://www.clubcopy.ca/merch/cap","name":"Club Copy Cap"},{"@type":"ListItem","position":7,"url":"https://www.clubcopy.ca/merch/bikini","name":"Club Copy Bikini"},{"@type":"ListItem","position":8,"url":"https://www.clubcopy.ca/merch/slipmat","name":"Club Copy Slipmat Pair"},{"@type":"ListItem","position":9,"url":"https://www.clubcopy.ca/merch/poly-outer","name":"Club Copy Poly Outer"}]}</script>
 </head>
@@ -87,6 +88,8 @@
       <div class="menu menu--app">
         <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
         <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-open="find">Find… <kbd data-cmd-k>Ctrl K</kbd></button>
+          <div class="menu-rule" role="separator"></div>
           <a role="menuitem" href="/about">About This Label</a>
           <a role="menuitem" href="/planet">Planet MP3</a>
           <div class="menu-rule" role="separator"></div>
@@ -125,6 +128,9 @@
           <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="list">by List</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-open="visuals">Visuals</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="saver" title="The Visuals come up after three minutes with a tune on">Screen Saver</button>
+          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="night">Night</button>
           <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
@@ -138,13 +144,14 @@
       <a class="menu-solo" href="/play">Arcade</a>
     </nav>
     <div class="nav-end">
-      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span></button></div>
+      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="sr-only">: listen to Club Copy Radio</span></button></div>
+      <button type="button" class="nav-find" data-open="find" aria-label="Find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.8 12.8 18 18" stroke="currentColor" stroke-width="3"/></svg></button>
       <a href="/account" class="nav-account" id="navAccount">Account</a>
       <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
       <button class="nav-ham" id="navHam" aria-label="Club Copy menu" aria-expanded="false"><span></span><span></span></button>
       <div class="sky" id="sky" role="region" aria-label="Club Copy Radio, Cumberland time and weather">
   <div class="air" data-radio-strip hidden>
-    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span> <span class="air-do" data-radio-key>Listen</span><span class="sr-only"> to Club Copy Radio</span></button>
     <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
     <span class="air-no" data-radio-no></span>
     <a class="air-title" href="/radio" data-radio-title></a>
@@ -167,7 +174,7 @@
 <div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <p class="drawer-now" id="drawerNow" hidden></p>
   <div class="air" data-radio-strip hidden>
-    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span> <span class="air-do" data-radio-key>Listen</span><span class="sr-only"> to Club Copy Radio</span></button>
     <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
     <span class="air-no" data-radio-no></span>
     <a class="air-title" href="/radio" data-radio-title></a>
@@ -177,7 +184,9 @@
     <a class="drawer-icon" href="/library"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="drawer-name">Library</span></a><a class="drawer-icon" href="/artists"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="drawer-name">Artists</span></a><a class="drawer-icon" href="/tapes"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="drawer-name">Mixtapes</span></a><a class="drawer-icon" href="/decks"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.3"/><circle cx="13" cy="16" r="7.4" fill="#222" stroke="#000" stroke-width="1"/><circle cx="13" cy="16" r="2.4" fill="#f6d453" stroke="#000" stroke-width=".8"/><path d="M25 9v8l-4.5 4.5" fill="none" stroke="#000" stroke-width="1.5"/></svg></span><span class="drawer-name">Decks</span></a><a class="drawer-icon" href="/crate"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h13v10H7z" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M11 3h13v12H11z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="17.5" cy="9" r="3" fill="#222"/><path d="M3 14h26v13H3z" fill="#d9a25f" stroke="#000" stroke-width="1.3"/><path d="M3 20.5h26" stroke="#000" stroke-width="1"/><path d="M12 17.3h8" stroke="#000" stroke-width="1.6"/></svg></span><span class="drawer-name">Crate <i data-crate-count hidden></i></span></a><a class="drawer-icon" href="/news"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="drawer-name">Zine</span></a><a class="drawer-icon" href="/merch" aria-current="page"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Shop</span></a><a class="drawer-icon" href="/contact"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Contact</span></a>
   </div>
   <div class="drawer-list" role="navigation" aria-label="More">
+    <button type="button" data-open="find">Find</button>
     <button type="button" data-ipod-open>iPod</button>
+    <button type="button" data-open="visuals">Visuals</button>
     <a href="/radio">Radio</a>
     <a href="/play">Arcade</a>
     <a href="/">Home</a>
@@ -201,13 +210,13 @@
 </div>
 <nav class="desk-icons" id="deskIcons" aria-label="Desktop"><button type="button" class="desk-icon desk-icon--app" id="deskApp"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.4"/><rect x="6" y="6" width="20" height="13" fill="#b7ddd4"/><path d="M11 27h10M16 23v4" stroke="#000" stroke-width="1.5" fill="none"/></svg></span><span class="desk-name">Club Copy</span></button><a class="desk-icon" href="/library"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="desk-name">Library</span></a><a class="desk-icon" href="/artists"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="desk-name">Artists</span></a><a class="desk-icon" href="/tapes"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="desk-name">Mixtapes</span></a><a class="desk-icon" href="/decks"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.3"/><circle cx="13" cy="16" r="7.4" fill="#222" stroke="#000" stroke-width="1"/><circle cx="13" cy="16" r="2.4" fill="#f6d453" stroke="#000" stroke-width=".8"/><path d="M25 9v8l-4.5 4.5" fill="none" stroke="#000" stroke-width="1.5"/></svg></span><span class="desk-name">Decks</span></a><a class="desk-icon" href="/crate"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h13v10H7z" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M11 3h13v12H11z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="17.5" cy="9" r="3" fill="#222"/><path d="M3 14h26v13H3z" fill="#d9a25f" stroke="#000" stroke-width="1.3"/><path d="M3 20.5h26" stroke="#000" stroke-width="1"/><path d="M12 17.3h8" stroke="#000" stroke-width="1.6"/></svg></span><span class="desk-name">Crate <i data-crate-count hidden></i></span></a><a class="desk-icon" href="/news"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="desk-name">Zine</span></a><a class="desk-icon" href="/merch" aria-current="page"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Shop</span></a><a class="desk-icon" href="/contact"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Contact</span></a></nav>
 <div class="win" id="win">
-  <div class="win-bar" id="winBar">
+  <div class="win-bar" id="winBar" role="region" aria-label="Window">
     <div class="win-boxes">
       <button type="button" class="win-box win-close" id="winClose" aria-label="Close"></button>
       <button type="button" class="win-box win-shade" id="winShade" aria-label="Collapse"></button>
       <button type="button" class="win-box win-zoom" id="winZoom" aria-label="Zoom"></button>
     </div>
-    <div class="win-title" id="winTitle"><span>Shop</span></div>
+    <div class="win-title" id="winTitle" aria-hidden="true"><span>Shop</span></div>
   </div>
   <div class="win-body" id="winBody">
     <main id="main">
@@ -234,114 +243,87 @@
     </select>
   </div>
 </section>
-<ul class="store-grid" id="storeGrid" aria-label="Products">
-<li class="product row row--product product--sold is-shown" data-type="clothing" data-sku="sm-hoodie" data-name="Club Copy Hoodie" data-price="85" data-sort="87" data-fit="Relaxed fit · midweight fleece" data-ships="Packed in BC · 2–4 business days" data-stock="Sold out" data-stock-qty="0" data-sizes="S,M,L,XL" >
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row"><span>Apparel</span><span>Relaxed fit · midweight fleece</span><span>Sold out</span></p>
-    <h3 class="product-title row-artist"><a href="/merch/hoodie">Club Copy Hoodie</a></h3>
-    <p class="row-dek">A black fleece with no drawstrings, and a mark you only see up close.</p>
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/hoodie">Sold out · $85</a>
-      <span class="product-price sr-only">$85</span>
-    </div>
+<ul class="plates" id="storeGrid" aria-label="Products">
+<li class="product plate product--featured is-lead is-shown" data-type="goods" data-sku="sm-slipmat" data-name="Club Copy Slipmat Pair" data-sort="80" data-stock-qty="60">
+  <a class="plate-face" href="/merch/slipmat" tabindex="-1" aria-hidden="true"><img src="/merch/club-copy/t/prod-slipmat-c93d7c.webp" srcset="/merch/club-copy/t/prod-slipmat-c93d7c.webp 640w, /merch/club-copy/prod-slipmat.webp 1200w" sizes="(min-width: 861px) 44vw, 94vw" alt="" width="640" height="640" fetchpriority="high"/></a>
+  <div class="plate-words">
+    <h2 class="plate-name"><a href="/merch/slipmat">Slipmat Pair</a></h2>
+    <p class="plate-price">$22</p>
+    <p class="plate-dek">A pair of felt mats, black and natural, for under the record.</p>
+    <p class="plate-do"><button type="button" class="btn btn-small" data-add-release="" data-line="sm-slipmat::::" data-sku="sm-slipmat" data-name="Slipmat Pair" data-price="22" data-image="/merch/club-copy/prod-slipmat.webp">Add to cart<span class="sr-only">: Club Copy Slipmat Pair</span></button></p>
   </div>
-  <a class="product-visual row-art" href="/merch/hoodie" aria-label="Club Copy Hoodie"><img src="/merch/club-copy/prod-hoodie.webp" alt="Club Copy Hoodie" width="1200" height="1200" loading="lazy"/></a>
 </li>
-<li class="product row row--product is-shown" data-type="clothing" data-sku="sm-simple-tee" data-name="Club Copy Micro Tee" data-price="40" data-sort="90" data-fit="Regular fit · heavyweight cotton" data-ships="Packed in BC · 2–4 business days" data-stock="In stock" data-stock-qty="80" data-sizes="S,M,L,XL" data-colours="Black,White" data-img-black="merch/club-copy/prod-simple-tee-black.jpg" data-img-white="merch/club-copy/prod-simple-tee-white.jpg">
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row"><span>Apparel</span><span>Regular fit · heavyweight cotton</span><span>In stock</span></p>
-    <h3 class="product-title row-artist"><a href="/merch/micro-tee">Club Copy Micro Tee</a></h3>
-    <p class="row-dek">Heavy cotton, a small mark on the chest, black or white.</p>
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/micro-tee">View · $40</a>
-      <span class="product-price sr-only">$40</span>
-    </div>
+<li class="product plate is-shown" data-type="clothing" data-sku="sm-simple-tee" data-name="Club Copy Micro Tee" data-sort="90" data-stock-qty="80">
+  <a class="plate-face" href="/merch/micro-tee" tabindex="-1" aria-hidden="true"><img src="/merch/club-copy/t/prod-simple-tee-black-2ffd81.webp" srcset="/merch/club-copy/t/prod-simple-tee-black-2ffd81.webp 640w, /merch/club-copy/prod-simple-tee-black.jpg 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="640" height="640" loading="lazy"/></a>
+  <div class="plate-words">
+    <h2 class="plate-name"><a href="/merch/micro-tee">Micro Tee</a></h2>
+    <p class="plate-price">$40</p>
+    <p class="plate-dek">Heavy cotton, a small mark on the chest, black or white.</p>
+    <p class="plate-do"><a class="btn btn-small" href="/merch/micro-tee">Pick a size<span class="sr-only">: Club Copy Micro Tee</span></a></p>
   </div>
-  <a class="product-visual row-art" href="/merch/micro-tee" aria-label="Club Copy Micro Tee"><img src="/merch/club-copy/prod-simple-tee-black.jpg" alt="Club Copy Micro Tee" width="1200" height="1200" loading="lazy"/></a>
 </li>
-<li class="product row row--product product--sold is-shown" data-type="clothing" data-sku="sm-longsleeve" data-name="Club Copy Long Sleeve" data-price="53" data-sort="89" data-fit="Regular fit · long sleeve" data-ships="Packed in BC · 2–4 business days" data-stock="Sold out" data-stock-qty="0" data-sizes="S,M,L,XL" >
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row"><span>Apparel</span><span>Regular fit · long sleeve</span><span>Sold out</span></p>
-    <h3 class="product-title row-artist"><a href="/merch/long-sleeve">Club Copy Long Sleeve</a></h3>
-    <p class="row-dek">White, long sleeves, one small black mark and nothing else.</p>
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/long-sleeve">Sold out · $53</a>
-      <span class="product-price sr-only">$53</span>
-    </div>
+<li class="product plate is-shown" data-type="clothing" data-sku="sm-cap" data-name="Club Copy Cap" data-sort="85" data-stock-qty="50">
+  <a class="plate-face" href="/merch/cap" tabindex="-1" aria-hidden="true"><img src="/merch/club-copy/t/prod-cap-4259a2.webp" srcset="/merch/club-copy/t/prod-cap-4259a2.webp 640w, /merch/club-copy/prod-cap.webp 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="640" height="640" loading="lazy"/></a>
+  <div class="plate-words">
+    <h2 class="plate-name"><a href="/merch/cap">Cap</a></h2>
+    <p class="plate-price">$45</p>
+    <p class="plate-dek">A washed black cap. The mark sits low and almost disappears.</p>
+    <p class="plate-do"><button type="button" class="btn btn-small" data-add-release="" data-line="sm-cap::::" data-sku="sm-cap" data-name="Cap" data-price="45" data-image="/merch/club-copy/prod-cap.webp">Add to cart<span class="sr-only">: Club Copy Cap</span></button></p>
   </div>
-  <a class="product-visual row-art" href="/merch/long-sleeve" aria-label="Club Copy Long Sleeve"><img src="/merch/club-copy/prod-longsleeve-white.jpg" alt="Club Copy Long Sleeve" width="1200" height="1200" loading="lazy"/></a>
 </li>
-<li class="product row row--product product--sold is-shown" data-type="clothing" data-sku="sm-sleeve-tee" data-name="Club Copy Sleeve Tee" data-price="55" data-sort="88" data-fit="Regular fit · sleeve print only" data-ships="Packed in BC · 2–4 business days" data-stock="Sold out" data-stock-qty="0" data-sizes="S,M,L,XL" >
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row"><span>Apparel</span><span>Regular fit · sleeve print only</span><span>Sold out</span></p>
-    <h3 class="product-title row-artist"><a href="/merch/sleeve-tee">Club Copy Sleeve Tee</a></h3>
-    <p class="row-dek">The front is bare. The name runs down the sleeve.</p>
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/sleeve-tee">Sold out · $55</a>
-      <span class="product-price sr-only">$55</span>
-    </div>
+<li class="product plate is-shown" data-type="clothing" data-sku="sm-bikini" data-name="Club Copy Bikini" data-sort="84" data-stock-qty="20">
+  <a class="plate-face" href="/merch/bikini" tabindex="-1" aria-hidden="true"><img src="/merch/club-copy/t/prod-bikini-a0b4cf.webp" srcset="/merch/club-copy/t/prod-bikini-a0b4cf.webp 640w, /merch/club-copy/prod-bikini.jpg 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="640" height="640" loading="lazy"/></a>
+  <div class="plate-words">
+    <h2 class="plate-name"><a href="/merch/bikini">Bikini</a></h2>
+    <p class="plate-price">$60</p>
+    <p class="plate-dek">A black string bikini, the mark on one cup, ties at the neck and the hips.</p>
+    <p class="plate-do"><a class="btn btn-small" href="/merch/bikini">Pick a size<span class="sr-only">: Club Copy Bikini</span></a></p>
   </div>
-  <a class="product-visual row-art" href="/merch/sleeve-tee" aria-label="Club Copy Sleeve Tee"><img src="/merch/club-copy/prod-sleeve-tee.webp" alt="Club Copy Sleeve Tee" width="1200" height="1200" loading="lazy"/></a>
 </li>
-<li class="product row row--product product--sold is-shown" data-type="clothing" data-sku="sm-crewneck" data-name="Club Copy Crewneck" data-price="73" data-sort="86" data-fit="Relaxed fit · midweight fleece" data-ships="Packed in BC · 2–4 business days" data-stock="Sold out" data-stock-qty="0" data-sizes="S,M,L,XL" >
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row"><span>Apparel</span><span>Relaxed fit · midweight fleece</span><span>Sold out</span></p>
-    <h3 class="product-title row-artist"><a href="/merch/crewneck">Club Copy Crewneck</a></h3>
-    <p class="row-dek">Grey fleece, no hood, the mark the same colour as the cloth.</p>
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/crewneck">Sold out · $73</a>
-      <span class="product-price sr-only">$73</span>
-    </div>
+<li class="product plate is-sold is-shown" data-type="clothing" data-sku="sm-longsleeve" data-name="Club Copy Long Sleeve" data-sort="89" data-stock-qty="0">
+  <a class="plate-face" href="/merch/long-sleeve" tabindex="-1" aria-hidden="true"><img src="/merch/club-copy/t/prod-longsleeve-white-271662.webp" srcset="/merch/club-copy/t/prod-longsleeve-white-271662.webp 640w, /merch/club-copy/prod-longsleeve-white.jpg 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="640" height="640" loading="lazy"/><span class="plate-tag">Sold out</span></a>
+  <div class="plate-words">
+    <h2 class="plate-name"><a href="/merch/long-sleeve">Long Sleeve</a></h2>
+    <p class="plate-price">$53<span class="sr-only">, sold out</span></p>
+    <p class="plate-dek">White, long sleeves, one small black mark and nothing else.</p>
+    <p class="plate-do"><a class="btn btn-small" href="/merch/long-sleeve">Tell me when it's back<span class="sr-only">: Club Copy Long Sleeve</span></a></p>
   </div>
-  <a class="product-visual row-art" href="/merch/crewneck" aria-label="Club Copy Crewneck"><img src="/merch/club-copy/prod-crewneck.jpg" alt="Club Copy Crewneck" width="1200" height="1200" loading="lazy"/></a>
 </li>
-<li class="product row row--product is-shown" data-type="clothing" data-sku="sm-cap" data-name="Club Copy Cap" data-price="45" data-sort="85" data-fit="One size · washed six-panel" data-ships="Packed in BC · 2–4 business days" data-stock="In stock" data-stock-qty="50" >
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row"><span>Apparel</span><span>One size · washed six-panel</span><span>In stock</span></p>
-    <h3 class="product-title row-artist"><a href="/merch/cap">Club Copy Cap</a></h3>
-    <p class="row-dek">A washed black cap. The mark sits low and almost disappears.</p>
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/cap">View · $45</a>
-      <span class="product-price sr-only">$45</span>
-    </div>
+<li class="product plate is-sold is-shown" data-type="clothing" data-sku="sm-sleeve-tee" data-name="Club Copy Sleeve Tee" data-sort="88" data-stock-qty="0">
+  <a class="plate-face" href="/merch/sleeve-tee" tabindex="-1" aria-hidden="true"><img src="/merch/club-copy/t/prod-sleeve-tee-4499ab.webp" srcset="/merch/club-copy/t/prod-sleeve-tee-4499ab.webp 640w, /merch/club-copy/prod-sleeve-tee.webp 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="640" height="640" loading="lazy"/><span class="plate-tag">Sold out</span></a>
+  <div class="plate-words">
+    <h2 class="plate-name"><a href="/merch/sleeve-tee">Sleeve Tee</a></h2>
+    <p class="plate-price">$55<span class="sr-only">, sold out</span></p>
+    <p class="plate-dek">The front is bare. The name runs down the sleeve.</p>
+    <p class="plate-do"><a class="btn btn-small" href="/merch/sleeve-tee">Tell me when it's back<span class="sr-only">: Club Copy Sleeve Tee</span></a></p>
   </div>
-  <a class="product-visual row-art" href="/merch/cap" aria-label="Club Copy Cap"><img src="/merch/club-copy/prod-cap.webp" alt="Club Copy Cap" width="1200" height="1200" loading="lazy"/></a>
 </li>
-<li class="product row row--product is-shown" data-type="clothing" data-sku="sm-bikini" data-name="Club Copy Bikini" data-price="60" data-sort="84" data-fit="True to size · stretch jersey" data-ships="Packed in BC · 2–4 business days" data-stock="In stock" data-stock-qty="20" data-sizes="XS,S,M,L" >
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row"><span>Apparel</span><span>True to size · stretch jersey</span><span>In stock</span></p>
-    <h3 class="product-title row-artist"><a href="/merch/bikini">Club Copy Bikini</a></h3>
-    <p class="row-dek">A black string bikini, the mark on one cup, ties at the neck and the hips.</p>
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/bikini">View · $60</a>
-      <span class="product-price sr-only">$60</span>
-    </div>
+<li class="product plate is-sold is-shown" data-type="clothing" data-sku="sm-hoodie" data-name="Club Copy Hoodie" data-sort="87" data-stock-qty="0">
+  <a class="plate-face" href="/merch/hoodie" tabindex="-1" aria-hidden="true"><img src="/merch/club-copy/t/prod-hoodie-9c6ecd.webp" srcset="/merch/club-copy/t/prod-hoodie-9c6ecd.webp 640w, /merch/club-copy/prod-hoodie.webp 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="640" height="640" loading="lazy"/><span class="plate-tag">Sold out</span></a>
+  <div class="plate-words">
+    <h2 class="plate-name"><a href="/merch/hoodie">Hoodie</a></h2>
+    <p class="plate-price">$85<span class="sr-only">, sold out</span></p>
+    <p class="plate-dek">A black fleece with no drawstrings, and a mark you only see up close.</p>
+    <p class="plate-do"><a class="btn btn-small" href="/merch/hoodie">Tell me when it's back<span class="sr-only">: Club Copy Hoodie</span></a></p>
   </div>
-  <a class="product-visual row-art" href="/merch/bikini" aria-label="Club Copy Bikini"><img src="/merch/club-copy/prod-bikini.jpg" alt="Club Copy Bikini" width="1200" height="1200" loading="lazy"/></a>
 </li>
-<li class="product row row--product product--featured is-shown" data-type="goods" data-sku="sm-slipmat" data-name="Club Copy Slipmat Pair" data-price="22" data-sort="80" data-fit="One size" data-ships="Packed in BC · 2–4 business days" data-stock="In stock" data-stock-qty="60" >
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row"><span>Goods</span><span>One size</span><span>In stock</span></p>
-    <h3 class="product-title row-artist"><a href="/merch/slipmat">Club Copy Slipmat Pair</a></h3>
-    <p class="row-dek">A pair of felt mats, black and natural, for under the record.</p>
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/slipmat">View · $22</a>
-      <span class="product-price sr-only">$22</span>
-    </div>
+<li class="product plate is-sold is-shown" data-type="clothing" data-sku="sm-crewneck" data-name="Club Copy Crewneck" data-sort="86" data-stock-qty="0">
+  <a class="plate-face" href="/merch/crewneck" tabindex="-1" aria-hidden="true"><img src="/merch/club-copy/t/prod-crewneck-21bbeb.webp" srcset="/merch/club-copy/t/prod-crewneck-21bbeb.webp 640w, /merch/club-copy/prod-crewneck.jpg 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="640" height="640" loading="lazy"/><span class="plate-tag">Sold out</span></a>
+  <div class="plate-words">
+    <h2 class="plate-name"><a href="/merch/crewneck">Crewneck</a></h2>
+    <p class="plate-price">$73<span class="sr-only">, sold out</span></p>
+    <p class="plate-dek">Grey fleece, no hood, the mark the same colour as the cloth.</p>
+    <p class="plate-do"><a class="btn btn-small" href="/merch/crewneck">Tell me when it's back<span class="sr-only">: Club Copy Crewneck</span></a></p>
   </div>
-  <a class="product-visual row-art" href="/merch/slipmat" aria-label="Club Copy Slipmat Pair"><img src="/merch/club-copy/prod-slipmat.webp" alt="Club Copy Slipmat Pair" width="1200" height="1200" loading="lazy"/></a>
 </li>
-<li class="product row row--product product--sold is-shown" data-type="goods" data-sku="sm-poly-outer" data-name="Club Copy Poly Outer" data-price="5" data-sort="79" data-fit="One size" data-ships="Packed in BC · 2–4 business days" data-stock="Sold out" data-stock-qty="0" >
-  <div class="product-info row-main">
-    <p class="mono row-meta product-meta-row"><span>Goods</span><span>One size</span><span>Sold out</span></p>
-    <h3 class="product-title row-artist"><a href="/merch/poly-outer">Club Copy Poly Outer</a></h3>
-    <p class="row-dek">A clear 12-inch sleeve, so the jacket stays the picture.</p>
-    <div class="row-actions">
-      <a class="btn btn-small" href="/merch/poly-outer">Sold out · $5</a>
-      <span class="product-price sr-only">$5</span>
-    </div>
+<li class="product plate is-sold is-shown" data-type="goods" data-sku="sm-poly-outer" data-name="Club Copy Poly Outer" data-sort="79" data-stock-qty="0">
+  <a class="plate-face" href="/merch/poly-outer" tabindex="-1" aria-hidden="true"><img src="/merch/club-copy/t/prod-poly-outer-19674c.webp" srcset="/merch/club-copy/t/prod-poly-outer-19674c.webp 640w, /merch/club-copy/prod-poly-outer.webp 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="640" height="640" loading="lazy"/><span class="plate-tag">Sold out</span></a>
+  <div class="plate-words">
+    <h2 class="plate-name"><a href="/merch/poly-outer">Poly Outer</a></h2>
+    <p class="plate-price">$5<span class="sr-only">, sold out</span></p>
+    <p class="plate-dek">A clear 12-inch sleeve, so the jacket stays the picture.</p>
+    <p class="plate-do"><a class="btn btn-small" href="/merch/poly-outer">Tell me when it's back<span class="sr-only">: Club Copy Poly Outer</span></a></p>
   </div>
-  <a class="product-visual row-art" href="/merch/poly-outer" aria-label="Club Copy Poly Outer"><img src="/merch/club-copy/prod-poly-outer.webp" alt="Club Copy Poly Outer" width="1200" height="1200" loading="lazy"/></a>
 </li>
 </ul>
 <p class="page-lede" id="storeEmpty" hidden>Nothing in this filter yet.</p>
@@ -403,17 +385,19 @@
   </nav>
 </footer>
   </div>
-  <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
+  <div class="win-grow" id="winGrow" aria-hidden="true"></div>
 </div>
-<script src="/js/desk.js?v=cc84"></script>
-<script src="/js/site.js?v=cc84"></script>
-<script src="/js/cart.js?v=cc84"></script>
-<script src="/js/member.js?v=cc84"></script>
-<script src="/js/crate.js?v=cc84"></script>
-<script src="/js/share.js?v=cc84"></script>
-<script src="/js/radio.js?v=cc84"></script>
-<script src="/js/player.js?v=cc84"></script>
-<script src="/js/shop.js?v=cc84"></script>
+<script src="/js/desk.js?v=cc85"></script>
+<script src="/js/site.js?v=cc85"></script>
+<script src="/js/cart.js?v=cc85"></script>
+<script src="/js/member.js?v=cc85"></script>
+<script src="/js/crate.js?v=cc85"></script>
+<script src="/js/share.js?v=cc85"></script>
+<script src="/js/launch.js?v=cc85"></script>
+<script src="/js/radio.js?v=cc85"></script>
+<script src="/js/player.js?v=cc85"></script>
+<script src="/js/cc.js?v=cc85"></script>
+<script src="/js/shop.js?v=cc85"></script>
 
 </body>
 </html>

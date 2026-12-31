@@ -2373,7 +2373,7 @@
       { label: "Shuffle Songs", open: "shuffle" },
     ];
     if (crateTracks().length) items.splice(1, 0, { label: "Crate", drill: true, open: "crate", sub: String(crateTracks().length) });
-    if (current()) items.push({ label: "Now Playing", drill: true, open: "now" });
+    if (current()) items.push({ label: "Now Playing", drill: true, open: "now" }, { label: "Visuals", open: "visuals" });
     return { title: "iPod", root: true, index: 0, items: items };
   }
 
@@ -2620,6 +2620,7 @@
     }
     else if (item.open === "play") ipodPlay(item.queue, item.track);
     else if (item.open === "shuffle") ipodShuffle();
+    else if (item.open === "visuals") { closeIpod(); if (window.CCLaunch) window.CCLaunch.visuals(); }
     else if (item.open === "now") ipodPush({ title: "Now Playing", now: true, items: [] });
     else if (item.open === "settings") ipodPush(ipodSettingsFrame());
     else if (item.open === "clicker") {

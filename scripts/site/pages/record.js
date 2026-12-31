@@ -77,15 +77,26 @@ function mixes(rel, data) {
     })
     .filter((x) => x.score > 0.24)
     .sort((a, b) => b.score - a.score || String(b.m.published).localeCompare(String(a.m.published)))
-    .filter(({ m }) => { const k = m.title.replace(/[^a-z]/gi, "").toLowerCase().slice(0, 14); if (seen.has(k)) return false; seen.add(k); return true; })
+    .filter(({ m }) => once(seen, m))
     .slice(0, 3)
     .map((x) => x.m);
 }
-function mixSection(rel, data) {
-  const list = mixes(rel, data);
+/* One of each series: "Vol. 1 pt. 01" and "Vol. 1 pt. 04" are the same thing here. */
+function once(seen, m) {
+  const k = m.title.replace(/[^a-z]/gi, "").toLowerCase().slice(0, 14);
+  return seen.has(k) ? false : !!seen.add(k);
+}
+function mixSection(rel, data) { return mixRow(mixes(rel, data), "Mixes in this style"); }
+/* The newest mixes by one artist. */
+function mixesBy(artist, data) {
+  const all = Object.values(data.mixtapes || {}).find(Array.isArray) || [];
+  const seen = new Set();
+  return mixRow(all.filter((m) => once(seen, m) && String(m.dj).replace("L.T.", "LT") === artist.name).slice(0, 3), "Newest mixes");
+}
+function mixRow(list, title) {
   if (!list.length) return "";
   const slim = list.map((m) => ({ id: m.id, title: m.title, dj: m.dj, cover: m.cover, permalink: m.permalink, year: m.year }));
-  return `<section class="sec sec--near" aria-labelledby="mixes-title">${L.sectionHead("Mixes in this style", { titleId: "mixes-title", link: ["/tapes", "All mixtapes"] })}
+  return `<section class="sec sec--near" aria-labelledby="mixes-title">${L.sectionHead(title, { titleId: "mixes-title", link: ["/tapes", "All mixtapes"] })}
   <div class="near-mixes">${list.map((m, i) => `<button type="button" class="near-mix" data-near-mix="${i}"><img src="${attr(m.cover)}" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"/><span><b>${esc(m.title.replace(/\s{2,}/g, " "))}</b><span>${esc(m.dj)}, ${esc(m.runtime)}</span></span></button>`).join("")}</div>
   <script type="application/json" id="nearMixes">${JSON.stringify(slim).replace(/</g, "\\u003c")}</script></section>`;
 }
@@ -108,4 +119,4 @@ function storySection(rel, data) {
   <div class="near-stories">${list.map(storyCard).join("")}</div></section>`;
 }
 
-module.exports = { wave, dj, djNote, back, mixSection, storySection, storyCard };
+module.exports = { wave, dj, djNote, back, mixSection, mixesBy, storySection, storyCard };
