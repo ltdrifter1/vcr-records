@@ -14,7 +14,7 @@ not fit all the way through.
 
     pip install essentia numpy
     python3 scripts/dj-data.py                 # every track
-    python3 scripts/dj-data.py mgt-04 tis-01   # only these
+    python3 scripts/dj-data.py tis-02 tis-01   # only these
 
 Audio comes from the live site's own stream endpoint, or from a folder of
 <trackId>.mp3 files named in CC_AUDIO.

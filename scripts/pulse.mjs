@@ -5,7 +5,7 @@
    browser (an iPhone mutes an element that goes through Web Audio).
 
      node scripts/pulse.mjs                 # every track
-     node scripts/pulse.mjs mgt-04 lgt-01   # only these
+     node scripts/pulse.mjs tis-01 lgt-01   # only these
 
    Needs ffmpeg. Audio comes from the live site's stream, or from a folder of
    <trackId>.mp3 files named in CC_AUDIO. A track without a file still plays;

@@ -49,24 +49,24 @@
     "  float x=u.x*mix(.55,1.15,d);",
     "  float sec=pos-k*bar_-(.5-x*.42)*bar_;",
     "  vec2 b=beat(sec);float env=exp(-x*x*1.4);",
-    "  float h=base+(b.x*.36+b.y*.07)*env*mix(.58,.46,d)+.05*sin(x*3.+k*1.7);",
+    "  float h=base+(b.x*.36+b.y*.07)*env*mix(.85,.5,d)+.05*sin(x*3.+k*1.7);",
     "  if(u.y<h){float e=h-u.y;v=e<.014+.008*(1.-d)?1.:.03+.22*d*smoothstep(.0,.35,e);}",
     " }return v;}",
     /* The sleeve itself, pulled about by the drums. */
     "float sPrint(vec2 u){float row=floor((u.y+1.)*14.);float g=step(.72,hash(row+floor(turn*2.)))*high;",
-    " u.x+=(hash(row*3.1+floor(turn*2.))-.5)*g*.5;",
-    " u*=(.98-.06*kick)/max(1.,res.x/res.y*.62);u*=rot(.05*sin(turn*.4));",
+    " u.x+=(hash(row*3.1+floor(turn*2.))-.5)*g*.35;",
+    " u*=(.98-.035*kick)/max(1.,res.x/res.y*.62);u*=rot(.05*sin(turn*.4));",
     " vec2 v=1.-abs(mod(u*.5+.5,2.)-1.);",
     " float a=lum(vec2(v.x,1.-v.y));float s=.5+.5*sin((u.x+u.y)*60.);",
     " return mix(s,smoothstep(.02,.92,a),hasArt);}",
     /* Its name, in rows, passing. */
     "float sType(vec2 u){float n=rows;float y=(u.y+1.)*.5*n;float r=floor(y);float dir=mod(r,2.)*2.-1.;",
     " float w=beat(pos-r*.06).x;",
-    " float x=u.x*.27+dir*turn*.055+hash(r)*3.+dir*kick*.012;",
-    " float fy=(fract(y)-.5)/(.80+.16*w)+.5;",
+    " float x=u.x*.27+dir*turn*.04+hash(r)*3.;",
+    " float fy=(fract(y)-.5)/(.88+.05*w)+.5;",
     " float on=fy<0.||fy>1.?0.:texture2D(type,vec2(fract(x),1.-fy)).r;",
         " vec2 c=u*.5/max(1.,res.x/res.y*.62)+.5;float a=mix(.3,lum(vec2(c.x,1.-c.y)),hasArt);",
-    " return max(on,a*.42*(1.-on));}",
+    " return max(on,a*.34*(1.-on));}",
     /* Two sets of rings, crossing. */
     "float sRings(vec2 u){vec2 a=vec2(.55*sin(t*.13+turn*.05),.35*cos(t*.17)),b=-a;",
     " float ra=length(u-a),rb=length(u-b);float wa=beat(pos-ra*.5).x,wb=beat(pos-rb*.5).x;",
@@ -215,7 +215,8 @@
     gl.uniform1f(a.bar_, bar());
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  function bar() { var g = now && grid[now.id]; return g && g.beat ? 240 / g.beat[0] : 2; }
+  /* Seconds in a bar, fast tunes in half time. */
+  function bar() { var g = now && grid[now.id], t = g && g.beat && g.beat[0]; return t ? 240 / (t > 130 ? t / 2 : t) : 2.4; }
   function look(sec) {                            /* the kick is what jumps up out of the bass */
     if (!pulse) return [0.35, 0.2];
     var i = Math.max(0, Math.min(pulse.length - 1, Math.floor(sec * FPS)));
@@ -243,7 +244,7 @@
     turn += dt * (on ? (g && g.beat ? g.beat[0] / (g.beat[0] > 130 ? 120 : 60) * now.rate : 1.5) : 0.25) * (calm.matches ? 0.25 : 1);
     since += dt;
     if (mix > 0) { mix += dt / 1.6; if (mix >= 1) { scene = next; mix = 0; since = 0; } }
-    else if (!hold && since > 16 * (bar() < 1.5 ? bar() * 1 : bar() * .75)) go(1, true);
+    else if (!hold && since > 10 * bar()) go(1, true);
     var r = Math.min(2, window.devicePixelRatio || 1), w = Math.round(innerWidth * r), h = Math.round(innerHeight * r);
     /* One dot of the dither is one pixel here, and the browser blows it up. */
     var dot = Math.max(2, Math.round(Math.min(w, h) / 300)), cw = Math.ceil(w / dot), ch = Math.ceil(h / dot);

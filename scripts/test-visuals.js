@@ -2,7 +2,10 @@
 /* Nothing in the Visuals may flash more than three times a second (WCAG 2.3.1).
    This steps every scene through ten seconds of real tunes at thirty frames a
    second, splits the screen in sixteen, and counts swings in brightness of a
-   tenth or more. Needs Playwright.   node scripts/test-visuals.js */
+   tenth or more. Needs Playwright.
+     node scripts/test-visuals.js          # four tunes, under a minute
+     node scripts/test-visuals.js all      # every tune
+     node scripts/test-visuals.js mft-02   # only these */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
@@ -13,7 +16,9 @@ const cat = JSON.parse(fs.readFileSync(path.join(root, "data/catalog.json"), "ut
 const dj = JSON.parse(fs.readFileSync(path.join(root, "data/dj.json"), "utf8"));
 const measured = cat.releases.flatMap((r) => r.tracks || []).filter((t) => dj[t.id] && dj[t.id].beat && t.duration > 60 && fs.existsSync(path.join(root, "data/pulse", t.id + ".bin")))
   .sort((a, b) => dj[b.id].beat[0] - dj[a.id].beat[0]);
-const TUNES = [0, 1, 2, 3].map((i) => measured[Math.floor(i * (measured.length - 1) / 3)]).map((t) => [t.id, Math.floor(t.duration * 0.4)]);
+const ask = process.argv.slice(2);
+const pick = ask[0] === "all" ? measured : ask.length ? measured.filter((t) => ask.includes(t.id)) : [0, 1, 2, 3].map((i) => measured[Math.floor(i * (measured.length - 1) / 3)]);
+const TUNES = pick.map((t) => [t.id, Math.floor(t.duration * 0.4)]);
 
 const server = http.createServer((q, r) => {
   const p = path.join(root, path.normalize(decodeURIComponent(q.url.split("?")[0])));
@@ -38,9 +43,9 @@ function flashes(frames, k) {
 server.listen(0, "127.0.0.1", async () => {
   const url = `http://127.0.0.1:${server.address().port}/`, b = await chromium.launch();
   let bad = 0;
-  await Promise.all(TUNES.map(async ([id, from]) => {
+  const one = async ([id, from]) => {
     const rel = cat.releases.find((r) => (r.tracks || []).some((t) => t.id === id)), t = rel.tracks.find((x) => x.id === id);
-    const p = await b.newPage({ viewport: { width: 640, height: 400 } });
+    const p = await b.newPage({ viewport: { width: 480, height: 300 } });
     p.on("pageerror", (e) => { console.log(e.message); bad++; });
     await p.goto(url);
     await p.evaluate(([t, art, from]) => {
@@ -61,13 +66,14 @@ server.listen(0, "127.0.0.1", async () => {
         for (let i = 0; i < 100 && !(CCVisuals._look().pulse && CCVisuals._look().art); i++) await new Promise((r) => setTimeout(r, 20));
         if (!CCVisuals._look().pulse) throw new Error("no pulse");
         const v = document.querySelector(".vis canvas"), c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }), out = [];
-        c.width = 64; c.height = 40;
+        c.width = v.width; c.height = v.height;          /* every dot: shrinking it first makes flicker that is not there */
+        const W = c.width, H = c.height;
         for (let i = 0; i < 330; i++) {
           step();
           if (i < 30) continue;
-          g.drawImage(v, 0, 0, 64, 40);
-          const d = g.getImageData(0, 0, 64, 40).data, s = Array(16).fill(0);
-          for (let y = 0; y < 40; y++) for (let x = 0; x < 64; x++) s[((y / 10) | 0) * 4 + ((x / 16) | 0)] += d[(y * 64 + x) * 4] / 255 / 160;
+          g.drawImage(v, 0, 0);
+          const d = g.getImageData(0, 0, W, H).data, s = Array(16).fill(0);
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) s[((y * 4 / H) | 0) * 4 + ((x * 4 / W) | 0)] += d[(y * W + x) * 4] / 255 / (W * H / 16);
           out.push(s);
         }
         window.CCVisuals.close();
@@ -77,7 +83,9 @@ server.listen(0, "127.0.0.1", async () => {
       if (top > 2.5) bad++;                       /* three is the limit; stay clear of it */
       console.log(`${id} scene ${scene}: ${top} a second at most${top > 2.5 ? "   TOO MANY" : ""}`);
     }
-  }));
+    await p.close();
+  };
+  await Promise.all([0, 1, 2, 3].map(async () => { while (TUNES.length) await one(TUNES.shift()); }));
   await b.close();
   server.close();
   console.log(bad ? "FAILED" : "visuals ok");

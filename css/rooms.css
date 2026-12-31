@@ -18,7 +18,7 @@ html.mac #win .product.plate .plate-face img { object-fit: contain; transition: 
 html.mac #win .product.plate.is-lead .plate-face img { object-fit: cover; }
 html.mac #win .product.plate:hover .plate-face img { transform: scale(1.035); }
 html.mac #win .plate.is-sold .plate-face img { opacity: .45; }
-html.mac #win .plate-tag { position: absolute; left: 8px; top: 8px; padding: 3px 8px 2px; font: 400 12px/1.2 var(--ui); color: var(--on-fill); background: var(--fill); }
+html.mac #win .plate-tag { position: absolute; left: 8px; top: 8px; padding: 3px 8px 2px; font: 400 12px/1.2 var(--ui); color: #fff; background: #000; }
 html.mac #win .plate-words { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding-top: 9px; }
 html.mac #win .plate-name { margin: 0; font: 400 18px/1.15 var(--ui); overflow-wrap: anywhere; }
 html.mac #win .is-lead .plate-name { font-size: clamp(24px, 2.6vw, 38px); line-height: 1.05; }
