@@ -813,18 +813,48 @@
       "permanent": true
     },
     {
+      "source": "/art-nouveaux-2",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/art-nouveaux-2/",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/art-nouveaux-2.html",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
       "source": "/neighbourhood-spy-2",
-      "destination": "/art-nouveaux-2",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/neighbourhood-spy-2/",
-      "destination": "/art-nouveaux-2",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/neighbourhood-spy-2.html",
-      "destination": "/art-nouveaux-2",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/my-favorite-things",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/my-favorite-things/",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/my-favorite-things.html",
+      "destination": "/artists/lt-drifta",
       "permanent": true
     },
     {
