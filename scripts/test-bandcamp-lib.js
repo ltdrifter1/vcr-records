@@ -209,13 +209,12 @@ for (const rel of catalog.releases) {
 }
 
 assert.deepStrictEqual(
-  ["ipod-touch", "so-good"].map((id) => {
+  ["so-good"].map((id) => {
     const r = catalog.releases.find((x) => x.id === id);
     const t = r.tracks[0];
     return [r.catalogue, r.title, r.artistId, r.released, r.page, r.formats.digital.price, r.formats.digital.sku, r.bandcampUrl, t.id, t.duration, t.bandcampTrackId, products[r.formats.digital.sku].unitAmount];
   }),
   [
-    ["CC040", "Ninajirachi - iPod Touch (Archie's Garage Bootleg)", "art-nouveaux", "2026-11-09", "/ipod-touch", 0, "dg-ipod-touch", "https://artnouveaux.bandcamp.com/track/ninajirachi-ipod-touch-archies-garage-bootleg", "ipt-01", 232, 2837258747, 0],
     ["CC039", "Jhené Aiko - So Good (Archie Bootleg)", "art-nouveaux", "2026-11-09", "/so-good", 0, "dg-so-good", "https://artnouveaux.bandcamp.com/track/jhen-aiko-so-good-archie-bootleg", "sgd-01", 218, 2565876489, 0],
   ]
 );
@@ -257,15 +256,13 @@ assert.strictEqual(products["cs-j-adore"].unitAmount, 1200);
 assert.strictEqual(products["cd-j-adore"].unitAmount, 1500);
 
 assert.deepStrictEqual(
-  ["st-germain-rose-rouge", "were-all-mad-here", "outta-tha-woods"].map((id) => {
+  ["st-germain-rose-rouge"].map((id) => {
     const r = catalog.releases.find((x) => x.id === id);
     const t = r.tracks[0];
     return [r.catalogue, r.title, r.artistId, r.kind, r.released, r.page, r.formats.digital.price, r.formats.digital.sku, r.bandcampUrl, t.id, t.duration, t.bandcampTrackId, products[r.formats.digital.sku].unitAmount];
   }),
   [
     ["CC053", "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version)", "art-nouveaux", "Single", "2026-11-10", "/st-germain-rose-rouge", 0, "dg-st-germain-rose-rouge", "https://artnouveaux.bandcamp.com/track/st-germain-rose-rouge-mollys-hazy-edit-jorja-smith-version", "srr-01", 237, 426781577, 0],
-    ["CC051", "All Mad Here", "art-nouveaux", "Single", "2026-11-09", "/were-all-mad-here", 1.5, "dg-were-all-mad-here", "https://artnouveaux.bandcamp.com/track/all-mad-here", "wamh-01", 282, 1940092441, 150],
-    ["CC047", "Outta Tha Woods", "art-nouveaux", "Single", "2026-11-09", "/outta-tha-woods", 1.5, "dg-outta-tha-woods", "https://artnouveaux.bandcamp.com/track/outta-tha-woods", "otw-01", 286, 3336356316, 150],
   ]
 );
 assert.ok(!catalog.releases.some((r) => r.id === "skin-to-skin" || r.catalogue === "CC044"));
@@ -274,18 +271,13 @@ assert.ok(!catalog.releases.some((r) => r.id === "some-kinda-heaven" || r.catalo
 assert.ok(!products["dg-skin-to-skin"]);
 assert.ok(!products["dg-dont-cry"]);
 assert.ok(!products["dg-some-kinda-heaven"]);
-const madHere = catalog.releases.find((r) => r.id === "were-all-mad-here");
-assert.deepStrictEqual(
-  [madHere.catalogue, madHere.title, madHere.artistId, madHere.kind, madHere.genre, madHere.released, madHere.page, madHere.formats.digital.price, madHere.formats.digital.sku, madHere.bandcampUrl, madHere.tracks[0].id, madHere.tracks[0].duration, madHere.tracks[0].bandcampTrackId, products[madHere.formats.digital.sku].unitAmount],
-  ["CC051", "All Mad Here", "art-nouveaux", "Single", "UK Garage", "2026-11-09", "/were-all-mad-here", 1.5, "dg-were-all-mad-here", "https://artnouveaux.bandcamp.com/track/all-mad-here", "wamh-01", 282, 1940092441, 150]
-);
 assert.ok(!catalog.releases.some((r) => r.catalogue === "CC054"));
 assert.ok(!catalog.releases.some((r) => r.artistId === "archie"));
 assert.ok(!catalog.artists.some((a) => a.id === "archie" || a.name === "Archie"));
 assert.ok(!JSON.stringify(catalog).includes("archie4ever"));
 assert.deepStrictEqual(
-  catalog.releases.filter((r) => ["say-it", "st-germain-rose-rouge", "were-all-mad-here", "outta-tha-woods", "ipod-touch", "so-good"].includes(r.id)).map((r) => r.artistId),
-  ["art-nouveaux", "art-nouveaux", "art-nouveaux", "art-nouveaux", "art-nouveaux", "art-nouveaux"]
+  catalog.releases.filter((r) => ["st-germain-rose-rouge", "so-good"].includes(r.id)).map((r) => r.artistId),
+  ["art-nouveaux", "art-nouveaux"]
 );
 const vercel = require("../vercel.json");
 for (const source of ["/artists/archie", "/artists/archie/", "/artists/archie.html"]) {
@@ -301,11 +293,6 @@ assert.ok(!catalog.releases.some((r) => r.id === "get-u-now-album" || r.catalogu
 assert.ok(!products["dg-get-u-now-album"]);
 assert.ok(!catalog.releases.some((r) => r.id === "b-o-t-a" || r.catalogue === "CC063"));
 assert.ok(!products["dg-b-o-t-a"]);
-const sayIt = catalog.releases.find((r) => r.id === "say-it");
-assert.deepStrictEqual(
-  [sayIt.catalogue, sayIt.title, sayIt.artistId, sayIt.kind, sayIt.genre, sayIt.released, sayIt.page, sayIt.formats.digital.price, sayIt.formats.digital.sku, sayIt.bandcampUrl, sayIt.tracks[0].id, sayIt.tracks[0].duration, sayIt.tracks[0].bandcampTrackId, products[sayIt.formats.digital.sku].unitAmount],
-  ["CC065", "say it", "art-nouveaux", "Single", "UK Garage", "2026-11-26", "/say-it", 1.5, "dg-say-it", "https://artnouveaux.bandcamp.com/track/say-it", "say-01", 257, 3157338982, 150]
-);
 const lionsGate = catalog.releases.find((r) => r.id === "lions-gate");
 assert.deepStrictEqual(
   [lionsGate.catalogue, lionsGate.title, lionsGate.artistId, lionsGate.kind, lionsGate.genre, lionsGate.released, lionsGate.page, lionsGate.formats.digital.price, lionsGate.formats.digital.sku, lionsGate.bandcampUrl, lionsGate.tracks[0].id, lionsGate.tracks[0].duration, lionsGate.tracks[0].bandcampTrackId, products[lionsGate.formats.digital.sku].unitAmount],
@@ -324,7 +311,7 @@ assert.strictEqual(artNouveaux.photo, "artists/art-nouveaux.webp?v=bc5");
 assert.ok(!catalog.artists.some((a) => a.id === "neighbourhood-spy" || a.name === "Neighbourhood Spy"));
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "art-nouveaux").map((r) => r.id),
-  ["art-nouveaux-2", "modern-sounds", "you-dont-know-me", "say-it", "st-germain-rose-rouge", "were-all-mad-here", "outta-tha-woods", "ipod-touch", "so-good"]
+  ["art-nouveaux-2", "modern-sounds", "you-dont-know-me", "st-germain-rose-rouge", "so-good"]
 );
 const modernSounds = catalog.releases.find((r) => r.id === "modern-sounds");
 assert.deepStrictEqual(
@@ -378,6 +365,7 @@ const deletedFromBandcamp = [
   ["snowday", null], ["ep1", "CC008"],
   ["slims-return", "CC041"], ["lt-invades-blue-note", "CC048"], ["wake-up-mr-mac", "CC049"],
   ["most-gutter", "CC074"], ["art-nouveaux", "CC073"],
+  ["were-all-mad-here", "CC051"], ["outta-tha-woods", "CC047"], ["say-it", "CC065"], ["ipod-touch", "CC040"],
 ];
 for (const [id, cc] of deletedFromBandcamp) {
   assert.ok(!catalog.releases.some((r) => r.id === id || (cc && r.catalogue === cc)), id);
@@ -435,7 +423,8 @@ assert.strictEqual(products["cd-time-is"].unitAmount, 1500);
 assert.ok(!catalog.releases.some((r) => r.id === "snowday"));
 assert.ok(!products["dg-snowday"] && !products["cs-snowday"] && !products["cd-snowday"]);
 assert.ok(!products["lp-lt-invades-blue-note"]);
-assert.strictEqual(catalog.releases.find((r) => r.id === "outta-tha-woods").catalogue, "CC047");
+assert.strictEqual(catalog.releases.find((r) => r.id === "so-good").catalogue, "CC039");
+assert.strictEqual(catalog.releases.length, 18);
 for (const source of ["/slims-return", "/slims-return/", "/slims-return.html", "/lt-invades-blue-note", "/lt-invades-blue-note/", "/lt-invades-blue-note.html"]) {
   const hit = (vercel.redirects || []).find((r) => r.source === source);
   assert.ok(hit, source);
@@ -443,6 +432,17 @@ for (const source of ["/slims-return", "/slims-return/", "/slims-return.html", "
   assert.strictEqual(hit.permanent, true);
 }
 for (const source of ["/wake-up-mr-mac", "/wake-up-mr-mac/", "/wake-up-mr-mac.html"]) {
+  const hit = (vercel.redirects || []).find((r) => r.source === source);
+  assert.ok(hit, source);
+  assert.strictEqual(hit.destination, "/artists/art-nouveaux");
+  assert.strictEqual(hit.permanent, true);
+}
+for (const source of [
+  "/were-all-mad-here", "/were-all-mad-here/", "/were-all-mad-here.html",
+  "/outta-tha-woods", "/outta-tha-woods/", "/outta-tha-woods.html",
+  "/say-it", "/say-it/", "/say-it.html",
+  "/ipod-touch", "/ipod-touch/", "/ipod-touch.html",
+]) {
   const hit = (vercel.redirects || []).find((r) => r.source === source);
   assert.ok(hit, source);
   assert.strictEqual(hit.destination, "/artists/art-nouveaux");
