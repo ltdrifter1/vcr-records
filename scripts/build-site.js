@@ -24,6 +24,9 @@ const misc = require("./site/pages/misc");
 const data = {
   catalog: L.readJSON("data/catalog.json"),
   news: L.readJSON("data/news.json"),
+  dj: L.readJSON("data/dj.json"),
+  mixtapes: L.readJSON("data/mixtapes.json"),
+  mixGenres: L.readJSON("data/mix-genres.json"),
   issues: L.readJSON("data/issues.json"),
   zine: L.readJSON("data/zine.json"),
   merch: L.readJSON("data/merch.json"),
@@ -60,6 +63,7 @@ out("news/series/stars-for-the-floor.html", zine.seriesPage(data));
 
 out("join.html", misc.joinPage());
 out("about.html", misc.about(data));
+out("radio.html", misc.radio());
 out("contact.html", misc.contact());
 out("shipping.html", misc.shipping());
 out("cart.html", misc.cart());

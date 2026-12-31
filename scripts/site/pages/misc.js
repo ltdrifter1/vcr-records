@@ -285,4 +285,56 @@ ${produced.length ? `<section class="sec" aria-labelledby="prod-title">${L.secti
   return L.page({ title: "CJ Archer", description: "CJ Archer: producer, founder of Club Copy and Copy House Publishing, Vancouver BC.", path: "/artists/cj-archer", nav: "/artists", main, scripts: ["cc.js"], jsonld: [{ "@context": "https://schema.org", "@type": "Person", name: "CJ Archer", url: L.ORIGIN + "/artists/cj-archer", jobTitle: "Producer", worksFor: { "@type": "Organization", name: "Club Copy" } }] });
 }
 
-module.exports = { person, joinPage, about, contact, shipping, cart, account, thankYou, planet, notFound };
+/** Club Copy Radio. The week is printed here; js/radio-page.js fills in what is on. */
+function radio() {
+  const { week } = require("../../../js/radio.js");
+  const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const hour = (h) => String(h % 24).padStart(2, "0") + ":00";
+  const days = week()
+    .map(
+      ({ day, shows }) => `<section class="air-day" data-air-day="${day}">
+      <h3>${DAY[day]}</h3>
+      <ol>${shows.map((s) => `<li data-from="${s.from}" data-to="${s.to}"><span class="air-when">${hour(s.from)}</span><span class="air-what"><b>${esc(s.show.name)}</b> ${esc(s.show.what)}</span></li>`).join("")}</ol>
+    </section>`
+    )
+    .join("\n    ");
+  const main = `
+${head("Club Copy Radio", "One station, always on. Everybody who tunes in hears the same record at the same moment.")}
+<section class="sec air-page" aria-labelledby="air-now">
+  <div class="air-now" data-air-now>
+    <img data-air-cover src="/club-copy-nav-ink.webp" alt="" width="480" height="480"/>
+    <div class="air-now-copy">
+      <h2 id="air-now" data-air-show>On air</h2>
+      <p class="air-now-title"><a data-air-title href="/library">Finding the station…</a></p>
+      <p class="air-now-by" data-air-by></p>
+      <div class="air-bar" aria-hidden="true"><i data-air-bar></i></div>
+      <div class="lead-keys">
+        <button type="button" class="btn btn-solid" data-radio data-air-listen aria-pressed="false">Listen</button>
+        <a class="btn" data-air-record href="/library">See the record</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec" aria-labelledby="air-next">
+  ${L.sectionHead("Coming up", { titleId: "air-next" })}
+  <ol class="air-list" data-air-next></ol>
+</section>
+<section class="sec" aria-labelledby="air-week">
+  ${L.sectionHead("The week", { titleId: "air-week" })}
+  <p class="air-zone">Cumberland time (Pacific).</p>
+  <div class="air-week">
+    ${days}
+  </div>
+</section>`;
+  return L.page({
+    title: "Radio",
+    winTitle: "Club Copy Radio",
+    description: "Club Copy Radio: the whole catalogue, on air around the clock. Jungle after midnight, house in the morning, garage in the evening, downtempo on Sunday.",
+    path: "/radio",
+    bodyClass: "radio",
+    main,
+    scripts: ["cc.js", "radio-page.js"],
+  });
+}
+
+module.exports = { person, joinPage, about, radio, contact, shipping, cart, account, thankYou, planet, notFound };

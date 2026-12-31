@@ -94,7 +94,8 @@
       item.id = VCRCart.lineId(item);
       VCRCart.add(item);
     }
-    window.location.href = '/cart';
+    if (window.ClubCopy && window.ClubCopy.go) window.ClubCopy.go('/cart');
+    else window.location.href = '/cart';
   });
 
   var form = document.getElementById('pdpRestock');

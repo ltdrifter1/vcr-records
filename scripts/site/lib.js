@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc82";
-const CSS_VERSION = "cc82";
+const VERSION = "cc83";
+const CSS_VERSION = "cc83";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -150,6 +150,14 @@ const THEME_BOOT = `<script>
       var h = (280.46061837 + 360.98564736629 * n - 125.0285) * r - a, p = 49.6186 * r;
       return Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(h) < -0.01454;
     };
+    /* js/desk.js opens pages in windows on the desk. In one of those, the page
+       is only its contents: no menu bar, no icons, no second player. */
+    try {
+      if (window.parent !== window && window.parent.CCDesk) {
+        window.CC_FRAMED = true;
+        document.documentElement.classList.add("is-framed");
+      }
+    } catch (e) {}
     (function () {
       var mode = null;
       try { mode = localStorage.getItem("cc.theme"); } catch (e) {}
@@ -163,9 +171,8 @@ const THEME_BOOT = `<script>
       if (s) s.setAttribute("content", t === "day" ? "light" : "dark");
       try {
         if (localStorage.getItem("cc.macView") === "list") document.documentElement.classList.add("mac-list");
-        var w = JSON.parse(sessionStorage.getItem("cc.macWin2") || "null");
+        var w = window.CC_FRAMED ? null : JSON.parse(sessionStorage.getItem("cc.macWin2") || "null");
         if (w && typeof w === "object") {
-          if (w.shut) document.documentElement.classList.add("mac-shut");
           if (w.zoomed) document.documentElement.classList.add("mac-zoomed");
           if (w.shaded) document.documentElement.classList.add("mac-shaded");
           if (!w.zoomed && !w.shut && isFinite(w.left) && isFinite(w.top) && isFinite(w.width) && isFinite(w.height)) {
@@ -209,13 +216,22 @@ function onPath(current, href) {
   return current === href || current.startsWith(href + "/");
 }
 
-const SKY = `<div class="sky" id="sky" role="region" aria-label="Cumberland weather and surf report">
+/** Club Copy Radio: what is on, the key to listen, and the record to buy. js/radio.js fills it in. */
+const RADIO = `<div class="air" data-radio-strip hidden>
+    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
+    <span class="air-no" data-radio-no></span>
+    <a class="air-title" href="/radio" data-radio-title></a>
+    <button type="button" class="air-buy" data-radio-buy hidden>Buy</button>
+  </div>`;
+
+const SKY = `<div class="sky" id="sky" role="region" aria-label="Club Copy Radio, Cumberland time and weather">
+  ${RADIO}
   <p class="sky-live">
     <a class="sky-home" href="/">clubcopy.ca</a>
     <span>Cumberland</span>
     <time data-sky-time>··:·· PT</time>
     <span data-sky-wx hidden>··</span>
-    <span class="sky-surf" data-sky-surf hidden><span data-sky-surf-now></span><span class="sky-surf-cast" data-sky-surf-cast></span></span>
   </p>
   <button type="button" class="sky-theme" id="themeToggle" aria-pressed="true" aria-label="Switch colour mode">
     <span class="sky-knob" aria-hidden="true"></span>
@@ -272,12 +288,16 @@ function navHtml(current) {
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="night">Night</button>
           <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
+          <div class="menu-rule menu-rule--windows" role="separator"></div>
+          <div data-windows role="group" aria-label="Open windows"></div>
         </div>
       </div>
       <button type="button" class="menu-solo" data-ipod-open aria-haspopup="dialog">iPod</button>
+      <a class="menu-solo" href="/radio">Radio</a>
       <a class="menu-solo" href="/play">Arcade</a>
     </nav>
     <div class="nav-end">
+      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span></button></div>
       <a href="/account" class="nav-account" id="navAccount">Account</a>
       <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
       <button class="nav-ham" id="navHam" aria-label="Club Copy menu" aria-expanded="false"><span></span><span></span></button>
@@ -295,11 +315,13 @@ function drawerHtml(current) {
   }).join("");
   return `<div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <p class="drawer-now" id="drawerNow" hidden></p>
+  ${RADIO}
   <div class="drawer-icons" aria-label="Shop">
     ${icons}
   </div>
   <div class="drawer-list" role="navigation" aria-label="More">
     <button type="button" data-ipod-open>iPod</button>
+    <a href="/radio"${onPath(current, "/radio") ? ' aria-current="page"' : ""}>Radio</a>
     <a href="/play">Arcade</a>
     <a href="/"${current === "/" ? ' aria-current="page"' : ""}>Home</a>
     <a href="/join"${onPath(current, "/join") ? ' aria-current="page"' : ""}>Record Club</a>
@@ -400,7 +422,8 @@ function footerHtml() {
 </footer>`;
 }
 
-const BASE_SCRIPTS = ["site.js", "cart.js", "member.js", "player.js"];
+/* desk.js first: it decides whether this page is the desk or a window on it. */
+const BASE_SCRIPTS = ["desk.js", "site.js", "cart.js", "member.js", "radio.js", "player.js"];
 
 function scriptTags(list, version) {
   const v = version || VERSION;

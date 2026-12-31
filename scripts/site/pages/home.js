@@ -3,6 +3,7 @@ const L = require("../lib");
 const { onSite } = L;
 const { releaseCard, homeLead } = require("./fragments");
 const { laneBar, tapeFilterBar } = require("../lanes");
+const { storyCard } = require("./record");
 
 module.exports = function home(data) {
   const { catalog } = data;
@@ -12,6 +13,8 @@ module.exports = function home(data) {
   // lead itself, stay in the markup for filters.
   const teaser = releases.filter((r) => r !== featured).slice(0, 12);
   const teaserIds = new Set(teaser.map((r) => r.id));
+  // The three newest stories. "date" in data/news.json decides.
+  const stories = data.news.articles.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
   const main = `
 <section class="sec sec--list" aria-labelledby="releases-title" id="listen">
   <header class="home-sec-head">
@@ -37,6 +40,11 @@ module.exports = function home(data) {
   </div>
   <p class="listen-empty" id="listenEmpty" hidden>No releases match these filters.</p>
   <p class="rows-more mono"><a href="/library" id="listenMore">All ${releases.length} releases →</a></p>
+</section>
+
+<section class="sec sec--near" aria-labelledby="nightshift-title" id="nightshift">
+  ${L.sectionHead("Night Shift", { titleId: "nightshift-title", link: ["/news", "Read the zine"] })}
+  <div class="near-stories">${stories.map(storyCard).join("")}</div>
 </section>
 
 <section class="sec sec--tapes" aria-labelledby="mixtapes-title" id="mixtapes">

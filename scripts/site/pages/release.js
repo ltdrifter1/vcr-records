@@ -2,6 +2,7 @@
 const L = require("../lib");
 const { esc, attr, asset, money, clock, specLine, priceLine, formatGlyphs, dateLong, onSite, freeDownload, downloadHref } = L;
 const { releaseRow } = require("./fragments");
+const R = require("./record");
 
 module.exports = function release(rel, data) {
   const { catalog } = data;
@@ -26,6 +27,10 @@ module.exports = function release(rel, data) {
     ["Format", esc(specs.format || [rel.kind, formatGlyphs(rel)].filter(Boolean).join(" · "))],
     ["Released", esc(specs.released || dateLong(rel.released))],
     ["Genre", esc(rel.genre || "")],
+    ...Object.keys(specs)
+      .filter((k) => / by$/.test(k) && specs[k])
+      .map((k) => [esc(k.charAt(0).toUpperCase() + k.slice(1)), esc(specs[k])]),
+    ["Credits", esc(rel.credits || "")],
     ["Published", esc(specs.published || "Club Copy · Copy House Publishing")],
   ].filter(([, v]) => v);
 
@@ -55,7 +60,7 @@ module.exports = function release(rel, data) {
     vinyl: vinyl && vinyl.sku ? { src: vinylSrc, alt: rel.title + " vinyl" } : null,
   };
   const inline = `VCRReleaseBind(${JSON.stringify(bind)});
-(function(){var F=${JSON.stringify(formats)};var P=${JSON.stringify(preview)};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");function show(k){var p=P[k]||P.digital;if(!img||!p)return;img.src=p.src;img.alt=p.alt;if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}${binds.join(";")};document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();`;
+(function(){var F=${JSON.stringify(formats)};var P=${JSON.stringify(preview)};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");var back=document.getElementById("sleeveBack");function show(k){var p=P[k]||P.digital;if(!img||!p)return;var turn=back&&k==="back"===back.hidden;if(turn){back.hidden=k!=="back";if(wrap){wrap.classList.remove("is-turning");void wrap.offsetWidth;wrap.classList.add("is-turning");}}if(k!=="back"){img.src=p.src;img.alt=p.alt;}if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}${binds.join(";")};document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();`;
 
   const main = `
 <section class="lead lead--release" aria-label="${attr(rel.title)}" data-release="${attr(rel.id)}" style="--lead-size:${L.leadSize(rel.title, rel.artist)[0]};--lead-size-s:${L.leadSize(rel.title, rel.artist)[1]}">
@@ -81,22 +86,25 @@ module.exports = function release(rel, data) {
           ].filter(Boolean).join("\n          ")}
         </div>
         <div class="ra-tracks hero-tracks" role="list" aria-label="Tracks">
-          ${tracks.map((t, i) => `<div class="track-row" role="button" tabindex="0" data-index="${i}" data-duration="${attr(t.duration || 0)}"><span class="track-no">${String(t.trackNum || i + 1).padStart(2, "0")}</span><span class="track-title">${esc(t.title)}</span><span class="track-dur"><span data-track-elapsed></span>${clock(t.duration)}</span><button class="track-play-btn" type="button" aria-label="Play ${attr(t.title)}" tabindex="-1"></button></div>`).join("\n          ")}
+          ${tracks.map((t, i) => `<div class="track-row" role="button" tabindex="0" data-index="${i}" data-duration="${attr(t.duration || 0)}"><span class="track-no">${String(t.trackNum || i + 1).padStart(2, "0")}</span><span class="track-title">${esc(t.title)}</span>${R.dj(t, data)}<span class="track-dur"><span data-track-elapsed></span>${clock(t.duration)}</span><button class="track-play-btn" type="button" aria-label="Play ${attr(t.title)}" tabindex="-1"></button>${R.wave(t.id)}</div>`).join("\n          ")}
         </div>
         <p class="mono p-msg ra-tracks-note" id="pMsg" aria-live="polite">Total ${total} · streaming on site · ${free ? "free download" : "files after checkout"}</p>
+        ${R.djNote(tracks, data)}
       </div>
     </div>
     <div class="lead-sleeve-col">
     <div class="lead-sleeve listen-sleeve" id="artworkWrap">
       <img id="artworkImg" src="${coverSrc}" alt="${attr(rel.title + " cover")}" width="1200" height="1200" fetchpriority="high"/>
       <button type="button" class="listen-sleeve-hit" id="ipPlay" aria-label="Play / pause"><span class="listen-glyph"><svg class="i-play glyph-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><svg class="i-pause glyph-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></span></button>
+      ${R.back(rel)}
     </div>
-    ${cassette || cd || vinyl ? `<div class="format-preview" role="group" aria-label="Format preview">
-      <button type="button" class="format-chip is-active" data-format-preview="digital" aria-pressed="true">Digital</button>
+    <div class="format-preview" role="group" aria-label="Look at the record">
+      <button type="button" class="format-chip is-active" data-format-preview="digital" aria-pressed="true">Front</button>
+      <button type="button" class="format-chip" data-format-preview="back" aria-pressed="false">Back</button>
       ${cassette && cassette.sku ? `<button type="button" class="format-chip" data-format-preview="cassette" aria-pressed="false">Cassette</button>` : ""}
       ${cd && cd.sku ? `<button type="button" class="format-chip" data-format-preview="cd" aria-pressed="false">CD</button>` : ""}
       ${vinyl && vinyl.sku ? `<button type="button" class="format-chip" data-format-preview="vinyl" aria-pressed="false">Vinyl</button>` : ""}
-    </div>` : ""}
+    </div>
     </div>
   </div>
   <p class="lead-foot mono"><span class="lead-foot-left"><span class="lead-cat">${esc(rel.genre || "")}</span><span>${esc(rel.kind || "")}</span><span class="p-hide">${tracks.length} ${tracks.length === 1 ? "track" : "tracks"}</span><span>${esc(formatGlyphs(rel) || Object.keys(rel.formats || {}).join(" + "))}</span></span>${rel.bandcampUrl ? `<a href="${attr(rel.bandcampUrl)}" rel="noopener noreferrer">Bandcamp ↗</a>` : rel.soundcloudUrl ? `<a href="${attr(rel.soundcloudUrl)}" rel="noopener noreferrer">SoundCloud ↗</a>` : `<a href="/library">Library →</a>`}</p>
@@ -109,6 +117,8 @@ module.exports = function release(rel, data) {
   </div>
 </section>
 
+${R.mixSection(rel, data)}
+${R.storySection(rel, data)}
 ${others.length ? `<section class="sec" aria-labelledby="also-title">${L.sectionHead("Also by " + rel.artist, { titleId: "also-title", link: ["/artists/" + rel.artistId, "Artist page"] })}<div class="rows">${others.map((r) => releaseRow(r, { hideArtist: true })).join("\n")}</div></section>` : ""}
 `;
 

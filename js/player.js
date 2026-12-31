@@ -1,7 +1,12 @@
 (function () {
   "use strict";
 
+  /* In a window on the desk, js/desk.js hands over the desk's player. */
+  if (window.CC_FRAMED) return;
+
   var STORAGE_KEY = "vcr-player-v1";
+  var radioOn = false;      /* tuned to Club Copy Radio (js/radio.js) */
+  var radioTimer = 0;
   var catalogCache = null;
   var queue = [];
   var index = -1;
@@ -308,6 +313,17 @@
     if (!energyRaf) energyRaf = requestAnimationFrame(pumpEnergy);
   }
 
+  /* Neither of these may stop the music. */
+  function visit(url) {
+    if (window.ClubCopy && window.ClubCopy.go) window.ClubCopy.go(url);
+    else window.location.href = url;
+  }
+  function grab(url) {
+    var tab = window.open(url, "_blank");
+    if (tab) { try { tab.opener = null; } catch (e) {} }
+    else window.location.href = url;
+  }
+
   function loadCatalog() {
     if (catalogCache) return Promise.resolve(catalogCache);
     return fetch("/data/catalog.json")
@@ -350,6 +366,7 @@
         permalink: track.permalink || "",
         page: track.page || "",
         year: track.year || "",
+        radio: radioOn,
       };
       if (isScTrack(track)) {
         payload.queue = queue.filter(isScTrack).map(function (item) {
@@ -1127,8 +1144,9 @@
     if (led) {
       if (signalLost) led.textContent = "No Signal";
       else if (tapResume && !playing) led.textContent = "Press Play";
-      else led.textContent = playing ? "Now Playing" : "Paused";
+      else led.textContent = radioOn ? (playing ? "On Air" : "Radio Off") : playing ? "Now Playing" : "Paused";
     }
+    ui.dock.classList.toggle("is-radio", radioOn);
   }
 
   function measureDock() {
@@ -2062,6 +2080,7 @@
   }
 
   function playMix(item, list) {
+    radioOff();
     playIntent = true;
     unlockAudioFromGesture();
     pauseSoundCloud();
@@ -2225,7 +2244,56 @@
     safePlay();
   }
 
+  /* ---- Club Copy Radio ----
+     js/radio.js says what is on and how far in. This plays it, and hands over
+     to the next record when one ends. Skip, rewind or scrub and you have
+     picked up the record yourself: the radio lets go. */
+  function radioSlot(ms) {
+    return window.CCRadio && catalogCache ? window.CCRadio.on(catalogCache, ms) : null;
+  }
+  function radioTune(handover) {
+    if (!catalogCache) return loadCatalog().then(function () { return radioTune(handover); });
+    var st = radioSlot(handover ? window.CCRadio.time() + 1500 : null);
+    if (!st) return Promise.resolve(null);
+    var offset = handover && st.offset < 12 ? 0 : st.offset;
+    clearTimeout(radioTimer);
+    radioTimer = setTimeout(function () {
+      /* A record that would not load must not take the station down with it. */
+      if (radioOn && (signalLost || !isPlayingNow()) && playIntent) radioTune(true);
+    }, Math.max(2000, st.slot.end - st.now + 2500));
+    ensureAudio();
+    var hush = offset > 2;
+    if (hush) audio.muted = true;
+    var loud = function () { if (audio) audio.muted = false; };
+    if (hush) setTimeout(loud, 5000);
+    radioOn = true;
+    return playRelease(st.slot.release.id, st.slot.track.id, { autoplay: true, stage: false, radio: true }).then(function (got) {
+      if (!got || !hush) { loud(); return got; }
+      /* Work the offset out again: the stream took a moment to answer. */
+      return seekWhenReady(Math.max(0, (window.CCRadio.time() - st.slot.at) / 1000)).then(function () {
+        if (audio.seeking) audio.addEventListener("seeked", loud, { once: true });
+        else loud();
+        persist();
+        return got;
+      });
+    }).catch(function () { loud(); return null; });
+  }
+  function radioOff() {
+    if (!radioOn) return;
+    radioOn = false;
+    clearTimeout(radioTimer);
+    if (audio) audio.muted = false;
+  }
+  /* The Listen key: on if it is off, off if it is on. */
+  function radio() {
+    if (radioOn && isPlayingNow()) { pause(); return; }
+    unlockAudioFromGesture();
+    playIntent = true;
+    radioTune(false);
+  }
+
   function onEnded() {
+    if (radioOn) { radioTune(true); return; }
     var track = current();
     if (track && track.isPreview) {
       showBumperThenNext();
@@ -2235,6 +2303,7 @@
   }
 
   function onScrub(e) {
+    radioOff();
     var track = current();
     var ratio = Number(e.target.value) / 1000;
     if (isScTrack(track) && scWidget && scDuration) {
@@ -3040,7 +3109,7 @@
       if (!fmtTrack || !format) return;
       if (format === "digital") {
         if (Number(fmtTrack.digitalPrice) === 0) {
-          window.location.href = "/api/bandcamp-stream?r=" + encodeURIComponent(fmtTrack.releaseId) + "&t=" + encodeURIComponent(fmtTrack.id || "") + "&download=1";
+          grab("/api/bandcamp-stream?r=" + encodeURIComponent(fmtTrack.releaseId) + "&t=" + encodeURIComponent(fmtTrack.id || "") + "&download=1");
           return;
         }
         if (addFormatToBag(fmtTrack, "digital")) {
@@ -3054,14 +3123,14 @@
       }
       if (format === "cassette" && !fmtTrack.cassetteSku) {
         if (fmtTrack.page) {
-          window.location.href = fmtTrack.page;
+          visit(fmtTrack.page);
         }
         setRoomFormatsOpen(false);
         return;
       }
       if (format === "cd" && !fmtTrack.cdSku) {
         if (fmtTrack.page) {
-          window.location.href = fmtTrack.page;
+          visit(fmtTrack.page);
         }
         setRoomFormatsOpen(false);
         return;
@@ -3094,7 +3163,7 @@
         return;
       }
       if (addVinylToBag(track)) flashBuyLabel(el, true);
-      else if (track && track.page) window.location.href = track.page;
+      else if (track && track.page) visit(track.page);
     } else if (act === "buy-cd") {
       var cdTrack = current();
       if (cdTrack && cdTrack.cdStock != null && cdTrack.cdStock <= 0) {
@@ -3102,7 +3171,7 @@
         return;
       }
       if (addFormatToBag(cdTrack, "cd")) flashBuyLabel(el, true);
-      else if (cdTrack && cdTrack.page) window.location.href = cdTrack.page;
+      else if (cdTrack && cdTrack.page) visit(cdTrack.page);
     } else if (act === "buy-cassette") {
       var cassTrack = current();
       if (cassTrack && cassTrack.cassetteStock != null && cassTrack.cassetteStock <= 0) {
@@ -3110,23 +3179,23 @@
         return;
       }
       if (addFormatToBag(cassTrack, "cassette")) flashBuyLabel(el, true);
-      else if (cassTrack && cassTrack.page) window.location.href = cassTrack.page;
+      else if (cassTrack && cassTrack.page) visit(cassTrack.page);
     } else if (act === "free-download") {
       var freeTrack = current();
       if (freeTrack && freeTrack.releaseId) {
-        window.location.href = "/api/bandcamp-stream?r=" + encodeURIComponent(freeTrack.releaseId) + "&t=" + encodeURIComponent(freeTrack.id || "") + "&download=1";
+        grab("/api/bandcamp-stream?r=" + encodeURIComponent(freeTrack.releaseId) + "&t=" + encodeURIComponent(freeTrack.id || "") + "&download=1");
       }
     } else if (act === "buy-digital") {
       var digTrack = current();
       if (digTrack && Number(digTrack.digitalPrice) === 0 && digTrack.releaseId) {
-        window.location.href = "/api/bandcamp-stream?r=" + encodeURIComponent(digTrack.releaseId) + "&t=" + encodeURIComponent(digTrack.id || "") + "&download=1";
+        grab("/api/bandcamp-stream?r=" + encodeURIComponent(digTrack.releaseId) + "&t=" + encodeURIComponent(digTrack.id || "") + "&download=1");
         return;
       }
       if (addFormatToBag(digTrack, "digital")) flashBuyLabel(el, true);
-      else if (digTrack && digTrack.page) window.location.href = digTrack.page;
+      else if (digTrack && digTrack.page) visit(digTrack.page);
     } else if (act === "buy-page") {
       var t = current();
-      if (t && t.page) window.location.href = t.page;
+      if (t && t.page) visit(t.page);
     } else if (act === "ipod") {
       openIpod();
     } else if (act === "ipod-now") {
@@ -3236,6 +3305,7 @@
   var lastPositionAt = 0;
 
   function seekBy(delta) {
+    radioOff();
     var track = current();
     delta = Number(delta) || 0;
     if (isScTrack(track) && scWidget) {
@@ -3257,6 +3327,7 @@
   }
 
   function seekToSec(t) {
+    radioOff();
     var track = current();
     t = Math.max(0, Number(t) || 0);
     if (isScTrack(track) && scWidget) {
@@ -3335,6 +3406,14 @@
     if (!track) return;
     try {
       var url = new URL(window.location.href);
+      if (radioOn) {
+        url.searchParams.delete("play");
+        url.searchParams.delete("t");
+        url.searchParams.set("radio", "");
+        history.replaceState({}, "", url.href.replace(/([?&])radio=(?=&|#|$)/, "$1radio"));
+        return;
+      }
+      url.searchParams.delete("radio");
       url.searchParams.set("play", track.releaseId);
       url.searchParams.set("t", track.id);
       if (stageOpen || roomOpen) url.searchParams.set("stage", "1");
@@ -3415,6 +3494,7 @@
 
   function playRelease(releaseId, trackId, opts) {
     opts = opts || {};
+    if (!opts.radio) radioOff();
     if (!restoreLock) playIntent = opts.autoplay !== false;
     pauseSoundCloud();
     // Keep the user-gesture chain intact for iOS Safari by creating Audio now
@@ -3437,6 +3517,7 @@
   function play() {
     var track = current();
     if (!track) return;
+    if (radioOn) { radio(); return; }   /* a broadcast does not wait for you */
     playIntent = true;
     tapResume = false;
     if (ui && ui.dock) ui.dock.classList.remove("is-tap-resume", "is-tap-pulse");
@@ -3482,6 +3563,7 @@
   }
 
   function next(autoplay) {
+    radioOff();
     if (index < queue.length - 1) {
       var nxt = queue[index + 1];
       if (isScTrack(nxt)) {
@@ -3495,6 +3577,7 @@
   }
 
   function prev() {
+    radioOff();
     var track = current();
     if (isScTrack(track) && scPosition > 3) {
       if (scWidget) scWidget.seekTo(0);
@@ -3527,6 +3610,7 @@
   }
 
   function stop(hide) {
+    radioOff();
     pauseSoundCloud();
     playIntent = false;
     tapResume = false;
@@ -3692,6 +3776,14 @@
     });
   }
 
+  /* A play key in one of the desk's windows. */
+  function cue(releaseId, trackId) {
+    var cur = current();
+    if (cur && cur.releaseId === releaseId && (!trackId || cur.id === trackId)) { toggle(); return; }
+    unlockAudioFromGesture();
+    playRelease(releaseId, trackId || null, { autoplay: true, stage: false });
+  }
+
   function paintSavedDock(saved) {
     if (!saved || !saved.releaseId) return;
     ensureUI();
@@ -3819,6 +3911,31 @@
     });
   }
 
+  /* Back from a reload, or in on a ?radio link. The browser may want a press
+     first, so this lines the record up and asks, the way a restored track does. */
+  function radioBack(saved) {
+    var want = savedIntent(saved) || /[?&]radio\b/.test(window.location.search);
+    paintSavedDock(saved);
+    return loadCatalog().then(function () {
+      var st = radioSlot();
+      if (!st) return null;
+      radioOn = true;
+      return playRelease(st.slot.release.id, st.slot.track.id, { autoplay: false, stage: false, radio: true }).then(function (got) {
+        if (!got || !want) { playIntent = false; render(); return got; }
+        return seekWhenReady((window.CCRadio.time() - st.slot.at) / 1000).then(function () {
+          if (!radioOn) return got;
+          playIntent = true;
+          pendingRestorePlay = true;
+          return safePlay().then(function () {
+            if (audio && audio.paused) showTapResume();
+            persist();
+            return got;
+          });
+        });
+      });
+    }).catch(function () { return null; });
+  }
+
   function hydrateFromURL() {
     var params = new URLSearchParams(window.location.search);
     var playId = params.get("play");
@@ -3829,11 +3946,13 @@
       return playRelease(playId, trackId, { autoplay: true, stage: stage });
     }
     var saved = readPersist();
+    if (params.has("radio") && !(saved && saved.releaseId)) return radioBack({ intent: true });
     if (!saved || !saved.releaseId) return Promise.resolve();
     if (playId === "mixes" && saved.releaseId !== "mixes" && saved.kind !== "mix") {
       return Promise.resolve();
     }
     playIntent = savedIntent(saved);
+    if (params.has("radio") || (saved.radio && !playId)) return radioBack(saved);
     restoreLock = true;
     paintSavedDock(saved);
     if (saved.kind === "mix" || saved.releaseId === "mixes" || playId === "mixes") {
@@ -3903,6 +4022,7 @@
     next: next,
     prev: prev,
     seek: function (t) {
+      radioOff();
       var track = current();
       if (isScTrack(track) && scWidget) {
         scWidget.seekTo(Number(t) * 1000);
@@ -3922,6 +4042,27 @@
     },
     current: current,
     getState: getState,
+    cue: cue,
+    /* Play a track from a point in it, 0 to 1. A click on a waveform. */
+    playAt: function (releaseId, trackId, ratio) {
+      radioOff();
+      var cur = current();
+      var here = cur && cur.releaseId === releaseId && cur.id === trackId;
+      var go = function () {
+        var d = audio && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (current() && current().durationSec) || 0;
+        return seekWhenReady(Math.max(0.01, d * ratio)).then(function () { emit(); });
+      };
+      if (here) {
+        if (audio && audio.paused) play();
+        return go();
+      }
+      unlockAudioFromGesture();
+      return playRelease(releaseId, trackId, { autoplay: true, stage: false }).then(go);
+    },
+    radio: radio,
+    onAir: function () { return radioOn && isPlayingNow(); },
+    openIpod: openIpod,
+    catalog: loadCatalog,
     init: init,
   };
 

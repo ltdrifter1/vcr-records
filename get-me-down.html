@@ -30,6 +30,14 @@
       var h = (280.46061837 + 360.98564736629 * n - 125.0285) * r - a, p = 49.6186 * r;
       return Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(h) < -0.01454;
     };
+    /* js/desk.js opens pages in windows on the desk. In one of those, the page
+       is only its contents: no menu bar, no icons, no second player. */
+    try {
+      if (window.parent !== window && window.parent.CCDesk) {
+        window.CC_FRAMED = true;
+        document.documentElement.classList.add("is-framed");
+      }
+    } catch (e) {}
     (function () {
       var mode = null;
       try { mode = localStorage.getItem("cc.theme"); } catch (e) {}
@@ -43,9 +51,8 @@
       if (s) s.setAttribute("content", t === "day" ? "light" : "dark");
       try {
         if (localStorage.getItem("cc.macView") === "list") document.documentElement.classList.add("mac-list");
-        var w = JSON.parse(sessionStorage.getItem("cc.macWin2") || "null");
+        var w = window.CC_FRAMED ? null : JSON.parse(sessionStorage.getItem("cc.macWin2") || "null");
         if (w && typeof w === "object") {
-          if (w.shut) document.documentElement.classList.add("mac-shut");
           if (w.zoomed) document.documentElement.classList.add("mac-zoomed");
           if (w.shaded) document.documentElement.classList.add("mac-shaded");
           if (!w.zoomed && !w.shut && isFinite(w.left) && isFinite(w.top) && isFinite(w.width) && isFinite(w.height)) {
@@ -64,8 +71,8 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc82"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc82"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc83"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc83"/>
   <link rel="preload" as="image" href="/get-me-down-cover.webp" fetchpriority="high"/>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicAlbum","name":"Nia Archives - Get Me Down (Molly's Hazy Jungle Edit)","byArtist":{"@type":"MusicGroup","name":"LT Drifta","url":"https://www.clubcopy.ca/artists/lt-drifta"},"albumReleaseType":"SingleRelease","datePublished":"2026-10-19","image":"https://www.clubcopy.ca/get-me-down-cover.webp","recordLabel":{"@type":"Organization","name":"Club Copy"},"catalogNumber":"CC020","numTracks":1,"track":[{"@type":"MusicRecording","name":"Nia Archives - Get Me Down (Molly's Hazy Jungle Edit)","position":1,"duration":"PT5M24S"}],"offers":[{"@type":"Offer","price":"0","priceCurrency":"CAD","availability":"https://schema.org/InStock","itemOffered":{"@type":"Product","name":"Nia Archives - Get Me Down (Molly's Hazy Jungle Edit): Digital"}}]}</script>
 </head>
@@ -118,22 +125,32 @@
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="night">Night</button>
           <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
+          <div class="menu-rule menu-rule--windows" role="separator"></div>
+          <div data-windows role="group" aria-label="Open windows"></div>
         </div>
       </div>
       <button type="button" class="menu-solo" data-ipod-open aria-haspopup="dialog">iPod</button>
+      <a class="menu-solo" href="/radio">Radio</a>
       <a class="menu-solo" href="/play">Arcade</a>
     </nav>
     <div class="nav-end">
+      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span></button></div>
       <a href="/account" class="nav-account" id="navAccount">Account</a>
       <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
       <button class="nav-ham" id="navHam" aria-label="Club Copy menu" aria-expanded="false"><span></span><span></span></button>
-      <div class="sky" id="sky" role="region" aria-label="Cumberland weather and surf report">
+      <div class="sky" id="sky" role="region" aria-label="Club Copy Radio, Cumberland time and weather">
+  <div class="air" data-radio-strip hidden>
+    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
+    <span class="air-no" data-radio-no></span>
+    <a class="air-title" href="/radio" data-radio-title></a>
+    <button type="button" class="air-buy" data-radio-buy hidden>Buy</button>
+  </div>
   <p class="sky-live">
     <a class="sky-home" href="/">clubcopy.ca</a>
     <span>Cumberland</span>
     <time data-sky-time>··:·· PT</time>
     <span data-sky-wx hidden>··</span>
-    <span class="sky-surf" data-sky-surf hidden><span data-sky-surf-now></span><span class="sky-surf-cast" data-sky-surf-cast></span></span>
   </p>
   <button type="button" class="sky-theme" id="themeToggle" aria-pressed="true" aria-label="Switch colour mode">
     <span class="sky-knob" aria-hidden="true"></span>
@@ -145,11 +162,19 @@
 </header>
 <div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <p class="drawer-now" id="drawerNow" hidden></p>
+  <div class="air" data-radio-strip hidden>
+    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
+    <span class="air-no" data-radio-no></span>
+    <a class="air-title" href="/radio" data-radio-title></a>
+    <button type="button" class="air-buy" data-radio-buy hidden>Buy</button>
+  </div>
   <div class="drawer-icons" aria-label="Shop">
     <a class="drawer-icon" href="/library"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="drawer-name">Library</span></a><a class="drawer-icon" href="/artists"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="drawer-name">Artists</span></a><a class="drawer-icon" href="/tapes"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="drawer-name">Mixtapes</span></a><a class="drawer-icon" href="/news"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="drawer-name">Zine</span></a><a class="drawer-icon" href="/merch"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Shop</span></a><a class="drawer-icon" href="/contact"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Contact</span></a>
   </div>
   <div class="drawer-list" role="navigation" aria-label="More">
     <button type="button" data-ipod-open>iPod</button>
+    <a href="/radio">Radio</a>
     <a href="/play">Arcade</a>
     <a href="/">Home</a>
     <a href="/join">Record Club</a>
@@ -201,17 +226,32 @@
           <a class="btn" href="/api/bandcamp-stream?r=get-me-down&amp;t=gmd-01&amp;download=1">Free download</a>
         </div>
         <div class="ra-tracks hero-tracks" role="list" aria-label="Tracks">
-          <div class="track-row" role="button" tabindex="0" data-index="0" data-duration="324"><span class="track-no">01</span><span class="track-title">Nia Archives - Get Me Down (Molly's Hazy Jungle Edit)</span><span class="track-dur"><span data-track-elapsed></span>5:24</span><button class="track-play-btn" type="button" aria-label="Play Nia Archives - Get Me Down (Molly&#39;s Hazy Jungle Edit)" tabindex="-1"></button></div>
+          <div class="track-row" role="button" tabindex="0" data-index="0" data-duration="324"><span class="track-no">01</span><span class="track-title">Nia Archives - Get Me Down (Molly's Hazy Jungle Edit)</span><span class="track-dj" title="key of C minor"><span class="dj-key">~Cm <i>5A</i></span></span><span class="track-dur"><span data-track-elapsed></span>5:24</span><button class="track-play-btn" type="button" aria-label="Play Nia Archives - Get Me Down (Molly&#39;s Hazy Jungle Edit)" tabindex="-1"></button><span class="wave" data-wave title="Click to play from here"><svg viewBox="0 0 299 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9.5h2v5h-2zM3 8h2v8h-2zM6 9.5h2v5h-2zM9 8h2v8h-2zM12 6h2v12h-2zM15 5.5h2v13h-2zM18 7h2v10h-2zM21 1h2v22h-2zM24 2h2v20h-2zM27 0.5h2v23h-2zM30 3h2v18h-2zM33 2h2v20h-2zM36 1h2v22h-2zM39 2h2v20h-2zM42 3h2v18h-2zM45 1.5h2v21h-2zM48 0.5h2v23h-2zM51 2h2v20h-2zM54 0.5h2v23h-2zM57 1.5h2v21h-2zM60 2h2v20h-2zM63 1h2v22h-2zM66 1.5h2v21h-2zM69 1.5h2v21h-2zM72 1h2v22h-2zM75 2h2v20h-2zM78 1h2v22h-2zM81 0h2v24h-2zM84 2.5h2v19h-2zM87 4h2v16h-2zM90 6h2v12h-2zM93 6.5h2v11h-2zM96 2h2v20h-2zM99 2.5h2v19h-2zM102 2h2v20h-2zM105 2h2v20h-2zM108 1.5h2v21h-2zM111 0.5h2v23h-2zM114 1h2v22h-2zM117 0h2v24h-2zM120 1h2v22h-2zM123 1.5h2v21h-2zM126 1.5h2v21h-2zM129 1h2v22h-2zM132 1h2v22h-2zM135 1.5h2v21h-2zM138 2h2v20h-2zM141 2h2v20h-2zM144 1h2v22h-2zM147 1.5h2v21h-2zM150 1.5h2v21h-2zM153 2.5h2v19h-2zM156 0.5h2v23h-2zM159 1h2v22h-2zM162 1h2v22h-2zM165 1.5h2v21h-2zM168 4.5h2v15h-2zM171 4.5h2v15h-2zM174 5.5h2v13h-2zM177 5.5h2v13h-2zM180 3.5h2v17h-2zM183 4h2v16h-2zM186 3h2v18h-2zM189 2h2v20h-2zM192 1.5h2v21h-2zM195 2h2v20h-2zM198 1.5h2v21h-2zM201 2h2v20h-2zM204 0.5h2v23h-2zM207 1.5h2v21h-2zM210 1.5h2v21h-2zM213 1.5h2v21h-2zM216 1h2v22h-2zM219 1h2v22h-2zM222 1.5h2v21h-2zM225 1h2v22h-2zM228 1h2v22h-2zM231 0.5h2v23h-2zM234 1.5h2v21h-2zM237 1.5h2v21h-2zM240 1.5h2v21h-2zM243 1h2v22h-2zM246 1.5h2v21h-2zM249 2h2v20h-2zM252 2h2v20h-2zM255 2.5h2v19h-2zM258 6.5h2v11h-2zM261 2.5h2v19h-2zM264 2h2v20h-2zM267 1.5h2v21h-2zM270 1h2v22h-2zM273 1.5h2v21h-2zM276 1h2v22h-2zM279 6h2v12h-2zM282 6.5h2v11h-2zM285 8.5h2v7h-2zM288 8.5h2v7h-2zM291 8h2v8h-2zM294 9.5h2v5h-2zM297 10h2v4h-2z"/></svg><span class="wave-on"><svg viewBox="0 0 299 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9.5h2v5h-2zM3 8h2v8h-2zM6 9.5h2v5h-2zM9 8h2v8h-2zM12 6h2v12h-2zM15 5.5h2v13h-2zM18 7h2v10h-2zM21 1h2v22h-2zM24 2h2v20h-2zM27 0.5h2v23h-2zM30 3h2v18h-2zM33 2h2v20h-2zM36 1h2v22h-2zM39 2h2v20h-2zM42 3h2v18h-2zM45 1.5h2v21h-2zM48 0.5h2v23h-2zM51 2h2v20h-2zM54 0.5h2v23h-2zM57 1.5h2v21h-2zM60 2h2v20h-2zM63 1h2v22h-2zM66 1.5h2v21h-2zM69 1.5h2v21h-2zM72 1h2v22h-2zM75 2h2v20h-2zM78 1h2v22h-2zM81 0h2v24h-2zM84 2.5h2v19h-2zM87 4h2v16h-2zM90 6h2v12h-2zM93 6.5h2v11h-2zM96 2h2v20h-2zM99 2.5h2v19h-2zM102 2h2v20h-2zM105 2h2v20h-2zM108 1.5h2v21h-2zM111 0.5h2v23h-2zM114 1h2v22h-2zM117 0h2v24h-2zM120 1h2v22h-2zM123 1.5h2v21h-2zM126 1.5h2v21h-2zM129 1h2v22h-2zM132 1h2v22h-2zM135 1.5h2v21h-2zM138 2h2v20h-2zM141 2h2v20h-2zM144 1h2v22h-2zM147 1.5h2v21h-2zM150 1.5h2v21h-2zM153 2.5h2v19h-2zM156 0.5h2v23h-2zM159 1h2v22h-2zM162 1h2v22h-2zM165 1.5h2v21h-2zM168 4.5h2v15h-2zM171 4.5h2v15h-2zM174 5.5h2v13h-2zM177 5.5h2v13h-2zM180 3.5h2v17h-2zM183 4h2v16h-2zM186 3h2v18h-2zM189 2h2v20h-2zM192 1.5h2v21h-2zM195 2h2v20h-2zM198 1.5h2v21h-2zM201 2h2v20h-2zM204 0.5h2v23h-2zM207 1.5h2v21h-2zM210 1.5h2v21h-2zM213 1.5h2v21h-2zM216 1h2v22h-2zM219 1h2v22h-2zM222 1.5h2v21h-2zM225 1h2v22h-2zM228 1h2v22h-2zM231 0.5h2v23h-2zM234 1.5h2v21h-2zM237 1.5h2v21h-2zM240 1.5h2v21h-2zM243 1h2v22h-2zM246 1.5h2v21h-2zM249 2h2v20h-2zM252 2h2v20h-2zM255 2.5h2v19h-2zM258 6.5h2v11h-2zM261 2.5h2v19h-2zM264 2h2v20h-2zM267 1.5h2v21h-2zM270 1h2v22h-2zM273 1.5h2v21h-2zM276 1h2v22h-2zM279 6h2v12h-2zM282 6.5h2v11h-2zM285 8.5h2v7h-2zM288 8.5h2v7h-2zM291 8h2v8h-2zM294 9.5h2v5h-2zM297 10h2v4h-2z"/></svg></span></span></div>
         </div>
         <p class="mono p-msg ra-tracks-note" id="pMsg" aria-live="polite">Total 5:24 · streaming on site · free download</p>
+        <p class="dj-note">~ BPM and key are measured from the audio. Trust your ears.</p>
       </div>
     </div>
     <div class="lead-sleeve-col">
     <div class="lead-sleeve listen-sleeve" id="artworkWrap">
       <img id="artworkImg" src="/get-me-down-cover.webp" alt="Nia Archives - Get Me Down (Molly&#39;s Hazy Jungle Edit) cover" width="1200" height="1200" fetchpriority="high"/>
       <button type="button" class="listen-sleeve-hit" id="ipPlay" aria-label="Play / pause"><span class="listen-glyph"><svg class="i-play glyph-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><svg class="i-pause glyph-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></span></button>
+      <div class="sleeve-back" id="sleeveBack" hidden>
+        <img src="/get-me-down-cover-480.webp" alt="" loading="lazy" width="480" height="480"/>
+        <div class="sleeve-back-print">
+          <p class="sleeve-back-top"><span>CC020</span><span>Drum &amp; Bass</span></p>
+          <ol><li><span>Nia Archives - Get Me Down (Molly's Hazy Jungle Edit)</span><span>5:24</span></li></ol>
+          <p class="sleeve-back-foot"><span>LT Drifta<br/>Nia Archives – Get Me Down (Molly's Hazy Jungle Edit)</span><span>© 2026 Copy House Publishing<br/>Club Copy, British Columbia</span></p>
+        </div>
+      </div>
     </div>
-    
+    <div class="format-preview" role="group" aria-label="Look at the record">
+      <button type="button" class="format-chip is-active" data-format-preview="digital" aria-pressed="true">Front</button>
+      <button type="button" class="format-chip" data-format-preview="back" aria-pressed="false">Back</button>
+      
+      
+      
+    </div>
     </div>
   </div>
   <p class="lead-foot mono"><span class="lead-foot-left"><span class="lead-cat">Drum &amp; Bass</span><span>Single</span><span class="p-hide">1 track</span><span>DL</span></span><a href="https://ltdrifta.bandcamp.com/track/nia-archives-get-me-down-mollys-hazy-jungle-edit" rel="noopener noreferrer">Bandcamp ↗</a></p>
@@ -229,6 +269,17 @@
   </div>
 </section>
 
+<section class="sec sec--near" aria-labelledby="mixes-title"><header class="sec-head">
+  <h2 class="sec-title" id="mixes-title">Mixes in this style</h2>
+  <a class="sec-link" href="/tapes">All mixtapes</a>
+</header>
+  <div class="near-mixes"><button type="button" class="near-mix" data-near-mix="0"><img src="https://i1.sndcdn.com/artworks-Ax2gzzE8JzZLx4XL-zCk7Yw-t500x500.jpg" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"/><span><b>Liquid Love: Volume 6</b><span>LT Drifta, 2:26:06</span></span></button><button type="button" class="near-mix" data-near-mix="1"><img src="https://i1.sndcdn.com/artworks-dvAr7Lb0j0IEvl7I-jRP0GA-t500x500.jpg" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"/><span><b>DEEP IN THA JUNGLE - '94 HARDCORE</b><span>LT Drifta, 4:53:52</span></span></button><button type="button" class="near-mix" data-near-mix="2"><img src="https://i1.sndcdn.com/artworks-OV1c5D5Xl2ue0VIF-bAe30w-t500x500.jpg" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"/><span><b>NIGHTSHIFT (VOL.2)</b><span>LT Drifta, 16:15:37</span></span></button></div>
+  <script type="application/json" id="nearMixes">[{"id":"sc-2408664969","title":"Liquid Love: Volume 6","dj":"LT Drifta","cover":"https://i1.sndcdn.com/artworks-Ax2gzzE8JzZLx4XL-zCk7Yw-t500x500.jpg","permalink":"https://soundcloud.com/ltdrifta/volume-6-6","year":"2026"},{"id":"sc-2408944698","title":"DEEP IN THA JUNGLE - '94 HARDCORE","dj":"LT Drifta","cover":"https://i1.sndcdn.com/artworks-dvAr7Lb0j0IEvl7I-jRP0GA-t500x500.jpg","permalink":"https://soundcloud.com/ltdrifta/deep-in-tha-jungle-94-hardcore-1","year":"2026"},{"id":"sc-2409707106","title":"NIGHTSHIFT (VOL.2)","dj":"LT Drifta","cover":"https://i1.sndcdn.com/artworks-OV1c5D5Xl2ue0VIF-bAe30w-t500x500.jpg","permalink":"https://soundcloud.com/ltdrifta/nightshift-vol-2","year":"2026"}]</script></section>
+<section class="sec sec--near" aria-labelledby="stories-title"><header class="sec-head">
+  <h2 class="sec-title" id="stories-title">From Night Shift</h2>
+  <a class="sec-link" href="/news">Read the zine</a>
+</header>
+  <div class="near-stories"><a class="near-story" href="/news/the-strait-is-not-a-scene"><img src="/champion-sound-cover.webp" alt="Champion Sound — LT Drifta, camouflage disc" loading="lazy" width="640" height="400"/><span class="near-story-words"><span class="near-story-kick">Essay</span><b>The Strait Is Not a Scene</b><span class="near-story-dek">Club Copy’s Bandcamp names Cumberland. The roster reaches Athens. A catalogue with a return address is not a scene.</span></span></a><a class="near-story" href="/news/lt-drifta-on-club-copy"><img src="/artists/lt-drifta.webp?v=bc3" alt="LT Drifta" loading="lazy" width="640" height="400"/><span class="near-story-words"><span class="near-story-kick">Oct 24, 2024</span><b>LT Drifta on Club Copy</b><span class="near-story-dek">Fifteen titles on LT Drifta’s Bandcamp, from Classic Jazz in 2025 to Just Can't Take on 9 November 2026, plus the mixes on SoundCloud.</span></span></a><a class="near-story" href="/news/nightshift-vol-3"><img src="/summer-madness-cover.webp" alt="VCR Recordings label art — Summer Madness" loading="lazy" width="640" height="400"/><span class="near-story-words"><span class="near-story-kick">Mix</span><b>NIGHTSHIFT, Vol. 3</b><span class="near-story-dek">NIGHTSHIFT Vol. 3 runs 1:19:57 on LT Drifta’s SoundCloud, posted 2 October 2026 UTC. No public tracklist.</span></span></a></div></section>
 <section class="sec" aria-labelledby="also-title"><header class="sec-head">
   <h2 class="sec-title" id="also-title">Also by LT Drifta</h2>
   <a class="sec-link" href="/artists/lt-drifta">Artist page</a>
@@ -344,13 +395,15 @@
   </div>
   <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
 </div>
-<script src="/js/site.js?v=cc82"></script>
-<script src="/js/cart.js?v=cc82"></script>
-<script src="/js/member.js?v=cc82"></script>
-<script src="/js/player.js?v=cc82"></script>
-<script src="/js/cc.js?v=cc82"></script>
-<script src="/js/release-bind.js?v=cc82"></script>
+<script src="/js/desk.js?v=cc83"></script>
+<script src="/js/site.js?v=cc83"></script>
+<script src="/js/cart.js?v=cc83"></script>
+<script src="/js/member.js?v=cc83"></script>
+<script src="/js/radio.js?v=cc83"></script>
+<script src="/js/player.js?v=cc83"></script>
+<script src="/js/cc.js?v=cc83"></script>
+<script src="/js/release-bind.js?v=cc83"></script>
 <script>VCRReleaseBind({"releaseId":"get-me-down","previewTrackId":"gmd-01","tracks":[{"id":"gmd-01","title":"Nia Archives - Get Me Down (Molly's Hazy Jungle Edit)"}]});
-(function(){var F={};var P={"digital":{"src":"/get-me-down-cover.webp","alt":"Nia Archives - Get Me Down (Molly's Hazy Jungle Edit) cover"},"cassette":null,"cd":null,"vinyl":null};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");function show(k){var p=P[k]||P.digital;if(!img||!p)return;img.src=p.src;img.alt=p.alt;if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();</script>
+(function(){var F={};var P={"digital":{"src":"/get-me-down-cover.webp","alt":"Nia Archives - Get Me Down (Molly's Hazy Jungle Edit) cover"},"cassette":null,"cd":null,"vinyl":null};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");var back=document.getElementById("sleeveBack");function show(k){var p=P[k]||P.digital;if(!img||!p)return;var turn=back&&k==="back"===back.hidden;if(turn){back.hidden=k!=="back";if(wrap){wrap.classList.remove("is-turning");void wrap.offsetWidth;wrap.classList.add("is-turning");}}if(k!=="back"){img.src=p.src;img.alt=p.alt;}if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();</script>
 </body>
 </html>

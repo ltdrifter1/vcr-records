@@ -22,11 +22,11 @@ node scripts/build-site.js
 
 Sources: `data/catalog.json` (releases, artists, notes, specs), `data/news.json` + `data/issues.json` + `data/zine.json` + `content/news/<id>.html` (Night Shift), `data/merch.json` (shop), `data/mixtapes.json` + `data/mix-genres.json` (mixtapes, read at runtime). Templates live in `scripts/site/`. The generated HTML is committed; Vercel serves it as static files, so run the build and commit the output after any data change. `scripts/migrate/` holds the one-time scripts that moved page-bound content into the data files.
 
-Page scripts keep their DOM contracts: `js/player.js` (dock, Now Playing, streams), `js/plate.js` (home lead release), `js/library.js` (filters, rows), `js/tapes.js` (SoundCloud mixes), `js/zine.js` (Night Shift), `js/cart.js` + `js/cart-page.js`, `js/member.js` + `js/join.js` + `js/account-page.js`, `js/shop.js` + `js/product.js`, `js/cc.js` (on-air state and add-to-cart on generated rows).
+Page scripts keep their DOM contracts: `js/desk.js` (windows), `js/radio.js` + `js/radio-page.js` (Club Copy Radio), `js/player.js` (dock, Now Playing, streams), `js/plate.js` (home lead release), `js/library.js` (filters, rows), `js/tapes.js` (SoundCloud mixes), `js/zine.js` (Night Shift), `js/cart.js` + `js/cart-page.js`, `js/member.js` + `js/join.js` + `js/account-page.js`, `js/shop.js` + `js/product.js`, `js/cc.js` (on-air state and add-to-cart on generated rows).
 
 ## Commerce
 
-- **Format prices (CAD):** Digital **$9** on the current EP (*You Are (Love)*); other digital files are priced per release · Cassette **$20** · Vinyl **$45**
+- **Format prices (CAD):** Digital **$9** on the current EP (*You Are (Love)*); other digital files are priced per release · Cassette **$12** · CD **$15** · Vinyl **$35**
 - **Membership (Record Club):** **Free** (alerts + catalog) · **Club** **$5/yr** (**30% off all music** — digital, cassette, vinyl) · **Premium** **from $10/yr** (**50% off all music**, plus pay-what-you-want → **2.5×–5.0× Club Credit** toward physical editions; $10→$25, $100+→5×)
 - **Club Credit ledger:** email-keyed balance. Premium webhook grants **$25**; cart can apply credit at Checkout via one-time Stripe coupon; webhook debits on success. Storage: Upstash/Vercel KV if configured, else Stripe Customer metadata + balance transactions.
 - **Physical** (vinyl, cassette, merch): bag → Stripe Checkout. Ships **Canada & US** only ($8 / $14 CAD).
@@ -40,6 +40,33 @@ The dock (`js/player.js`, styled in `css/mac.css` under "Player dock") is an iPo
 - Wheel: MENU opens the full-screen iPod, ⏮ ⏭ and ▶❙❙ do what they say, the centre also plays and pauses, and turning the ring seeks 3 seconds a notch. Clicks follow Settings → Clicker on the iPod.
 - Screen: tap it for Now Playing on the full-screen iPod. The close box is top left. Lines too long for the screen scroll while music plays, unless reduced motion is on.
 - Covers are dithered to one bit in the browser. A cover served from another host can't be read back, so it is shown greyed instead.
+
+### The desk
+
+The music never stops because the page never leaves. The first page you land on is the desk: it owns the player and the menu bar. `js/desk.js` opens every page after that in a window on it, as the real page in a same-origin frame, so each page's own scripts and styles run as they are.
+
+- An icon or a menu opens its own window, or brings the open one forward. A link inside a page changes that window; hold Alt (Option) to open it in a new one. Six at most, then the oldest at the back goes. Phones have one window.
+- The address bar, tab title and Back always belong to the front window. Every address still works on its own, and with no JavaScript every link is a plain link.
+- In a frame `<html>` has `is-framed`, `window.CC_FRAMED` is set, and `window.VCRPlayer` is the desk's player. Page scripts need nothing special, but leave a page with `ClubCopy.go(url)` rather than `location.href`. Anything that must take the whole tab, such as Stripe, uses `window.top.location`.
+- The games, checkout and downloads are not windows. The games take the tab, so the music stops there and picks up again when you come back.
+- This needs `X-Frame-Options: SAMEORIGIN` in `vercel.json`. `DENY` would break it.
+
+### Club Copy Radio
+
+One station, no server. `js/radio.js` works out the week's running order from the clock, with a shuffle seeded by the week number, so everybody hears the same record at the same second (to within the accuracy of their device's clock, which is checked against ours). `/radio` shows the week.
+
+- Change the shows, hours and genres in `SHOWS` at the top of `js/radio.js`, then rebuild so `/radio` prints the new week.
+- It plays releases only. SoundCloud mixes can't be started in step from a clock.
+- Skip, rewind or scrub and you have picked the record up yourself: the radio lets go. Pause, and Listen brings you back to what is on now, not to where you were. `/?radio` is a link to the station.
+- It needs true track lengths in `data/catalog.json`. A new release re-deals the current week.
+- Test it with `node scripts/test-radio.js`.
+
+### Record pages
+
+- Waveforms are drawn at build time from `data/peaks/<trackId>.json`. Click one to play from there.
+- **BPM and key are measured, not supplied.** `scripts/dj-data.py` writes `data/dj.json`, and the page marks them with a `~`. Where the methods disagree the value is left out. To print the real figure, put `"bpm"` or `"key"` on the track in `data/catalog.json`; that wins and loses the `~`.
+- Mixing and mastering credits go in the release's `specs` as `"mastered by"`, `"written by"` and so on. Any that are filled in are printed; none are guessed.
+- The back of the sleeve, "Mixes in this style" and "From Night Shift" are built from the catalogue, the SoundCloud tags and the stories' `listen` field (`scripts/site/pages/record.js`).
 
 ### Cassette pictures
 
@@ -63,6 +90,8 @@ The "Video feed" on `/videos` comes from the public RSS feed of the LT Drifta Yo
 See `docs/stripe-integration-plan.md` for the full plan.
 
 ## SHRED OR DIE
+
+The surf report for the west coast breaks (`js/surf.js`) is on the wall there too.
 
 `/play` (`play.html`, `css/play.css`, `js/play/`) is the one way in to all of it: SKATE (`/skate`), SURF (`/skate?surf=1`), SNOW (WHITEOUT, `/whiteout`),
 BIKE (WASHOUT, `/washout`) and RALLY (DUSTOUT, `/rally`). Surfing lives inside the skate game; that address opens it at the surf report, and backing out of the report goes to the shelf.

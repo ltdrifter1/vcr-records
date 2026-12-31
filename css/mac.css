@@ -428,90 +428,7 @@ html.mac #sky .sky-theme-lab {
   text-transform: none;
   color: var(--ink);
 }
-html.mac #sky .sky-wx-words { display: inline; }
-html.mac #sky .sky-surf:not([hidden]) {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 1 auto;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  white-space: nowrap;
-  background: none;
-  color: var(--ink-soft);
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  font-family: var(--body);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: .01em;
-  text-transform: none;
-}
-html.mac #sky .sky-surf > *::before { content: none; margin: 0; }
-html.mac #sky .sky-surf { display: inline-flex; align-items: center; gap: 8px; }
-html.mac #sky .sky-surf-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 7px 2px 6px;
-  background: var(--fill);
-  color: var(--on-fill);
-  font-family: var(--body);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-html.mac .sky-surf-badge svg { display: block; width: 20px; height: 10px; overflow: hidden; }
-html.mac .sky-surf-wave { animation: sky-wave 1.4s linear infinite; }
-@keyframes sky-wave { to { transform: translateX(-10px); } }
-@media (prefers-reduced-motion: reduce) { html.mac .sky-surf-wave { animation: none; } }
-html.mac .sky-surf-pick,
-html.mac .drawer-surf-pick {
-  font-family: var(--body);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .01em;
-  height: 20px;
-  max-width: 11em;
-  padding: 0 2px;
-  color: var(--ink);
-  background: var(--page);
-  border: 1px solid var(--rule);
-  border-radius: 0;
-  box-shadow: 1px 1px 0 #808080;
-  text-transform: none;
-  cursor: pointer;
-}
-html.mac .sky-surf-pick:hover,
-html.mac .drawer-surf-pick:hover { background: var(--fill); color: var(--on-fill); }
-html.mac .sky-surf-pick:focus-visible,
-html.mac .drawer-surf-pick:focus-visible { outline: 2px solid var(--rule); outline-offset: 2px; }
-html.mac #sky .sky-surf-cast { display: inline-flex; align-items: center; }
-html.mac #sky .sky-surf-cast > * + *::before {
-  content: "·";
-  margin: 0 .6em;
-  color: var(--ink-soft);
-  font-weight: 400;
-}
-html.mac #sky .sky-surf-now,
-html.mac #sky .sky-surf-day,
-html.mac #sky .sky-surf-period,
-html.mac #sky .sky-surf-wind,
-html.mac #sky .sky-surf-msg {
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-}
-html.mac #sky .sky-surf-now { font-weight: 700; }
-html.mac #sky .sky-surf-msg { color: var(--ink-5); }
-html.mac #sky .sky-surf-day.is-high { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-html.mac .sky-home { display: none; }
+html.mac #sky .sky-wx-words { display: inline; }html.mac .sky-home { display: none; }
 html.mac .sky-home + *::before { content: none !important; margin: 0 !important; }
 html.mac .sky-knob { display: none; }
 html.mac .sky-theme {
@@ -1188,6 +1105,7 @@ html.mac #win .cat-row:hover .cat-id,
 html.mac #win .cat-row:hover .cat-tags,
 html.mac #win .cat-row:hover .cat-cue,
 html.mac #win .cat-row.is-air a,
+html.mac #win .cat-row.is-air :is(.cat-artist, .cat-id, .cat-tags, .cat-tags *, .cat-cue),
 html.mac #win .cat-row.is-now-playing a,
 html.mac #win .hero-track.is-active,
 html.mac #win .hero-track.is-active .ht-no,
@@ -4074,96 +3992,7 @@ html.mac .drawer-wx {
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink-3);
-}
-html.mac .drawer-surf {
-  margin: 8px 10px 2px;
-  padding: 10px 10px 8px;
-  background: var(--page);
-  color: var(--ink);
-  border: 1px solid var(--rule);
-  box-shadow: inset 1px 1px 0 var(--hi), 1px 1px 0 #808080;
-}
-html.mac .drawer-surf[hidden] { display: none !important; }
-html.mac .drawer-surf-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 8px;
-}
-html.mac .drawer-surf-place { margin: 0; line-height: 1; }
-html.mac .drawer-surf-place .sky-surf-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px 3px 6px;
-  background: var(--fill);
-  color: var(--on-fill);
-  font-family: var(--body);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-html.mac .drawer-surf-pick { flex: 0 1 auto; min-width: 0; height: 24px; font-size: 14px; }
-html.mac .drawer-surf-body { display: block; }
-html.mac .drawer-surf .sky-surf-msg { display: block; padding: 8px 0; font-family: var(--body); font-size: 13px; color: var(--ink-5); }
-html.mac .drawer-surf-foot {
-  display: block;
-  margin: 8px 0 0;
-  font-family: var(--body);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-3);
-}
-html.mac .drawer-surf-row {
-  display: flex;
-  gap: 6px;
-}
-html.mac .drawer-surf .sky-surf-cell {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  padding: 7px 8px 6px;
-  background: #f3f3f3;
-  border: 1px solid var(--hair);
-}
-html.mac .drawer-surf .sky-surf-cell--now { flex: 1.4 1 0; }
-html.mac .drawer-surf .sky-surf-k {
-  font-family: var(--body);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--ink-5);
-  line-height: 1;
-}
-html.mac .drawer-surf .sky-surf-v {
-  font-family: var(--body);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-html.mac .drawer-surf .sky-surf-note {
-  font-family: var(--body);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-3);
-  line-height: 1.2;
-}
-html.mac .drawer-surf .sky-surf-cell.is-high {
-  background: var(--fill);
-  border-color: var(--rule);
-}
-html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-k,
-html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-v,
-html.mac .drawer-surf .sky-surf-cell.is-high .sky-surf-note { color: var(--on-fill); }
-html.mac #navDrawer > a { display: none; } /* legacy flat links if any remain */
+}html.mac #navDrawer > a { display: none; } /* legacy flat links if any remain */
 
 html.mac .home-sec-tools {
   display: inline-flex;
@@ -4199,7 +4028,7 @@ html.mac .home-filters[hidden] { display: none !important; }
     --nav-h: var(--chrome-h);
   }
 
-  /* The menu row is the whole chrome. Weather, surf and Day/Night are in the
+  /* The menu row is the whole chrome. Radio, weather and Day/Night are in the
      menu, so the page starts one strip higher. */
   html.mac #nav .nav-inner {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -5181,19 +5010,14 @@ html.mac[data-theme="night"] .drawer-list button { border-bottom-color: var(--ha
 html.mac[data-theme="night"] .nav-scrim { background: rgba(0, 0, 0, .7); }
 html.mac[data-theme="night"] .nav-cart-count { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); }
 html.mac[data-theme="night"] #sky { background: #000; border-top-color: var(--hair); }
-html.mac[data-theme="night"] .sky-surf-pick,
-html.mac[data-theme="night"] .drawer-surf-pick { box-shadow: none; }
 html.mac[data-theme="night"] .sky-theme:active { background: var(--bg-3); }
 html.mac[data-theme="night"] .desk-name { text-shadow: none; }
 html.mac[data-theme="night"] :is(.desk-glyph, .drawer-glyph, .about-glyph) svg [stroke="#000"] { stroke: #fff; }
 html.mac[data-theme="night"] :is(.desk-glyph, .drawer-glyph, .about-glyph) svg [fill]:not([fill="none"]) { fill: #000; }
 html.mac[data-theme="night"] :is(.desk-glyph, .drawer-glyph, .about-glyph) svg [fill]:not([stroke]) { fill: #fff; }
 html.mac[data-theme="night"] .drawer-icons { background: #000; }
-html.mac[data-theme="night"] .drawer-surf { box-shadow: 0 0 0 1px var(--hair); }
-html.mac[data-theme="night"] .drawer-surf .sky-surf-cell { background: #000; }
-
 /* Window */
-html.mac[data-theme="night"] #win {
+html.mac[data-theme="night"] :is(#win, .win--x) {
   background-color: #000;
   background-image: none;
   box-shadow: none;
@@ -5334,3 +5158,230 @@ html.mac[data-theme="night"] #win .cat-list:is(.is-covers, [data-view="covers"])
 /* Hover fills win over the black paper set above. */
 html.mac[data-theme="night"] #win .footer-links a:is(:hover, :focus-visible) { background: var(--fill); color: var(--on-fill); }
 html.mac[data-theme="night"] body.zine-front #win .zine-stars-pin-chart:is(:hover, :focus-visible) { background: var(--fill); color: var(--on-fill); }
+
+/* The desk: more than one window --------------------------------------- */
+/* js/desk.js opens every page in its own window over one unbroken tune. The
+   page inside is a frame with html.is-framed on it, and is only contents. */
+html.is-framed { --chrome-h: 0px !important; --nav-h: 0px !important; --report-h: 0px !important; background: var(--page); }
+html.is-framed :is(#nav, #navDrawer, #deskIcons, .nav-scrim, #winBar, #winGrow, .vcr-player) { display: none !important; }
+html.is-framed.mac #win {
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html.is-framed.mac #winBody { margin: 0; border: 0; }
+
+html.mac .win--x {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background-color: #d8d9db;
+  background-image: var(--desk-grain);
+  background-size: 220px 220px;
+  background-blend-mode: soft-light;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 1px 1px 0 var(--hi), 0 16px 36px rgba(16, 18, 22, .32);
+}
+html.mac .win-frame { display: none; position: relative; flex: 1 1 auto; min-height: 0; margin: 0 4px 16px; background: var(--page); border: 1px solid var(--line-2); }
+html.mac :is(.win--x, #win.has-frame) > .win-frame { display: block; }
+html.mac #win.has-frame > #winBody { display: none; }
+html.mac .win-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--page); }
+html.mac .win-frame iframe.is-coming { visibility: hidden; }
+html.mac .win.is-busy { cursor: progress; }
+html.mac .win.is-busy .win-title { opacity: .55; }
+/* A window behind another loses its stripes, as they always have. */
+html.mac .win.is-back .win-bar { background: var(--bg); box-shadow: none; }
+html.mac .win.is-back .win-title { color: var(--ink-5); }
+html.mac .win.is-back .win-boxes { visibility: hidden; }
+html.mac .win.is-back { box-shadow: inset 1px 1px 0 var(--hi), 0 8px 18px rgba(16, 18, 22, .22); }
+html.mac.mac-dragging .win-frame iframe { pointer-events: none; }
+html.mac .win--x.is-shaded { height: auto !important; }
+html.mac .win--x.is-shaded > :is(.win-frame, .win-grow) { display: none; }
+html.mac .win--x.is-zoomed {
+  left: 4px !important;
+  top: calc(var(--chrome-h) + 4px) !important;
+  width: calc(100vw - 8px) !important;
+  height: calc(100vh - var(--chrome-h) - 8px) !important;
+}
+html.mac-shaded #win > .win-frame { display: none; }
+html.mac .zoom-rect { position: fixed; z-index: 490; border: 2px solid var(--rule); outline: 1px solid var(--hi); pointer-events: none; }
+html.mac [data-windows] .menu-item { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 860px) {
+  html.mac .win--x {
+    top: calc(var(--chrome-h) + 8px) !important;
+    left: 8px !important;
+    width: calc(100vw - 16px) !important;
+    height: calc(100dvh - var(--chrome-h) - 16px - env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html.mac .win.is-back { visibility: hidden; }
+  html.mac .win-frame { margin: 0 0 2px; border: 0; }
+}
+
+/* Club Copy Radio ------------------------------------------------------- */
+html.mac #sky .air:not([hidden]) { display: flex; }
+html.mac .air {
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 10px;
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+html.mac .air[hidden] { display: none; }
+html.mac .air a { color: var(--ink); text-decoration: none; }
+html.mac .air a:hover { text-decoration: underline; text-underline-offset: 2px; }
+html.mac .air-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 26px;
+  padding: 0 9px 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg);
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 12px;
+}
+html.mac .air-key:active { box-shadow: inset -1px -1px 0 var(--hi), inset 1px 1px 0 var(--lo-2); }
+html.mac .air-do { padding-left: 8px; border-left: 1px solid var(--line-2); }
+html.mac .air-lamp { width: 8px; height: 8px; border-radius: 50%; background: #d8281c; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+html.mac .air.is-live .air-key { background: #d8281c; color: #fff; box-shadow: none; }
+html.mac .air.is-live .air-lamp { background: #fff; animation: air-lamp 1.6s steps(2, jump-none) infinite; }
+html.mac .air.is-live .air-do { border-left-color: rgba(255, 255, 255, .5); }
+@keyframes air-lamp { from { opacity: 1; } to { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { html.mac .air.is-live .air-lamp { animation: none; } }
+html.mac .air-no { font-variant-numeric: tabular-nums; color: var(--ink-3); }
+html.mac .air-title { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html.mac .air-buy {
+  flex: none;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg);
+  box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 12px;
+}
+html.mac .air-buy[hidden] { display: none; }
+html.mac .air-buy:hover, html.mac .air-key:hover { background: var(--fill); color: var(--on-fill); }
+html.mac #sky .sky-live { flex: 0 1 auto; margin-left: auto; }
+html.mac .air, html.mac .air a { letter-spacing: 0; text-transform: none; }
+html.mac #navDrawer .air { display: flex; margin: 8px 10px 2px; padding: 9px; gap: 9px; background: var(--page); border: 1px solid var(--rule); }
+html.mac #navDrawer .air[hidden] { display: none; }
+html.mac #navDrawer .air a { display: block; margin: 0; padding: 0; min-height: 0; border: 0; background: none; color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 40px; }
+html.mac #navDrawer .air-title { flex: 1 1 auto; }
+html.mac #navDrawer .air :is(.air-key, .air-buy) { height: 40px; }
+html.mac #navDrawer .air :is(.air-show, .air-no) { display: none; }
+
+html.mac body.radio #win .air-now { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr); gap: 20px; align-items: end; }
+html.mac body.radio #win .air-now img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--rule); background: var(--page-2); }
+html.mac body.radio #win .air-now h2 { margin: 0 0 10px; font-size: 16px; }
+html.mac body.radio #win .air-now-title { margin: 0; font-family: var(--ui); font-size: clamp(26px, 4.6vw, 46px); line-height: 1.05; text-wrap: balance; }
+html.mac body.radio #win .air-now-title a { color: inherit; text-decoration: none; }
+html.mac body.radio #win .air-now-by { margin: 8px 0 14px; }
+html.mac body.radio #win .air-bar { height: 12px; margin: 0 0 14px; border: 1px solid var(--rule); background: var(--page-2); }
+html.mac body.radio #win .air-bar i { display: block; width: 0; height: 100%; background: var(--fill); }
+html.mac body.radio #win .air-list { list-style: none; margin: 0; padding: 0; }
+html.mac body.radio #win .air-list li { display: grid; grid-template-columns: 56px minmax(0, 1.6fr) minmax(0, 1fr) 64px; gap: 12px; align-items: center; min-height: 40px; border-bottom: 1px solid var(--hair); }
+html.mac body.radio #win .air-list time, html.mac body.radio #win .air-when { font-variant-numeric: tabular-nums; }
+html.mac body.radio #win .air-list a { font-weight: 700; color: var(--ink); }
+html.mac body.radio #win .air-zone { margin: 0 0 12px; color: var(--ink-3); }
+html.mac body.radio #win .air-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+html.mac body.radio #win .air-day { border: 1px solid var(--rule); background: var(--page); padding: 10px 12px; }
+html.mac body.radio #win .air-day h3 { margin: 0 0 8px; font-size: 15px; }
+html.mac body.radio #win .air-day ol { list-style: none; margin: 0 -6px; padding: 0; }
+html.mac body.radio #win .air-day li { display: grid; grid-template-columns: 46px 1fr; gap: 8px; padding: 5px 6px; font-size: 14px; line-height: 1.3; }
+html.mac body.radio #win .air-what b { display: block; }
+html.mac body.radio #win .air-day li.is-on { background: var(--fill); color: var(--on-fill); }
+@media (max-width: 560px) {
+  html.mac body.radio #win .air-now { grid-template-columns: 1fr; }
+  html.mac body.radio #win .air-now img { max-width: 240px; }
+  html.mac body.radio #win .air-list li { grid-template-columns: 50px minmax(0, 1fr) 56px; }
+  html.mac body.radio #win .air-list li > span:not(.air-no) { display: none; }
+}
+
+/* A record, up close --------------------------------------------------- */
+html.mac #win .lead--release .track-row { grid-template-columns: 2.2em minmax(0, 1fr) auto auto; column-gap: 12px; row-gap: 5px; padding: 9px 8px 8px; }
+html.mac #win .lead--release .track-row > .track-play-btn { display: none; }
+html.mac #win .track-dj { display: inline-flex; gap: 10px; font-family: var(--body); font-size: 12px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.mac #win .track-dj i { font-style: normal; font-weight: 700; }
+html.mac #win .track-row.is-active :is(.track-dj, .track-dj *) { color: var(--on-fill); }
+html.mac #win .wave { grid-column: 2 / -1; position: relative; display: block; height: 24px; cursor: pointer; color: var(--ink); touch-action: manipulation; }
+html.mac #win .wave svg { display: block; width: 100%; height: 100%; }
+html.mac #win .wave > svg path { fill: currentColor; opacity: .34; }
+html.mac #win .wave-on { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--p, 0%)) 0 0); }
+html.mac #win .wave-on path { fill: currentColor; }
+html.mac #win .wave:hover > svg path { opacity: .6; }
+html.mac #win .track-row.is-active .wave { color: var(--on-fill); }
+html.mac #win .track-row.is-active .wave > svg path { opacity: .4; }
+html.mac #win .dj-note { margin: 0; padding: 0 0 12px; font-size: 12px; color: var(--ink-3); }
+
+html.mac #win .sleeve-back { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: #111; color: #fff; }
+html.mac #win .sleeve-back[hidden] { display: none; }
+html.mac #win .sleeve-back > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transform: scale(2.6); filter: grayscale(1) contrast(.8) brightness(.32); }
+html.mac #win .sleeve-back-print { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(14px, 6%, 32px); font-family: var(--ui); }
+html.mac #win .sleeve-back :is(p, ol, li, span) { color: #fff; }
+html.mac #win .sleeve-back p { display: flex; justify-content: space-between; gap: 16px; margin: 0; font-size: 13px; line-height: 1.35; }
+html.mac #win .sleeve-back p span:last-child { text-align: right; }
+html.mac #win .sleeve-back-top { font-size: 16px !important; }
+html.mac #win .sleeve-back ol { list-style: none; margin: 0; padding: 0; }
+html.mac #win .sleeve-back li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 5px 0; font-size: clamp(16px, 2.2vw, 24px); line-height: 1.12; }
+html.mac #win .sleeve-back ol.is-long li { padding: 3px 0; font-size: clamp(14px, 1.8vw, 19px); }
+html.mac #win .sleeve-back li span:last-child { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+html.mac #win .lead-sleeve.is-turning { animation: sleeve-turn .32s steps(8, end); }
+@keyframes sleeve-turn { from { transform: perspective(900px) rotateY(88deg); } to { transform: none; } }
+html.mac #win .lead-sleeve:has(.sleeve-back:not([hidden])) .listen-sleeve-hit { z-index: 2; place-items: end; }
+html.mac #win .lead-sleeve:has(.sleeve-back:not([hidden])) .listen-glyph { display: none; }
+
+html.mac #win .near-mixes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+html.mac #win .near-mix { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; padding: 7px; text-align: left; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 5px; box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2); }
+html.mac #win .near-mix img { width: 64px; height: 64px; object-fit: cover; border: 1px solid var(--rule); background: var(--fill); }
+html.mac #win .near-mix b { display: block; font-weight: 700; line-height: 1.25; }
+html.mac #win .near-mix span span { font-size: 13px; }
+html.mac #win .near-mix:is(:hover, .is-playing) { background: var(--fill); color: var(--on-fill); }
+html.mac #win .near-mix:is(:hover, .is-playing) :is(b, span) { color: var(--on-fill); }
+html.mac #win .near-stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+html.mac #win .near-story { display: block; color: var(--ink); text-decoration: none; }
+html.mac #win .near-story img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--rule); }
+html.mac #win .near-story-words { display: block; padding-top: 9px; }
+html.mac #win .near-story-kick { display: block; font-family: var(--body); font-size: 12px; color: var(--ink-3); }
+html.mac #win .near-story b { display: block; margin: 2px 0 4px; font-family: var(--ui); font-weight: 400; font-size: 19px; line-height: 1.15; text-wrap: balance; }
+html.mac #win .near-story:hover b { text-decoration: underline; text-underline-offset: 3px; }
+html.mac #win .near-story-dek { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.4; }
+@media (max-width: 560px) {
+  html.mac #win .near-story { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: start; }
+  html.mac #win .near-story img { aspect-ratio: 1; }
+  html.mac #win .near-story-words { padding: 0; }
+  html.mac #win .near-story b { font-size: 17px; }
+  html.mac #win .lead--release .track-row { column-gap: 8px; }
+  html.mac #win .wave { height: 30px; }
+}
+
+/* The Play key on a sleeve, while it plays: pale key, dark mark. */
+html.mac:not([data-theme="night"]) #win .listen-sleeve-hit:is(.is-playing, .on) .listen-glyph { color: var(--ink); }
+/* The chosen tab in the zine sits on yellow paper. */
+html.mac[data-theme="day"] body.news-listing #win .zine-cols a:first-child { color: #000; }
+
+/* On Air, on a phone: one key in the menu row. */
+html.mac .nav-air { display: none !important; }
+@media (max-width: 860px) {
+  html.mac .nav-air:not([hidden]) { display: flex !important; grid-column: 2; justify-self: end; }
+  html.mac .nav-air .air-key { height: 40px; padding: 0 12px; font-size: 14px; }
+}
