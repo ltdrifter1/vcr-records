@@ -55,7 +55,7 @@ function localReplacement(track) {
   const rel = "previews/summer-madness/" + hit.file;
   const abs = path.join(process.cwd(), rel);
   if (!fs.existsSync(abs)) return null;
-  return { src: "/" + rel + "?v=1", duration: hit.duration };
+  return { src: "/" + rel + (track.id === "suma-04" ? "?v=2" : "?v=1"), duration: hit.duration };
 }
 
 function localPreviewPath(preview) {
