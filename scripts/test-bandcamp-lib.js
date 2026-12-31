@@ -70,7 +70,7 @@ assert.ok(!catalog.releases.some((r) => r.id === "i-give-everything" || r.catalo
 assert.ok(!products["dg-i-give-everything"]);
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "lt-drifta").map((r) => r.id).sort(),
-  ["champion-sound", "classic-jazz", "get-me-down", "my-favorite-things", "setting-sun", "summer-madness"],
+  ["champion-sound", "classic-jazz", "get-me-down", "setting-sun", "summer-madness"],
 );
 assert.deepStrictEqual(
   ["get-me-down"].map((id) => {
@@ -311,7 +311,7 @@ assert.strictEqual(artNouveaux.photo, "artists/art-nouveaux.webp?v=bc5");
 assert.ok(!catalog.artists.some((a) => a.id === "neighbourhood-spy" || a.name === "Neighbourhood Spy"));
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "art-nouveaux").map((r) => r.id),
-  ["art-nouveaux-2", "modern-sounds", "you-dont-know-me", "st-germain-rose-rouge", "so-good"]
+  ["modern-sounds", "you-dont-know-me", "st-germain-rose-rouge", "so-good"]
 );
 const modernSounds = catalog.releases.find((r) => r.id === "modern-sounds");
 assert.deepStrictEqual(
@@ -333,26 +333,10 @@ assert.deepStrictEqual(
   [youDont.catalogue, youDont.title, youDont.artistId, youDont.kind, youDont.released, youDont.page, youDont.formats.digital.price, youDont.formats.digital.sku, youDont.bandcampUrl, youDont.tracks[0].id, youDont.tracks[0].duration, youDont.tracks[0].bandcampTrackId, products[youDont.formats.digital.sku].unitAmount],
   ["CC066", "YOU DON'T KNOW ME", "art-nouveaux", "Single", "2026-11-27", "/you-dont-know-me", 1.5, "dg-you-dont-know-me", "https://artnouveaux.bandcamp.com/track/you-dont-know-me-2", "ydk-01", 299, 1141969136, 150]
 );
-const artNouveaux2 = catalog.releases.find((r) => r.id === "art-nouveaux-2");
-assert.deepStrictEqual(
-  [artNouveaux2.catalogue, artNouveaux2.title, artNouveaux2.artistId, artNouveaux2.kind, artNouveaux2.genre, artNouveaux2.released, artNouveaux2.page, artNouveaux2.formats.digital.price, artNouveaux2.formats.digital.sku, artNouveaux2.bandcampUrl, artNouveaux2.tracks.length, products[artNouveaux2.formats.digital.sku].unitAmount],
-  ["CC070", "art nouveaux 2", "art-nouveaux", "Album", "House", "2026-11-29", "/art-nouveaux-2", 7, "dg-art-nouveaux-2", "https://artnouveaux.bandcamp.com/album/art-nouveaux-2", 6, 700]
-);
-assert.deepStrictEqual(
-  artNouveaux2.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
-  [
-    [1, "ns2-03", "Soul Vibe", 240, 3109130585],
-    [2, "ns2-07", "All I Need To Get By", 226, 4087908497],
-    [3, "ns2-04", "Interstellar Love", 323, 3597456417],
-    [4, "ns2-06", "Tracey In My Room", 232, 3550093117],
-    [5, "ns2-05", "281-330", 309, 347205314],
-    [6, "ns2-01", "Don't Cry", 229, 3254721655],
-  ]
-);
-assert.strictEqual(artNouveaux2.previewTrackId, "ns2-03");
-assert.ok(!catalog.releases.some((r) => r.id === "neighbourhood-spy" || r.id === "neighbourhood-spy-2" || r.id === "art-nouveaux" || r.catalogue === "CC073"));
+assert.ok(!catalog.releases.some((r) => r.id === "neighbourhood-spy" || r.id === "neighbourhood-spy-2" || r.id === "art-nouveaux" || r.id === "art-nouveaux-2" || r.catalogue === "CC073" || r.catalogue === "CC070"));
 assert.ok(!products["dg-neighbourhood-spy"] && !products["dg-neighbourhood-spy-2"] && !products["dg-art-nouveaux"] && !products["cs-art-nouveaux"] && !products["cd-art-nouveaux"]);
-assert.strictEqual(require("../lib/catalog").resolveSku("cs-neighbourhood-spy-2"), "cs-art-nouveaux-2");
+assert.ok(!products["dg-art-nouveaux-2"] && !products["cs-art-nouveaux-2"] && !products["cd-art-nouveaux-2"] && !products["lp-art-nouveaux-2"]);
+assert.strictEqual(require("../lib/catalog").resolveSku("cs-neighbourhood-spy-2"), "cs-neighbourhood-spy-2");
 
 // Releases deleted from Bandcamp on or before 2026-12-28 are gone from the catalogue and the checkout products.
 const deletedFromBandcamp = [
@@ -366,6 +350,7 @@ const deletedFromBandcamp = [
   ["slims-return", "CC041"], ["lt-invades-blue-note", "CC048"], ["wake-up-mr-mac", "CC049"],
   ["most-gutter", "CC074"], ["art-nouveaux", "CC073"],
   ["were-all-mad-here", "CC051"], ["outta-tha-woods", "CC047"], ["say-it", "CC065"], ["ipod-touch", "CC040"],
+  ["art-nouveaux-2", "CC070"], ["my-favorite-things", "CC078"],
 ];
 for (const [id, cc] of deletedFromBandcamp) {
   assert.ok(!catalog.releases.some((r) => r.id === id || (cc && r.catalogue === cc)), id);
@@ -385,18 +370,6 @@ assert.deepStrictEqual(
     [2, "ssu-02", "Cool Jazz", 318, 3372652649],
     [3, "ssu-03", "Setting Sun", 314, 623008997],
     [4, "ssu-04", "Pacific", 245, 101974237],
-  ]
-);
-const favoriteThings = catalog.releases.find((r) => r.id === "my-favorite-things");
-assert.deepStrictEqual(
-  [favoriteThings.catalogue, favoriteThings.title, favoriteThings.artistId, favoriteThings.kind, favoriteThings.genre, favoriteThings.released, favoriteThings.page, favoriteThings.formats.digital.price, favoriteThings.formats.digital.sku, favoriteThings.bandcampUrl, favoriteThings.previewTrackId, favoriteThings.tracks.length, products[favoriteThings.formats.digital.sku].unitAmount, products[favoriteThings.formats.digital.sku].name],
-  ["CC078", "My Favorite Things / To Keep Me Warm", "lt-drifta", "Album", "Drum & Bass", "2026-12-18", "/my-favorite-things", 3, "dg-my-favorite-things", "https://artnouveaux.bandcamp.com/album/my-favorite-things-to-keep-me-warm", "mft-01", 2, 300, "My Favorite Things / To Keep Me Warm: Digital (Album)"]
-);
-assert.deepStrictEqual(
-  favoriteThings.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
-  [
-    [1, "mft-01", "My Favorite Things", 796, 523081763],
-    [2, "mft-02", "To Keep Me Warm", 241, 3365277763],
   ]
 );
 const timeIs = catalog.releases.find((r) => r.id === "time-is");
@@ -424,7 +397,8 @@ assert.ok(!catalog.releases.some((r) => r.id === "snowday"));
 assert.ok(!products["dg-snowday"] && !products["cs-snowday"] && !products["cd-snowday"]);
 assert.ok(!products["lp-lt-invades-blue-note"]);
 assert.strictEqual(catalog.releases.find((r) => r.id === "so-good").catalogue, "CC039");
-assert.strictEqual(catalog.releases.length, 18);
+assert.strictEqual(catalog.releases.length, 16);
+assert.strictEqual(catalog.lead, "setting-sun");
 for (const source of ["/slims-return", "/slims-return/", "/slims-return.html", "/lt-invades-blue-note", "/lt-invades-blue-note/", "/lt-invades-blue-note.html"]) {
   const hit = (vercel.redirects || []).find((r) => r.source === source);
   assert.ok(hit, source);
@@ -442,10 +416,18 @@ for (const source of [
   "/outta-tha-woods", "/outta-tha-woods/", "/outta-tha-woods.html",
   "/say-it", "/say-it/", "/say-it.html",
   "/ipod-touch", "/ipod-touch/", "/ipod-touch.html",
+  "/art-nouveaux-2", "/art-nouveaux-2/", "/art-nouveaux-2.html",
+  "/neighbourhood-spy-2", "/neighbourhood-spy-2/", "/neighbourhood-spy-2.html",
 ]) {
   const hit = (vercel.redirects || []).find((r) => r.source === source);
   assert.ok(hit, source);
   assert.strictEqual(hit.destination, "/artists/art-nouveaux");
+  assert.strictEqual(hit.permanent, true);
+}
+for (const source of ["/my-favorite-things", "/my-favorite-things/", "/my-favorite-things.html"]) {
+  const hit = (vercel.redirects || []).find((r) => r.source === source);
+  assert.ok(hit, source);
+  assert.strictEqual(hit.destination, "/artists/lt-drifta");
   assert.strictEqual(hit.permanent, true);
 }
 
