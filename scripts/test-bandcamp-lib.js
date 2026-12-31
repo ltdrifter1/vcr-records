@@ -307,7 +307,7 @@ const artNouveaux = catalog.artists.find((a) => a.id === "art-nouveaux");
 assert.ok(artNouveaux);
 assert.strictEqual(artNouveaux.name, "art nouveaux");
 assert.strictEqual(artNouveaux.bandcamp, "https://artnouveaux.bandcamp.com");
-assert.strictEqual(artNouveaux.photo, "artists/art-nouveaux.webp?v=bc5");
+assert.strictEqual(artNouveaux.photo, "artists/art-nouveaux.webp?v=bc6");
 assert.ok(!catalog.artists.some((a) => a.id === "neighbourhood-spy" || a.name === "Neighbourhood Spy"));
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "art-nouveaux").map((r) => r.id),
