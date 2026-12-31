@@ -68,6 +68,44 @@ One station, no server. `js/radio.js` works out the week's running order from th
 - Mixing and mastering credits go in the release's `specs` as `"mastered by"`, `"written by"` and so on. Any that are filled in are printed; none are guessed.
 - The back of the sleeve, "Mixes in this style" and "From Night Shift" are built from the catalogue, the SoundCloud tags and the stories' `listen` field (`scripts/site/pages/record.js`).
 
+### The Decks
+
+`/decks` is two turntables, a crossfader and every playable track in the catalogue.
+
+- `js/decks/engine.js` is the sound: an AudioWorklet with its own audio context. It is separate from the iPod on purpose. The iPod's audio element must never go through Web Audio, or iPhones mute it.
+- Records are fetched whole from `/api/bandcamp-stream?…&pipe=1` and decoded in the browser. Only what is on, or about to be on, a deck is kept in memory.
+- **Sync** needs a beat grid: `"beat": [tempo, seconds to the first beat]` in `data/dj.json`, measured by `scripts/dj-data.py`. Tracks without one are too loose to measure and are mixed by ear. A new track needs that script run before it can sync.
+- `js/keys.js` decides what "Fits" (tempo and key, at the speed you would play it) and what is only "In time". The Crate's Mix order uses the same rules.
+- **A mix is a list of moves, not a recording.** `js/decks/mix.js` packs it into the link after `#m=`. The numbers in `OP` in `engine.js` are in people's links: add to them, never renumber them. Taking a record down, or changing a track's `id`, breaks the mixes that use it, and the page says so.
+- `node scripts/test-decks.js` checks sync, the kills, scratching, and that a mix comes back out of its link the same.
+
+### The Crate
+
+`js/crate.js` keeps a list of track ids in the browser (`localStorage`, `cc.crate`). Any button with `data-crate="<track id>"` adds or removes one, and every window hears about it. `/crate` plays them in order, sorts them for mixing, sends them to the decks, and shares them as `/crate#c=<ids>&n=<name>`. There is no account and nothing is stored on a server.
+
+### Visuals
+
+View > Visuals, the iPod menu, the Radio page and the Decks open a full-screen show in one-bit dither (`js/visuals.js`, WebGL). It also comes up as a screen saver after three minutes with a tune on; View > Screen Saver turns that off.
+
+- It never listens to the sound, so it cannot mute an iPhone. Each track's kick and hats are measured ahead of time into `data/pulse/<trackId>.bin`, about 8 KB, and read by the clock. **A new or changed track needs `node scripts/pulse.mjs <trackId>`** (needs ffmpeg). Without it the show still runs, only not in time.
+- **Nothing may flash.** `node scripts/test-visuals.js` steps every scene through real tunes and fails if any part of the screen flashes more than 2.5 times a second (the WCAG limit is three). Run it after any change to a scene. Needs Playwright.
+- Poster saves the moment as a 1080 by 1920 picture with the title and clubcopy.ca on it.
+
+### Find
+
+Cmd-K, Ctrl-K or the magnifying glass. The build writes `data/find.json` (`scripts/site/find.js`), so new records, stories, mixes and shop things are in it without doing anything. A number is a tempo (`174`, `170-176`), `8A` or `Fm` is a key. `js/launch.js` is the only part every page loads.
+
+### The walls
+
+Shop, Artists, the artist pages, Mixtapes and Cart share `scripts/site/rooms.js` and `css/rooms.css`. The big plate is the featured thing in the shop, or whoever put a record out last. A new or changed shop photo wants `python3 scripts/shop-thumbs.py`; until then the page uses the full-size one.
+
+### Links that travel
+
+- **Share cards.** `node scripts/share-cards.js` draws `img/share/<id>.jpg` for every record and the main pages (needs Playwright). Run it after a sleeve or title changes, then build again. The build tells you when a card is out of date and uses the sleeve until then.
+- **A moment.** `/<record>?t=<track id>&at=<seconds>` opens the record there, one press from playing.
+- **Embed.** `/embed?r=<release id>` is one record in a small iPod for somebody else's site. It is the only page `vercel.json` lets other sites frame.
+- **Install.** `manifest.webmanifest` lets a phone or computer keep the site as an app.
+
 ### Cassette pictures
 
 Cassette product photos live in `merch/formats/<release-id>_cassette.webp` (1200) and `_cassette-480.webp`. Each cassette has one photo. Release pages, the cart, and checkout use that photo. Pictures are cached for a day, so when you change one, raise its `?v=` in `data/catalog.json` and rebuild.

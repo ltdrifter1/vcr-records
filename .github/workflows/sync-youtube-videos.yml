@@ -1,6 +1,6 @@
 name: Sync video feed
 
-# Reads the public RSS feed of the LT Drifta YouTube channel into data/videos.json and
+# Reads the public RSS feed of the art nouveaux YouTube channel into data/videos.json and
 # rebuilds /videos, which lists the channel under "Video feed". A feed
 # shorter than 15 uploads replaces the list, so deleted videos come off the page.
 # Runs daily and on demand; commits only when something changed, and Vercel redeploys.

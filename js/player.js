@@ -9,6 +9,7 @@
   var radioTimer = 0;
   var catalogCache = null;
   var queue = [];
+  var listOn = false;       /* the queue is a crate, not one record */
   var index = -1;
   var audio = null;
   var ui = null;
@@ -326,7 +327,7 @@
 
   function loadCatalog() {
     if (catalogCache) return Promise.resolve(catalogCache);
-    return fetch("/data/catalog.json")
+    return fetch("/data/catalog.json?v=1")
       .then(function (r) {
         if (!r.ok) throw new Error("catalog");
         return r.json();
@@ -368,6 +369,7 @@
         year: track.year || "",
         radio: radioOn,
       };
+      if (listOn) payload.list = queue.map(function (t) { return { releaseId: t.releaseId, trackId: t.id }; });
       if (isScTrack(track)) {
         payload.queue = queue.filter(isScTrack).map(function (item) {
           return {
@@ -415,7 +417,8 @@
       encodeURIComponent(releaseId) +
       "&t=" +
       encodeURIComponent(trackId) +
-      "&pipe=1"
+      "&pipe=1" +
+      (trackId === "suma-03" ? "&v=1" : "")
     );
   }
 
@@ -448,7 +451,8 @@
         encodeURIComponent(release.id) +
         "&t=" +
         encodeURIComponent(t.id) +
-        "&pipe=1"
+        "&pipe=1" +
+        (t.id === "suma-03" ? "&v=1" : "")
       );
     }
     return file;
@@ -1220,7 +1224,7 @@
     if (peakWant === track.id) return;
     peakWant = track.id;
     clearDockPeaks();
-    fetch("/data/peaks/" + encodeURIComponent(track.id) + ".json")
+    fetch("/data/peaks/" + encodeURIComponent(track.id) + ".json" + (track.id === "suma-03" ? "?v=1" : ""))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         var peaks = data && data.peaks;
@@ -2368,7 +2372,8 @@
       { label: "Settings", drill: true, open: "settings" },
       { label: "Shuffle Songs", open: "shuffle" },
     ];
-    if (current()) items.push({ label: "Now Playing", drill: true, open: "now" });
+    if (crateTracks().length) items.splice(1, 0, { label: "Crate", drill: true, open: "crate", sub: String(crateTracks().length) });
+    if (current()) items.push({ label: "Now Playing", drill: true, open: "now" }, { label: "Visuals", open: "visuals" });
     return { title: "iPod", root: true, index: 0, items: items };
   }
 
@@ -2570,6 +2575,7 @@
     var startTrack = tracks[i];
     if (startTrack && !startTrack.isSoundcloud) primePlayback(startTrack.releaseId, startTrack.id);
     queue = tracks.slice();
+    listOn = tracks.some(function (t) { return t.releaseId !== tracks[0].releaseId; }) && tracks.length < 201;
     if (!(ipodTop() && ipodTop().now)) ipodStack.push({ title: "Now Playing", now: true, items: [] });
     loadTrack(i, true);
     paintIpod();
@@ -2608,8 +2614,13 @@
     else if (item.open === "songs") ipodPush({ title: item.heading || "Songs", index: 0, items: ipodSongItems(item.tracks || ipodTracksFor(ipodReleases())) });
     else if (item.open === "genres") ipodPush(ipodGenresFrame());
     else if (item.open === "genre") ipodPush(ipodAlbumsFrame(item.releases, item.label));
+    else if (item.open === "crate") {
+      var held = crateTracks();
+      ipodPush({ title: "Crate", index: 0, items: held.map(function (t) { return { label: t.title, sub: t.durationSec ? fmt(t.durationSec) : "", open: "play", queue: held, track: t }; }) });
+    }
     else if (item.open === "play") ipodPlay(item.queue, item.track);
     else if (item.open === "shuffle") ipodShuffle();
+    else if (item.open === "visuals") { closeIpod(); if (window.CCLaunch) window.CCLaunch.visuals(); }
     else if (item.open === "now") ipodPush({ title: "Now Playing", now: true, items: [] });
     else if (item.open === "settings") ipodPush(ipodSettingsFrame());
     else if (item.open === "clicker") {
@@ -3414,6 +3425,7 @@
         return;
       }
       url.searchParams.delete("radio");
+      url.searchParams.delete("at");
       url.searchParams.set("play", track.releaseId);
       url.searchParams.set("t", track.id);
       if (stageOpen || roomOpen) url.searchParams.set("stage", "1");
@@ -3487,9 +3499,44 @@
       i = found;
     }
     queue = nextQueue;
+    listOn = false;
     index = i;
     if (opts.stage && getRoom()) openRoom({ scroll: opts.scroll !== false });
     return loadTrack(i, opts.autoplay !== false);
+  }
+
+  /* A crate: tunes from different records, played through in this order. */
+  function listTracks(items) {
+    return (items || []).map(function (x) {
+      var rel = catalogCache && (catalogCache.releases || []).find(function (r) { return r.id === x.releaseId; });
+      return rel ? buildQueueFromRelease(rel).filter(function (t) { return t.id === x.trackId; })[0] : null;
+    }).filter(Boolean);
+  }
+  function crateTracks() {
+    var ids = window.CCCrate ? window.CCCrate.list() : [], items = [];
+    ids.forEach(function (id) {
+      ((catalogCache && catalogCache.releases) || []).some(function (r) {
+        return (r.tracks || []).some(function (t) { return t.id === id && items.push({ releaseId: r.id, trackId: id }); });
+      });
+    });
+    return listTracks(items);
+  }
+  function playList(items, i) {
+    var first = items && items[i || 0];
+    if (!first) return Promise.resolve(null);
+    radioOff();
+    playIntent = true;
+    pauseSoundCloud();
+    unlockAudioFromGesture();
+    primePlayback(first.releaseId, first.trackId);
+    return loadCatalog().then(function () {
+      var list = listTracks(items);
+      var at = list.findIndex(function (t) { return t.id === first.trackId; });
+      if (at < 0) return null;
+      queue = list;
+      listOn = true;
+      return loadTrack(at, true);
+    });
   }
 
   function playRelease(releaseId, trackId, opts) {
@@ -3941,9 +3988,30 @@
     var playId = params.get("play");
     var trackId = params.get("t");
     var stage = params.get("stage") === "1";
+    var left = readPersist();      /* a reload carries on from where it was */
+    if (left && !left.radio && playId === left.releaseId && trackId === left.trackId) playId = null;
     if (playId && playId !== "mixes") {
       playIntent = true;
       return playRelease(playId, trackId, { autoplay: true, stage: stage });
+    }
+    /* A link to a moment on a record page: /setting-sun?t=ssu-02&at=62. The
+       browser wants a press before it makes a sound, so ask for one. */
+    if (!playId && trackId && params.has("at")) {
+      var host = document.querySelector(".lead--release[data-release]");
+      var from = Math.max(0, Number(params.get("at")) || 0);
+      if (host) {
+        return playRelease(host.getAttribute("data-release"), trackId, { autoplay: false, stage: false }).then(function (got) {
+          if (!got) return got;
+          return seekWhenReady(from).then(function () {
+            playIntent = true;
+            pendingRestorePlay = true;
+            return safePlay();
+          }).then(function () {
+            if (audio && audio.paused) showTapResume();
+            return got;
+          });
+        });
+      }
     }
     var saved = readPersist();
     if (params.has("radio") && !(saved && saved.releaseId)) return radioBack({ intent: true });
@@ -3959,6 +4027,10 @@
       return restoreMix(saved);
     }
     return playRelease(saved.releaseId, saved.trackId, { autoplay: false, stage: false }).then(function () {
+      if (saved.list) {      /* put the rest of the crate back behind it */
+        var list = listTracks(saved.list), at = list.findIndex(function (t) { return t.id === saved.trackId; });
+        if (at >= 0) { queue = list; index = at; listOn = true; render(); }
+      }
       return seekWhenReady(saved.time || 0);
     }).then(function () {
       finishRestore(saved);
@@ -4059,6 +4131,7 @@
       unlockAudioFromGesture();
       return playRelease(releaseId, trackId, { autoplay: true, stage: false }).then(go);
     },
+    playList: playList,
     radio: radio,
     onAir: function () { return radioOn && isPlayingNow(); },
     openIpod: openIpod,

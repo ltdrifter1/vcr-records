@@ -265,9 +265,8 @@
     }
 
     trackRows.forEach(function (row, idx) {
-      row.setAttribute("role", "button");
-      row.setAttribute("tabindex", "0");
       row.addEventListener("click", function (e) {
+        if (e.target.closest("[data-crate]")) return;
         var wave = e.target.closest("[data-wave]");
         if (wave && VCRPlayer.playAt && hasPreview(TRACKS[idx])) {
           var box = wave.getBoundingClientRect();
@@ -285,6 +284,7 @@
         }
       });
       row.addEventListener("keydown", function (e) {
+        if (e.target.closest("[data-crate]")) return;       /* that key does its own job */
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           row.click();
@@ -329,26 +329,6 @@
           : "90s preview · full file after checkout.");
       }
     });
-
-    /* "Mixes in this style": the same player as everything else. */
-    var mixData = $("nearMixes");
-    if (mixData) {
-      var near = JSON.parse(mixData.textContent);
-      document.addEventListener("click", function (e) {
-        var b = e.target.closest("[data-near-mix]");
-        if (!b) return;
-        var mix = near[Number(b.getAttribute("data-near-mix"))];
-        var cur = VCRPlayer.current && VCRPlayer.current();
-        if (cur && cur.id === mix.id) VCRPlayer.toggle();
-        else VCRPlayer.playMix(mix, near);
-      });
-      window.addEventListener("vcr:player", function (ev) {
-        var d = ev.detail || {};
-        document.querySelectorAll("[data-near-mix]").forEach(function (b, i) {
-          b.classList.toggle("is-playing", !!(d.playing && d.track && d.track.id === near[i].id));
-        });
-      });
-    }
 
     /* Opened over a tune that is already going: light its row now. */
     var now = VCRPlayer.getState && VCRPlayer.getState();

@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc83";
-const CSS_VERSION = "cc83";
+const VERSION = "cc85";
+const CSS_VERSION = "cc85";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -199,6 +199,8 @@ const GLYPH = {
   tape: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg>`,
   doc: `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg>`,
   bag: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg>`,
+  decks: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.3"/><circle cx="13" cy="16" r="7.4" fill="#222" stroke="#000" stroke-width="1"/><circle cx="13" cy="16" r="2.4" fill="#f6d453" stroke="#000" stroke-width=".8"/><path d="M25 9v8l-4.5 4.5" fill="none" stroke="#000" stroke-width="1.5"/></svg>`,
+  crate: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h13v10H7z" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M11 3h13v12H11z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="17.5" cy="9" r="3" fill="#222"/><path d="M3 14h26v13H3z" fill="#d9a25f" stroke="#000" stroke-width="1.3"/><path d="M3 20.5h26" stroke="#000" stroke-width="1"/><path d="M12 17.3h8" stroke="#000" stroke-width="1.6"/></svg>`,
   mail: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg>`,
 };
 
@@ -206,6 +208,8 @@ const DESK_ICONS = [
   ["/library", "Library", "folder"],
   ["/artists", "Artists", "people"],
   ["/tapes", "Mixtapes", "tape"],
+  ["/decks", "Decks", "decks"],
+  ["/crate", "Crate", "crate"],
   ["/news", "Zine", "doc"],
   ["/merch", "Shop", "bag"],
   ["/contact", "Contact", "mail"],
@@ -218,7 +222,7 @@ function onPath(current, href) {
 
 /** Club Copy Radio: what is on, the key to listen, and the record to buy. js/radio.js fills it in. */
 const RADIO = `<div class="air" data-radio-strip hidden>
-    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span> <span class="air-do" data-radio-key>Listen</span><span class="sr-only"> to Club Copy Radio</span></button>
     <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
     <span class="air-no" data-radio-no></span>
     <a class="air-title" href="/radio" data-radio-title></a>
@@ -253,6 +257,8 @@ function navHtml(current) {
       <div class="menu menu--app">
         <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
         <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-open="find">Find… <kbd data-cmd-k>Ctrl K</kbd></button>
+          <div class="menu-rule" role="separator"></div>
           <a role="menuitem" href="/about">About This Label</a>
           <a role="menuitem" href="/planet">Planet MP3</a>
           <div class="menu-rule" role="separator"></div>
@@ -274,6 +280,7 @@ function navHtml(current) {
       <div class="menu menu--edit">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Edit</button>
         <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-mac="crate">Add to Crate</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="copy-link">Copy Link</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="select-all">Select All</button>
         </div>
@@ -285,6 +292,9 @@ function navHtml(current) {
           <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="list">by List</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-open="visuals">Visuals</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="saver" title="The Visuals come up after three minutes with a tune on">Screen Saver</button>
+          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="night">Night</button>
           <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
@@ -294,10 +304,12 @@ function navHtml(current) {
       </div>
       <button type="button" class="menu-solo" data-ipod-open aria-haspopup="dialog">iPod</button>
       <a class="menu-solo" href="/radio">Radio</a>
+      <a class="menu-solo" href="/decks">Decks</a>
       <a class="menu-solo" href="/play">Arcade</a>
     </nav>
     <div class="nav-end">
-      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span></button></div>
+      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="sr-only">: listen to Club Copy Radio</span></button></div>
+      <button type="button" class="nav-find" data-open="find" aria-label="Find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.8 12.8 18 18" stroke="currentColor" stroke-width="3"/></svg></button>
       <a href="/account" class="nav-account" id="navAccount">Account</a>
       <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
       <button class="nav-ham" id="navHam" aria-label="Club Copy menu" aria-expanded="false"><span></span><span></span></button>
@@ -311,7 +323,7 @@ ${drawerHtml(current)}`;
 function drawerHtml(current) {
   const icons = DESK_ICONS.map(([href, label, glyph]) => {
     const on = onPath(current, href);
-    return `<a class="drawer-icon" href="${href}"${on ? ' aria-current="page"' : ""}><span class="drawer-glyph">${GLYPH[glyph]}</span><span class="drawer-name">${label}</span></a>`;
+    return `<a class="drawer-icon" href="${href}"${on ? ' aria-current="page"' : ""}><span class="drawer-glyph">${GLYPH[glyph]}</span><span class="drawer-name">${label}${href === "/crate" ? ' <i data-crate-count hidden></i>' : ""}</span></a>`;
   }).join("");
   return `<div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <p class="drawer-now" id="drawerNow" hidden></p>
@@ -320,7 +332,9 @@ function drawerHtml(current) {
     ${icons}
   </div>
   <div class="drawer-list" role="navigation" aria-label="More">
+    <button type="button" data-open="find">Find</button>
     <button type="button" data-ipod-open>iPod</button>
+    <button type="button" data-open="visuals">Visuals</button>
     <a href="/radio"${onPath(current, "/radio") ? ' aria-current="page"' : ""}>Radio</a>
     <a href="/play">Arcade</a>
     <a href="/"${current === "/" ? ' aria-current="page"' : ""}>Home</a>
@@ -347,19 +361,19 @@ function drawerHtml(current) {
 function desktopHtml(current) {
   const icons = DESK_ICONS.map(([href, label, glyph]) => {
     const on = onPath(current, href);
-    return `<a class="desk-icon" href="${href}"${on ? ' aria-current="page"' : ""}><span class="desk-glyph">${GLYPH[glyph]}</span><span class="desk-name">${label}</span></a>`;
+    return `<a class="desk-icon" href="${href}"${on ? ' aria-current="page"' : ""}><span class="desk-glyph">${GLYPH[glyph]}</span><span class="desk-name">${label}${href === "/crate" ? ' <i data-crate-count hidden></i>' : ""}</span></a>`;
   }).join("");
   return `<nav class="desk-icons" id="deskIcons" aria-label="Desktop"><button type="button" class="desk-icon desk-icon--app" id="deskApp"><span class="desk-glyph">${GLYPH.app}</span><span class="desk-name">Club Copy</span></button>${icons}</nav>`;
 }
 
 function windowBar(title) {
-  return `<div class="win-bar" id="winBar">
+  return `<div class="win-bar" id="winBar" role="region" aria-label="Window">
     <div class="win-boxes">
       <button type="button" class="win-box win-close" id="winClose" aria-label="Close"></button>
       <button type="button" class="win-box win-shade" id="winShade" aria-label="Collapse"></button>
       <button type="button" class="win-box win-zoom" id="winZoom" aria-label="Zoom"></button>
     </div>
-    <div class="win-title" id="winTitle"><span>${esc(title)}</span></div>
+    <div class="win-title" id="winTitle" aria-hidden="true"><span>${esc(title)}</span></div>
   </div>`;
 }
 
@@ -423,7 +437,7 @@ function footerHtml() {
 }
 
 /* desk.js first: it decides whether this page is the desk or a window on it. */
-const BASE_SCRIPTS = ["desk.js", "site.js", "cart.js", "member.js", "radio.js", "player.js"];
+const BASE_SCRIPTS = ["desk.js", "site.js", "cart.js", "member.js", "crate.js", "share.js", "launch.js", "radio.js", "player.js"];
 
 function scriptTags(list, version) {
   const v = version || VERSION;
@@ -433,10 +447,33 @@ function scriptTags(list, version) {
 /**
  * page({ title, description, path, canonical, bodyClass, main, scripts, styles, jsonld, image, noindex })
  */
+/* The picture a link to this page carries: img/share/<id>.jpg, made by
+   scripts/share-cards.js. A card made from an older sleeve or title is not
+   used; the sleeve itself is, until the cards are made again. */
+let cards = null;
+const stale = [];
+function cardKey(id, words, cover) {
+  const h = require("crypto").createHash("sha1").update(JSON.stringify([id, words]));
+  if (cover) h.update(fs.readFileSync(path.join(ROOT, String(cover).replace(/^\//, "").replace(/\?.*$/, ""))));
+  return h.digest("hex").slice(0, 10);
+}
+function shareCard(s) {
+  if (!s) return "";
+  if (typeof s === "string") s = { id: s };
+  if (!cards) { try { cards = readJSON("img/share/cards.json"); } catch (e) { cards = {}; } }
+  if (s.key ? cards[s.id] === s.key : cards[s.id]) return `/img/share/${s.id}.jpg?v=${cards[s.id]}`;
+  stale.push(s.id);
+  return "";
+}
+function releaseCard(rel) {
+  return { id: rel.id, key: cardKey(rel.id, [rel.catalogue, rel.artist, rel.title, rel.genre, rel.released], rel.cover) };
+}
+
 function page(o) {
   const title = o.title ? `${o.title} — Club Copy` : "Club Copy";
   const canonical = o.canonical || ORIGIN + (o.path === "/index" ? "/" : o.path || "/");
-  const image = asset(o.image || "/pitch-black-cover.webp?v=1");
+  const card = shareCard(o.share);
+  const image = card || asset(o.image || "/pitch-black-cover.webp?v=2");
   const ogImage = /^https?:/.test(image) ? image : ORIGIN + image;
   const jsonld = (o.jsonld || [])
     .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`)
@@ -459,8 +496,10 @@ function page(o) {
   <meta property="og:title" content="${attr(o.title || "Club Copy")}"/>
   <meta property="og:description" content="${attr(o.description || "Independent record label from the Pacific Northwest.")}"/>
   <meta property="og:url" content="${canonical}"/>
-  <meta property="og:image" content="${ogImage}"/>
+  <meta property="og:image" content="${ogImage}"/>${card ? '\n  <meta property="og:image:width" content="1200"/>\n  <meta property="og:image:height" content="630"/>' : ""}
   <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="apple-mobile-web-app-title" content="Club Copy"/>
   <link rel="icon" href="/apple-touch-icon.png"/>
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -485,7 +524,7 @@ ${o.main}
     </main>
     ${o.noFooter ? "" : footerHtml()}
   </div>
-  <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
+  <div class="win-grow" id="winGrow" aria-hidden="true"></div>
 </div>
 ${scripts}
 ${o.inline ? `<script>${o.inline}</script>` : ""}
@@ -551,5 +590,5 @@ module.exports = {
   ROOT, ORIGIN, VERSION, NAV,
   esc, attr, money, clock, slugify, dateLong, dateShort, dateMono, asset,
   releaseSeconds, specLine, formatGlyphs, priceLine, freeDownload, downloadHref, hasCue, onSite,
-  readJSON, write, page, navHtml, footerHtml, playKey, crumbs, sectionHead, leadSize, dashTitle, bioParagraphs, bioText, bioBlock, MONTHS, MONTHS_SHORT, parseISO,
+  readJSON, write, page, cardKey, releaseCard, stale, navHtml, footerHtml, playKey, crumbs, sectionHead, leadSize, dashTitle, bioParagraphs, bioText, bioBlock, MONTHS, MONTHS_SHORT, parseISO,
 };

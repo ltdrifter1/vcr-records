@@ -20,7 +20,7 @@ module.exports = function home(data) {
   <header class="home-sec-head">
     <h1 class="home-sec-title" id="releases-title">New Arrivals</h1>
     <div class="home-sec-tools">
-      <button type="button" class="btn btn-small home-find" id="listenFind" aria-expanded="false" aria-controls="listenFilters">Find…</button>
+      <button type="button" class="btn btn-small home-find" id="listenFind" aria-expanded="false" aria-controls="listenFilters">Filter…</button>
       <a class="sec-link" href="/library">Library</a>
     </div>
   </header>
@@ -71,6 +71,7 @@ module.exports = function home(data) {
     bodyClass: "home",
     main,
     image: featured && featured.cover,
+    share: "home",
     scripts: ["cc.js", "tapes.js", "lanes.js"],
     jsonld: [
       {

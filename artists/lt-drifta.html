@@ -16,6 +16,8 @@
   <meta property="og:url" content="https://www.clubcopy.ca/artists/lt-drifta"/>
   <meta property="og:image" content="https://www.clubcopy.ca/artists/lt-drifta.webp?v=bc3"/>
   <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="apple-mobile-web-app-title" content="Club Copy"/>
   <link rel="icon" href="/apple-touch-icon.png"/>
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -71,12 +73,13 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc83"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc83"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc85"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc85"/>
+  <link rel="stylesheet" href="/css/rooms.css?v=cc85"/>
   
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicGroup","name":"LT Drifta","url":"https://www.clubcopy.ca/artists/lt-drifta","image":"https://www.clubcopy.ca/artists/lt-drifta.webp?v=bc3","description":"Fast music with a patient heart, written where the rain comes early. Jungle and drum & bass from Cumberland, the breaks rolling in off the water. Speed is only the weather. Under it a melody keeps a slower faith, soulful the way an old song is soulful: tender, a little devoted, unwilling to let the night be only rhythm.","memberOf":{"@type":"Organization","name":"Club Copy"}}</script>
 </head>
-<body class="cc">
+<body class="cc artist-page">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -85,6 +88,8 @@
       <div class="menu menu--app">
         <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
         <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-open="find">Find… <kbd data-cmd-k>Ctrl K</kbd></button>
+          <div class="menu-rule" role="separator"></div>
           <a role="menuitem" href="/about">About This Label</a>
           <a role="menuitem" href="/planet">Planet MP3</a>
           <div class="menu-rule" role="separator"></div>
@@ -111,6 +116,7 @@
       <div class="menu menu--edit">
         <button type="button" class="menu-title" aria-haspopup="true" aria-expanded="false">Edit</button>
         <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-mac="crate">Add to Crate</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="copy-link">Copy Link</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="select-all">Select All</button>
         </div>
@@ -122,6 +128,9 @@
           <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="list">by List</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-open="visuals">Visuals</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="saver" title="The Visuals come up after three minutes with a tune on">Screen Saver</button>
+          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="night">Night</button>
           <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
@@ -131,16 +140,18 @@
       </div>
       <button type="button" class="menu-solo" data-ipod-open aria-haspopup="dialog">iPod</button>
       <a class="menu-solo" href="/radio">Radio</a>
+      <a class="menu-solo" href="/decks">Decks</a>
       <a class="menu-solo" href="/play">Arcade</a>
     </nav>
     <div class="nav-end">
-      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span></button></div>
+      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="sr-only">: listen to Club Copy Radio</span></button></div>
+      <button type="button" class="nav-find" data-open="find" aria-label="Find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.8 12.8 18 18" stroke="currentColor" stroke-width="3"/></svg></button>
       <a href="/account" class="nav-account" id="navAccount">Account</a>
       <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
       <button class="nav-ham" id="navHam" aria-label="Club Copy menu" aria-expanded="false"><span></span><span></span></button>
       <div class="sky" id="sky" role="region" aria-label="Club Copy Radio, Cumberland time and weather">
   <div class="air" data-radio-strip hidden>
-    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span> <span class="air-do" data-radio-key>Listen</span><span class="sr-only"> to Club Copy Radio</span></button>
     <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
     <span class="air-no" data-radio-no></span>
     <a class="air-title" href="/radio" data-radio-title></a>
@@ -163,17 +174,19 @@
 <div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <p class="drawer-now" id="drawerNow" hidden></p>
   <div class="air" data-radio-strip hidden>
-    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span> <span class="air-do" data-radio-key>Listen</span><span class="sr-only"> to Club Copy Radio</span></button>
     <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
     <span class="air-no" data-radio-no></span>
     <a class="air-title" href="/radio" data-radio-title></a>
     <button type="button" class="air-buy" data-radio-buy hidden>Buy</button>
   </div>
   <div class="drawer-icons" aria-label="Shop">
-    <a class="drawer-icon" href="/library"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="drawer-name">Library</span></a><a class="drawer-icon" href="/artists" aria-current="page"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="drawer-name">Artists</span></a><a class="drawer-icon" href="/tapes"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="drawer-name">Mixtapes</span></a><a class="drawer-icon" href="/news"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="drawer-name">Zine</span></a><a class="drawer-icon" href="/merch"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Shop</span></a><a class="drawer-icon" href="/contact"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Contact</span></a>
+    <a class="drawer-icon" href="/library"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="drawer-name">Library</span></a><a class="drawer-icon" href="/artists" aria-current="page"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="drawer-name">Artists</span></a><a class="drawer-icon" href="/tapes"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="drawer-name">Mixtapes</span></a><a class="drawer-icon" href="/decks"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.3"/><circle cx="13" cy="16" r="7.4" fill="#222" stroke="#000" stroke-width="1"/><circle cx="13" cy="16" r="2.4" fill="#f6d453" stroke="#000" stroke-width=".8"/><path d="M25 9v8l-4.5 4.5" fill="none" stroke="#000" stroke-width="1.5"/></svg></span><span class="drawer-name">Decks</span></a><a class="drawer-icon" href="/crate"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h13v10H7z" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M11 3h13v12H11z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="17.5" cy="9" r="3" fill="#222"/><path d="M3 14h26v13H3z" fill="#d9a25f" stroke="#000" stroke-width="1.3"/><path d="M3 20.5h26" stroke="#000" stroke-width="1"/><path d="M12 17.3h8" stroke="#000" stroke-width="1.6"/></svg></span><span class="drawer-name">Crate <i data-crate-count hidden></i></span></a><a class="drawer-icon" href="/news"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="drawer-name">Zine</span></a><a class="drawer-icon" href="/merch"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Shop</span></a><a class="drawer-icon" href="/contact"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Contact</span></a>
   </div>
   <div class="drawer-list" role="navigation" aria-label="More">
+    <button type="button" data-open="find">Find</button>
     <button type="button" data-ipod-open>iPod</button>
+    <button type="button" data-open="visuals">Visuals</button>
     <a href="/radio">Radio</a>
     <a href="/play">Arcade</a>
     <a href="/">Home</a>
@@ -195,102 +208,85 @@
     <p class="drawer-wx mono" data-drawer-wx>Cumberland</p>
   </div>
 </div>
-<nav class="desk-icons" id="deskIcons" aria-label="Desktop"><button type="button" class="desk-icon desk-icon--app" id="deskApp"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.4"/><rect x="6" y="6" width="20" height="13" fill="#b7ddd4"/><path d="M11 27h10M16 23v4" stroke="#000" stroke-width="1.5" fill="none"/></svg></span><span class="desk-name">Club Copy</span></button><a class="desk-icon" href="/library"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="desk-name">Library</span></a><a class="desk-icon" href="/artists" aria-current="page"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="desk-name">Artists</span></a><a class="desk-icon" href="/tapes"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="desk-name">Mixtapes</span></a><a class="desk-icon" href="/news"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="desk-name">Zine</span></a><a class="desk-icon" href="/merch"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Shop</span></a><a class="desk-icon" href="/contact"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Contact</span></a></nav>
+<nav class="desk-icons" id="deskIcons" aria-label="Desktop"><button type="button" class="desk-icon desk-icon--app" id="deskApp"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.4"/><rect x="6" y="6" width="20" height="13" fill="#b7ddd4"/><path d="M11 27h10M16 23v4" stroke="#000" stroke-width="1.5" fill="none"/></svg></span><span class="desk-name">Club Copy</span></button><a class="desk-icon" href="/library"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="desk-name">Library</span></a><a class="desk-icon" href="/artists" aria-current="page"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="desk-name">Artists</span></a><a class="desk-icon" href="/tapes"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="desk-name">Mixtapes</span></a><a class="desk-icon" href="/decks"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.3"/><circle cx="13" cy="16" r="7.4" fill="#222" stroke="#000" stroke-width="1"/><circle cx="13" cy="16" r="2.4" fill="#f6d453" stroke="#000" stroke-width=".8"/><path d="M25 9v8l-4.5 4.5" fill="none" stroke="#000" stroke-width="1.5"/></svg></span><span class="desk-name">Decks</span></a><a class="desk-icon" href="/crate"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h13v10H7z" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M11 3h13v12H11z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="17.5" cy="9" r="3" fill="#222"/><path d="M3 14h26v13H3z" fill="#d9a25f" stroke="#000" stroke-width="1.3"/><path d="M3 20.5h26" stroke="#000" stroke-width="1"/><path d="M12 17.3h8" stroke="#000" stroke-width="1.6"/></svg></span><span class="desk-name">Crate <i data-crate-count hidden></i></span></a><a class="desk-icon" href="/news"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="desk-name">Zine</span></a><a class="desk-icon" href="/merch"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Shop</span></a><a class="desk-icon" href="/contact"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Contact</span></a></nav>
 <div class="win" id="win">
-  <div class="win-bar" id="winBar">
+  <div class="win-bar" id="winBar" role="region" aria-label="Window">
     <div class="win-boxes">
       <button type="button" class="win-box win-close" id="winClose" aria-label="Close"></button>
       <button type="button" class="win-box win-shade" id="winShade" aria-label="Collapse"></button>
       <button type="button" class="win-box win-zoom" id="winZoom" aria-label="Zoom"></button>
     </div>
-    <div class="win-title" id="winTitle"><span>LT Drifta</span></div>
+    <div class="win-title" id="winTitle" aria-hidden="true"><span>LT Drifta</span></div>
   </div>
   <div class="win-body" id="winBody">
     <main id="main">
 
-<section class="release-head" aria-label="LT Drifta">
-  <div class="release-copy">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="crumbs-sep" aria-hidden="true">/</span><a href="/artists">Artists</a><span class="crumbs-sep" aria-hidden="true">/</span><span aria-current="page">LT Drifta</span></nav>
-    <p class="mono row-meta"><span>Jungle / DNB · Cumberland, BC</span><span>5 releases</span></p>
-    <h1 class="lead-title">LT Drifta</h1>
-    <div class="page-lede bio"><p>Fast music with a patient heart, written where the rain comes early.</p><p>Jungle and drum &amp; bass from Cumberland, the breaks rolling in off the water. Speed is only the weather. Under it a melody keeps a slower faith, soulful the way an old song is soulful: tender, a little devoted, unwilling to let the night be only rhythm.</p></div>
-    <div class="lead-actions">
-      <button type="button" class="btn btn-solid" data-play-release="setting-sun" data-play-track="ssu-01">Play Setting Sun</button>
-      <a class="btn" href="/library?artist=lt-drifta">In the library</a>
-      <a class="btn btn-text" href="https://ltdrifta.bandcamp.com" rel="noopener noreferrer">Bandcamp ↗</a>
-      <a class="btn btn-text" href="/videos">Videos</a>
+<section class="lead lead--release lead--artist" aria-label="LT Drifta" style="--lead-size:clamp(44px, 7.6vw, 120px);--lead-size-s:clamp(40px, 12vw, 56px)">
+  <p class="lead-top mono">
+    <span class="lead-top-left"><span><a href="/">Home</a></span><span><a href="/artists">Artists</a></span></span>
+    <span class="lead-clock"><span>Jungle / DNB · Cumberland, BC</span></span>
+  </p>
+  <div class="lead-body">
+    <div class="lead-copy">
+      <div class="lead-lockup"><h1 class="lead-title">LT Drifta</h1></div>
+      <div class="artist-words">
+        <div class="page-lede bio"><p>Fast music with a patient heart, written where the rain comes early.</p><p>Jungle and drum &amp; bass from Cumberland, the breaks rolling in off the water. Speed is only the weather. Under it a melody keeps a slower faith, soulful the way an old song is soulful: tender, a little devoted, unwilling to let the night be only rhythm.</p></div>
+        <div class="lead-keys">
+          <button type="button" class="btn btn-solid" data-play-list="setting-sun/ssu-01,setting-sun/ssu-02,setting-sun/ssu-03,setting-sun/ssu-04,get-me-down/gmd-01,champion-sound/cs-01,summer-madness/suma-01,summer-madness/suma-02,summer-madness/suma-03,summer-madness/suma-04,summer-madness/suma-05,summer-madness/suma-06,summer-madness/suma-07,summer-madness/suma-08,classic-jazz/cjz-01,classic-jazz/cjz-02,classic-jazz/cjz-03,classic-jazz/cjz-04,classic-jazz/cjz-05,classic-jazz/cjz-07,classic-jazz/cjz-06"><svg class="glyph-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><svg class="glyph-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg><span class="btn-label btn-label--play">Play everything</span><span class="btn-label btn-label--pause">Pause</span></button>
+          <a class="btn" href="/setting-sun">Newest: Setting Sun</a>
+          <a class="btn" href="/videos">Videos</a>
+          <a class="btn" href="https://ltdrifta.bandcamp.com" rel="noopener noreferrer">Bandcamp ↗</a>
+        </div>
+      </div>
     </div>
+    <div class="lead-sleeve-col"><div class="lead-sleeve artist-face"><img src="/artists/lt-drifta.webp?v=bc3" alt="LT Drifta" width="1000" height="1000" fetchpriority="high"/></div></div>
   </div>
-  <div class="release-sleeve"><img class="artist-photo" src="/artists/lt-drifta.webp?v=bc3" alt="LT Drifta" width="1000" height="1000" fetchpriority="high"/></div>
+  <dl class="artist-sums"><div><dt>releases</dt><dd>5</dd></div><div><dt>tunes</dt><dd>21</dd></div><div><dt>minutes of music</dt><dd>87</dd></div><div><dt>beats per minute</dt><dd>86 to 175</dd></div><div><dt>first record here</dt><dd>2025</dd></div></dl>
 </section>
 <section class="sec" aria-labelledby="rel-title"><header class="sec-head">
-  <h2 class="sec-title" id="rel-title">Releases</h2>
-  
-</header><div class="rows"><article class="row row--release" data-release="setting-sun" data-artist-id="lt-drifta" data-genre="drum-bass">
-  <div class="row-main">
-    <p class="mono row-meta"><span class="row-no">CC018</span> <span class="row-genre">Drum &amp; Bass</span> <span>Album</span><span class="row-extra">4 tracks</span><span class="row-extra">18:42</span><span>18 Dec 2026</span></p>
-    
-    <p class="row-title"><a href="/setting-sun">Setting Sun</a></p>
-    <div class="row-actions">
-      <button type="button" class="key key--play" data-play-release="setting-sun" data-play-track="ssu-01" aria-label="Play Setting Sun"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
-      <button type="button" class="btn btn-small cat-add" data-add-release="setting-sun" data-sku="dg-setting-sun" data-name="Setting Sun — Digital" data-price="4.5" data-image="/setting-sun-cover.webp?v=1">Digital · $4.50</button>
-      <span class="mono row-fmt">DL / CS / CD</span>
-    </div>
-  </div>
-  <a class="row-art" href="/setting-sun" aria-label="Setting Sun"><img src="/setting-sun-cover-480.webp?v=1" srcset="/setting-sun-cover-480.webp?v=1 480w, /setting-sun-cover.webp?v=1 1200w" sizes="(min-width: 900px) 280px, 40vw" alt="Setting Sun — artwork" width="1200" height="1200" loading="lazy"/></a>
-</article>
-<article class="row row--release" data-release="get-me-down" data-artist-id="lt-drifta" data-genre="drum-bass">
-  <div class="row-main">
-    <p class="mono row-meta"><span class="row-no">CC020</span> <span class="row-genre">Drum &amp; Bass</span> <span>Single</span><span class="row-extra">5:24</span><span>19 Oct 2026</span></p>
-    
-    <p class="row-title"><a href="/get-me-down">Nia Archives – Get Me Down (Molly's Hazy Jungle Edit)</a></p>
-    <div class="row-actions">
-      <button type="button" class="key key--play" data-play-release="get-me-down" data-play-track="gmd-01" aria-label="Play Nia Archives - Get Me Down (Molly&#39;s Hazy Jungle Edit)"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
-      <a class="btn btn-small cat-add" href="/api/bandcamp-stream?r=get-me-down&amp;t=gmd-01&amp;download=1">Free download</a>
-      <span class="mono row-fmt">DL</span>
-    </div>
-  </div>
-  <a class="row-art" href="/get-me-down" aria-label="Nia Archives - Get Me Down (Molly&#39;s Hazy Jungle Edit)"><img src="/get-me-down-cover-480.webp?v=1" srcset="/get-me-down-cover-480.webp?v=1 480w, /get-me-down-cover.webp?v=1 1200w" sizes="(min-width: 900px) 280px, 40vw" alt="Nia Archives - Get Me Down (Molly&#39;s Hazy Jungle Edit) — artwork" width="1200" height="1200" loading="lazy"/></a>
-</article>
-<article class="row row--release" data-release="champion-sound" data-artist-id="lt-drifta" data-genre="drum-bass">
-  <div class="row-main">
-    <p class="mono row-meta"><span class="row-no">CC001</span> <span class="row-genre">Drum &amp; Bass</span> <span>Single</span><span class="row-extra">4:53</span><span>15 Dec 2025</span></p>
-    
-    <p class="row-title"><a href="/champion-sound">Champion Sound</a></p>
-    <div class="row-actions">
-      <button type="button" class="key key--play" data-play-release="champion-sound" data-play-track="cs-01" aria-label="Play Champion Sound"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
-      <button type="button" class="btn btn-small cat-add" data-add-release="champion-sound" data-sku="dg-champion-sound" data-name="Champion Sound — Digital" data-price="1.5" data-image="/champion-sound-cover.webp">Digital · $1.50</button>
-      <span class="mono row-fmt">DL</span>
-    </div>
-  </div>
-  <a class="row-art" href="/champion-sound" aria-label="Champion Sound"><img src="/champion-sound-cover-480.webp" srcset="/champion-sound-cover-480.webp 480w, /champion-sound-cover.webp 1200w" sizes="(min-width: 900px) 280px, 40vw" alt="Champion Sound — artwork" width="1200" height="1200" loading="lazy"/></a>
-</article>
-<article class="row row--release" data-release="summer-madness" data-artist-id="lt-drifta" data-genre="drum-bass">
-  <div class="row-main">
-    <p class="mono row-meta"><span class="row-no">CC006</span> <span class="row-genre">Drum &amp; Bass</span> <span>Album</span><span class="row-extra">8 tracks</span><span class="row-extra">20:41</span><span>14 Nov 2025</span></p>
-    
-    <p class="row-title"><a href="/summer-madness">Summer Madness</a></p>
-    <div class="row-actions">
-      <button type="button" class="key key--play" data-play-release="summer-madness" data-play-track="suma-01" aria-label="Play Summer Madness"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
-      <button type="button" class="btn btn-small cat-add" data-add-release="summer-madness" data-sku="dg-summer-madness" data-name="Summer Madness — Digital" data-price="9" data-image="/summer-madness-cover.webp">Digital · $9</button>
-      <span class="mono row-fmt">DL / CS / CD / LP</span>
-    </div>
-  </div>
-  <a class="row-art" href="/summer-madness" aria-label="Summer Madness"><img src="/summer-madness-cover-480.webp" srcset="/summer-madness-cover-480.webp 480w, /summer-madness-cover.webp 1200w" sizes="(min-width: 900px) 280px, 40vw" alt="Summer Madness — artwork" width="1200" height="1200" loading="lazy"/></a>
-</article>
-<article class="row row--release" data-release="classic-jazz" data-artist-id="lt-drifta" data-genre="jazz">
-  <div class="row-main">
-    <p class="mono row-meta"><span class="row-no">CC003</span> <span class="row-genre">Jazz</span> <span>Album</span><span class="row-extra">7 tracks</span><span class="row-extra">34:45</span><span>4 Oct 2025</span></p>
-    
-    <p class="row-title"><a href="/classic-jazz">Classic Jazz</a></p>
-    <div class="row-actions">
-      <button type="button" class="key key--play" data-play-release="classic-jazz" data-play-track="cjz-01" aria-label="Play Classic Jazz"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
-      <button type="button" class="btn btn-small cat-add" data-add-release="classic-jazz" data-sku="dg-classic-jazz" data-name="Classic Jazz — Digital" data-price="9" data-image="/classic-jazz-cover.webp?v=1">Digital · $9</button>
-      <span class="mono row-fmt">DL / CS / CD / LP</span>
-    </div>
-  </div>
-  <a class="row-art" href="/classic-jazz" aria-label="Classic Jazz"><img src="/classic-jazz-cover-480.webp?v=1" srcset="/classic-jazz-cover-480.webp?v=1 480w, /classic-jazz-cover.webp?v=1 1200w" sizes="(min-width: 900px) 280px, 40vw" alt="Classic Jazz — artwork" width="1200" height="1200" loading="lazy"/></a>
-</article></div></section>
+  <h2 class="sec-title" id="rel-title">Records</h2>
+  <a class="sec-link" href="/library?artist=lt-drifta">In the library</a>
+</header><ul class="discs"><li class="disc" data-release="setting-sun">
+  <div class="disc-face"><a href="/setting-sun" tabindex="-1" aria-hidden="true"><img src="/setting-sun-cover-480.webp?v=1" srcset="/setting-sun-cover-480.webp?v=1 480w, /setting-sun-cover.webp?v=1 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="480" height="480" loading="lazy"/></a><button type="button" class="key key--play disc-key" data-play-release="setting-sun" data-play-track="ssu-01" aria-label="Play Setting Sun"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button></div>
+  <h3 class="disc-title"><a href="/setting-sun">Setting Sun</a></h3>
+  <p class="disc-line">CC018, 2026</p>
+  <p class="disc-foot"><span>Drum &amp; Bass</span><button type="button" class="btn btn-small" data-add-release="setting-sun" data-sku="dg-setting-sun" data-name="Setting Sun — Digital" data-price="4.5" data-image="/setting-sun-cover.webp?v=1">$4.50<span class="sr-only">, add to cart: Setting Sun, digital</span></button></p>
+</li>
+<li class="disc" data-release="get-me-down">
+  <div class="disc-face"><a href="/get-me-down" tabindex="-1" aria-hidden="true"><img src="/get-me-down-cover-480.webp?v=1" srcset="/get-me-down-cover-480.webp?v=1 480w, /get-me-down-cover.webp?v=1 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="480" height="480" loading="lazy"/></a><button type="button" class="key key--play disc-key" data-play-release="get-me-down" data-play-track="gmd-01" aria-label="Play Nia Archives - Get Me Down (Molly&#39;s Hazy Jungle Edit)"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button></div>
+  <h3 class="disc-title"><a href="/get-me-down">Nia Archives – Get Me Down (Molly's Hazy Jungle Edit)</a></h3>
+  <p class="disc-line">CC020, 2026</p>
+  <p class="disc-foot"><span>Drum &amp; Bass</span><a class="btn btn-small" href="/api/bandcamp-stream?r=get-me-down&amp;t=gmd-01&amp;download=1">Free<span class="sr-only"> download: Nia Archives - Get Me Down (Molly's Hazy Jungle Edit)</span></a></p>
+</li>
+<li class="disc" data-release="champion-sound">
+  <div class="disc-face"><a href="/champion-sound" tabindex="-1" aria-hidden="true"><img src="/champion-sound-cover-480.webp" srcset="/champion-sound-cover-480.webp 480w, /champion-sound-cover.webp 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="480" height="480" loading="lazy"/></a><button type="button" class="key key--play disc-key" data-play-release="champion-sound" data-play-track="cs-01" aria-label="Play Champion Sound"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button></div>
+  <h3 class="disc-title"><a href="/champion-sound">Champion Sound</a></h3>
+  <p class="disc-line">CC001, 2025</p>
+  <p class="disc-foot"><span>Drum &amp; Bass</span><button type="button" class="btn btn-small" data-add-release="champion-sound" data-sku="dg-champion-sound" data-name="Champion Sound — Digital" data-price="1.5" data-image="/champion-sound-cover.webp">$1.50<span class="sr-only">, add to cart: Champion Sound, digital</span></button></p>
+</li>
+<li class="disc" data-release="summer-madness">
+  <div class="disc-face"><a href="/summer-madness" tabindex="-1" aria-hidden="true"><img src="/summer-madness-cover-480.webp" srcset="/summer-madness-cover-480.webp 480w, /summer-madness-cover.webp 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="480" height="480" loading="lazy"/></a><button type="button" class="key key--play disc-key" data-play-release="summer-madness" data-play-track="suma-01" aria-label="Play Summer Madness"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button></div>
+  <h3 class="disc-title"><a href="/summer-madness">Summer Madness</a></h3>
+  <p class="disc-line">CC006, 2025</p>
+  <p class="disc-foot"><span>Drum &amp; Bass</span><button type="button" class="btn btn-small" data-add-release="summer-madness" data-sku="dg-summer-madness" data-name="Summer Madness — Digital" data-price="9" data-image="/summer-madness-cover.webp">$9<span class="sr-only">, add to cart: Summer Madness, digital</span></button></p>
+</li>
+<li class="disc" data-release="classic-jazz">
+  <div class="disc-face"><a href="/classic-jazz" tabindex="-1" aria-hidden="true"><img src="/classic-jazz-cover-480.webp?v=1" srcset="/classic-jazz-cover-480.webp?v=1 480w, /classic-jazz-cover.webp?v=1 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="480" height="480" loading="lazy"/></a><button type="button" class="key key--play disc-key" data-play-release="classic-jazz" data-play-track="cjz-01" aria-label="Play Classic Jazz"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button></div>
+  <h3 class="disc-title"><a href="/classic-jazz">Classic Jazz</a></h3>
+  <p class="disc-line">CC003, 2025</p>
+  <p class="disc-foot"><span>Jazz</span><button type="button" class="btn btn-small" data-add-release="classic-jazz" data-sku="dg-classic-jazz" data-name="Classic Jazz — Digital" data-price="9" data-image="/classic-jazz-cover.webp?v=1">$9<span class="sr-only">, add to cart: Classic Jazz, digital</span></button></p>
+</li></ul></section>
+<section class="sec sec--near" aria-labelledby="mixes-title"><header class="sec-head">
+  <h2 class="sec-title" id="mixes-title">Newest mixes</h2>
+  <a class="sec-link" href="/tapes">All mixtapes</a>
+</header>
+  <div class="near-mixes"><button type="button" class="near-mix" data-near-mix="0"><img src="https://i1.sndcdn.com/artworks-BWcrEbwQ0NnjzbDD-WOgRRg-t500x500.jpg" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"/><span><b>blissed out: shoegaze &amp; dreampop (vol. 1) pt. 01</b><span>LT Drifta, 1:05:22</span></span></button><button type="button" class="near-mix" data-near-mix="1"><img src="https://i1.sndcdn.com/artworks-CiJ889yuJZeBnNBb-J392Jg-t500x500.jpg" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"/><span><b>Club Copy Radio: Oct-02-26</b><span>LT Drifta, 47:57</span></span></button><button type="button" class="near-mix" data-near-mix="2"><img src="https://i1.sndcdn.com/artworks-fTZ0OI5O3hg9S8WD-tIl1zQ-t500x500.jpg" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"/><span><b>NIGHTSHIFT (VOL.3)</b><span>LT Drifta, 1:19:57</span></span></button></div>
+  <script type="application/json" id="nearMixes">[{"id":"sc-2412982683","title":"blissed out: shoegaze & dreampop (vol. 1) pt. 01","dj":"LT Drifta","cover":"https://i1.sndcdn.com/artworks-BWcrEbwQ0NnjzbDD-WOgRRg-t500x500.jpg","permalink":"https://soundcloud.com/ltdrifta/blissed-out-shoegaze-dreampop-vol-1-pt-01-12","year":"2026"},{"id":"sc-2412223884","title":"Club Copy Radio: Oct-02-26","dj":"LT Drifta","cover":"https://i1.sndcdn.com/artworks-CiJ889yuJZeBnNBb-J392Jg-t500x500.jpg","permalink":"https://soundcloud.com/ltdrifta/club-copy-radio-oct-02-26","year":"2026"},{"id":"sc-2411714829","title":"NIGHTSHIFT (VOL.3)","dj":"LT Drifta","cover":"https://i1.sndcdn.com/artworks-fTZ0OI5O3hg9S8WD-tIl1zQ-t500x500.jpg","permalink":"https://soundcloud.com/ltdrifta/nightshift-vol-3","year":"2026"}]</script></section>
+<section class="sec sec--near" aria-labelledby="stories-title"><header class="sec-head">
+  <h2 class="sec-title" id="stories-title">From Night Shift</h2>
+  <a class="sec-link" href="/news">Read the zine</a>
+</header>
+  <div class="near-stories"><a class="near-story" href="/news/the-strait-is-not-a-scene"><img src="/champion-sound-cover.webp" alt="Champion Sound — LT Drifta, camouflage disc" loading="lazy" width="640" height="400"/><span class="near-story-words"><span class="near-story-kick">Essay</span><b>The Strait Is Not a Scene</b><span class="near-story-dek">Club Copy’s Bandcamp names Cumberland. The roster reaches Athens. A catalogue with a return address is not a scene.</span></span></a><a class="near-story" href="/news/lt-drifta-on-club-copy"><img src="/artists/lt-drifta.webp?v=bc3" alt="LT Drifta" loading="lazy" width="640" height="400"/><span class="near-story-words"><span class="near-story-kick">Oct 24, 2024</span><b>LT Drifta on Club Copy</b><span class="near-story-dek">Fifteen titles on LT Drifta’s Bandcamp, from Classic Jazz in 2025 to Just Can't Take on 9 November 2026, plus the mixes on SoundCloud.</span></span></a><a class="near-story" href="/news/nightshift-vol-3"><img src="/summer-madness-cover.webp" alt="VCR Recordings label art — Summer Madness" loading="lazy" width="640" height="400"/><span class="near-story-words"><span class="near-story-kick">Mix</span><b>NIGHTSHIFT, Vol. 3</b><span class="near-story-dek">NIGHTSHIFT Vol. 3 runs 1:19:57 on LT Drifta’s SoundCloud, posted 2 October 2026 UTC. No public tracklist.</span></span></a></div></section>
 
     </main>
     <footer class="footer">
@@ -349,15 +345,18 @@
   </nav>
 </footer>
   </div>
-  <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
+  <div class="win-grow" id="winGrow" aria-hidden="true"></div>
 </div>
-<script src="/js/desk.js?v=cc83"></script>
-<script src="/js/site.js?v=cc83"></script>
-<script src="/js/cart.js?v=cc83"></script>
-<script src="/js/member.js?v=cc83"></script>
-<script src="/js/radio.js?v=cc83"></script>
-<script src="/js/player.js?v=cc83"></script>
-<script src="/js/cc.js?v=cc83"></script>
+<script src="/js/desk.js?v=cc85"></script>
+<script src="/js/site.js?v=cc85"></script>
+<script src="/js/cart.js?v=cc85"></script>
+<script src="/js/member.js?v=cc85"></script>
+<script src="/js/crate.js?v=cc85"></script>
+<script src="/js/share.js?v=cc85"></script>
+<script src="/js/launch.js?v=cc85"></script>
+<script src="/js/radio.js?v=cc85"></script>
+<script src="/js/player.js?v=cc85"></script>
+<script src="/js/cc.js?v=cc85"></script>
 
 </body>
 </html>

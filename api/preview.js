@@ -43,6 +43,14 @@ function findTrack(release, trackId) {
   return bc.pickCueTrack(release, trackId);
 }
 
+function localReplacement(track) {
+  if (!track || track.id !== "suma-03") return null;
+  const rel = "previews/summer-madness/03-summer-madness.mp3";
+  const abs = path.join(process.cwd(), rel);
+  if (!fs.existsSync(abs)) return null;
+  return { src: "/" + rel + "?v=1", duration: 331.016621 };
+}
+
 function localPreviewPath(preview) {
   if (!preview) return null;
   const rel = String(preview).replace(/^\/+/, "");
@@ -87,6 +95,19 @@ module.exports = async function handler(req, res) {
   }
 
   const localSrc = localPreviewPath(track.preview);
+  const replacement = localReplacement(track);
+
+  if (replacement) {
+    return json(res, 200, {
+      src: replacement.src,
+      source: "file",
+      wired: true,
+      releaseId: release.id,
+      trackId: track.id,
+      title: track.title,
+      duration: replacement.duration,
+    });
+  }
 
   try {
     const pageUrl = await bc.resolvePageUrl(release, catalog);

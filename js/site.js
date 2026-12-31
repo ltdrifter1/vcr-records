@@ -259,7 +259,7 @@
     if (btn) {
       var night = theme === "night";
       btn.setAttribute("aria-pressed", night ? "true" : "false");
-      btn.setAttribute("aria-label", night ? "Switch to day" : "Switch to night");
+      btn.setAttribute("aria-label", night ? "Night. Switch to day" : "Day. Switch to night");
     }
   }
 
@@ -564,6 +564,13 @@
     } else if (act === "copy") {
       var text = String(window.getSelection && window.getSelection());
       if (text && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+    } else if (act === "crate") {
+      var on = window.VCRPlayer && window.VCRPlayer.current();
+      var say = function (t) { if (window.VCRPlayer) window.VCRPlayer.notify(t); };
+      if (!on || on.releaseId === "mixes" || !window.CCCrate) say("Play a tune first, then add it.");
+      else say(window.CCCrate.has(on.id) ? on.title + " is in your crate already." : (window.CCCrate.toggle(on.id), on.title + " is in your crate."));
+    } else if (act === "saver") {
+      if (window.CCLaunch) window.CCLaunch.saver();
     } else if (act === "copy-link") {
       var href = String(window.location && window.location.href || "");
       if (href && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(href);
