@@ -436,7 +436,7 @@ function scriptTags(list, version) {
 function page(o) {
   const title = o.title ? `${o.title} — Club Copy` : "Club Copy";
   const canonical = o.canonical || ORIGIN + (o.path === "/index" ? "/" : o.path || "/");
-  const image = asset(o.image || "/pitch-black-cover.webp");
+  const image = asset(o.image || "/pitch-black-cover.webp?v=1");
   const ogImage = /^https?:/.test(image) ? image : ORIGIN + image;
   const jsonld = (o.jsonld || [])
     .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`)

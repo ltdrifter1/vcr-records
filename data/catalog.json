@@ -90,8 +90,8 @@
           "sku": "cs-setting-sun",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/setting-sun_cassette.webp?v=3",
-          "imageThumb": "merch/formats/setting-sun_cassette-480.webp?v=3"
+          "image": "merch/formats/setting-sun_cassette.webp?v=4",
+          "imageThumb": "merch/formats/setting-sun_cassette-480.webp?v=4"
         },
         "cd": {
           "sku": "cd-setting-sun",
@@ -172,8 +172,8 @@
           "sku": "cs-time-is",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/time-is_cassette.webp?v=3",
-          "imageThumb": "merch/formats/time-is_cassette-480.webp?v=3"
+          "image": "merch/formats/time-is_cassette.webp?v=4",
+          "imageThumb": "merch/formats/time-is_cassette-480.webp?v=4"
         },
         "cd": {
           "sku": "cd-time-is",
@@ -323,8 +323,8 @@
       "kind": "Album",
       "genre": "UK Garage",
       "tracksCount": 4,
-      "cover": "art-nouveaux-cover.webp",
-      "coverThumb": "art-nouveaux-cover-480.webp",
+      "cover": "art-nouveaux-cover.webp?v=1",
+      "coverThumb": "art-nouveaux-cover-480.webp?v=1",
       "page": "/art-nouveaux",
       "formats": {
         "digital": {
@@ -343,8 +343,8 @@
           "sku": "cd-art-nouveaux",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/art-nouveaux_cd.webp",
-          "imageThumb": "merch/formats/art-nouveaux_cd-480.webp"
+          "image": "merch/formats/art-nouveaux_cd.webp?v=1",
+          "imageThumb": "merch/formats/art-nouveaux_cd-480.webp?v=1"
         }
       },
       "tracks": [
@@ -651,8 +651,8 @@
       "kind": "Single",
       "genre": "UK Garage",
       "tracksCount": 1,
-      "cover": "say-it-cover.webp",
-      "coverThumb": "say-it-cover-480.webp",
+      "cover": "say-it-cover.webp?v=1",
+      "coverThumb": "say-it-cover-480.webp?v=1",
       "page": "/say-it",
       "formats": {
         "digital": {
@@ -695,8 +695,8 @@
       "kind": "Single",
       "genre": "Downtempo",
       "tracksCount": 1,
-      "cover": "lions-gate-cover.webp",
-      "coverThumb": "lions-gate-cover-480.webp",
+      "cover": "lions-gate-cover.webp?v=1",
+      "coverThumb": "lions-gate-cover-480.webp?v=1",
       "page": "/lions-gate",
       "formats": {
         "digital": {
@@ -739,8 +739,8 @@
       "kind": "Single",
       "genre": "UK Garage",
       "tracksCount": 1,
-      "cover": "st-germain-rose-rouge-cover.webp",
-      "coverThumb": "st-germain-rose-rouge-cover-480.webp",
+      "cover": "st-germain-rose-rouge-cover.webp?v=1",
+      "coverThumb": "st-germain-rose-rouge-cover-480.webp?v=1",
       "page": "/st-germain-rose-rouge",
       "formats": {
         "digital": {
@@ -784,8 +784,8 @@
       "kind": "Single",
       "genre": "UK Garage",
       "tracksCount": 1,
-      "cover": "were-all-mad-here-cover.webp",
-      "coverThumb": "were-all-mad-here-cover-480.webp",
+      "cover": "were-all-mad-here-cover.webp?v=1",
+      "coverThumb": "were-all-mad-here-cover-480.webp?v=1",
       "page": "/were-all-mad-here",
       "formats": {
         "digital": {
@@ -828,8 +828,8 @@
       "kind": "Single",
       "genre": "UK Garage",
       "tracksCount": 1,
-      "cover": "outta-tha-woods-cover.webp",
-      "coverThumb": "outta-tha-woods-cover-480.webp",
+      "cover": "outta-tha-woods-cover.webp?v=1",
+      "coverThumb": "outta-tha-woods-cover-480.webp?v=1",
       "page": "/outta-tha-woods",
       "formats": {
         "digital": {
@@ -872,8 +872,8 @@
       "kind": "Single",
       "genre": "House",
       "tracksCount": 1,
-      "cover": "a-ap-forever-cover.webp",
-      "coverThumb": "a-ap-forever-cover-480.webp",
+      "cover": "a-ap-forever-cover.webp?v=1",
+      "coverThumb": "a-ap-forever-cover-480.webp?v=1",
       "page": "/a-ap-forever",
       "formats": {
         "digital": {
@@ -1052,8 +1052,8 @@
       "kind": "Album",
       "genre": "House",
       "tracksCount": 3,
-      "cover": "pitch-black-cover.webp",
-      "coverThumb": "pitch-black-cover-480.webp",
+      "cover": "pitch-black-cover.webp?v=1",
+      "coverThumb": "pitch-black-cover-480.webp?v=1",
       "page": "/pitch-black",
       "formats": {
         "digital": {
@@ -1072,15 +1072,15 @@
           "sku": "cd-pitch-black",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/pitch-black_cd.webp",
-          "imageThumb": "merch/formats/pitch-black_cd-480.webp"
+          "image": "merch/formats/pitch-black_cd.webp?v=1",
+          "imageThumb": "merch/formats/pitch-black_cd-480.webp?v=1"
         },
         "vinyl": {
           "sku": "lp-pitch-black",
           "price": 35,
           "currency": "CAD",
-          "image": "merch/formats/pitch-black_vinyl.webp",
-          "imageThumb": "merch/formats/pitch-black_vinyl-480.webp"
+          "image": "merch/formats/pitch-black_vinyl.webp?v=1",
+          "imageThumb": "merch/formats/pitch-black_vinyl-480.webp?v=1"
         }
       },
       "tracks": [
@@ -1318,8 +1318,8 @@
           "sku": "cs-classic-jazz",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/classic-jazz_cassette.webp?v=3",
-          "imageThumb": "merch/formats/classic-jazz_cassette-480.webp?v=3"
+          "image": "merch/formats/classic-jazz_cassette.webp?v=4",
+          "imageThumb": "merch/formats/classic-jazz_cassette-480.webp?v=4"
         },
         "cd": {
           "sku": "cd-classic-jazz",
@@ -1419,8 +1419,8 @@
       "kind": "Single",
       "genre": "House",
       "tracksCount": 2,
-      "cover": "j-adore-cover.webp",
-      "coverThumb": "j-adore-cover-480.webp",
+      "cover": "j-adore-cover.webp?v=1",
+      "coverThumb": "j-adore-cover-480.webp?v=1",
       "page": "/j-adore",
       "formats": {
         "digital": {
@@ -1439,15 +1439,15 @@
           "sku": "cd-j-adore",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/j-adore_cd.webp",
-          "imageThumb": "merch/formats/j-adore_cd-480.webp"
+          "image": "merch/formats/j-adore_cd.webp?v=1",
+          "imageThumb": "merch/formats/j-adore_cd-480.webp?v=1"
         },
         "vinyl": {
           "sku": "lp-j-adore",
           "price": 35,
           "currency": "CAD",
-          "image": "merch/formats/j-adore_vinyl.webp",
-          "imageThumb": "merch/formats/j-adore_vinyl-480.webp"
+          "image": "merch/formats/j-adore_vinyl.webp?v=1",
+          "imageThumb": "merch/formats/j-adore_vinyl-480.webp?v=1"
         }
       },
       "tracks": [
