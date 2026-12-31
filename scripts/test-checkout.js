@@ -175,9 +175,10 @@ assert.strictEqual(PRODUCTS["dg-my-favorite-things"].unitAmount, 300);
 assert.strictEqual(raindrops.tracks[0].title, "My Favorite Things");
 assert.strictEqual(raindrops.tracks[1].title, "To Keep Me Warm");
 assert.strictEqual(raindrops.bandcampUrl, "https://artnouveaux.bandcamp.com/album/my-favorite-things-to-keep-me-warm");
-assert.strictEqual(raindrops.artist, "art nouveaux");
-assert.strictEqual(raindrops.formats.cassette.image, "merch/formats/my-favorite-things_cassette.webp?v=3");
-assert.strictEqual(raindrops.formats.cd.image, "merch/formats/my-favorite-things_cd.webp?v=1");
+assert.strictEqual(raindrops.artist, "LT Drifta");
+assert.strictEqual(raindrops.artistId, "lt-drifta");
+assert.strictEqual(raindrops.formats.cassette.image, "merch/formats/my-favorite-things_cassette.webp?v=4");
+assert.strictEqual(raindrops.formats.cd.image, "merch/formats/my-favorite-things_cd.webp?v=2");
 assert.ok(!raindrops.formats.vinyl);
 const timeIs = findCat("CC077");
 assert.strictEqual(timeIs.id, "time-is");
@@ -308,7 +309,7 @@ async function post(items, extra) {
   assert.strictEqual(disc.form["line_items[0][price_data][unit_amount]"], "1500");
   assert.strictEqual(disc.form["line_items[0][price_data][product_data][metadata][format]"], "cd");
   assert.strictEqual(disc.form["line_items[0][price_data][product_data][name]"], "My Favorite Things / To Keep Me Warm: CD");
-  assert.strictEqual(disc.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/my-favorite-things_cd.webp?v=1");
+  assert.strictEqual(disc.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/my-favorite-things_cd.webp?v=2");
   assert.strictEqual(disc.form["metadata[has_physical]"], "1");
   assert.strictEqual(disc.form["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], "600");
   assert.strictEqual(disc.form["shipping_options[2][shipping_rate_data][fixed_amount][amount]"], "1500");
@@ -317,10 +318,10 @@ async function post(items, extra) {
   assert.strictEqual(tapeMockup.status, 200, JSON.stringify(tapeMockup.payload));
   assert.strictEqual(tapeMockup.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/setting-sun_cassette.webp?v=4");
 
-  const renamed = await post([{ sku: "dg-art-nouveaux", qty: 1 }]);
+  const renamed = await post([{ sku: "dg-art-nouveaux-2", qty: 1 }]);
   assert.strictEqual(renamed.status, 200, JSON.stringify(renamed.payload));
-  assert.strictEqual(renamed.form["line_items[0][price_data][product_data][name]"], "art nouveaux: Digital (Album)");
-  assert.strictEqual(renamed.form["line_items[0][price_data][unit_amount]"], "450");
+  assert.strictEqual(renamed.form["line_items[0][price_data][product_data][name]"], "art nouveaux 2: Digital (Album)");
+  assert.strictEqual(renamed.form["line_items[0][price_data][unit_amount]"], "700");
 
   const legacySku = await post([{ sku: "cs-neighbourhood-spy-2", qty: 1 }]);
   assert.strictEqual(legacySku.status, 200, JSON.stringify(legacySku.payload));
