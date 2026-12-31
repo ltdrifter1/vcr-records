@@ -44,13 +44,13 @@
     price: null,
     name: "",
     image: "",
-    cover: "pitch-black-cover.webp",
+    cover: "pitch-black-cover.webp?v=1",
     title: "Pitch Black",
     artist: "Forsberg",
     digitalSku: "dg-pitch-black",
     digitalPrice: 4,
     digitalName: "Pitch Black — Digital",
-    digitalImage: "pitch-black-cover.webp",
+    digitalImage: "pitch-black-cover.webp?v=1",
     cassetteBackorder: false,
     cassetteOut: false,
   };
@@ -58,7 +58,7 @@
     id: "pitch-black",
     title: "Pitch Black",
     artist: "Forsberg",
-    cover: "pitch-black-cover.webp",
+    cover: "pitch-black-cover.webp?v=1",
   };
 
   function hasCue(rel) {

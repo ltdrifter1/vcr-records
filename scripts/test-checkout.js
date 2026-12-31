@@ -34,7 +34,7 @@ function assertVinyl(rel) {
   assert.strictEqual(vinyl.price, 35, rel.catalogue + " vinyl price");
   assert.strictEqual(vinyl.currency, "CAD");
   assert.ok(vinyl.image, rel.catalogue + " vinyl image");
-  assert.strictEqual(vinyl.image, "merch/formats/" + rel.id + "_vinyl.webp");
+  assert.ok(String(vinyl.image).split("?")[0] === "merch/formats/" + rel.id + "_vinyl.webp", rel.catalogue + " vinyl image");
   const product = PRODUCTS[vinyl.sku];
   assert.ok(product, "missing product " + vinyl.sku);
   assert.strictEqual(product.unitAmount, 3500, vinyl.sku + " amount");
@@ -191,7 +191,7 @@ assert.strictEqual(timeIs.tracks[0].title, "Time Is");
 assert.strictEqual(timeIs.tracks[3].title, "That Song");
 assert.strictEqual(timeIs.bandcampUrl, "https://dw1990.bandcamp.com/album/time-is");
 assert.strictEqual(timeIs.artist, "DW");
-assert.strictEqual(timeIs.formats.cassette.image, "merch/formats/time-is_cassette.webp?v=3");
+assert.strictEqual(timeIs.formats.cassette.image, "merch/formats/time-is_cassette.webp?v=4");
 assert.strictEqual(timeIs.formats.cd.image, "merch/formats/time-is_cd.webp");
 assert.ok(!timeIs.formats.vinyl);
 assert.deepStrictEqual(
@@ -315,7 +315,7 @@ async function post(items, extra) {
 
   const tapeMockup = await post([{ sku: "cs-setting-sun", qty: 1, image: "https://www.clubcopy.ca/setting-sun-cover.webp" }]);
   assert.strictEqual(tapeMockup.status, 200, JSON.stringify(tapeMockup.payload));
-  assert.strictEqual(tapeMockup.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/setting-sun_cassette.webp?v=3");
+  assert.strictEqual(tapeMockup.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/setting-sun_cassette.webp?v=4");
 
   const renamed = await post([{ sku: "dg-art-nouveaux", qty: 1 }]);
   assert.strictEqual(renamed.status, 200, JSON.stringify(renamed.payload));

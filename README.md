@@ -70,7 +70,7 @@ One station, no server. `js/radio.js` works out the week's running order from th
 
 ### Cassette pictures
 
-Cassette product photos live in `merch/formats/<release-id>_cassette.webp` (1200) and `_cassette-480.webp`. The main photo is the tilted case and tape on a coloured ground. The second photo, case above tape on white, is stored beside it as `_cassette-2.webp` and `_cassette-2-480.webp`. Release pages, the cart, and checkout use the main photo. Pictures are cached for a day, so when you change one, raise its `?v=` in `data/catalog.json` and rebuild.
+Cassette product photos live in `merch/formats/<release-id>_cassette.webp` (1200) and `_cassette-480.webp`. Each cassette has one photo. Release pages, the cart, and checkout use that photo. Pictures are cached for a day, so when you change one, raise its `?v=` in `data/catalog.json` and rebuild.
 
 ### Mix genre tags
 
