@@ -510,8 +510,8 @@
       "kind": "Album",
       "genre": "UK Garage",
       "tracksCount": 5,
-      "cover": "modern-sounds-cover.webp",
-      "coverThumb": "modern-sounds-cover-480.webp",
+      "cover": "modern-sounds-cover.webp?v=1",
+      "coverThumb": "modern-sounds-cover-480.webp?v=1",
       "page": "/modern-sounds",
       "formats": {
         "digital": {
@@ -530,15 +530,15 @@
           "sku": "cd-modern-sounds",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/modern-sounds_cd.webp",
-          "imageThumb": "merch/formats/modern-sounds_cd-480.webp"
+          "image": "merch/formats/modern-sounds_cd.webp?v=1",
+          "imageThumb": "merch/formats/modern-sounds_cd-480.webp?v=1"
         },
         "vinyl": {
           "sku": "lp-modern-sounds",
           "price": 35,
           "currency": "CAD",
-          "image": "merch/formats/modern-sounds_vinyl.webp",
-          "imageThumb": "merch/formats/modern-sounds_vinyl-480.webp"
+          "image": "merch/formats/modern-sounds_vinyl.webp?v=1",
+          "imageThumb": "merch/formats/modern-sounds_vinyl-480.webp?v=1"
         }
       },
       "tracks": [
@@ -607,8 +607,8 @@
       "kind": "Single",
       "genre": "House",
       "tracksCount": 1,
-      "cover": "you-dont-know-me-cover.webp",
-      "coverThumb": "you-dont-know-me-cover-480.webp",
+      "cover": "you-dont-know-me-cover.webp?v=1",
+      "coverThumb": "you-dont-know-me-cover-480.webp?v=1",
       "page": "/you-dont-know-me",
       "formats": {
         "digital": {
