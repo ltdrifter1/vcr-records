@@ -709,17 +709,47 @@
     },
     {
       "source": "/neighbourhood-spy",
-      "destination": "/art-nouveaux",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/neighbourhood-spy/",
-      "destination": "/art-nouveaux",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
       "source": "/neighbourhood-spy.html",
-      "destination": "/art-nouveaux",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/art-nouveaux",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/art-nouveaux/",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/art-nouveaux.html",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/most-gutter",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/most-gutter/",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/most-gutter.html",
+      "destination": "/artists/art-nouveaux",
       "permanent": true
     },
     {
