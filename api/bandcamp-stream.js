@@ -76,9 +76,16 @@ function downloadFilename(title) {
   return base + ".mp3";
 }
 
+/* New masters whose Bandcamp stream may still be the old one. */
+const REPLACEMENTS = {
+  "suma-03": { file: "03-summer-madness.mp3", duration: 331.016621 },
+  "suma-04": { file: "04-too-far.mp3", duration: 369.714286 },
+};
+
 function localReplacementPath(track) {
-  if (!track || track.id !== "suma-03") return null;
-  const abs = path.join(process.cwd(), "previews", "summer-madness", "03-summer-madness.mp3");
+  const hit = track && REPLACEMENTS[track.id];
+  if (!hit) return null;
+  const abs = path.join(process.cwd(), "previews", "summer-madness", hit.file);
   if (!abs.startsWith(process.cwd())) return null;
   if (!fs.existsSync(abs)) return null;
   return abs;
@@ -226,24 +233,26 @@ module.exports = async function handler(req, res) {
 
   const replacement = localReplacementPath(cue.track);
   if (replacement) {
+    const hit = REPLACEMENTS[cue.track.id];
+    const publicSrc = "/previews/summer-madness/" + hit.file + "?v=1";
     if (download) {
       return json(res, 403, { error: "This release is not a free download." });
     }
     if (asJson) {
       res.setHeader("Cache-Control", "private, max-age=60");
       return json(res, 200, {
-        src: "/previews/summer-madness/03-summer-madness.mp3?v=1",
+        src: publicSrc,
         releaseId: cue.release.id,
         trackId: cue.track.id,
         title: cue.track.title,
-        duration: 331.016621,
+        duration: hit.duration,
       });
     }
     if (pipe || req.method === "HEAD") {
       return pipeLocal(req, res, replacement);
     }
     res.statusCode = 302;
-    res.setHeader("Location", "/previews/summer-madness/03-summer-madness.mp3?v=1");
+    res.setHeader("Location", publicSrc);
     res.setHeader("Cache-Control", "private, max-age=60");
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Referrer-Policy", "no-referrer");

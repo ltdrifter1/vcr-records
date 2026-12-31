@@ -43,12 +43,19 @@ function findTrack(release, trackId) {
   return bc.pickCueTrack(release, trackId);
 }
 
+/* New masters whose Bandcamp stream may still be the old one. */
+const REPLACEMENTS = {
+  "suma-03": { file: "03-summer-madness.mp3", duration: 331.016621 },
+  "suma-04": { file: "04-too-far.mp3", duration: 369.714286 },
+};
+
 function localReplacement(track) {
-  if (!track || track.id !== "suma-03") return null;
-  const rel = "previews/summer-madness/03-summer-madness.mp3";
+  const hit = track && REPLACEMENTS[track.id];
+  if (!hit) return null;
+  const rel = "previews/summer-madness/" + hit.file;
   const abs = path.join(process.cwd(), rel);
   if (!fs.existsSync(abs)) return null;
-  return { src: "/" + rel + "?v=1", duration: 331.016621 };
+  return { src: "/" + rel + "?v=1", duration: hit.duration };
 }
 
 function localPreviewPath(preview) {
