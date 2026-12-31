@@ -613,6 +613,51 @@
       "permanent": true
     },
     {
+      "source": "/slims-return",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/slims-return/",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/slims-return.html",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/lt-invades-blue-note",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/lt-invades-blue-note/",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/lt-invades-blue-note.html",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/wake-up-mr-mac",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/wake-up-mr-mac/",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
+      "source": "/wake-up-mr-mac.html",
+      "destination": "/artists/art-nouveaux",
+      "permanent": true
+    },
+    {
       "source": "/ep1",
       "destination": "/artists/lt-drifta",
       "permanent": true

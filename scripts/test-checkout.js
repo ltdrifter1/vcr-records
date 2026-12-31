@@ -14,7 +14,7 @@ const {
 } = require("../lib/catalog");
 const releasePage = require("./site/pages/release");
 
-const FREE = ["CC020", "CC039", "CC040", "CC041", "CC042", "CC053"];
+const FREE = ["CC020", "CC039", "CC040", "CC042", "CC053"];
 const VINYL_IDS = [
   "classic-jazz",
   "you-are-love",
@@ -22,7 +22,6 @@ const VINYL_IDS = [
   "j-adore",
   "tell-me",
   "pitch-black",
-  "lt-invades-blue-note",
   "modern-sounds",
   "art-nouveaux-2",
 ];
