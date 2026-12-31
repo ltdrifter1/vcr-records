@@ -234,7 +234,7 @@ module.exports = async function handler(req, res) {
   const replacement = localReplacementPath(cue.track);
   if (replacement) {
     const hit = REPLACEMENTS[cue.track.id];
-    const publicSrc = "/previews/summer-madness/" + hit.file + "?v=1";
+    const publicSrc = "/previews/summer-madness/" + hit.file + (cue.track.id === "suma-04" ? "?v=2" : "?v=1");
     if (download) {
       return json(res, 403, { error: "This release is not a free download." });
     }
