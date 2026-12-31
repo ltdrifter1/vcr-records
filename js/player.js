@@ -3993,7 +3993,7 @@
       playIntent = true;
       return playRelease(playId, trackId, { autoplay: true, stage: stage });
     }
-    /* A link to a moment on a record page: /most-gutter?t=mgt-02&at=62. The
+    /* A link to a moment on a record page: /setting-sun?t=ssu-02&at=62. The
        browser wants a press before it makes a sound, so ask for one. */
     if (!playId && trackId && params.has("at")) {
       var host = document.querySelector(".lead--release[data-release]");

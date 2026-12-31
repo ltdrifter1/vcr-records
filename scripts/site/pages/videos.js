@@ -2,11 +2,16 @@
 const L = require("../lib");
 const { esc, attr } = L;
 
+function videoArtist(title) {
+  const m = String(title || "").match(/^(.+?)\s+-\s+/);
+  return m ? m[1].trim() : "art nouveaux";
+}
+
 function videoRow(v) {
   return `<article class="row row--video" data-video="${attr(v.id)}">
   <div class="row-main">
     <p class="mono row-meta"><span>Video</span><span>${esc(L.dateShort(v.published))}</span><span>YouTube</span></p>
-    <h2 class="row-artist">LT Drifta</h2>
+    <h2 class="row-artist">${esc(videoArtist(v.title))}</h2>
     <p class="row-title"><a href="${attr(v.url)}" rel="noopener noreferrer" data-video-embed="${attr(v.id)}">${esc(L.dashTitle(v.title))}</a></p>
     ${v.description ? `<p class="row-dek">${esc(v.description)}</p>` : ""}
     <div class="row-actions">
@@ -21,13 +26,14 @@ function videoRow(v) {
 module.exports = function videos(data) {
   const feed = data.videos || {};
   const list = feed.videos || [];
-  const channel = feed.channelUrl || "https://www.youtube.com/@ltdrifta";
+  const channel = feed.channelUrl || "https://www.youtube.com/@artnouveaux";
+  const handle = feed.handle || "artnouveaux";
   const rows = list.map(videoRow).join("\n");
   const main = `
 <header class="page-head">
   ${L.crumbs([["/", "Home"], [null, "Videos"]])}
   <h1 class="page-title">Videos</h1>
-  <p class="page-lede">LT Drifta on YouTube. A click plays the video here. <a href="${attr(channel)}" rel="noopener noreferrer">@ltdrifta ↗</a></p>
+  <p class="page-lede">art nouveaux on YouTube. A click plays the video here. <a href="${attr(channel)}" rel="noopener noreferrer">@${esc(handle)} ↗</a></p>
 </header>
 ${
   rows
@@ -36,12 +42,12 @@ ${
     ${rows}
   </div>
 </section>`
-    : `<section class="sec"><p class="page-lede">No videos on the site yet. Watch the channel at <a href="${attr(channel)}" rel="noopener noreferrer">youtube.com/@ltdrifta</a>.</p></section>`
+    : `<section class="sec"><p class="page-lede">No videos on the site yet. Watch the channel at <a href="${attr(channel)}" rel="noopener noreferrer">youtube.com/@${esc(handle)}</a>.</p></section>`
 }
 `;
   return L.page({
     title: "Videos",
-    description: "LT Drifta videos from the Club Copy YouTube channel, played on the site.",
+    description: "art nouveaux videos from the Club Copy YouTube channel, played on the site.",
     path: "/videos",
     main,
     scripts: ["cc.js"],

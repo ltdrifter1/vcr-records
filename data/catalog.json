@@ -6,13 +6,13 @@
       "id": "my-favorite-things",
       "catalogue": "CC078",
       "title": "My Favorite Things / To Keep Me Warm",
-      "artist": "art nouveaux",
+      "artist": "LT Drifta",
       "year": 2026,
       "kind": "Album",
       "genre": "Drum & Bass",
       "tracksCount": 2,
-      "cover": "my-favorite-things-cover.webp?v=1",
-      "coverThumb": "my-favorite-things-cover-480.webp?v=1",
+      "cover": "my-favorite-things-cover.webp?v=2",
+      "coverThumb": "my-favorite-things-cover-480.webp?v=2",
       "page": "/my-favorite-things",
       "formats": {
         "digital": {
@@ -24,15 +24,15 @@
           "sku": "cs-my-favorite-things",
           "price": 12,
           "currency": "CAD",
-          "image": "merch/formats/my-favorite-things_cassette.webp?v=3",
-          "imageThumb": "merch/formats/my-favorite-things_cassette-480.webp?v=3"
+          "image": "merch/formats/my-favorite-things_cassette.webp?v=4",
+          "imageThumb": "merch/formats/my-favorite-things_cassette-480.webp?v=4"
         },
         "cd": {
           "sku": "cd-my-favorite-things",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/my-favorite-things_cd.webp?v=1",
-          "imageThumb": "merch/formats/my-favorite-things_cd-480.webp?v=1"
+          "image": "merch/formats/my-favorite-things_cd.webp?v=2",
+          "imageThumb": "merch/formats/my-favorite-things_cd-480.webp?v=2"
         }
       },
       "tracks": [
@@ -54,7 +54,7 @@
         }
       ],
       "status": "Available",
-      "artistId": "art-nouveaux",
+      "artistId": "lt-drifta",
       "released": "2026-12-18",
       "previewTrackId": "mft-01",
       "bandcampUrl": "https://artnouveaux.bandcamp.com/album/my-favorite-things-to-keep-me-warm",
@@ -66,7 +66,7 @@
         "released": "December 18, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "My Favorite Things / To Keep Me Warm: album by art nouveaux. Drum & Bass on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
+      "description": "My Favorite Things / To Keep Me Warm: album by LT Drifta. Drum & Bass on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
     },
     {
       "id": "setting-sun",
@@ -231,170 +231,6 @@
         "published": "Club Copy · Copy House Publishing"
       },
       "description": "Time Is: album by DW. Downtempo on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
-    },
-    {
-      "id": "most-gutter",
-      "catalogue": "CC074",
-      "title": "Most Gutter",
-      "artist": "art nouveaux",
-      "year": 2026,
-      "kind": "Album",
-      "genre": "UK Garage",
-      "tracksCount": 4,
-      "cover": "most-gutter-cover.webp?v=1",
-      "coverThumb": "most-gutter-cover-480.webp?v=1",
-      "page": "/most-gutter",
-      "formats": {
-        "digital": {
-          "sku": "dg-most-gutter",
-          "price": 4.5,
-          "currency": "CAD"
-        },
-        "cassette": {
-          "sku": "cs-most-gutter",
-          "price": 12,
-          "currency": "CAD",
-          "image": "merch/formats/most-gutter_cassette.webp?v=3",
-          "imageThumb": "merch/formats/most-gutter_cassette-480.webp?v=3"
-        },
-        "cd": {
-          "sku": "cd-most-gutter",
-          "price": 15,
-          "currency": "CAD",
-          "image": "merch/formats/most-gutter_cd.webp?v=1",
-          "imageThumb": "merch/formats/most-gutter_cd-480.webp?v=1"
-        }
-      },
-      "tracks": [
-        {
-          "id": "mgt-04",
-          "title": "How It Feels",
-          "duration": 310,
-          "bandcampTrackId": 621976951,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "mgt-03",
-          "title": "Prologue",
-          "duration": 77,
-          "bandcampTrackId": 2085977258,
-          "trackNum": 2,
-          "bpm": null
-        },
-        {
-          "id": "mgt-01",
-          "title": "Always Find A Way",
-          "duration": 180,
-          "bandcampTrackId": 972735314,
-          "trackNum": 3,
-          "bpm": null
-        },
-        {
-          "id": "mgt-02",
-          "title": "On A Mission",
-          "duration": 240,
-          "bandcampTrackId": 2216353584,
-          "trackNum": 4,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "art-nouveaux",
-      "released": "2026-12-04",
-      "previewTrackId": "mgt-04",
-      "bandcampUrl": "https://artnouveaux.bandcamp.com/album/most-gutter",
-      "notes": [
-        "Title in pen on a TDK, and that was the artwork sorted. How It Feels opens at 124 and On A Mission leaves at 170, which is roughly what falling for someone does to a pulse."
-      ],
-      "specs": {
-        "format": "Digital, cassette, CD · 4 tracks",
-        "released": "December 4, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Most Gutter: album by art nouveaux. UK Garage on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 4, 2026."
-    },
-    {
-      "id": "art-nouveaux",
-      "catalogue": "CC073",
-      "title": "art nouveaux",
-      "artist": "art nouveaux",
-      "year": 2026,
-      "kind": "Album",
-      "genre": "UK Garage",
-      "tracksCount": 4,
-      "cover": "art-nouveaux-cover.webp?v=1",
-      "coverThumb": "art-nouveaux-cover-480.webp?v=1",
-      "page": "/art-nouveaux",
-      "formats": {
-        "digital": {
-          "sku": "dg-art-nouveaux",
-          "price": 4.5,
-          "currency": "CAD"
-        },
-        "cassette": {
-          "sku": "cs-art-nouveaux",
-          "price": 12,
-          "currency": "CAD",
-          "image": "merch/formats/art-nouveaux_cassette.webp?v=3",
-          "imageThumb": "merch/formats/art-nouveaux_cassette-480.webp?v=3"
-        },
-        "cd": {
-          "sku": "cd-art-nouveaux",
-          "price": 15,
-          "currency": "CAD",
-          "image": "merch/formats/art-nouveaux_cd.webp?v=1",
-          "imageThumb": "merch/formats/art-nouveaux_cd-480.webp?v=1"
-        }
-      },
-      "tracks": [
-        {
-          "id": "nsy-03",
-          "title": "Got To Do",
-          "duration": 209,
-          "bandcampTrackId": 2958258413,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "nsy-04",
-          "title": "I Try",
-          "duration": 332,
-          "bandcampTrackId": 4013505996,
-          "trackNum": 2,
-          "bpm": null
-        },
-        {
-          "id": "nsy-05",
-          "title": "Way Higher",
-          "duration": 178,
-          "bandcampTrackId": 2550533039,
-          "trackNum": 3,
-          "bpm": null
-        },
-        {
-          "id": "nsy-01",
-          "title": "Thrill Is Gone",
-          "duration": 302,
-          "bandcampTrackId": 2423795114,
-          "trackNum": 4,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "art-nouveaux",
-      "released": "2026-12-03",
-      "previewTrackId": "nsy-03",
-      "bandcampUrl": "https://artnouveaux.bandcamp.com/album/art-nouveaux",
-      "notes": [
-        "Got To Do. I Try. Way Higher. Thrill Is Gone. Read the titles in order and it’s a whole love affair in seventeen minutes."
-      ],
-      "specs": {
-        "format": "Digital, cassette, CD · 4 tracks",
-        "released": "December 3, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "art nouveaux: album by art nouveaux. UK Garage on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 3, 2026."
     },
     {
       "id": "art-nouveaux-2",
