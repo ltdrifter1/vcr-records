@@ -177,7 +177,7 @@ assert.strictEqual(raindrops.tracks[1].title, "To Keep Me Warm");
 assert.strictEqual(raindrops.bandcampUrl, "https://artnouveaux.bandcamp.com/album/my-favorite-things-to-keep-me-warm");
 assert.strictEqual(raindrops.artist, "art nouveaux");
 assert.strictEqual(raindrops.formats.cassette.image, "merch/formats/my-favorite-things_cassette.webp?v=3");
-assert.strictEqual(raindrops.formats.cd.image, "merch/formats/my-favorite-things_cd.webp");
+assert.strictEqual(raindrops.formats.cd.image, "merch/formats/my-favorite-things_cd.webp?v=1");
 assert.ok(!raindrops.formats.vinyl);
 const timeIs = findCat("CC077");
 assert.strictEqual(timeIs.id, "time-is");
@@ -308,7 +308,7 @@ async function post(items, extra) {
   assert.strictEqual(disc.form["line_items[0][price_data][unit_amount]"], "1500");
   assert.strictEqual(disc.form["line_items[0][price_data][product_data][metadata][format]"], "cd");
   assert.strictEqual(disc.form["line_items[0][price_data][product_data][name]"], "My Favorite Things / To Keep Me Warm: CD");
-  assert.strictEqual(disc.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/my-favorite-things_cd.webp");
+  assert.strictEqual(disc.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/my-favorite-things_cd.webp?v=1");
   assert.strictEqual(disc.form["metadata[has_physical]"], "1");
   assert.strictEqual(disc.form["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], "600");
   assert.strictEqual(disc.form["shipping_options[2][shipping_rate_data][fixed_amount][amount]"], "1500");
