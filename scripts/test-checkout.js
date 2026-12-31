@@ -192,7 +192,7 @@ assert.strictEqual(timeIs.tracks[3].title, "That Song");
 assert.strictEqual(timeIs.bandcampUrl, "https://dw1990.bandcamp.com/album/time-is");
 assert.strictEqual(timeIs.artist, "DW");
 assert.strictEqual(timeIs.formats.cassette.image, "merch/formats/time-is_cassette.webp?v=4");
-assert.strictEqual(timeIs.formats.cd.image, "merch/formats/time-is_cd.webp");
+assert.strictEqual(timeIs.formats.cd.image, "merch/formats/time-is_cd.webp?v=1");
 assert.ok(!timeIs.formats.vinyl);
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.formats && r.formats.vinyl).map((r) => r.id).sort(),
@@ -375,7 +375,7 @@ async function post(items, extra) {
   assert.strictEqual(vinyl.form["line_items[0][price_data][unit_amount]"], "3500");
   assert.strictEqual(vinyl.form["line_items[0][price_data][product_data][metadata][format]"], "vinyl");
   assert.strictEqual(vinyl.form["line_items[0][price_data][product_data][name]"], "Classic Jazz: Vinyl LP");
-  assert.strictEqual(vinyl.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/classic-jazz_vinyl.webp");
+  assert.strictEqual(vinyl.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/classic-jazz_vinyl.webp?v=1");
   assert.strictEqual(vinyl.form["shipping_address_collection[allowed_countries][0]"], "AC");
   assert.ok(Object.values(vinyl.form).includes("CA"));
   assert.ok(Object.values(vinyl.form).includes("US"));
