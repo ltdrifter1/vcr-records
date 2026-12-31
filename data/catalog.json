@@ -872,8 +872,8 @@
       "kind": "Single",
       "genre": "House",
       "tracksCount": 1,
-      "cover": "a-ap-forever-cover.webp?v=1",
-      "coverThumb": "a-ap-forever-cover-480.webp?v=1",
+      "cover": "a-ap-forever-cover.webp?v=2",
+      "coverThumb": "a-ap-forever-cover-480.webp?v=2",
       "page": "/a-ap-forever",
       "formats": {
         "digital": {
@@ -1052,8 +1052,8 @@
       "kind": "Album",
       "genre": "House",
       "tracksCount": 3,
-      "cover": "pitch-black-cover.webp?v=1",
-      "coverThumb": "pitch-black-cover-480.webp?v=1",
+      "cover": "pitch-black-cover.webp?v=2",
+      "coverThumb": "pitch-black-cover-480.webp?v=2",
       "page": "/pitch-black",
       "formats": {
         "digital": {
@@ -1072,15 +1072,15 @@
           "sku": "cd-pitch-black",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/pitch-black_cd.webp?v=1",
-          "imageThumb": "merch/formats/pitch-black_cd-480.webp?v=1"
+          "image": "merch/formats/pitch-black_cd.webp?v=2",
+          "imageThumb": "merch/formats/pitch-black_cd-480.webp?v=2"
         },
         "vinyl": {
           "sku": "lp-pitch-black",
           "price": 35,
           "currency": "CAD",
-          "image": "merch/formats/pitch-black_vinyl.webp?v=1",
-          "imageThumb": "merch/formats/pitch-black_vinyl-480.webp?v=1"
+          "image": "merch/formats/pitch-black_vinyl.webp?v=2",
+          "imageThumb": "merch/formats/pitch-black_vinyl-480.webp?v=2"
         }
       },
       "tracks": [
@@ -1419,8 +1419,8 @@
       "kind": "Single",
       "genre": "House",
       "tracksCount": 2,
-      "cover": "j-adore-cover.webp?v=1",
-      "coverThumb": "j-adore-cover-480.webp?v=1",
+      "cover": "j-adore-cover.webp?v=2",
+      "coverThumb": "j-adore-cover-480.webp?v=2",
       "page": "/j-adore",
       "formats": {
         "digital": {
@@ -1439,15 +1439,15 @@
           "sku": "cd-j-adore",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/j-adore_cd.webp?v=1",
-          "imageThumb": "merch/formats/j-adore_cd-480.webp?v=1"
+          "image": "merch/formats/j-adore_cd.webp?v=2",
+          "imageThumb": "merch/formats/j-adore_cd-480.webp?v=2"
         },
         "vinyl": {
           "sku": "lp-j-adore",
           "price": 35,
           "currency": "CAD",
-          "image": "merch/formats/j-adore_vinyl.webp?v=1",
-          "imageThumb": "merch/formats/j-adore_vinyl-480.webp?v=1"
+          "image": "merch/formats/j-adore_vinyl.webp?v=2",
+          "imageThumb": "merch/formats/j-adore_vinyl-480.webp?v=2"
         }
       },
       "tracks": [
