@@ -70,7 +70,7 @@
     /* Two sets of rings, crossing. */
     "float sRings(vec2 u){vec2 a=vec2(.55*sin(t*.13+turn*.05),.35*cos(t*.17)),b=-a;",
     " float ra=length(u-a),rb=length(u-b);float wa=beat(pos-ra*.5).x,wb=beat(pos-rb*.5).x;",
-    " float f=sin(ra*26.-turn*1.2+wa*2.2),g=sin(rb*26.+turn*1.2-wb*2.2);",
+    " float f=sin(ra*26.-turn*.8+wa*1.7),g=sin(rb*26.+turn*.8-wb*1.7);",
     " return .5+.5*f*g*(.55+.45*max(wa,wb));}",
     "float draw(float s,vec2 u){if(s<.5)return sRecord(u);if(s<1.5)return sTunnel(u);if(s<2.5)return sRange(u);if(s<3.5)return sPrint(u);if(s<4.5)return sType(u);return sRings(u);}",
     "float b2(vec2 a){a=floor(a);return fract(a.x*.5+a.y*a.y*.75);}",
