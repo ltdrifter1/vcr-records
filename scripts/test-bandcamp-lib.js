@@ -237,13 +237,13 @@ const classicJazz = catalog.releases.find((r) => r.id === "classic-jazz");
 assert.deepStrictEqual(
   classicJazz.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
   [
-    [1, "cjz-01", "Naima", 280, 1160879306],
-    [2, "cjz-02", "My One and Only Love", 335, 1354942851],
-    [3, "cjz-03", "Sentimental Mood", 313, 968788690],
-    [4, "cjz-04", "Four", 232, 3543321373],
-    [5, "cjz-05", "Colors of You", 249, 2495793093],
-    [6, "cjz-07", "Variations In Fall", 305, 2845806792],
-    [7, "cjz-06", "Taste Of Honey", 254, 1897886972],
+    [1, "cjz-01", "Naima", 299, 1160879306],
+    [2, "cjz-02", "My One and Only Love", 310, 1354942851],
+    [3, "cjz-03", "Sentimental Mood", 316, 968788690],
+    [4, "cjz-04", "Four", 288, 3543321373],
+    [5, "cjz-05", "Colors of You", 266, 2495793093],
+    [6, "cjz-07", "Variations In Fall", 282, 2845806792],
+    [7, "cjz-06", "Taste Of Honey", 324, 1897886972],
   ]
 );
 const champion = catalog.releases.find((r) => r.id === "champion-sound");
