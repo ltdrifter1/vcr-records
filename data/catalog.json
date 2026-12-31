@@ -77,8 +77,8 @@
       "kind": "Album",
       "genre": "Drum & Bass",
       "tracksCount": 4,
-      "cover": "setting-sun-cover.webp",
-      "coverThumb": "setting-sun-cover-480.webp",
+      "cover": "setting-sun-cover.webp?v=1",
+      "coverThumb": "setting-sun-cover-480.webp?v=1",
       "page": "/setting-sun",
       "formats": {
         "digital": {
@@ -97,8 +97,8 @@
           "sku": "cd-setting-sun",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/setting-sun_cd.webp",
-          "imageThumb": "merch/formats/setting-sun_cd-480.webp"
+          "image": "merch/formats/setting-sun_cd.webp?v=1",
+          "imageThumb": "merch/formats/setting-sun_cd-480.webp?v=1"
         }
       },
       "tracks": [
@@ -159,8 +159,8 @@
       "kind": "Album",
       "genre": "Downtempo",
       "tracksCount": 4,
-      "cover": "time-is-cover.webp",
-      "coverThumb": "time-is-cover-480.webp",
+      "cover": "time-is-cover.webp?v=1",
+      "coverThumb": "time-is-cover-480.webp?v=1",
       "page": "/time-is",
       "formats": {
         "digital": {
@@ -179,8 +179,8 @@
           "sku": "cd-time-is",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/time-is_cd.webp",
-          "imageThumb": "merch/formats/time-is_cd-480.webp"
+          "image": "merch/formats/time-is_cd.webp?v=1",
+          "imageThumb": "merch/formats/time-is_cd-480.webp?v=1"
         }
       },
       "tracks": [
@@ -510,8 +510,8 @@
       "kind": "Album",
       "genre": "UK Garage",
       "tracksCount": 5,
-      "cover": "modern-sounds-cover.webp",
-      "coverThumb": "modern-sounds-cover-480.webp",
+      "cover": "modern-sounds-cover.webp?v=1",
+      "coverThumb": "modern-sounds-cover-480.webp?v=1",
       "page": "/modern-sounds",
       "formats": {
         "digital": {
@@ -530,15 +530,15 @@
           "sku": "cd-modern-sounds",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/modern-sounds_cd.webp",
-          "imageThumb": "merch/formats/modern-sounds_cd-480.webp"
+          "image": "merch/formats/modern-sounds_cd.webp?v=1",
+          "imageThumb": "merch/formats/modern-sounds_cd-480.webp?v=1"
         },
         "vinyl": {
           "sku": "lp-modern-sounds",
           "price": 35,
           "currency": "CAD",
-          "image": "merch/formats/modern-sounds_vinyl.webp",
-          "imageThumb": "merch/formats/modern-sounds_vinyl-480.webp"
+          "image": "merch/formats/modern-sounds_vinyl.webp?v=1",
+          "imageThumb": "merch/formats/modern-sounds_vinyl-480.webp?v=1"
         }
       },
       "tracks": [
@@ -607,8 +607,8 @@
       "kind": "Single",
       "genre": "House",
       "tracksCount": 1,
-      "cover": "you-dont-know-me-cover.webp",
-      "coverThumb": "you-dont-know-me-cover-480.webp",
+      "cover": "you-dont-know-me-cover.webp?v=1",
+      "coverThumb": "you-dont-know-me-cover-480.webp?v=1",
       "page": "/you-dont-know-me",
       "formats": {
         "digital": {
@@ -1007,8 +1007,8 @@
       "kind": "Single",
       "genre": "Drum & Bass",
       "tracksCount": 1,
-      "cover": "get-me-down-cover.webp",
-      "coverThumb": "get-me-down-cover-480.webp",
+      "cover": "get-me-down-cover.webp?v=1",
+      "coverThumb": "get-me-down-cover-480.webp?v=1",
       "page": "/get-me-down",
       "formats": {
         "digital": {
@@ -1305,8 +1305,8 @@
       "kind": "Album",
       "genre": "Jazz",
       "tracksCount": 7,
-      "cover": "classic-jazz-cover.webp",
-      "coverThumb": "classic-jazz-cover-480.webp",
+      "cover": "classic-jazz-cover.webp?v=1",
+      "coverThumb": "classic-jazz-cover-480.webp?v=1",
       "page": "/classic-jazz",
       "formats": {
         "digital": {
@@ -1325,15 +1325,15 @@
           "sku": "cd-classic-jazz",
           "price": 15,
           "currency": "CAD",
-          "image": "merch/formats/classic-jazz_cd.webp",
-          "imageThumb": "merch/formats/classic-jazz_cd-480.webp"
+          "image": "merch/formats/classic-jazz_cd.webp?v=1",
+          "imageThumb": "merch/formats/classic-jazz_cd-480.webp?v=1"
         },
         "vinyl": {
           "sku": "lp-classic-jazz",
           "price": 35,
           "currency": "CAD",
-          "image": "merch/formats/classic-jazz_vinyl.webp",
-          "imageThumb": "merch/formats/classic-jazz_vinyl-480.webp"
+          "image": "merch/formats/classic-jazz_vinyl.webp?v=1",
+          "imageThumb": "merch/formats/classic-jazz_vinyl-480.webp?v=1"
         }
       },
       "tracks": [
@@ -1550,7 +1550,7 @@
         {
           "id": "suma-03",
           "title": "Summer Madness",
-          "duration": 201,
+          "duration": 331,
           "bandcampTrackId": 1419372422,
           "trackNum": 3,
           "bpm": null

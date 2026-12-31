@@ -2,20 +2,20 @@
   "channelId": "UCoUAHrbj51FuAMl2lsRYjbA",
   "handle": "ltdrifta",
   "channelUrl": "https://www.youtube.com/@ltdrifta",
-  "fetchedAt": "2026-12-25",
+  "fetchedAt": "2026-12-31",
   "videos": [
     {
-      "id": "cgFGuaMVITs",
-      "title": "LT Drifta - Failure To Communicate",
-      "published": "2026-12-20",
-      "url": "https://www.youtube.com/watch?v=cgFGuaMVITs",
-      "thumbnail": "https://i4.ytimg.com/vi/cgFGuaMVITs/hqdefault.jpg",
+      "id": "gmZCKvzJeg4",
+      "title": "art nouveaux - in my mind",
+      "published": "2026-12-29",
+      "url": "https://www.youtube.com/watch?v=gmZCKvzJeg4",
+      "thumbnail": "https://i4.ytimg.com/vi/gmZCKvzJeg4/hqdefault.jpg",
       "description": "",
-      "views": 400
+      "views": 0
     },
     {
       "id": "GA9etHqB3rM",
-      "title": "Archie - So Good",
+      "title": "Art Nouveaux - So Good",
       "published": "2026-12-09",
       "url": "https://www.youtube.com/watch?v=GA9etHqB3rM",
       "thumbnail": "https://i4.ytimg.com/vi/GA9etHqB3rM/hqdefault.jpg",
@@ -32,17 +32,8 @@
       "views": 550
     },
     {
-      "id": "FZS30I5iGFc",
-      "title": "archie - all i really want  #automobile #whatscomingupinlovelife #drift",
-      "published": "2026-12-06",
-      "url": "https://www.youtube.com/watch?v=FZS30I5iGFc",
-      "thumbnail": "https://i3.ytimg.com/vi/FZS30I5iGFc/hqdefault.jpg",
-      "description": "on the necessity of learning how to let loved ones go rather than simply holding on.",
-      "views": 200
-    },
-    {
       "id": "-ZAY8vLPTT4",
-      "title": "Neighbourhood Spy - Untitled #newmusic",
+      "title": "Art Nouveaux - Untitled",
       "published": "2026-12-06",
       "url": "https://www.youtube.com/watch?v=-ZAY8vLPTT4",
       "thumbnail": "https://i2.ytimg.com/vi/-ZAY8vLPTT4/hqdefault.jpg",
@@ -50,30 +41,12 @@
       "views": 235
     },
     {
-      "id": "XzNimxlBwYY",
-      "title": "Neighbourhood Spy - Comes Love",
-      "published": "2026-12-03",
-      "url": "https://www.youtube.com/watch?v=XzNimxlBwYY",
-      "thumbnail": "https://i1.ytimg.com/vi/XzNimxlBwYY/hqdefault.jpg",
-      "description": "*insert heart emoji*",
-      "views": 5
-    },
-    {
-      "id": "L-p5PlflBsE",
-      "title": "Neighbourhood Spy - Hot Music",
-      "published": "2026-12-03",
-      "url": "https://www.youtube.com/watch?v=L-p5PlflBsE",
-      "thumbnail": "https://i1.ytimg.com/vi/L-p5PlflBsE/hqdefault.jpg",
-      "description": "#newmusic",
-      "views": 6
-    },
-    {
       "id": "I6JC2pDDiQs",
-      "title": "Neighbourhood Spy - Soul Vibe #newmusic",
+      "title": "Art Nouveaux - Soul Vibe",
       "published": "2026-12-03",
       "url": "https://www.youtube.com/watch?v=I6JC2pDDiQs",
       "thumbnail": "https://i2.ytimg.com/vi/I6JC2pDDiQs/hqdefault.jpg",
-      "description": "Neighbourhood Spy - Soul Vibe [Garage] | Club Copy & Copy House Publishing",
+      "description": "Soul Vibe [Garage] | Club Copy & Copy House Publishing",
       "views": 650
     }
   ]

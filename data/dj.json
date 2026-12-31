@@ -59,7 +59,7 @@
   "ja-02": {"bpm": 124, "key": "Gm", "beat": [124.0, 0.083]},
   "suma-01": {"bpm": null, "key": "Abm"},
   "suma-02": {"bpm": 172, "key": "F"},
-  "suma-03": {"bpm": 174, "key": "F#m", "beat": [173.756, 0.041]},
+  "suma-03": {"bpm": null, "key": "F#m"},
   "suma-04": {"bpm": null, "key": "F#m"},
   "suma-05": {"bpm": null, "key": "Cm"},
   "suma-06": {"bpm": null, "key": "Gm"},
