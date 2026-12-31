@@ -56,7 +56,7 @@
       if (st.mix) stock();
       if (!was || was.mix !== st.mix || was.rec !== st.rec || [0, 1].some(function (i) { return was.decks[i].id !== st.decks[i].id || was.decks[i].on !== st.decks[i].on || Math.abs(was.decks[i].pitch - st.decks[i].pitch) > 0.004; })) { faces(); shelf(); }
     } else if (m.mix) recorded(m.mix);
-    else if (m.ended) { tell("That was the mix. The records are still on the decks: carry on."); mixCard(); }
+    else if (m.ended) { if (st) st.mix = false; tell("That was the mix. The records are still on the decks: carry on."); mixCard(); }
   }
   /* The desk puts the iPod away while the decks are turning. */
   function hush() {

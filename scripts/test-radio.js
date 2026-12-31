@@ -11,14 +11,23 @@ const start = at("2026-12-28T12:00:00Z"); // a Monday, the top of a week
 const list = R.order(catalog, start + HOUR, start + 7 * 24 * HOUR).slice();
 assert(list.length > 1000);
 assert.strictEqual(list[0].at, start);
-let same = 0;
+/* A style where one record is more than half of the tunes cannot help repeating it. */
+const thin = {};
+for (const s of R.SHOWS) {
+  const n = {};
+  let all = 0;
+  for (const r of catalog.releases) if (!s.genres || s.genres.includes(r.genre)) for (const t of r.tracks) if (t.duration >= 40) { n[r.id] = (n[r.id] || 0) + 1; all++; }
+  thin[s.id] = Math.max(0, ...Object.values(n)) * 2 > all;
+}
+let same = 0, fair = 0;
 for (let i = 1; i < list.length; i++) {
   assert.strictEqual(list[i].at, list[i - 1].end, "no gap and no overlap");
-  if (list[i].release === list[i - 1].release) same++;
   const s = list[i].show;
+  if (!thin[s.id]) { fair++; if (list[i].release === list[i - 1].release) same++; }
   assert(!s.genres || s.genres.includes(list[i].release.genre), `${list[i].track.title} does not belong on ${s.name}`);
 }
-assert(same / list.length < 0.06, "the same record twice running should be rare");
+assert(fair > 500);
+assert(same / fair < 0.06, "the same record twice running should be rare");
 
 /* A second listener, whose browser asked at a different moment, gets the same list. */
 delete require.cache[require.resolve("../js/radio.js")];

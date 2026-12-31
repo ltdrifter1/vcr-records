@@ -93,10 +93,15 @@
         }
         memo.bags[show.id] = bag;
       }
-      /* Not the same record twice running, when there is a choice. */
+      /* Not the same record twice running, when there is a choice. A record
+         with more than half of what is left goes next, or it would be all
+         that remained at the end. */
       var last = memo.list[memo.list.length - 1];
-      var at = 0;
-      if (last) for (var k = 0; k < bag.length; k++) if (bag[k].release !== last.release) { at = k; break; }
+      var at = 0, left = {}, k;
+      for (k = 0; k < bag.length; k++) left[bag[k].release.id] = (left[bag[k].release.id] || 0) + 1;
+      var free = function (p) { return !last || p.release !== last.release; };
+      for (k = 0; k < bag.length; k++) if (free(bag[k])) { at = k; break; }
+      for (k = 0; k < bag.length; k++) if (free(bag[k]) && left[bag[k].release.id] * 2 > bag.length) { at = k; break; }
       var pick = bag.splice(at, 1)[0];
       memo.list.push({ at: memo.end, end: memo.end + pick.ms, show: show, release: pick.release, track: pick.track });
       memo.end += pick.ms;
