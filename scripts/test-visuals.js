@@ -5,7 +5,7 @@
    tenth or more. Needs Playwright.
      node scripts/test-visuals.js          # four tunes, under a minute
      node scripts/test-visuals.js all      # every tune
-     node scripts/test-visuals.js mft-02   # only these */
+     node scripts/test-visuals.js pb-02   # only these */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
