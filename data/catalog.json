@@ -479,50 +479,6 @@
       "description": "YOU DON'T KNOW ME: single by art nouveaux. House on Club Copy. Digital $1.50 CAD. Released November 27, 2026."
     },
     {
-      "id": "say-it",
-      "catalogue": "CC065",
-      "title": "say it",
-      "artist": "art nouveaux",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "UK Garage",
-      "tracksCount": 1,
-      "cover": "say-it-cover.webp?v=1",
-      "coverThumb": "say-it-cover-480.webp?v=1",
-      "page": "/say-it",
-      "formats": {
-        "digital": {
-          "sku": "dg-say-it",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "say-01",
-          "title": "say it",
-          "duration": 257,
-          "bandcampTrackId": 3157338982,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "art-nouveaux",
-      "released": "2026-11-26",
-      "previewTrackId": "say-01",
-      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/say-it",
-      "notes": [
-        "A minute and a half in, the bass goes missing, and for a few bars you could say anything. Then it’s back, and you’ve missed your chance."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 26, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "say it: single by art nouveaux. UK garage on Club Copy. Digital $1.50 CAD. Released November 26, 2026."
-    },
-    {
       "id": "lions-gate",
       "catalogue": "CC061",
       "title": "Lions' Gate",
@@ -612,94 +568,6 @@
       "description": "St Germain - Rose Rouge (Molly's Hazy Edit: Jorja Smith Version): single by art nouveaux. UK garage on Club Copy. Free download. Released November 10, 2026."
     },
     {
-      "id": "were-all-mad-here",
-      "catalogue": "CC051",
-      "title": "All Mad Here",
-      "artist": "art nouveaux",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "UK Garage",
-      "tracksCount": 1,
-      "cover": "were-all-mad-here-cover.webp?v=1",
-      "coverThumb": "were-all-mad-here-cover-480.webp?v=1",
-      "page": "/were-all-mad-here",
-      "formats": {
-        "digital": {
-          "sku": "dg-were-all-mad-here",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "wamh-01",
-          "title": "All Mad Here",
-          "duration": 282,
-          "bandcampTrackId": 1940092441,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "art-nouveaux",
-      "released": "2026-11-09",
-      "previewTrackId": "wamh-01",
-      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/all-mad-here",
-      "notes": [
-        "One track from art nouveaux. The sleeve note says \"I knew who I was this morning, but I've changed a few times since then.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 9, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "All Mad Here: single by art nouveaux. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
-    },
-    {
-      "id": "outta-tha-woods",
-      "catalogue": "CC047",
-      "title": "Outta Tha Woods",
-      "artist": "art nouveaux",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "UK Garage",
-      "tracksCount": 1,
-      "cover": "outta-tha-woods-cover.webp?v=1",
-      "coverThumb": "outta-tha-woods-cover-480.webp?v=1",
-      "page": "/outta-tha-woods",
-      "formats": {
-        "digital": {
-          "sku": "dg-outta-tha-woods",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "otw-01",
-          "title": "Outta Tha Woods",
-          "duration": 286,
-          "bandcampTrackId": 3336356316,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "art-nouveaux",
-      "released": "2026-11-09",
-      "previewTrackId": "otw-01",
-      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/outta-tha-woods",
-      "notes": [
-        "One track from art nouveaux. The sleeve note says \"On the necessity of learning how to let loved ones go rather than simply holding on.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 9, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Outta Tha Woods: single by art nouveaux. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
-    },
-    {
       "id": "a-ap-forever",
       "catalogue": "CC042",
       "title": "A$AP FOREVER",
@@ -743,51 +611,6 @@
         "published": "Club Copy · Copy House Publishing"
       },
       "description": "A$AP FOREVER — single by Forsberg. House on Club Copy. Free download. Released October 30, 2026."
-    },
-    {
-      "id": "ipod-touch",
-      "catalogue": "CC040",
-      "title": "Ninajirachi - iPod Touch (Archie's Garage Bootleg)",
-      "artist": "art nouveaux",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "UK Garage",
-      "tracksCount": 1,
-      "cover": "ipod-touch-cover.webp",
-      "coverThumb": "ipod-touch-cover-480.webp",
-      "page": "/ipod-touch",
-      "formats": {
-        "digital": {
-          "sku": "dg-ipod-touch",
-          "price": 0,
-          "currency": "CAD",
-          "free": true
-        }
-      },
-      "tracks": [
-        {
-          "id": "ipt-01",
-          "title": "Ninajirachi - iPod Touch (Archie's Garage Bootleg)",
-          "duration": 232,
-          "bandcampTrackId": 2837258747,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "art-nouveaux",
-      "released": "2026-11-09",
-      "previewTrackId": "ipt-01",
-      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/ninajirachi-ipod-touch-archies-garage-bootleg",
-      "notes": [
-        "One track from art nouveaux. The sleeve note says \"FL studio so late, fell asleep on the keys.\" Digital is a free download, with streaming on site. Released November 9, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 9, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Ninajirachi - iPod Touch (Archie's Garage Bootleg): single by art nouveaux. UK garage on Club Copy. Free download. Released November 9, 2026."
     },
     {
       "id": "so-good",
