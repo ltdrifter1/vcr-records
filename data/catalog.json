@@ -820,123 +820,6 @@
       "description": "All Mad Here: single by art nouveaux. UK garage on Club Copy. Digital $1.50 CAD. Released November 9, 2026."
     },
     {
-      "id": "wake-up-mr-mac",
-      "catalogue": "CC049",
-      "title": "Mr. Mac",
-      "artist": "art nouveaux",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "UK Garage",
-      "tracksCount": 1,
-      "cover": "wake-up-mr-mac-cover.webp",
-      "coverThumb": "wake-up-mr-mac-cover-480.webp",
-      "page": "/wake-up-mr-mac",
-      "formats": {
-        "digital": {
-          "sku": "dg-wake-up-mr-mac",
-          "price": 1.5,
-          "currency": "CAD"
-        }
-      },
-      "tracks": [
-        {
-          "id": "wum-01",
-          "title": "Mr. Mac",
-          "duration": 188,
-          "bandcampTrackId": 2383595154,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "art-nouveaux",
-      "released": "2026-11-06",
-      "previewTrackId": "wum-01",
-      "bandcampUrl": "https://artnouveaux.bandcamp.com/track/mr-mac",
-      "notes": [
-        "One track from art nouveaux. The sleeve note says \"Comparing a bookless room to a soulless body.\" Digital is $1.50 CAD, with streaming on site and a download after checkout. Released November 6, 2026. Produced for Club Copy and Copy House Publishing."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "November 6, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Mr. Mac: single by art nouveaux. UK garage on Club Copy. Digital $1.50 CAD. Released November 6, 2026."
-    },
-    {
-      "id": "lt-invades-blue-note",
-      "catalogue": "CC048",
-      "title": "LT Invades Blue Note: Tracks From Shades of Blue",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Album",
-      "genre": "Drum & Bass",
-      "tracksCount": 2,
-      "cover": "lt-invades-blue-note-cover.webp",
-      "coverThumb": "lt-invades-blue-note-cover-480.webp",
-      "page": "/lt-invades-blue-note",
-      "formats": {
-        "digital": {
-          "sku": "dg-lt-invades-blue-note",
-          "price": 3,
-          "currency": "CAD"
-        },
-        "cassette": {
-          "sku": "cs-lt-invades-blue-note",
-          "price": 12,
-          "currency": "CAD",
-          "image": "merch/formats/lt-invades-blue-note_cassette.webp?v=3",
-          "imageThumb": "merch/formats/lt-invades-blue-note_cassette-480.webp?v=3"
-        },
-        "cd": {
-          "sku": "cd-lt-invades-blue-note",
-          "price": 15,
-          "currency": "CAD",
-          "image": "merch/formats/lt-invades-blue-note_cd.webp",
-          "imageThumb": "merch/formats/lt-invades-blue-note_cd-480.webp"
-        },
-        "vinyl": {
-          "sku": "lp-lt-invades-blue-note",
-          "price": 35,
-          "currency": "CAD",
-          "image": "merch/formats/lt-invades-blue-note_vinyl.webp",
-          "imageThumb": "merch/formats/lt-invades-blue-note_vinyl-480.webp"
-        }
-      },
-      "tracks": [
-        {
-          "id": "lbn-01",
-          "title": "Please Set Me At Ease",
-          "duration": 292,
-          "bandcampTrackId": 108853771,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "lbn-02",
-          "title": "Mystic Bounce",
-          "duration": 186,
-          "bandcampTrackId": 266144003,
-          "trackNum": 2,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-11-06",
-      "previewTrackId": "lbn-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/album/lt-invades-blue-note-tracks-from-shades-of-blue",
-      "notes": [
-        "Jazz knows how to wait. LT Drifta gives Please Set Me At Ease twenty seconds of quiet, then lets it run at 174. Mystic Bounce goes just as fast, with no patience left."
-      ],
-      "specs": {
-        "format": "Digital, cassette, CD, vinyl · 2 tracks",
-        "released": "November 6, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "LT Invades Blue Note: Tracks From Shades of Blue: album by LT Drifta. Drum & Bass on Club Copy. Digital $3 CAD, cassette $12 CAD, CD $15 CAD, vinyl $35 CAD. Released November 6, 2026."
-    },
-    {
       "id": "outta-tha-woods",
       "catalogue": "CC047",
       "title": "Outta Tha Woods",
@@ -1024,51 +907,6 @@
         "published": "Club Copy · Copy House Publishing"
       },
       "description": "A$AP FOREVER — single by Forsberg. House on Club Copy. Free download. Released October 30, 2026."
-    },
-    {
-      "id": "slims-return",
-      "catalogue": "CC041",
-      "title": "Slims' Return (LT's Jungle Edit)",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Single",
-      "genre": "Drum & Bass",
-      "tracksCount": 1,
-      "cover": "slims-return-cover.webp",
-      "coverThumb": "slims-return-cover-480.webp",
-      "page": "/slims-return",
-      "formats": {
-        "digital": {
-          "sku": "dg-slims-return",
-          "price": 0,
-          "currency": "CAD",
-          "free": true
-        }
-      },
-      "tracks": [
-        {
-          "id": "slr-01",
-          "title": "Slims' Return (LT's Jungle Edit)",
-          "duration": 268,
-          "bandcampTrackId": 1601527236,
-          "trackNum": 1,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-10-29",
-      "previewTrackId": "slr-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/track/slims-return-lts-jungle-edit",
-      "notes": [
-        "Slim’s been gone a while, and he comes back at 172. The bass drops out twice on the way, like a man checking he’s got the right house. Free."
-      ],
-      "specs": {
-        "format": "Digital Single · 1 track",
-        "released": "October 29, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Slims' Return (LT's Jungle Edit) — single by LT Drifta. Drum & Bass on Club Copy. Free download. Released October 29, 2026."
     },
     {
       "id": "ipod-touch",
@@ -1502,7 +1340,7 @@
         {
           "id": "cjz-01",
           "title": "Naima",
-          "duration": 280,
+          "duration": 299,
           "preview": "previews/classic-jazz/01-naima.mp3",
           "previewDuration": 90,
           "bandcampTrackId": 1160879306,
@@ -1512,7 +1350,7 @@
         {
           "id": "cjz-02",
           "title": "My One and Only Love",
-          "duration": 335,
+          "duration": 310,
           "bandcampTrackId": 1354942851,
           "trackNum": 2,
           "bpm": null
@@ -1520,7 +1358,7 @@
         {
           "id": "cjz-03",
           "title": "Sentimental Mood",
-          "duration": 313,
+          "duration": 316,
           "bandcampTrackId": 968788690,
           "trackNum": 3,
           "bpm": null
@@ -1528,7 +1366,7 @@
         {
           "id": "cjz-04",
           "title": "Four",
-          "duration": 232,
+          "duration": 288,
           "bandcampTrackId": 3543321373,
           "trackNum": 4,
           "bpm": null
@@ -1536,7 +1374,7 @@
         {
           "id": "cjz-05",
           "title": "Colors of You",
-          "duration": 249,
+          "duration": 266,
           "bandcampTrackId": 2495793093,
           "trackNum": 5,
           "bpm": null
@@ -1544,7 +1382,7 @@
         {
           "id": "cjz-07",
           "title": "Variations In Fall",
-          "duration": 305,
+          "duration": 282,
           "bandcampTrackId": 2845806792,
           "trackNum": 6,
           "bpm": null
@@ -1552,7 +1390,7 @@
         {
           "id": "cjz-06",
           "title": "Taste Of Honey",
-          "duration": 254,
+          "duration": 324,
           "bandcampTrackId": 1897886972,
           "trackNum": 7,
           "bpm": null
