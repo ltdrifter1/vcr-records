@@ -24,7 +24,7 @@ function wave(trackId) {
 }
 
 /* Key, and its number on the mixing wheel DJs use. */
-const WHEEL = { Abm: "1A", Ebm: "2A", Bbm: "3A", Fm: "4A", Cm: "5A", Gm: "6A", Dm: "7A", Am: "8A", Em: "9A", Bm: "10A", "F#m": "11A", "C#m": "12A", B: "1B", "F#": "2B", "C#": "3B", Ab: "4B", Eb: "5B", Bb: "6B", F: "7B", C: "8B", G: "9B", D: "10B", A: "11B", E: "12B" };
+const { WHEEL } = require("../../../js/keys.js");
 function dj(track, data) {
   const est = (data.dj || {})[track.id] || {};
   const bpm = track.bpm || est.bpm;

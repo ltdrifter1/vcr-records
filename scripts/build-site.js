@@ -20,6 +20,7 @@ const tapes = require("./site/pages/tapes");
 const videos = require("./site/pages/videos");
 const { shopIndex, productPage } = require("./site/pages/shop");
 const misc = require("./site/pages/misc");
+const desk = require("./site/pages/decks");
 
 const data = {
   catalog: L.readJSON("data/catalog.json"),
@@ -64,6 +65,8 @@ out("news/series/stars-for-the-floor.html", zine.seriesPage(data));
 out("join.html", misc.joinPage());
 out("about.html", misc.about(data));
 out("radio.html", misc.radio());
+out("decks.html", desk.decks());
+out("crate.html", desk.crate());
 out("contact.html", misc.contact());
 out("shipping.html", misc.shipping());
 out("cart.html", misc.cart());
@@ -83,3 +86,4 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
 fs.writeFileSync(path.join(L.ROOT, "sitemap.xml"), sitemap);
 
 console.log(`wrote ${written.length} pages + sitemap.xml`);
+if (L.stale.length) console.log(`share cards out of date (${L.stale.join(", ")}): run node scripts/share-cards.js, then this again`);

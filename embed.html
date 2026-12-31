@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Club Copy player</title>
+<meta name="robots" content="noindex"/>
+<link rel="icon" href="/apple-touch-icon.png"/>
+<!-- One record, on somebody else's page: /embed?r=<release>. It carries its own
+     small player and nothing else of the site. vercel.json lets it be framed. -->
+<style>
+@font-face { font-family: "ChicagoFLF"; src: url("/fonts/ChicagoFLF.woff2") format("woff2"); font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: transparent; }
+body { font: 14px/1.3 Geneva, Verdana, "Helvetica Neue", Arial, sans-serif; color: #000; }
+[hidden] { display: none !important; }
+.pod { height: 100%; min-height: 150px; max-height: 220px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 12px; background: linear-gradient(180deg, #fdfdfd, #e9eaec); border: 1px solid #8a8d92; border-radius: 16px; overflow: hidden; }
+.screen { display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: #fff; border: 2px solid #1c1d1f; border-radius: 8px; overflow: hidden; }
+.screen img { display: block; height: 100%; aspect-ratio: 1; object-fit: cover; min-height: 0; }
+.words { display: flex; flex-direction: column; min-width: 0; padding: 9px 11px; }
+.words > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title { font: 400 17px/1.2 ChicagoFLF, Geneva, Verdana, sans-serif; }
+a { color: inherit; }
+.words a { text-decoration: none; }
+.words a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.by, .rec { font-size: 13px; color: #55585d; }
+.bar { flex: none; margin-top: auto; height: 20px; overflow: visible; }
+input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 20px; background: linear-gradient(#1c1d1f, #1c1d1f) left / var(--p, 0%) 8px no-repeat, linear-gradient(#cfd1d4, #cfd1d4) center / 100% 8px no-repeat; cursor: pointer; }
+input::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 16px; background: #1c1d1f; }
+input::-moz-range-thumb { width: 8px; height: 16px; border: 0; border-radius: 0; background: #1c1d1f; }
+.foot { display: flex; justify-content: space-between; gap: 10px; flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
+.foot a { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.wheel { position: relative; height: 100%; aspect-ratio: 1; min-height: 0; max-height: 194px; align-self: center; border-radius: 50%; background: linear-gradient(180deg, #d6d8db, #eceded); box-shadow: 0 0 0 1px #a3a6ab; }
+.wheel button { position: absolute; border: 0; background: none; color: #63676d; cursor: pointer; padding: 0; display: grid; place-items: center; }
+.wheel svg { width: 20px; height: 14px; fill: currentColor; }
+.prev { left: 0; top: 22%; width: 31%; height: 56%; }
+.next { right: 0; top: 22%; width: 31%; height: 56%; }
+.wheel .play { left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%; background: linear-gradient(180deg, #fff, #ececed); box-shadow: 0 0 0 1px #a3a6ab; color: #1c1d1f; }
+.wheel button:active { color: #000; }
+:focus-visible { outline: 3px solid #2a6fd6; outline-offset: 2px; }
+.none { display: grid; place-content: center; gap: 4px; height: 100%; text-align: center; background: #fff; border: 1px solid #8a8d92; border-radius: 16px; }
+@media (max-width: 430px) {
+  .pod { gap: 10px; padding: 9px; }
+  .screen { grid-template-columns: minmax(0, 1fr); }
+  .screen img { display: none; }
+  .wheel { max-height: 124px; }
+}
+@media (max-height: 130px) { .rec { display: none; } }
+</style>
+</head>
+<body>
+<div class="pod" id="pod" hidden>
+  <div class="screen">
+    <img id="cover" alt=""/>
+    <div class="words">
+      <span class="title"><a id="title" target="_blank" rel="noopener"></a></span>
+      <span class="by" id="by"></span>
+      <span class="rec" id="rec"></span>
+      <label class="bar"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"/></label>
+      <span class="foot"><span id="time">0:00</span><a id="buy" target="_blank" rel="noopener">Buy it</a></span>
+    </div>
+  </div>
+  <div class="wheel">
+    <button type="button" class="prev" id="prev" aria-label="Previous"><svg viewBox="0 0 20 14"><path d="M2 1h2v12H2zM11 1v12L4 7zM18 1v12l-7-6z"/></svg></button>
+    <button type="button" class="next" id="next" aria-label="Next"><svg viewBox="0 0 20 14"><path d="M16 1h2v12h-2zM9 1v12l7-6zM2 1v12l7-6z"/></svg></button>
+    <button type="button" class="play" id="play" aria-label="Play"><svg viewBox="0 0 20 14"><path id="mark" d="M6 0v14l11-7z"/></svg></button>
+  </div>
+</div>
+<p class="none" id="none" hidden><b>That record is not here.</b><a href="https://www.clubcopy.ca/library" target="_blank" rel="noopener">See the ones that are</a></p>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var want = new URLSearchParams(location.search), audio = new Audio(), rel = null, i = 0, loaded = -1;
+  audio.preload = "none";
+  function clock(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function paint() {
+    var t = rel.tracks[i], on = !audio.paused, len = audio.duration || t.duration || 0, at = loaded === i ? audio.currentTime : 0;
+    $("title").textContent = t.title;
+    $("rec").textContent = rel.title + ", " + rel.catalogue;
+    $("time").textContent = clock(at) + " / " + clock(len);
+    $("seek").value = len ? at / len * 1000 : 0;
+    $("seek").style.setProperty("--p", (len ? at / len * 100 : 0) + "%");
+    $("mark").setAttribute("d", on ? "M4 0h4v14H4zM12 0h4v14h-4z" : "M6 0v14l11-7z");
+    $("play").setAttribute("aria-label", on ? "Pause" : "Play");
+    $("prev").disabled = $("next").disabled = rel.tracks.length < 2;
+  }
+  function load() {
+    if (loaded === i) return;
+    loaded = i;
+    audio.src = "/api/bandcamp-stream?r=" + encodeURIComponent(rel.id) + "&t=" + encodeURIComponent(rel.tracks[i].id);
+  }
+  function play() { load(); audio.play().catch(function () {}).then(paint); }
+  function step(by) { var on = !audio.paused || audio.ended; audio.pause(); i = (i + by + rel.tracks.length) % rel.tracks.length; if (on) play(); else paint(); }
+  $("play").onclick = function () { if (audio.paused) play(); else audio.pause(); };
+  $("next").onclick = function () { step(1); };
+  $("prev").onclick = function () { if (loaded === i && audio.currentTime > 3) audio.currentTime = 0; else step(-1); };
+  $("seek").oninput = function () {
+    var at = this.value / 1000 * (audio.duration || rel.tracks[i].duration || 0);
+    load();
+    if (audio.readyState) audio.currentTime = at;
+    else { audio.addEventListener("loadedmetadata", function () { audio.currentTime = at; }, { once: true }); audio.load(); }
+  };
+  ["play", "pause", "timeupdate", "loadedmetadata"].forEach(function (n) { audio.addEventListener(n, function () { if (rel) paint(); }); });
+  audio.addEventListener("error", function () { if (loaded >= 0) { loaded = -1; $("time").textContent = "Could not play. Try again"; } });
+  audio.addEventListener("ended", function () { if (i < rel.tracks.length - 1) step(1); else { i = 0; loaded = -1; paint(); } });
+  fetch("/data/catalog.json").then(function (r) { return r.json(); }).then(function (d) {
+    rel = d.releases.filter(function (r) { return r.id === want.get("r") && r.page && r.tracks && r.tracks.length; })[0];
+    if (!rel) { $("none").hidden = false; return; }
+    i = Math.max(0, rel.tracks.map(function (t) { return t.id; }).indexOf(want.get("t")));
+    var url = "https://www.clubcopy.ca" + rel.page, free = rel.formats && rel.formats.digital && !Number(rel.formats.digital.price);
+    document.title = rel.title + " by " + rel.artist;
+    $("title").href = $("buy").href = url;
+    $("buy").textContent = free ? "Get it free" : "Buy it";
+    $("by").textContent = rel.artist;
+    $("cover").src = "/" + String(rel.coverThumb || rel.cover).replace(/^\//, "");
+    $("pod").hidden = false;
+    paint();
+  }).catch(function () { $("none").hidden = false; });
+})();
+</script>
+</body>
+</html>
