@@ -71,6 +71,7 @@ module.exports = function home(data) {
     bodyClass: "home",
     main,
     image: featured && featured.cover,
+    share: "home",
     scripts: ["cc.js", "tapes.js", "lanes.js"],
     jsonld: [
       {

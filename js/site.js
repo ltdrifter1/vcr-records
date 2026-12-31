@@ -564,6 +564,11 @@
     } else if (act === "copy") {
       var text = String(window.getSelection && window.getSelection());
       if (text && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+    } else if (act === "crate") {
+      var on = window.VCRPlayer && window.VCRPlayer.current();
+      var say = function (t) { if (window.VCRPlayer) window.VCRPlayer.notify(t); };
+      if (!on || on.releaseId === "mixes" || !window.CCCrate) say("Play a tune first, then add it.");
+      else say(window.CCCrate.has(on.id) ? on.title + " is in your crate already." : (window.CCCrate.toggle(on.id), on.title + " is in your crate."));
     } else if (act === "copy-link") {
       var href = String(window.location && window.location.href || "");
       if (href && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(href);

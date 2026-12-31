@@ -331,6 +331,7 @@ ${head("Club Copy Radio", "One station, always on. Everybody who tunes in hears 
     winTitle: "Club Copy Radio",
     description: "Club Copy Radio: the whole catalogue, on air around the clock. Jungle after midnight, house in the morning, garage in the evening, downtempo on Sunday.",
     path: "/radio",
+    share: "radio",
     bodyClass: "radio",
     main,
     scripts: ["cc.js", "radio-page.js"],

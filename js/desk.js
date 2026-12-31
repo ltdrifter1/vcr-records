@@ -22,7 +22,7 @@
   }
   function tidy(url) {
     var u = new URL(url, window.location.origin);
-    ["play", "t", "stage", "radio"].forEach(function (k) { u.searchParams.delete(k); });
+    ["play", "t", "at", "stage", "radio"].forEach(function (k) { u.searchParams.delete(k); });
     return pathOf(u.href) + u.search + u.hash;
   }
 
@@ -159,6 +159,17 @@
       w.el.classList.toggle("is-back", w !== f);
     });
     show(f);
+    hush();
+  }
+  /* While the Decks are turning, the iPod is out of the way. */
+  function hush() {
+    var on = !!window.CC_DECKS_ON || views().some(function (v) { return v.CC_DECKS_ON; });
+    root.classList.toggle("decks-on", on);
+    views().forEach(function (v) { v.document.documentElement.classList.toggle("decks-on", on); });
+  }
+  function silence(w) {      /* a page that is put away stops its own records */
+    var v = w && viewOf(w);
+    if (v && v.CC_DECKS_ON && v.CCDecks) v.CCDecks.stop();
   }
   function focus(w, quiet) {
     if (!w) return;
@@ -272,6 +283,7 @@
     }
   }
   function close(w) {
+    silence(w);
     if (w === main) {
       w.shut = true;
       root.classList.add("mac-shut");
@@ -300,6 +312,7 @@
     var pane = scroller(w);
     if (w.url && pane) w.scroll[w.url] = pane.scrollTop;
     if (w.coming) { w.coming.remove(); w.coming = null; }
+    silence(w);
     w.url = url;
     if (w === main && pathOf(url) === w.home && new URL(url, window.location.origin).search === w.homeSearch) {
       if (w.frame) { w.frame.remove(); w.frame = null; }
@@ -323,6 +336,7 @@
     if (pane) pane.scrollTop = w.scroll[w.url] || 0;
     if (front() === w) show(w);
     paintFrames();
+    hush();
   }
   function arrive(w, f) {
     var view;
@@ -433,6 +447,7 @@
 
   window.CCDesk = {
     go: go,
+    hush: hush,
     focusFrame: function (view) {
       if (window.ClubCopy.closeMenus) window.ClubCopy.closeMenus();
       var w = byFrame(view);

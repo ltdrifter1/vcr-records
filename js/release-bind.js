@@ -268,6 +268,7 @@
       row.setAttribute("role", "button");
       row.setAttribute("tabindex", "0");
       row.addEventListener("click", function (e) {
+        if (e.target.closest("[data-crate]")) return;
         var wave = e.target.closest("[data-wave]");
         if (wave && VCRPlayer.playAt && hasPreview(TRACKS[idx])) {
           var box = wave.getBoundingClientRect();
