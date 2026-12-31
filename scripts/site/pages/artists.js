@@ -1,97 +1,109 @@
 "use strict";
 const L = require("../lib");
 const { esc, attr, asset, onSite } = L;
-const { releaseRow } = require("./fragments");
+const W = require("../rooms");
+const R = require("./record");
 
-function latestFor(artist, releases) {
-  return releases.find((r) => r.artistId === artist.id) || null;
-}
-
-/** Roster line is the Bandcamp bio. The artist page carries the longer copy. */
-function rosterLine(a) {
-  return a.blurb || a.bio;
-}
-
-/** One artist as a row: number, tagline, count, name, short line, play key for the latest release, photo. */
-function artistRow(a, i, releases, opts) {
-  opts = opts || {};
-  const mine = releases.filter((r) => r.artistId === a.id);
-  const latest = mine[0];
-  return `<article class="row row--artist" id="${attr(a.id)}">
-  <div class="row-main">
-    <p class="mono row-meta"><span>${String(i + 1).padStart(2, "0")}</span><span>${esc(a.tagline || "")}</span>${mine.length ? `<span>${mine.length} ${mine.length === 1 ? "release" : "releases"}</span>` : ""}</p>
-    <h2 class="row-artist"><a href="/artists/${attr(a.id)}">${esc(a.name)}</a></h2>
-    ${opts.compact ? "" : L.bioBlock(rosterLine(a), "row-dek")}
-    <div class="row-actions">
-  ${latest && L.hasCue(latest) ? `<button type="button" class="key key--play roster-play" data-play-release="${attr(latest.id)}" data-play-track="${attr(latest.previewTrackId || "")}" aria-pressed="false" aria-label="Play ${attr(latest.title)}"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><span class="sr-only roster-play-label">Play</span></button>` : ""}
-  <a class="btn btn-small" href="/artists/${attr(a.id)}">Artist page</a>
-  ${latest ? `<a class="btn btn-small btn-text" href="${attr(latest.page)}">Latest: ${esc(latest.title)}</a>` : ""}
-    </div>
-  </div>
-  ${a.photo ? `<a class="row-art row-art--photo" href="/artists/${attr(a.id)}" aria-label="${attr(a.name)}"><img src="${asset(a.photo)}" alt="${attr(a.name)}" width="1000" height="1000" loading="lazy"/></a>` : ""}
-</article>`;
-}
+const releasesOf = (artist, catalog) => catalog.releases.filter((r) => onSite(r) && r.artistId === artist.id).sort(W.newestFirst);
 
 function artistsIndex(data) {
   const { catalog } = data;
-  const releases = catalog.releases.filter(onSite).sort((a, b) => String(b.released || "").localeCompare(String(a.released || "")));
-  const rows = catalog.artists.map((a, i) => artistRow(a, i, releases)).join("\n");
+  const roster = catalog.artists
+    .map((a) => ({ a, mine: releasesOf(a, catalog) }))
+    .sort((x, y) => (x.mine[0] && y.mine[0] ? W.newestFirst(x.mine[0], y.mine[0]) : y.mine.length - x.mine.length));
   const main = `
 <header class="page-head">
   ${L.crumbs([["/", "Home"], [null, "Artists"]])}
   <h1 class="page-title">Artists</h1>
   <p class="page-lede">The roster. Pacific Northwest and beyond: house, UK garage, jungle and breaks.</p>
 </header>
-<div class="rows">
-${rows}
-</div>`;
+<ul class="plates" aria-label="Artists">
+${roster.map(({ a, mine }, i) => W.artistPlate(a, mine, i === 0)).join("\n")}
+</ul>`;
   return L.page({
     title: "Artists",
     description: "The Club Copy roster: " + catalog.artists.map((a) => a.name).join(", ") + ".",
     path: "/artists",
     main,
-    scripts: ["cc.js", "roster-play.js"],
+    styles: W.STYLES,
+    scripts: ["cc.js"],
   });
+}
+
+/* What the catalogue adds up to for one artist. Counted, never typed in. */
+function facts(releases, data) {
+  const tracks = releases.flatMap((r) => r.tracks || []);
+  if (!tracks.length) return [];
+  const mins = Math.round(releases.reduce((n, r) => n + L.releaseSeconds(r), 0) / 60);
+  const bpm = tracks.map((t) => Number(t.bpm || (data.dj[t.id] || {}).bpm)).filter(Boolean).sort((a, b) => a - b);
+  const first = String(releases[releases.length - 1].released || "").slice(0, 4);
+  return [
+    [releases.length, releases.length === 1 ? "release" : "releases"],
+    [tracks.length, tracks.length === 1 ? "tune" : "tunes"],
+    [mins >= 90 ? `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")}` : mins, mins >= 90 ? "hours of music" : "minutes of music"],
+    bpm.length > 1 && bpm[0] !== bpm[bpm.length - 1] ? [`${bpm[0]} to ${bpm[bpm.length - 1]}`, "beats per minute"] : null,
+    first ? [first, "first record here"] : null,
+  ].filter(Boolean);
+}
+
+/* Stories with this name on them, newest first. */
+function stories(artist, data) {
+  const list = data.news.articles.filter((a) => (a.artists || []).includes(artist.name)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
+  if (!list.length) return "";
+  return `<section class="sec sec--near" aria-labelledby="stories-title">${L.sectionHead("From Night Shift", { titleId: "stories-title", link: ["/news", "Read the zine"] })}
+  <div class="near-stories">${list.map(R.storyCard).join("")}</div></section>`;
 }
 
 function artistPage(artist, data) {
   const { catalog } = data;
-  const releases = catalog.releases
-    .filter((r) => onSite(r) && r.artistId === artist.id)
-    .sort((a, b) => String(b.released || "").localeCompare(String(a.released || "")));
+  const releases = releasesOf(artist, catalog);
   const latest = releases[0];
+  const list = releases.filter(L.hasCue).flatMap((r) => (r.tracks || []).map((t) => r.id + "/" + t.id));
   const bc = artist.bandcamp
     ? String(artist.bandcamp).replace(/\/$/, "")
     : latest && latest.bandcampUrl
       ? latest.bandcampUrl.replace(/\/(track|album)\/.*$/, "")
       : "";
+  const size = L.leadSize(artist.name, "");
+  const sums = facts(releases, data);
   const main = `
-<section class="release-head" aria-label="${attr(artist.name)}">
-  <div class="release-copy">
-    ${L.crumbs([["/", "Home"], ["/artists", "Artists"], [null, artist.name]])}
-    <p class="mono row-meta"><span>${esc(artist.tagline || "")}</span>${releases.length ? `<span>${releases.length} ${releases.length === 1 ? "release" : "releases"}</span>` : ""}</p>
-    <h1 class="lead-title">${esc(artist.name)}</h1>
-    ${L.bioBlock(artist.bio || artist.blurb, "page-lede")}
-    <div class="lead-actions">
-      ${latest && L.hasCue(latest) ? `<button type="button" class="btn btn-solid" data-play-release="${attr(latest.id)}" data-play-track="${attr(latest.previewTrackId || "")}">Play ${esc(latest.title)}</button>` : ""}
-      ${releases.length ? `<a class="btn" href="/library?artist=${attr(artist.id)}">In the library</a>` : ""}
-      ${bc ? `<a class="btn btn-text" href="${attr(bc)}" rel="noopener noreferrer">Bandcamp ↗</a>` : ""}
-      ${artist.id === "lt-drifta" ? `<a class="btn btn-text" href="/videos">Videos</a>` : ""}
+<section class="lead lead--release lead--artist" aria-label="${attr(artist.name)}" style="--lead-size:${size[0]};--lead-size-s:${size[1]}">
+  <p class="lead-top mono">
+    <span class="lead-top-left"><span><a href="/">Home</a></span><span><a href="/artists">Artists</a></span></span>
+    <span class="lead-clock"><span>${esc(artist.tagline || "")}</span></span>
+  </p>
+  <div class="lead-body">
+    <div class="lead-copy">
+      <div class="lead-lockup"><h1 class="lead-title">${esc(artist.name)}</h1></div>
+      <div class="artist-words">
+        ${L.bioBlock(artist.bio || artist.blurb, "page-lede")}
+        <div class="lead-keys">
+          ${list.length ? `<button type="button" class="btn btn-solid" data-play-list="${attr(list.join(","))}"><svg class="glyph-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><svg class="glyph-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg><span class="btn-label btn-label--play">${list.length > 1 ? "Play everything" : "Play"}</span><span class="btn-label btn-label--pause">Pause</span></button>` : ""}
+          ${latest ? `<a class="btn" href="${attr(latest.page)}">Newest: ${esc(L.dashTitle(latest.title))}</a>` : ""}
+          ${artist.id === "lt-drifta" ? `<a class="btn" href="/videos">Videos</a>` : ""}
+          ${bc ? `<a class="btn" href="${attr(bc)}" rel="noopener noreferrer">Bandcamp ↗</a>` : ""}
+        </div>
+      </div>
     </div>
+    ${artist.photo ? `<div class="lead-sleeve-col"><div class="lead-sleeve artist-face"><img src="${asset(artist.photo)}" alt="${attr(artist.name)}" width="1000" height="1000" fetchpriority="high"/></div></div>` : ""}
   </div>
-  ${artist.photo ? `<div class="release-sleeve"><img class="artist-photo" src="${asset(artist.photo)}" alt="${attr(artist.name)}" width="1000" height="1000" fetchpriority="high"/></div>` : ""}
+  ${sums.length ? `<dl class="artist-sums">${sums.map(([n, w]) => `<div><dt>${esc(w)}</dt><dd>${esc(n)}</dd></div>`).join("")}</dl>` : ""}
 </section>
-${releases.length ? `<section class="sec" aria-labelledby="rel-title">${L.sectionHead("Releases", { titleId: "rel-title" })}<div class="rows">${releases.map((r) => releaseRow(r, { hideArtist: true })).join("\n")}</div></section>` : `<section class="sec"><p class="page-lede">No releases on the site yet.</p></section>`}
+${releases.length ? `<section class="sec" aria-labelledby="rel-title">${L.sectionHead("Records", { titleId: "rel-title", link: ["/library?artist=" + artist.id, "In the library"] })}<ul class="discs">${releases.map((r) => W.disc(r, { hideArtist: true })).join("\n")}</ul></section>` : `<section class="sec"><p class="page-lede">No releases on the site yet.</p></section>`}
+${R.mixesBy(artist, data)}
+${stories(artist, data)}
 `;
   return L.page({
     title: artist.name,
     description: `${artist.name}: ${artist.tagline || ""}. ${L.bioParagraphs(artist.bio)[0] || artist.blurb || ""}`.replace(/\s+/g, " ").trim(),
     path: "/artists/" + artist.id,
+    bodyClass: "artist-page",
     main,
     image: artist.photo,
+    styles: W.STYLES,
     scripts: ["cc.js"],
     jsonld: [{ "@context": "https://schema.org", "@type": "MusicGroup", name: artist.name, url: L.ORIGIN + "/artists/" + artist.id, image: artist.photo ? L.ORIGIN + asset(artist.photo) : undefined, description: L.bioText(artist.bio) || undefined, memberOf: { "@type": "Organization", name: "Club Copy" } }],
   });
 }
 
-module.exports = { artistsIndex, artistPage, artistRow };
+module.exports = { artistsIndex, artistPage };

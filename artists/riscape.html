@@ -73,12 +73,13 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/cc.css?v=cc84"/>
-  <link rel="stylesheet" href="/css/mac.css?v=cc84"/>
+  <link rel="stylesheet" href="/css/cc.css?v=cc85"/>
+  <link rel="stylesheet" href="/css/mac.css?v=cc85"/>
+  <link rel="stylesheet" href="/css/rooms.css?v=cc85"/>
   
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicGroup","name":"Riscape","url":"https://www.clubcopy.ca/artists/riscape","image":"https://www.clubcopy.ca/artists/riscape.webp?v=bc3","description":"Piano still in the hands, and Athens still in the night. He learned the instrument long before he gave it to the dark, and the learning never washed out. Melodic house with heat in the harmony and an ache that knows how to last. A phrase could resolve. It walks past the turning instead, because the feeling is still on its way home.","memberOf":{"@type":"Organization","name":"Club Copy"}}</script>
 </head>
-<body class="cc">
+<body class="cc artist-page">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -87,6 +88,8 @@
       <div class="menu menu--app">
         <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
         <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-open="find">Find… <kbd data-cmd-k>Ctrl K</kbd></button>
+          <div class="menu-rule" role="separator"></div>
           <a role="menuitem" href="/about">About This Label</a>
           <a role="menuitem" href="/planet">Planet MP3</a>
           <div class="menu-rule" role="separator"></div>
@@ -125,6 +128,9 @@
           <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="list">by List</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-open="visuals">Visuals</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="saver" title="The Visuals come up after three minutes with a tune on">Screen Saver</button>
+          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="night">Night</button>
           <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
@@ -138,13 +144,14 @@
       <a class="menu-solo" href="/play">Arcade</a>
     </nav>
     <div class="nav-end">
-      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span></button></div>
+      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="sr-only">: listen to Club Copy Radio</span></button></div>
+      <button type="button" class="nav-find" data-open="find" aria-label="Find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.8 12.8 18 18" stroke="currentColor" stroke-width="3"/></svg></button>
       <a href="/account" class="nav-account" id="navAccount">Account</a>
       <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
       <button class="nav-ham" id="navHam" aria-label="Club Copy menu" aria-expanded="false"><span></span><span></span></button>
       <div class="sky" id="sky" role="region" aria-label="Club Copy Radio, Cumberland time and weather">
   <div class="air" data-radio-strip hidden>
-    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span> <span class="air-do" data-radio-key>Listen</span><span class="sr-only"> to Club Copy Radio</span></button>
     <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
     <span class="air-no" data-radio-no></span>
     <a class="air-title" href="/radio" data-radio-title></a>
@@ -167,7 +174,7 @@
 <div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <p class="drawer-now" id="drawerNow" hidden></p>
   <div class="air" data-radio-strip hidden>
-    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span> <span class="air-do" data-radio-key>Listen</span><span class="sr-only"> to Club Copy Radio</span></button>
     <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
     <span class="air-no" data-radio-no></span>
     <a class="air-title" href="/radio" data-radio-title></a>
@@ -177,7 +184,9 @@
     <a class="drawer-icon" href="/library"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="drawer-name">Library</span></a><a class="drawer-icon" href="/artists" aria-current="page"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="drawer-name">Artists</span></a><a class="drawer-icon" href="/tapes"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="drawer-name">Mixtapes</span></a><a class="drawer-icon" href="/decks"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.3"/><circle cx="13" cy="16" r="7.4" fill="#222" stroke="#000" stroke-width="1"/><circle cx="13" cy="16" r="2.4" fill="#f6d453" stroke="#000" stroke-width=".8"/><path d="M25 9v8l-4.5 4.5" fill="none" stroke="#000" stroke-width="1.5"/></svg></span><span class="drawer-name">Decks</span></a><a class="drawer-icon" href="/crate"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h13v10H7z" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M11 3h13v12H11z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="17.5" cy="9" r="3" fill="#222"/><path d="M3 14h26v13H3z" fill="#d9a25f" stroke="#000" stroke-width="1.3"/><path d="M3 20.5h26" stroke="#000" stroke-width="1"/><path d="M12 17.3h8" stroke="#000" stroke-width="1.6"/></svg></span><span class="drawer-name">Crate <i data-crate-count hidden></i></span></a><a class="drawer-icon" href="/news"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="drawer-name">Zine</span></a><a class="drawer-icon" href="/merch"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Shop</span></a><a class="drawer-icon" href="/contact"><span class="drawer-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="drawer-name">Contact</span></a>
   </div>
   <div class="drawer-list" role="navigation" aria-label="More">
+    <button type="button" data-open="find">Find</button>
     <button type="button" data-ipod-open>iPod</button>
+    <button type="button" data-open="visuals">Visuals</button>
     <a href="/radio">Radio</a>
     <a href="/play">Arcade</a>
     <a href="/">Home</a>
@@ -201,61 +210,60 @@
 </div>
 <nav class="desk-icons" id="deskIcons" aria-label="Desktop"><button type="button" class="desk-icon desk-icon--app" id="deskApp"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.4"/><rect x="6" y="6" width="20" height="13" fill="#b7ddd4"/><path d="M11 27h10M16 23v4" stroke="#000" stroke-width="1.5" fill="none"/></svg></span><span class="desk-name">Club Copy</span></button><a class="desk-icon" href="/library"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6d453" stroke="#000" stroke-width="1.4" d="M3 9h10l2 3h14v15H3z"/></svg></span><span class="desk-name">Library</span></a><a class="desk-icon" href="/artists" aria-current="page"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="4" fill="#f3d2b5" stroke="#000" stroke-width="1.2"/><path d="M5 25c1-5 4-7 7-7s6 2 7 7z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="21" cy="12" r="3" fill="#f3d2b5" stroke="#000" stroke-width="1.1"/><path d="M17 25c.5-3 2.4-5 4.6-5 1.8 0 3.4 1.2 4.4 4" fill="#3d6ea8" stroke="#000" stroke-width="1.1"/></svg></span><span class="desk-name">Artists</span></a><a class="desk-icon" href="/tapes"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="16" fill="#222" stroke="#000" stroke-width="1.2"/><circle cx="11" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><circle cx="21" cy="16" r="3.2" fill="#eee" stroke="#000" stroke-width="1"/><rect x="9" y="21" width="14" height="2" fill="#c0392b"/></svg></span><span class="desk-name">Mixtapes</span></a><a class="desk-icon" href="/decks"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" fill="#e6e6e6" stroke="#000" stroke-width="1.3"/><circle cx="13" cy="16" r="7.4" fill="#222" stroke="#000" stroke-width="1"/><circle cx="13" cy="16" r="2.4" fill="#f6d453" stroke="#000" stroke-width=".8"/><path d="M25 9v8l-4.5 4.5" fill="none" stroke="#000" stroke-width="1.5"/></svg></span><span class="desk-name">Decks</span></a><a class="desk-icon" href="/crate"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h13v10H7z" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M11 3h13v12H11z" fill="#4a7ab5" stroke="#000" stroke-width="1.2"/><circle cx="17.5" cy="9" r="3" fill="#222"/><path d="M3 14h26v13H3z" fill="#d9a25f" stroke="#000" stroke-width="1.3"/><path d="M3 20.5h26" stroke="#000" stroke-width="1"/><path d="M12 17.3h8" stroke="#000" stroke-width="1.6"/></svg></span><span class="desk-name">Crate <i data-crate-count hidden></i></span></a><a class="desk-icon" href="/news"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.3" d="M8 3h11l6 6v19H8z"/><path fill="#eee" stroke="#000" stroke-width="1.1" d="M19 3v6h6"/><path stroke="#000" stroke-width="1" d="M11 15h10M11 18h10M11 21h7"/></svg></span><span class="desk-name">Zine</span></a><a class="desk-icon" href="/merch"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.5 14H9.5z" fill="#eee" stroke="#000" stroke-width="1.3"/><path d="M12 12V9.5a4 4 0 0 1 8 0V12" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Shop</span></a><a class="desk-icon" href="/contact"><span class="desk-glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="16" fill="#fff" stroke="#000" stroke-width="1.3"/><path d="M4 8l12 9L28 8" fill="none" stroke="#000" stroke-width="1.3"/></svg></span><span class="desk-name">Contact</span></a></nav>
 <div class="win" id="win">
-  <div class="win-bar" id="winBar">
+  <div class="win-bar" id="winBar" role="region" aria-label="Window">
     <div class="win-boxes">
       <button type="button" class="win-box win-close" id="winClose" aria-label="Close"></button>
       <button type="button" class="win-box win-shade" id="winShade" aria-label="Collapse"></button>
       <button type="button" class="win-box win-zoom" id="winZoom" aria-label="Zoom"></button>
     </div>
-    <div class="win-title" id="winTitle"><span>Riscape</span></div>
+    <div class="win-title" id="winTitle" aria-hidden="true"><span>Riscape</span></div>
   </div>
   <div class="win-body" id="winBody">
     <main id="main">
 
-<section class="release-head" aria-label="Riscape">
-  <div class="release-copy">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="crumbs-sep" aria-hidden="true">/</span><a href="/artists">Artists</a><span class="crumbs-sep" aria-hidden="true">/</span><span aria-current="page">Riscape</span></nav>
-    <p class="mono row-meta"><span>Melodic House · Athens</span><span>2 releases</span></p>
-    <h1 class="lead-title">Riscape</h1>
-    <div class="page-lede bio"><p>Piano still in the hands, and Athens still in the night.</p><p>He learned the instrument long before he gave it to the dark, and the learning never washed out. Melodic house with heat in the harmony and an ache that knows how to last. A phrase could resolve. It walks past the turning instead, because the feeling is still on its way home.</p></div>
-    <div class="lead-actions">
-      <button type="button" class="btn btn-solid" data-play-release="tell-me" data-play-track="tm-01">Play Tell Me EP</button>
-      <a class="btn" href="/library?artist=riscape">In the library</a>
-      <a class="btn btn-text" href="https://riscape.bandcamp.com" rel="noopener noreferrer">Bandcamp ↗</a>
-      
+<section class="lead lead--release lead--artist" aria-label="Riscape" style="--lead-size:clamp(44px, 7.6vw, 120px);--lead-size-s:clamp(40px, 12vw, 56px)">
+  <p class="lead-top mono">
+    <span class="lead-top-left"><span><a href="/">Home</a></span><span><a href="/artists">Artists</a></span></span>
+    <span class="lead-clock"><span>Melodic House · Athens</span></span>
+  </p>
+  <div class="lead-body">
+    <div class="lead-copy">
+      <div class="lead-lockup"><h1 class="lead-title">Riscape</h1></div>
+      <div class="artist-words">
+        <div class="page-lede bio"><p>Piano still in the hands, and Athens still in the night.</p><p>He learned the instrument long before he gave it to the dark, and the learning never washed out. Melodic house with heat in the harmony and an ache that knows how to last. A phrase could resolve. It walks past the turning instead, because the feeling is still on its way home.</p></div>
+        <div class="lead-keys">
+          <button type="button" class="btn btn-solid" data-play-list="tell-me/tm-01,tell-me/tm-02,tell-me/tm-03,you-are-love/yal-01,you-are-love/yal-02,you-are-love/yal-03,you-are-love/yal-04"><svg class="glyph-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><svg class="glyph-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg><span class="btn-label btn-label--play">Play everything</span><span class="btn-label btn-label--pause">Pause</span></button>
+          <a class="btn" href="/tell-me">Newest: Tell Me EP</a>
+          
+          <a class="btn" href="https://riscape.bandcamp.com" rel="noopener noreferrer">Bandcamp ↗</a>
+        </div>
+      </div>
     </div>
+    <div class="lead-sleeve-col"><div class="lead-sleeve artist-face"><img src="/artists/riscape.webp?v=bc3" alt="Riscape" width="1000" height="1000" fetchpriority="high"/></div></div>
   </div>
-  <div class="release-sleeve"><img class="artist-photo" src="/artists/riscape.webp?v=bc3" alt="Riscape" width="1000" height="1000" fetchpriority="high"/></div>
+  <dl class="artist-sums"><div><dt>releases</dt><dd>2</dd></div><div><dt>tunes</dt><dd>7</dd></div><div><dt>minutes of music</dt><dd>23</dd></div><div><dt>beats per minute</dt><dd>122 to 126</dd></div><div><dt>first record here</dt><dd>2026</dd></div></dl>
 </section>
 <section class="sec" aria-labelledby="rel-title"><header class="sec-head">
-  <h2 class="sec-title" id="rel-title">Releases</h2>
-  
-</header><div class="rows"><article class="row row--release" data-release="tell-me" data-artist-id="riscape" data-genre="house">
-  <div class="row-main">
-    <p class="mono row-meta"><span class="row-no">CC009</span> <span class="row-genre">House</span> <span>EP</span><span class="row-extra">3 tracks</span><span class="row-extra">7:56</span><span>10 Oct 2026</span></p>
-    
-    <p class="row-title"><a href="/tell-me">Tell Me EP</a></p>
-    <div class="row-actions">
-      <button type="button" class="key key--play" data-play-release="tell-me" data-play-track="tm-01" aria-label="Play Tell Me EP"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
-      <button type="button" class="btn btn-small cat-add" data-add-release="tell-me" data-sku="dg-tell-me" data-name="Tell Me EP — Digital" data-price="4.99" data-image="/tell-me-cover.webp">Digital · $4.99</button>
-      <span class="mono row-fmt">DL / CS / CD / LP</span>
-    </div>
-  </div>
-  <a class="row-art" href="/tell-me" aria-label="Tell Me EP"><img src="/tell-me-cover-480.webp" srcset="/tell-me-cover-480.webp 480w, /tell-me-cover.webp 1200w" sizes="(min-width: 900px) 280px, 40vw" alt="Tell Me EP — artwork" width="1200" height="1200" loading="lazy"/></a>
-</article>
-<article class="row row--release" data-release="you-are-love" data-artist-id="riscape" data-genre="house">
-  <div class="row-main">
-    <p class="mono row-meta"><span class="row-no">CC004</span> <span class="row-genre">House</span> <span>EP</span><span class="row-extra">4 tracks</span><span class="row-extra">15:02</span><span>18 Sep 2026</span></p>
-    
-    <p class="row-title"><a href="/you-are-love">You Are (Love)</a></p>
-    <div class="row-actions">
-      <button type="button" class="key key--play" data-play-release="you-are-love" data-play-track="yal-01" aria-label="Play You Are (Love)"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
-      <button type="button" class="btn btn-small cat-add" data-add-release="you-are-love" data-sku="dg-you-are-love" data-name="You Are (Love) — Digital" data-price="9" data-image="/you-are-love-cover.webp">Digital · $9</button>
-      <span class="mono row-fmt">DL / CS / CD / LP</span>
-    </div>
-  </div>
-  <a class="row-art" href="/you-are-love" aria-label="You Are (Love)"><img src="/you-are-love-cover-480.webp" srcset="/you-are-love-cover-480.webp 480w, /you-are-love-cover.webp 1200w" sizes="(min-width: 900px) 280px, 40vw" alt="You Are (Love) — artwork" width="1200" height="1200" loading="lazy"/></a>
-</article></div></section>
+  <h2 class="sec-title" id="rel-title">Records</h2>
+  <a class="sec-link" href="/library?artist=riscape">In the library</a>
+</header><ul class="discs"><li class="disc" data-release="tell-me">
+  <div class="disc-face"><a href="/tell-me" tabindex="-1" aria-hidden="true"><img src="/tell-me-cover-480.webp" srcset="/tell-me-cover-480.webp 480w, /tell-me-cover.webp 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="480" height="480" loading="lazy"/></a><button type="button" class="key key--play disc-key" data-play-release="tell-me" data-play-track="tm-01" aria-label="Play Tell Me EP"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button></div>
+  <h3 class="disc-title"><a href="/tell-me">Tell Me EP</a></h3>
+  <p class="disc-line">CC009, 2026</p>
+  <p class="disc-foot"><span>House</span><button type="button" class="btn btn-small" data-add-release="tell-me" data-sku="dg-tell-me" data-name="Tell Me EP — Digital" data-price="4.99" data-image="/tell-me-cover.webp">$4.99<span class="sr-only">, add to cart: Tell Me EP, digital</span></button></p>
+</li>
+<li class="disc" data-release="you-are-love">
+  <div class="disc-face"><a href="/you-are-love" tabindex="-1" aria-hidden="true"><img src="/you-are-love-cover-480.webp" srcset="/you-are-love-cover-480.webp 480w, /you-are-love-cover.webp 1200w" sizes="(min-width: 861px) 22vw, 46vw" alt="" width="480" height="480" loading="lazy"/></a><button type="button" class="key key--play disc-key" data-play-release="you-are-love" data-play-track="yal-01" aria-label="Play You Are (Love)"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button></div>
+  <h3 class="disc-title"><a href="/you-are-love">You Are (Love)</a></h3>
+  <p class="disc-line">CC004, 2026</p>
+  <p class="disc-foot"><span>House</span><button type="button" class="btn btn-small" data-add-release="you-are-love" data-sku="dg-you-are-love" data-name="You Are (Love) — Digital" data-price="9" data-image="/you-are-love-cover.webp">$9<span class="sr-only">, add to cart: You Are (Love), digital</span></button></p>
+</li></ul></section>
+
+<section class="sec sec--near" aria-labelledby="stories-title"><header class="sec-head">
+  <h2 class="sec-title" id="stories-title">From Night Shift</h2>
+  <a class="sec-link" href="/news">Read the zine</a>
+</header>
+  <div class="near-stories"><a class="near-story" href="/news/the-strait-is-not-a-scene"><img src="/champion-sound-cover.webp" alt="Champion Sound — LT Drifta, camouflage disc" loading="lazy" width="640" height="400"/><span class="near-story-words"><span class="near-story-kick">Essay</span><b>The Strait Is Not a Scene</b><span class="near-story-dek">Club Copy’s Bandcamp names Cumberland. The roster reaches Athens. A catalogue with a return address is not a scene.</span></span></a><a class="near-story" href="/news/riscape-on-club-copy"><img src="/artists/riscape.webp?v=bc3" alt="Riscape" loading="lazy" width="640" height="400"/><span class="near-story-words"><span class="near-story-kick">Oct 11, 2026</span><b>Riscape: Heads Down</b><span class="near-story-dek">John Rigas trained as a pianist in Chalandri, released house on a Dutch label, and has two Club Copy EPs under the name Riscape.</span></span></a></div></section>
 
     </main>
     <footer class="footer">
@@ -314,17 +322,18 @@
   </nav>
 </footer>
   </div>
-  <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
+  <div class="win-grow" id="winGrow" aria-hidden="true"></div>
 </div>
-<script src="/js/desk.js?v=cc84"></script>
-<script src="/js/site.js?v=cc84"></script>
-<script src="/js/cart.js?v=cc84"></script>
-<script src="/js/member.js?v=cc84"></script>
-<script src="/js/crate.js?v=cc84"></script>
-<script src="/js/share.js?v=cc84"></script>
-<script src="/js/radio.js?v=cc84"></script>
-<script src="/js/player.js?v=cc84"></script>
-<script src="/js/cc.js?v=cc84"></script>
+<script src="/js/desk.js?v=cc85"></script>
+<script src="/js/site.js?v=cc85"></script>
+<script src="/js/cart.js?v=cc85"></script>
+<script src="/js/member.js?v=cc85"></script>
+<script src="/js/crate.js?v=cc85"></script>
+<script src="/js/share.js?v=cc85"></script>
+<script src="/js/launch.js?v=cc85"></script>
+<script src="/js/radio.js?v=cc85"></script>
+<script src="/js/player.js?v=cc85"></script>
+<script src="/js/cc.js?v=cc85"></script>
 
 </body>
 </html>

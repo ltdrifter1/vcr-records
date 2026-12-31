@@ -83,6 +83,22 @@ One station, no server. `js/radio.js` works out the week's running order from th
 
 `js/crate.js` keeps a list of track ids in the browser (`localStorage`, `cc.crate`). Any button with `data-crate="<track id>"` adds or removes one, and every window hears about it. `/crate` plays them in order, sorts them for mixing, sends them to the decks, and shares them as `/crate#c=<ids>&n=<name>`. There is no account and nothing is stored on a server.
 
+### Visuals
+
+View > Visuals, the iPod menu, the Radio page and the Decks open a full-screen show in one-bit dither (`js/visuals.js`, WebGL). It also comes up as a screen saver after three minutes with a tune on; View > Screen Saver turns that off.
+
+- It never listens to the sound, so it cannot mute an iPhone. Each track's kick and hats are measured ahead of time into `data/pulse/<trackId>.bin`, about 8 KB, and read by the clock. **A new or changed track needs `node scripts/pulse.mjs <trackId>`** (needs ffmpeg). Without it the show still runs, only not in time.
+- **Nothing may flash.** `node scripts/test-visuals.js` steps every scene through real tunes and fails if any part of the screen flashes more than 2.5 times a second (the WCAG limit is three). Run it after any change to a scene. Needs Playwright.
+- Poster saves the moment as a 1080 by 1920 picture with the title and clubcopy.ca on it.
+
+### Find
+
+Cmd-K, Ctrl-K or the magnifying glass. The build writes `data/find.json` (`scripts/site/find.js`), so new records, stories, mixes and shop things are in it without doing anything. A number is a tempo (`174`, `170-176`), `8A` or `Fm` is a key. `js/launch.js` is the only part every page loads.
+
+### The walls
+
+Shop, Artists, the artist pages, Mixtapes and Cart share `scripts/site/rooms.js` and `css/rooms.css`. The big plate is the featured thing in the shop, or whoever put a record out last. A new or changed shop photo wants `python3 scripts/shop-thumbs.py`; until then the page uses the full-size one.
+
 ### Links that travel
 
 - **Share cards.** `node scripts/share-cards.js` draws `img/share/<id>.jpg` for every record and the main pages (needs Playwright). Run it after a sleeve or title changes, then build again. The build tells you when a card is out of date and uses the sleeve until then.

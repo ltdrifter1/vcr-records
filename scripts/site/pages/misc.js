@@ -1,5 +1,6 @@
 "use strict";
 const L = require("../lib");
+const W = require("../rooms");
 const { esc, attr, asset, money, onSite } = L;
 const { joinSection } = require("./join");
 
@@ -139,14 +140,15 @@ ${head("Shipping & returns", "Clear terms before you check out. If something is 
   return L.page({ title: "Shipping & returns", description: "Club Copy shipping rates and returns. Cassette, CD, and vinyl: Canada $6, United States $9, rest of world $15. Other merch: Canada $8, United States $14. Digital is free.", path: "/shipping", main });
 }
 
-function cart() {
+function cart(data) {
+  const fresh = data.catalog.releases.filter(L.onSite).sort(W.newestFirst).slice(0, 4);
   const main = `
 ${head("Cart", "Review your bag, apply Club Credit, and check out securely with Stripe.")}
 <section class="sec cart-layout">
   <section aria-label="Cart items" class="cart-items">
     <div id="cartLines" class="cart-lines"></div>
     <div id="cartEmpty" class="cart-empty" hidden>
-      <p class="mono">Your bag is empty</p>
+      <p class="cart-empty-title">Nothing in the bag yet.</p>
       <div class="lead-actions"><a class="btn btn-solid" href="/library">Library</a><a class="btn" href="/merch">Shop</a></div>
     </div>
     <div id="undoBar" class="undo-bar mono" hidden><span id="undoMsg">Item removed</span><button type="button" id="undoBtn">Undo</button></div>
@@ -169,8 +171,9 @@ ${head("Cart", "Review your bag, apply Club Credit, and check out securely with 
     <p class="trust-line mono"><span>Secure checkout via Stripe</span><a href="/shipping">Shipping &amp; returns</a></p>
     <p class="summary-note summary-error" id="checkoutError" hidden role="alert"></p>
   </aside>
-</section>`;
-  return L.page({ title: "Cart", description: "Your Club Copy bag.", path: "/cart", bodyClass: "cart-page", main, noindex: true, scripts: ["cart-page.js"] });
+</section>
+<section class="sec" aria-labelledby="fresh-title">${L.sectionHead("Newest records", { titleId: "fresh-title", link: ["/library", "The library"] })}<ul class="discs discs--four">${fresh.map((r) => W.disc(r)).join("\n")}</ul></section>`;
+  return L.page({ title: "Cart", description: "Your Club Copy bag.", path: "/cart", bodyClass: "cart-page", main, noindex: true, styles: W.STYLES, scripts: ["cc.js", "cart-page.js"] });
 }
 
 function account() {
@@ -310,6 +313,7 @@ ${head("Club Copy Radio", "One station, always on. Everybody who tunes in hears 
       <div class="air-bar" aria-hidden="true"><i data-air-bar></i></div>
       <div class="lead-keys">
         <button type="button" class="btn btn-solid" data-radio data-air-listen aria-pressed="false">Listen</button>
+        <button type="button" class="btn" data-open="visuals">Visuals</button>
         <a class="btn" data-air-record href="/library">See the record</a>
       </div>
     </div>

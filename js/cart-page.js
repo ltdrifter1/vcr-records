@@ -208,6 +208,7 @@
     }
     checkoutBtn.disabled = items.length === 0;
     if (err) { err.hidden = true; err.textContent = ''; }
+    document.querySelector('.cart-layout').classList.toggle('is-empty', !items.length);
     if (!items.length) {
       lines.innerHTML = '';
       empty.hidden = false;

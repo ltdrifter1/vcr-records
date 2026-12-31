@@ -141,3 +141,4 @@ html.mac #win .dk-row .btn { min-height: 36px; min-width: 40px; padding: 2px 8px
 }
 @media (pointer: coarse) { .dk kbd { display: none; } }
 @media (prefers-reduced-motion: reduce) { html.mac #win .dk .dk-play.is-armed { animation: none; } }
+html.mac #win .dk .dk-vis { margin-left: auto; flex: none; padding: 2px 14px; }

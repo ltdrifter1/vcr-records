@@ -5459,3 +5459,65 @@ html.mac .ipod__row-label { padding-block: .16em; margin-block: -.16em; }
   /* The library's rows line up with everything above them. */
   html.mac body.library-index #win .cat-list:not(.is-covers, .cat-list--covers, [data-view="covers"]) .cat-row { padding-inline: 12px; }
 }
+
+/* Find ----------------------------------------------------------------- */
+html.mac .nav-find { display: grid; place-items: center; width: 34px; height: 30px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+html.mac .nav-find svg { width: 17px; height: 17px; }
+html.mac .nav-find:hover { background: var(--fill); color: var(--on-fill); }
+html.mac .menu-item kbd { float: right; margin-left: 24px; font: inherit; opacity: .6; }
+html.mac .find { margin: min(12vh, 110px) auto auto; width: min(620px, calc(100vw - 24px)); max-height: min(76vh, 720px); padding: 0; overflow: hidden; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; box-shadow: inset 1px 1px 0 var(--hi), 0 18px 40px rgba(16, 18, 22, .4); }
+html.mac .find[open] { display: flex; flex-direction: column; }
+html.mac .find::backdrop { background: rgba(0, 0, 0, .28); }
+html.mac .find-field { padding: 12px 12px 10px; }
+html.mac .find-field input { width: 100%; height: 46px; padding: 4px 12px; font: 400 22px/1 var(--ui); color: var(--ink); background: var(--page); border: 2px solid; border-color: var(--well-lo) var(--well-hi) var(--well-hi) var(--well-lo); border-radius: 0; box-shadow: inset 1px 1px 0 var(--press); outline: 0; }
+html.mac .find-field input:focus-visible { outline: 2px solid var(--rule); outline-offset: 0; }
+html.mac .find-field input::placeholder { color: var(--ink-4); opacity: 1; }
+html.mac .find-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 12px; background: var(--page); border: 1px solid var(--rule); }
+html.mac .find-kind { margin: 0; padding: 9px 10px 4px; font: 400 12px/1.2 var(--ui); color: var(--ink-3); }
+html.mac .find-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 44px; gap: 11px; align-items: center; min-height: 46px; padding: 5px 10px; cursor: pointer; }
+html.mac .find-row img { width: 36px; height: 36px; object-fit: cover; border: 1px solid var(--rule); background: var(--page-2); }
+html.mac .find-dot { width: 8px; height: 8px; margin: auto; border: 1px solid currentColor; border-radius: 50%; }
+html.mac .find-words { min-width: 0; grid-column: 2; }
+html.mac .find-words :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+html.mac .find-words span { font-size: 13px; color: var(--ink-3); }
+html.mac .find-nums { grid-column: 3; font-size: 13px; white-space: pre; font-variant-numeric: tabular-nums; }
+html.mac .find-do { grid-column: 4; text-align: right; font: 400 12px/1 var(--ui); visibility: hidden; }
+html.mac .find-row[aria-selected="true"] { background: var(--fill); color: var(--on-fill); }
+html.mac .find-row[aria-selected="true"] .find-words span { color: var(--on-fill); }
+html.mac .find-row[aria-selected="true"] .find-do { visibility: visible; }
+html.mac .find-note { margin: 0; padding: 9px 14px 11px; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 860px) {
+  html.mac .nav-find { display: none; }
+  html.mac .find { margin: 12px auto auto; max-height: calc(100dvh - 24px); }
+  html.mac .find-row { min-height: 54px; }
+  html.mac .find-do { display: none; }
+  html.mac .find-row { grid-template-columns: 36px minmax(0, 1fr) auto; }
+}
+
+/* Visuals -------------------------------------------------------------- */
+.vis { position: fixed; inset: 0; z-index: 3000; background: #000; outline: 0; cursor: none; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.vis.is-awake { cursor: default; }
+.vis canvas { display: block; max-width: none; image-rendering: pixelated; }
+html.vis-on, html.vis-on body { overflow: hidden; }
+html.mac .vis-bar { position: absolute; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; padding: 11px 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; box-shadow: inset 1px 1px 0 var(--hi), 0 10px 30px rgba(0, 0, 0, .5); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+html.mac .vis.is-awake .vis-bar, html.mac .vis-bar:focus-within { opacity: 1; visibility: visible; }
+html.mac .vis-words { min-width: 0; flex: 1 1 200px; }
+html.mac .vis-words :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.mac .vis-words b { font: 400 18px/1.2 var(--ui); }
+html.mac .vis-words span { font-size: 13px; color: var(--ink-3); }
+html.mac .vis-keys { display: flex; flex-wrap: wrap; gap: 7px; }
+html.mac .vis-key { display: inline-grid; place-items: center; min-height: 34px; padding: 0 12px; font: 400 13px/1 var(--ui); color: var(--ink); text-decoration: none; background: var(--bg); border: 1px solid var(--rule); border-radius: 5px; box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo-2); cursor: pointer; }
+html.mac .vis-key[hidden] { display: none; }
+html.mac .vis-key:hover { background: var(--fill); color: var(--on-fill); }
+html.mac .vis-key:focus-visible { outline: 2px solid var(--tide); outline-offset: 2px; }
+@media (max-width: 860px) {
+  html.mac .vis-key { min-height: 44px; flex: 1 1 auto; }
+  html.mac .vis-bar { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  html.mac .vis-words { flex-basis: 100%; }
+}
+@media (min-width: 861px) { html.mac .nav-find { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; z-index: 3; } }
+
+/* A track's name is the button; the whole row still takes a click. */
+html.mac #win .track-row button.track-title { display: block; min-width: 0; padding: 0; text-align: left; color: inherit; }
+html.mac #win .track-row:has(.track-title:focus-visible) { outline: 2px solid var(--tide); outline-offset: 1px; }
+html.mac #win .track-row .track-title:focus-visible { outline: 0; }

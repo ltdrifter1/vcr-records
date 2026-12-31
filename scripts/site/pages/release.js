@@ -86,8 +86,8 @@ module.exports = function release(rel, data) {
             `<button type="button" class="btn" data-share-release="${attr(rel.id)}" data-share-title="${attr(rel.title + " by " + rel.artist)}" data-share-url="${L.ORIGIN + rel.page}">Share</button>`,
           ].filter(Boolean).join("\n          ")}
         </div>
-        <div class="ra-tracks hero-tracks" role="list" aria-label="Tracks">
-          ${tracks.map((t, i) => `<div class="track-row" role="button" tabindex="0" data-index="${i}" data-duration="${attr(t.duration || 0)}"><span class="track-no">${String(t.trackNum || i + 1).padStart(2, "0")}</span><span class="track-title">${esc(t.title)}</span>${R.dj(t, data)}<button type="button" class="crate-key" data-crate="${attr(t.id)}" aria-pressed="false" aria-label="${attr(t.title)} in your crate"></button><span class="track-dur"><span data-track-elapsed></span>${clock(t.duration)}</span><button class="track-play-btn" type="button" aria-label="Play ${attr(t.title)}" tabindex="-1"></button>${R.wave(t.id)}</div>`).join("\n          ")}
+        <div class="ra-tracks hero-tracks" role="group" aria-label="Tracks">
+          ${tracks.map((t, i) => `<div class="track-row" data-index="${i}" data-duration="${attr(t.duration || 0)}"><span class="track-no">${String(t.trackNum || i + 1).padStart(2, "0")}</span><button type="button" class="track-title"><span class="sr-only">Play </span>${esc(t.title)}</button>${R.dj(t, data)}<button type="button" class="crate-key" data-crate="${attr(t.id)}" aria-pressed="false" aria-label="${attr(t.title)} in your crate"></button><span class="track-dur"><span data-track-elapsed></span>${clock(t.duration)}</span>${R.wave(t.id)}</div>`).join("\n          ")}
         </div>
         <p class="mono p-msg ra-tracks-note" id="pMsg" aria-live="polite">Total ${total} · streaming on site · ${free ? "free download" : "files after checkout"}</p>
         ${R.djNote(tracks, data)}

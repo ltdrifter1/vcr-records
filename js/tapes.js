@@ -76,6 +76,8 @@
       }
       btn.setAttribute("aria-label", (live ? "Pause " : "Play ") + (btn.getAttribute("data-tape-title") || "mix"));
     });
+    var lead = $("[data-mix-lead]");
+    if (lead) lead.querySelector("[data-mix-lead-key]").textContent = liveId && lead.getAttribute("data-tape-id") === liveId ? "Pause" : "Play";
     if (liveId && st.track) stampNow(st.track.title, st.track.artist);
     else if (nowEl) nowEl.hidden = true;
   }
@@ -331,7 +333,9 @@
     "error",
     function (e) {
       var img = e.target;
-      if (!img || img.tagName !== "IMG" || !img.closest || !img.closest(".mix-art")) return;
+      if (!img || img.tagName !== "IMG" || !img.closest) return;
+      if (img.closest(".mix-lead")) { img.style.opacity = "0"; return; }
+      if (!img.closest(".mix-art")) return;
       var blank = document.createElement("span");
       blank.className = "tape-sleeve--blank";
       blank.setAttribute("aria-hidden", "true");
@@ -559,6 +563,27 @@
     ensureFilterBind();
     renderGenreBar();
     paintGrids();
+    paintLead();
+  }
+
+  /* The newest mix, across the top. The page is built with one in it; the live
+     feed may have a newer one. */
+  function paintLead() {
+    var box = $("[data-mix-lead]"), t = mixes[0];
+    if (!box || !t) return;
+    box.setAttribute("data-tape-id", t.id);
+    if (box.querySelector("b").textContent !== t.title) {
+      box.querySelector("b").textContent = t.title;
+      box.querySelector("[data-mix-lead-line]").textContent = [artistName(t.dj), t.runtime, t.year].filter(Boolean).join(", ");
+      if (t.cover) box.querySelector("img").src = t.cover;
+    }
+    if (box.getAttribute("data-bound")) return;
+    box.setAttribute("data-bound", "1");
+    box.addEventListener("click", function () {
+      var st = window.VCRPlayer && VCRPlayer.getState && VCRPlayer.getState();
+      if (st && st.track && st.track.id === mixes[0].id) VCRPlayer.toggle();
+      else if (window.VCRPlayer) VCRPlayer.playMix(mixes[0], mixes);
+    });
   }
 
   function paintGrids() {

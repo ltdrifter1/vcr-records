@@ -56,7 +56,7 @@
       if (st.mix) stock();
       if (!was || was.mix !== st.mix || was.rec !== st.rec || [0, 1].some(function (i) { return was.decks[i].id !== st.decks[i].id || was.decks[i].on !== st.decks[i].on || Math.abs(was.decks[i].pitch - st.decks[i].pitch) > 0.004; })) { faces(); shelf(); }
     } else if (m.mix) recorded(m.mix);
-    else if (m.ended) { tell("That was the mix. The records are still on the decks: carry on."); mixCard(); }
+    else if (m.ended) { if (st) st.mix = false; tell("That was the mix. The records are still on the decks: carry on."); mixCard(); }
   }
   /* The desk puts the iPod away while the decks are turning. */
   function hush() {
@@ -71,7 +71,12 @@
     post({ act: [OP.stop, 0] });
     post({ act: [OP.stop, 1] });
   }
-  window.CCDecks = { stop: stop };
+  window.CCDecks = { stop: stop, now: function () {       /* for the Visuals: the record you hear most */
+    var i = lead(), s = i >= 0 && st.decks[i], t = s && tracks[s.id];
+    if (!t) return null;
+    var r = t.release;
+    return { decks: true, id: t.id, title: t.title, artist: r.artist, art: "/" + String(r.cover).replace(/^\//, ""), release: r.id, len: s.len, on: s.on, rate: s.rate, pos: Math.max(0, s.pos + s.rate * Math.min(0.2, Math.max(0, ctx.currentTime - stAt))) };
+  } };
 
   /* ---- Records ---- */
   function pull(id) {                                    /* fetch, decode, hand to the engine */

@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc84";
-const CSS_VERSION = "cc84";
+const VERSION = "cc85";
+const CSS_VERSION = "cc85";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -222,7 +222,7 @@ function onPath(current, href) {
 
 /** Club Copy Radio: what is on, the key to listen, and the record to buy. js/radio.js fills it in. */
 const RADIO = `<div class="air" data-radio-strip hidden>
-    <button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="air-do" data-radio-key>Listen</span></button>
+    <button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span> <span class="air-do" data-radio-key>Listen</span><span class="sr-only"> to Club Copy Radio</span></button>
     <a class="air-show" href="/radio" data-radio-show title="What's on Club Copy Radio">Radio</a>
     <span class="air-no" data-radio-no></span>
     <a class="air-title" href="/radio" data-radio-title></a>
@@ -257,6 +257,8 @@ function navHtml(current) {
       <div class="menu menu--app">
         <button type="button" class="menu-title menu-title--app" aria-haspopup="true" aria-expanded="false">Club Copy</button>
         <div class="menu-list" role="menu">
+          <button type="button" class="menu-item" role="menuitem" data-open="find">Find… <kbd data-cmd-k>Ctrl K</kbd></button>
+          <div class="menu-rule" role="separator"></div>
           <a role="menuitem" href="/about">About This Label</a>
           <a role="menuitem" href="/planet">Planet MP3</a>
           <div class="menu-rule" role="separator"></div>
@@ -290,6 +292,9 @@ function navHtml(current) {
           <button type="button" class="menu-item" role="menuitem" data-mac="view" data-view="list">by List</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="cleanup">Clean Up Desk</button>
           <div class="menu-rule" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" data-open="visuals">Visuals</button>
+          <button type="button" class="menu-item" role="menuitem" data-mac="saver" title="The Visuals come up after three minutes with a tune on">Screen Saver</button>
+          <div class="menu-rule" role="separator"></div>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="day">Day</button>
           <button type="button" class="menu-item" role="menuitem" data-mac="theme" data-theme="night">Night</button>
           <button type="button" class="menu-item is-checked" role="menuitem" data-mac="theme" data-theme="auto" title="Night after sunset in Cumberland">Auto</button>
@@ -303,7 +308,8 @@ function navHtml(current) {
       <a class="menu-solo" href="/play">Arcade</a>
     </nav>
     <div class="nav-end">
-      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false" aria-label="Listen to Club Copy Radio"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span></button></div>
+      <div class="air nav-air" data-radio-strip hidden><button type="button" class="air-key" data-radio aria-pressed="false"><i class="air-lamp" aria-hidden="true"></i><span class="air-word">On Air</span><span class="sr-only">: listen to Club Copy Radio</span></button></div>
+      <button type="button" class="nav-find" data-open="find" aria-label="Find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.8 12.8 18 18" stroke="currentColor" stroke-width="3"/></svg></button>
       <a href="/account" class="nav-account" id="navAccount">Account</a>
       <a href="/cart" class="nav-cart" data-cart-link aria-label="Cart"><span class="nav-cart-word">Cart</span><span class="nav-cart-count" data-cart-count hidden>0</span></a>
       <button class="nav-ham" id="navHam" aria-label="Club Copy menu" aria-expanded="false"><span></span><span></span></button>
@@ -326,7 +332,9 @@ function drawerHtml(current) {
     ${icons}
   </div>
   <div class="drawer-list" role="navigation" aria-label="More">
+    <button type="button" data-open="find">Find</button>
     <button type="button" data-ipod-open>iPod</button>
+    <button type="button" data-open="visuals">Visuals</button>
     <a href="/radio"${onPath(current, "/radio") ? ' aria-current="page"' : ""}>Radio</a>
     <a href="/play">Arcade</a>
     <a href="/"${current === "/" ? ' aria-current="page"' : ""}>Home</a>
@@ -359,13 +367,13 @@ function desktopHtml(current) {
 }
 
 function windowBar(title) {
-  return `<div class="win-bar" id="winBar">
+  return `<div class="win-bar" id="winBar" role="region" aria-label="Window">
     <div class="win-boxes">
       <button type="button" class="win-box win-close" id="winClose" aria-label="Close"></button>
       <button type="button" class="win-box win-shade" id="winShade" aria-label="Collapse"></button>
       <button type="button" class="win-box win-zoom" id="winZoom" aria-label="Zoom"></button>
     </div>
-    <div class="win-title" id="winTitle"><span>${esc(title)}</span></div>
+    <div class="win-title" id="winTitle" aria-hidden="true"><span>${esc(title)}</span></div>
   </div>`;
 }
 
@@ -429,7 +437,7 @@ function footerHtml() {
 }
 
 /* desk.js first: it decides whether this page is the desk or a window on it. */
-const BASE_SCRIPTS = ["desk.js", "site.js", "cart.js", "member.js", "crate.js", "share.js", "radio.js", "player.js"];
+const BASE_SCRIPTS = ["desk.js", "site.js", "cart.js", "member.js", "crate.js", "share.js", "launch.js", "radio.js", "player.js"];
 
 function scriptTags(list, version) {
   const v = version || VERSION;
@@ -516,7 +524,7 @@ ${o.main}
     </main>
     ${o.noFooter ? "" : footerHtml()}
   </div>
-  <div class="win-grow" id="winGrow" role="separator" aria-label="Resize"></div>
+  <div class="win-grow" id="winGrow" aria-hidden="true"></div>
 </div>
 ${scripts}
 ${o.inline ? `<script>${o.inline}</script>` : ""}

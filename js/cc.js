@@ -67,14 +67,37 @@
     var sku = btn.getAttribute("data-sku");
     var price = Number(btn.getAttribute("data-price"));
     if (!sku || !isFinite(price)) return;
-    VCRCart.add({ sku: sku, name: btn.getAttribute("data-name") || sku, price: price, image: btn.getAttribute("data-image") || "", qty: 1, id: sku });
-    var label = btn.getAttribute("data-label") || btn.textContent;
-    btn.setAttribute("data-label", label);
+    VCRCart.add({ sku: sku, name: btn.getAttribute("data-name") || sku, price: price, image: btn.getAttribute("data-image") || "", qty: 1, id: btn.getAttribute("data-line") || sku });
+    var label = btn._label || (btn._label = btn.innerHTML);
     btn.textContent = "Added";
     btn.classList.add("is-added");
     clearTimeout(btn._t);
-    btn._t = setTimeout(function () { btn.textContent = label; btn.classList.remove("is-added"); }, 2000);
+    btn._t = setTimeout(function () { btn.innerHTML = label; btn.classList.remove("is-added"); }, 2000);
   });
+})();
+
+/* "Play everything" on an artist page: [data-play-list="release/track,..."].
+   And the short rows of mixes on record and artist pages. */
+(function () {
+  "use strict";
+  var data = document.getElementById("nearMixes"), near = data ? JSON.parse(data.textContent) : [];
+  function items(b) { return b.getAttribute("data-play-list").split(",").map(function (x) { x = x.split("/"); return { releaseId: x[0], trackId: x[1] }; }); }
+  function has(b, t) { return !!t && items(b).some(function (x) { return x.trackId === t.id; }); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-play-list]"), m = e.target.closest("[data-near-mix]");
+    if (!window.VCRPlayer || !(b || m)) return;
+    var cur = VCRPlayer.current && VCRPlayer.current();
+    if (b) { if (has(b, cur)) VCRPlayer.toggle(); else VCRPlayer.playList(items(b), 0); return; }
+    var mix = near[Number(m.getAttribute("data-near-mix"))];
+    if (cur && cur.id === mix.id) VCRPlayer.toggle(); else VCRPlayer.playMix(mix, near);
+  });
+  function paint(d) {
+    d = d || {};
+    document.querySelectorAll("[data-play-list]").forEach(function (b) { b.classList.toggle("is-playing", !!d.playing && has(b, d.track)); });
+    document.querySelectorAll("[data-near-mix]").forEach(function (b, i) { b.classList.toggle("is-playing", !!(d.playing && d.track && near[i] && d.track.id === near[i].id)); });
+  }
+  window.addEventListener("vcr:player", function (e) { paint(e.detail); });
+  if (window.VCRPlayer && VCRPlayer.getState) paint(VCRPlayer.getState());
 })();
 
 /* Video feed: a click on a video row swaps its thumbnail for the YouTube embed

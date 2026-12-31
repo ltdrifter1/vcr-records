@@ -49,11 +49,11 @@ input::-moz-range-thumb { width: 8px; height: 16px; border: 0; border-radius: 0;
 </style>
 </head>
 <body>
-<div class="pod" id="pod" hidden>
+<main class="pod" id="pod" hidden>
   <div class="screen">
     <img id="cover" alt=""/>
     <div class="words">
-      <span class="title"><a id="title" target="_blank" rel="noopener"></a></span>
+      <h1 class="title"><a id="title" target="_blank" rel="noopener"></a></h1>
       <span class="by" id="by"></span>
       <span class="rec" id="rec"></span>
       <label class="bar"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"/></label>
@@ -65,7 +65,7 @@ input::-moz-range-thumb { width: 8px; height: 16px; border: 0; border-radius: 0;
     <button type="button" class="next" id="next" aria-label="Next"><svg viewBox="0 0 20 14"><path d="M16 1h2v12h-2zM9 1v12l7-6zM2 1v12l7-6z"/></svg></button>
     <button type="button" class="play" id="play" aria-label="Play"><svg viewBox="0 0 20 14"><path id="mark" d="M6 0v14l11-7z"/></svg></button>
   </div>
-</div>
+</main>
 <p class="none" id="none" hidden><b>That record is not here.</b><a href="https://www.clubcopy.ca/library" target="_blank" rel="noopener">See the ones that are</a></p>
 <script>
 (function () {
@@ -88,7 +88,7 @@ input::-moz-range-thumb { width: 8px; height: 16px; border: 0; border-radius: 0;
   function load() {
     if (loaded === i) return;
     loaded = i;
-    audio.src = "/api/bandcamp-stream?r=" + encodeURIComponent(rel.id) + "&t=" + encodeURIComponent(rel.tracks[i].id);
+    audio.src = "/api/bandcamp-stream?r=" + encodeURIComponent(rel.id) + "&t=" + encodeURIComponent(rel.tracks[i].id) + "&pipe=1";
   }
   function play() { load(); audio.play().catch(function () {}).then(paint); }
   function step(by) { var on = !audio.paused || audio.ended; audio.pause(); i = (i + by + rel.tracks.length) % rel.tracks.length; if (on) play(); else paint(); }

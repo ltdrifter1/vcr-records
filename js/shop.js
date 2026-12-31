@@ -55,6 +55,7 @@
     items.forEach(function (el) {
       var match = activeFilter === 'all' || el.dataset.type === activeFilter;
       el.classList.toggle('is-shown', match);
+      el.classList.toggle('is-lead', match && shown === 0);
       if (match) {
         shown += 1;
         el.classList.remove('in');
