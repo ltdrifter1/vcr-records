@@ -1046,10 +1046,10 @@
         {
           "id": "suma-04",
           "title": "Too Far",
-          "duration": 175,
+          "duration": 370,
           "bandcampTrackId": 4068357540,
           "trackNum": 4,
-          "bpm": null
+          "bpm": 126
         },
         {
           "id": "suma-05",
