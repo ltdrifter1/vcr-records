@@ -4,7 +4,7 @@
  *
  *   node scripts/sync-youtube-videos.js
  *
- * Reads the public RSS feed for the LT Drifta YouTube channel (no API key) and writes
+ * Reads the public RSS feed for the art nouveaux YouTube channel (no API key) and writes
  * data/videos.json. /videos renders the list at build time
  * (node scripts/build-site.js).
  *
@@ -21,7 +21,7 @@ const path = require("path");
 const https = require("https");
 
 const CHANNEL_ID = "UCoUAHrbj51FuAMl2lsRYjbA";
-const HANDLE = "ltdrifta";
+const HANDLE = "artnouveaux";
 const OUT = path.join(__dirname, "..", "data", "videos.json");
 
 function get(url) {
