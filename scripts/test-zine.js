@@ -165,7 +165,32 @@ const server = http.createServer((q, r) => {
   assert.deepEqual(await ph.locator(".front-card:has(.z-read) .row-title").allInnerTexts(), ["DUBSTEP WARZ"]);
   console.log("remote and stamps: ok");
 
+  /* 8b. Chapters are tracks, a cutting becomes a picture, sources stay out of the story. */
+  await ph.goto(base + "/news/in-your-mind", { waitUntil: "load" });
+  await to(2500);
+  await ph.click(".z-tracks summary");
+  await ph.click(".z-tracks li:nth-child(3) a");
+  await ph.waitForFunction(() => document.querySelector("[data-remote-track]").textContent === "03" && document.activeElement.id === "track-3");
+  assert.equal(await ph.locator(".news-body").getByText("Discogs, Phuture").count(), 0);
+  assert.equal(await ph.locator(".liner li").count(), 5);
+  await ph.evaluate(() => {
+    const t = document.querySelector(".news-body > p").firstChild, g = document.createRange();
+    g.setStart(t, 0); g.setEnd(t, 40);
+    t.parentNode.scrollIntoView({ block: "center" });
+    getSelection().removeAllRanges(); getSelection().addRange(g);
+  });
+  await ph.click(".cut-key");
+  const [saved] = await Promise.all([ph.waitForEvent("download"), ph.click("text=Save picture")]);
+  assert.equal(saved.suggestedFilename(), "night-shift-in-your-mind.png");
+  assert(fs.statSync(await saved.path()).size > 30000, "the picture has something on it");
+  await ph.click(".cut-keys >> text=Close");
+  await ph.evaluate(() => getSelection().removeAllRanges());
+  await ph.locator(".scrap--line").first().click();
+  await ph.waitForSelector(".cut-sheet[open]");
+  console.log("tracks and cuttings: ok");
+
   /* 9. The press prints the cover, and holds still for people who ask it to. */
+  await ph.goto(base + "/news", { waitUntil: "load" });
   await ph.waitForFunction(() => document.querySelectorAll(".mast-print.is-pressed canvas").length === 4);
   const qc = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   await local(qc);

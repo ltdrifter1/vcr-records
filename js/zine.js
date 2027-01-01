@@ -465,14 +465,51 @@
     var line = bar.querySelector("[data-remote-line]"), left = bar.querySelector("[data-remote-left]"), meter = bar.querySelector("[data-remote-bar]");
     var title = line.textContent, mins = Number(bar.getAttribute("data-minutes")) || 1, done = false;
     var scroller = document.getElementById("winBody") || document.documentElement;
+    var tracks = bar.querySelector(".z-tracks"), heads = tracks ? body.querySelectorAll("h2[id]") : [], now = -1, tune = "";
+    function label() {
+      var h = heads[now - 1];
+      line.textContent = tune || (h ? h.textContent : title);
+    }
+    /* Where each chapter starts, marked on the meter. */
+    function rule() {
+      var b = body.getBoundingClientRect();
+      meter.parentNode.querySelectorAll("b").forEach(function (m) { m.remove(); });
+      Array.prototype.forEach.call(heads, function (h) {
+        var m = document.createElement("b");
+        m.style.left = (h.getBoundingClientRect().top - b.top) / b.height * 100 + "%";
+        meter.parentNode.appendChild(m);
+      });
+    }
+    if (tracks) {
+      tracks.addEventListener("click", function (e) {
+        var a = e.target.closest("a");
+        if (!a) return;
+        e.preventDefault();
+        tracks.open = false;
+        var h = document.getElementById(a.getAttribute("href").slice(1));
+        h.setAttribute("tabindex", "-1");
+        h.focus({ preventScroll: true });
+        h.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      });
+      document.addEventListener("click", function (e) { if (!tracks.contains(e.target)) tracks.open = false; });
+      tracks.addEventListener("keydown", function (e) { if (e.key === "Escape" && tracks.open) { tracks.open = false; tracks.firstElementChild.focus(); } });
+    }
     function measure() {
       var b = body.getBoundingClientRect(), v = scroller.getBoundingClientRect();
       var at = Math.max(0, Math.min(1, (Math.min(v.bottom, innerHeight) - b.top) / b.height));
       bar.hidden = b.top > v.bottom - 80;
       meter.style.width = at * 100 + "%";
       var m = Math.ceil(mins * (1 - at));
-      left.textContent = at >= 0.995 ? "End" : m <= 1 ? "1 min left" : m + " min left";
+      left.innerHTML = at >= 0.995 ? "End" : Math.max(1, m) + " min<i> left</i>";
       bar.classList.toggle("is-end", at >= 0.995);
+      var n = 0;
+      Array.prototype.forEach.call(heads, function (h, i) { if (h.getBoundingClientRect().top < v.top + v.height * 0.5) n = i + 1; });
+      if (tracks && n !== now) {
+        now = n;
+        bar.querySelector("[data-remote-track]").textContent = (n < 10 ? "0" : "") + n;
+        tracks.querySelectorAll("a").forEach(function (a, i) { if (i === n - 1) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+        label();
+      }
       if (at >= 0.995 && !done) {
         done = true;
         var read = readList();
@@ -488,11 +525,12 @@
     scroller.addEventListener("scroll", soon, { passive: true });
     window.addEventListener("scroll", soon, { passive: true });
     window.addEventListener("resize", soon);
-    if (window.ResizeObserver) new ResizeObserver(soon).observe(body);
+    if (window.ResizeObserver) new ResizeObserver(function () { rule(); soon(); }).observe(body);
     function sound(d) {
       var on = !!(d && d.playing && d.track);
       bar.classList.toggle("is-on", on);
-      line.textContent = on ? d.track.title : title;
+      tune = on ? d.track.title : "";
+      label();
     }
     window.addEventListener("vcr:player", function (e) { sound(e.detail); });
     if (window.VCRPlayer && VCRPlayer.getState) sound(VCRPlayer.getState());
