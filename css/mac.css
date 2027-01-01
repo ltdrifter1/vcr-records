@@ -5586,9 +5586,11 @@ html.mac .vcr-player__art {
   opacity: 1;
 }
 html.mac .vcr-player__copy { display: grid; gap: 2px; min-width: 0; }
-html.mac .vcr-player__title,
-html.mac .vcr-player__by {
+html.mac .vcr-player .vcr-player__title,
+html.mac .vcr-player .vcr-player__by {
   display: block;
+  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5596,10 +5598,31 @@ html.mac .vcr-player__by {
   font-weight: 400;
   letter-spacing: 0;
 }
-html.mac .vcr-player__title { font-size: 14px; }
-html.mac .vcr-player__by { font-size: 12px; color: var(--ink-3); }
-html.mac .vcr-player__title.is-long span,
-html.mac .vcr-player__by.is-long span { animation: none; transform: none; }
+html.mac .vcr-player .vcr-player__title,
+html.mac .vcr-player .vcr-player__title > span {
+  color: var(--ink);
+  font-size: 14px;
+}
+html.mac .vcr-player .vcr-player__by,
+html.mac .vcr-player .vcr-player__by > span {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+html.mac .vcr-player .vcr-player__title > span,
+html.mac .vcr-player .vcr-player__by > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+html.mac .vcr-player.is-playing .vcr-player__title.is-long,
+html.mac .vcr-player.is-playing .vcr-player__by.is-long { text-overflow: ellipsis; }
+html.mac .vcr-player.is-playing .vcr-player__title.is-long > span,
+html.mac .vcr-player.is-playing .vcr-player__by.is-long > span {
+  animation: none;
+  transform: none;
+}
 html.mac .vcr-player__mid { display: grid; gap: 6px; justify-items: center; min-width: 0; }
 html.mac .vcr-player__transport,
 html.mac .vcr-stage__controls { display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -5761,6 +5784,7 @@ html.mac .vcr-stage[hidden] { display: none; }
     font-size: 22px;
     font-weight: 400;
     letter-spacing: 0;
+    color: var(--ink);
   }
   html.mac .vcr-stage__artist { margin: 6px 0 0; font-family: var(--body); font-size: 15px; color: var(--ink-3); }
   html.mac .vcr-stage__scrubrow { margin-top: 18px; }
