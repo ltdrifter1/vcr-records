@@ -616,7 +616,7 @@
     if (audio) return audio;
     audio = document.createElement("audio");
     audio.preload = "auto";
-    audio.volume = 0.8;
+    audio.volume = savedVolume();
     audio.playsInline = true;
     audio.setAttribute("playsinline", "");
     audio.setAttribute("webkit-playsinline", "");
@@ -757,47 +757,39 @@
     dock.setAttribute("role", "region");
     dock.setAttribute("aria-label", "Now playing");
     dock.innerHTML =
-      // The screen: a one-bit Mac window on an iPod display.
-      '<div class="vcr-player__lcd">' +
-      '<button type="button" class="vcr-player__stage-hit" data-act="ipod-now" aria-label="Open Now Playing on the iPod"></button>' +
-      '<div class="vcr-player__bar">' +
-      '<button type="button" class="vcr-player__close" data-act="close" aria-label="Close player"></button>' +
-      '<i class="vcr-player__pin" aria-hidden="true"></i>' +
-      '<span class="vcr-player__led" data-lcd-led>Paused</span>' +
-      '<i class="vcr-player__pin" aria-hidden="true"></i>' +
-      '<i class="vcr-player__battery" aria-hidden="true"></i>' +
-      "</div>" +
-      '<div class="vcr-player__face">' +
-      '<div class="vcr-player__jewel jewel">' +
-      '<img class="vcr-player__art" alt="" width="64" height="64" />' +
-      '<canvas class="vcr-player__dither" aria-hidden="true"></canvas>' +
-      "</div>" +
-      '<div class="vcr-player__copy">' +
-      '<p class="vcr-player__title"></p>' +
-      '<p class="vcr-player__by" data-lcd-by></p>' +
-      '<p class="vcr-player__sub"></p>' +
-      '<p class="vcr-player__foot" data-lcd-foot><span class="vcr-player__pos" data-lcd-pos></span><span class="vcr-player__meta" data-lcd-meta></span></p>' +
+      '<div class="vcr-player__now">' +
+      '<button type="button" class="vcr-player__open" data-act="sheet" aria-label="Open now playing">' +
+      '<img class="vcr-player__art" alt="" width="48" height="48" />' +
+      '<span class="vcr-player__copy">' +
+      '<span class="vcr-player__title"></span>' +
+      '<span class="vcr-player__by" data-lcd-by></span>' +
+      "</span>" +
+      "</button>" +
+      '<span class="vcr-player__sub" hidden></span>' +
+      '<span class="vcr-player__foot" data-lcd-foot hidden><span data-lcd-pos></span><span data-lcd-meta></span></span>' +
+      '<span class="vcr-player__led" data-lcd-led hidden>Paused</span>' +
       '<p class="vcr-player__err" data-player-err hidden></p>' +
-      "</div>" +
-      "</div>" +
       '<p class="vcr-player__upnext" data-upnext hidden></p>' +
+      "</div>" +
+      '<div class="vcr-player__mid">' +
+      '<div class="vcr-player__transport">' +
+      '<button type="button" class="vcr-player__btn" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.2v12H6zm3.4 6 8.6 6.2V5.8z"/></svg></button>' +
+      '<button type="button" class="vcr-player__btn vcr-player__btn--play" data-act="toggle" aria-label="Play"><svg class="vcr-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.2 12z"/></svg><svg class="vcr-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zm6.6 0H17v14h-3.4z"/></svg></button>' +
+      '<button type="button" class="vcr-player__btn" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 6H18v12h-2.2zm-1.2 6L6 5.8v12.4z"/></svg></button>' +
+      "</div>" +
       '<div class="vcr-player__progress-wrap">' +
-      '<canvas class="vcr-player__wave" aria-hidden="true"></canvas>' +
+      '<span class="vcr-player__time" data-cur>0:00</span>' +
       '<input type="range" class="vcr-player__scrub" min="0" max="1000" value="0" aria-label="Seek" aria-valuetext="0:00 of 0:00" />' +
-      '<i class="vcr-player__head" aria-hidden="true"></i>' +
-      '<div class="vcr-player__times"><span data-cur>0:00</span><span data-rem>-0:00</span></div>' +
+      '<span class="vcr-player__time" data-rem>0:00</span>' +
       "</div>" +
-      '<button type="button" class="vcr-player__buy" data-act="buy-vinyl" data-label="Add vinyl">Add vinyl</button>' +
       "</div>" +
-      // The click wheel. Each button is a quarter of the ring; the glyphs are
-      // the ones printed on the hardware.
-      '<div class="vcr-player__wheel" data-dock-wheel>' +
-      '<button type="button" class="vcr-player__key vcr-player__key--menu" data-act="ipod" aria-label="Menu, browse the iPod"><span>MENU</span></button>' +
-      '<button type="button" class="vcr-player__key vcr-player__key--prev" data-act="prev" aria-label="Previous"><span><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M0 .5h2.4v13H0zM12 .4 3.2 7l8.8 6.6zm11.6 0L14.8 7l8.8 6.6z"/></svg></span></button>' +
-      '<button type="button" class="vcr-player__key vcr-player__key--play" data-act="toggle" aria-label="Play"><span><svg viewBox="0 0 22 14" aria-hidden="true"><path class="key-play" d="M.8.7v12.6L10.2 7z"/><path class="key-pause" d="M12.9 1.2h2.5v11.6h-2.5zm4.1 0H20v11.6h-3z"/></svg></span></button>' +
-      '<button type="button" class="vcr-player__key vcr-player__key--next" data-act="next" aria-label="Next"><span><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M21.6.5H24v13h-2.4zM.4.4v13.2L9.2 7zm11.6 0v13.2L20.8 7z"/></svg></span></button>' +
-      // Same action as the play key, so it stays out of the tab order.
-      '<button type="button" class="vcr-player__center" data-act="toggle" tabindex="-1" aria-hidden="true"></button>' +
+      '<div class="vcr-player__side">' +
+      '<label class="vcr-player__vol">' +
+      '<span class="vcr-sr">Volume</span>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a3.5 3.5 0 0 0-1.8-3v6a3.5 3.5 0 0 0 1.8-3z"/></svg>' +
+      '<input type="range" min="0" max="100" value="80" data-volume aria-label="Volume" />' +
+      "</label>" +
+      '<button type="button" class="vcr-player__buy" data-act="buy-vinyl" data-label="Add vinyl" hidden>Add vinyl</button>' +
       "</div>" +
       '<p class="vcr-sr" data-player-live aria-live="polite"></p>';
 
@@ -827,30 +819,38 @@
     stage.setAttribute("aria-labelledby", "vcr-stage-title");
     stage.innerHTML =
       '<div class="vcr-stage__bg" aria-hidden="true"></div>' +
-      '<div class="vcr-stage__sheet">' +
-      '<button type="button" class="vcr-stage__close" data-act="stage-close" aria-label="Close Now Playing">' +
-      '<span class="vcr-stage__handle" aria-hidden="true"></span>' +
+      '<div class="vcr-stage__sheet" data-stage-sheet>' +
+      '<button type="button" class="vcr-stage__close" data-act="stage-close" aria-label="Close now playing">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       "</button>" +
       '<div class="vcr-stage__platter">' +
       '<img class="vcr-stage__art" alt="" />' +
       '<span class="chip-acetate vcr-stage__cat" data-stage-cat hidden></span>' +
       "</div>" +
       '<div class="vcr-stage__copy">' +
-      '<p class="vcr-stage__led"><span class="status-chip status-chip--standby" data-stage-led>Stand by</span></p>' +
+      '<p class="vcr-stage__led" hidden><span class="status-chip status-chip--standby" data-stage-led>Stand by</span></p>' +
       '<h2 class="vcr-stage__title" id="vcr-stage-title"></h2>' +
       '<p class="vcr-stage__artist"></p>' +
-      '<p class="vcr-stage__credits" data-stage-credits></p>' +
+      '<p class="vcr-stage__credits" data-stage-credits hidden></p>' +
       '<p class="vcr-stage__upnext" data-stage-upnext hidden></p>' +
       "</div>" +
-      '<div class="vcr-stage__controls">' +
-      '<button type="button" class="vcr-stage__btn" data-act="prev" aria-label="Previous"><svg class="vcr-ico vcr-ico--prev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.2v12H6zm3.4 6 8.6 6.2V5.8z"/></svg></button>' +
-      '<button type="button" class="vcr-stage__btn vcr-stage__btn--play" data-act="toggle" aria-label="Play"><svg class="vcr-ico vcr-ico--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.2 12z"/></svg><svg class="vcr-ico vcr-ico--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zm6.6 0H17v14h-3.4z"/></svg></button>' +
-      '<button type="button" class="vcr-stage__btn" data-act="next" aria-label="Next"><svg class="vcr-ico vcr-ico--next" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 6H18v12h-2.2zm-1.2 6L6 5.8v12.4z"/></svg></button>' +
-      "</div>" +
+      '<div class="vcr-stage__scrubrow">' +
       '<input type="range" class="vcr-stage__scrub" min="0" max="1000" value="0" aria-label="Seek" aria-valuetext="0:00 of 0:00" />' +
       '<div class="vcr-stage__times"><span data-stage-cur>0:00</span><span data-stage-dur>0:00</span></div>' +
-      '<div class="vcr-stage__formats" data-stage-formats></div>' +
-      '<a class="vcr-stage__notes" data-page href="#">Sleeve notes</a>' +
+      "</div>" +
+      '<div class="vcr-stage__controls">' +
+      '<button type="button" class="vcr-stage__btn" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.2v12H6zm3.4 6 8.6 6.2V5.8z"/></svg></button>' +
+      '<button type="button" class="vcr-stage__btn vcr-stage__btn--play" data-act="toggle" aria-label="Play"><svg class="vcr-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.2 12z"/></svg><svg class="vcr-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zm6.6 0H17v14h-3.4z"/></svg></button>' +
+      '<button type="button" class="vcr-stage__btn" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 6H18v12h-2.2zm-1.2 6L6 5.8v12.4z"/></svg></button>' +
+      "</div>" +
+      '<label class="vcr-stage__vol">' +
+      '<span class="vcr-sr">Volume</span>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a3.5 3.5 0 0 0-1.8-3v6a3.5 3.5 0 0 0 1.8-3z"/></svg>' +
+      '<input type="range" min="0" max="100" value="80" data-volume aria-label="Volume" />' +
+      "</label>" +
+      '<div class="vcr-stage__formats" data-stage-formats hidden></div>' +
+      '<a class="vcr-stage__notes" data-page href="#" hidden>Sleeve notes</a>' +
+      '<div class="vcr-stage__queue" data-stage-queue hidden></div>' +
       "</div>";
 
     var toast = document.createElement("div");
@@ -896,8 +896,6 @@
     document.body.appendChild(stage);
     document.body.appendChild(bumper);
     document.body.appendChild(toast);
-    document.body.appendChild(ipod);
-    bindIpod(ipod);
 
     dock.addEventListener("click", onDockClick);
     stage.addEventListener("click", onStageClick);
@@ -906,8 +904,9 @@
       if (btn) handleAct(btn.getAttribute("data-act"), btn);
     });
     dock.querySelector(".vcr-player__scrub").addEventListener("input", onScrub);
-    dock.querySelector(".vcr-player__art").addEventListener("load", ditherCover);
-    bindDockWheel(dock);
+    bindVolume(dock);
+    bindVolume(stage);
+    bindSheetSwipe(stage);
     stage.querySelector(".vcr-stage__scrub").addEventListener("input", onScrub);
     stage.querySelector("[data-stage-formats]").addEventListener("click", function (e) {
       var fmt = e.target.closest("[data-act=\"buy-format\"]");
@@ -918,7 +917,8 @@
     });
     document.addEventListener("keydown", onKey);
 
-    ui = { dock: dock, stage: stage, bumper: bumper, toast: toast, ipod: ipod };
+    ui = { dock: dock, stage: stage, bumper: bumper, toast: toast, ipod: null };
+    paintVolume();
     return ui;
   }
 
@@ -1032,13 +1032,89 @@
     jewel.classList.add("is-dithered");
   }
 
-  // Elapsed on the left, time left on the right, as the iPod counts it.
+  function savedVolume() {
+    try {
+      var raw = localStorage.getItem("cc.playerVolume");
+      if (raw == null || raw === "") return 0.8;
+      var n = Number(raw);
+      if (!isFinite(n)) return 0.8;
+      return Math.max(0, Math.min(1, n));
+    } catch (e) {
+      return 0.8;
+    }
+  }
+
+  function paintVolume() {
+    var pct = String(Math.round((audio ? audio.volume : savedVolume()) * 100));
+    document.querySelectorAll("[data-volume]").forEach(function (el) {
+      if (document.activeElement !== el) el.value = pct;
+    });
+  }
+
+  function bindVolume(root) {
+    var input = root.querySelector("[data-volume]");
+    if (!input) return;
+    input.addEventListener("input", function () {
+      ensureAudio();
+      var v = Math.max(0, Math.min(1, Number(input.value) / 100));
+      audio.volume = v;
+      try { localStorage.setItem("cc.playerVolume", String(v)); } catch (e) {}
+      paintVolume();
+      input.value = String(Math.round(v * 100));
+    });
+  }
+
+  function isNarrowPlayer() {
+    return window.matchMedia && window.matchMedia("(max-width: 860px)").matches;
+  }
+
+  function bindSheetSwipe(stage) {
+    var sheet = stage.querySelector("[data-stage-sheet]");
+    if (!sheet) return;
+    var startY = 0;
+    var tracking = false;
+    sheet.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("input, button, a")) return;
+      tracking = true;
+      startY = e.clientY;
+    });
+    sheet.addEventListener("pointerup", function (e) {
+      if (!tracking) return;
+      tracking = false;
+      if (e.clientY - startY > 72) closeStage();
+    });
+    sheet.addEventListener("pointercancel", function () { tracking = false; });
+  }
+
+  function paintStageQueue() {
+    if (!ui || !ui.stage) return;
+    var box = ui.stage.querySelector("[data-stage-queue]");
+    if (!box) return;
+    var rest = [];
+    var i;
+    for (i = index + 1; i < queue.length; i++) rest.push({ i: i, track: queue[i] });
+    if (!rest.length) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = "<p class=\"vcr-stage__queue-h\">Up next</p>" + rest.map(function (row) {
+      var t = row.track || {};
+      return '<button type="button" class="vcr-stage__queue-row" data-act="queue-jump" data-index="' + row.i + '">' +
+        '<span class="vcr-stage__queue-title">' + escAttr(t.title || "") + "</span>" +
+        '<span class="vcr-stage__queue-by">' + escAttr(t.artist || "") + "</span>" +
+        "</button>";
+    }).join("");
+  }
+
+  // Elapsed on the left, duration on the right.
   function paintDockTimes(cur, dur) {
     if (!ui || !ui.dock) return;
     var cEl = ui.dock.querySelector("[data-cur]");
     var rEl = ui.dock.querySelector("[data-rem]");
     if (cEl) cEl.textContent = fmt(cur);
-    if (rEl) rEl.textContent = "-" + fmt(dur ? Math.max(0, Math.floor(dur) - Math.floor(cur || 0)) : 0);
+    if (rEl) rEl.textContent = fmt(dur || 0);
   }
 
   // Touch the wheel and the backlight comes on for a few seconds. At night
@@ -1594,10 +1670,10 @@
     paintSignal(track);
 
     stage.querySelector(".vcr-stage__art").src = track.cover;
-    stage.querySelector(".vcr-stage__art").alt = track.releaseTitle + " — " + track.artist;
+    stage.querySelector(".vcr-stage__art").alt = (track.releaseTitle || track.title || "") + ", " + (track.artist || "");
     stage.querySelector(".vcr-stage__bg").style.backgroundImage =
       'url("' + track.cover + '")';
-    stage.querySelector(".vcr-stage__title").textContent = track.releaseTitle || track.title;
+    stage.querySelector(".vcr-stage__title").textContent = track.title || track.releaseTitle || "";
     stage.querySelector(".vcr-stage__artist").textContent = track.artist || "";
     var catEl = stage.querySelector("[data-stage-cat]");
     if (catEl) {
@@ -1640,6 +1716,8 @@
 
     setTogglePlaying(dock.querySelector('[data-act="toggle"]'), playing && !signalLost);
     setTogglePlaying(stage.querySelector('[data-act="toggle"]'), playing && !signalLost);
+    paintStageQueue();
+    paintVolume();
 
     renderRoom(track, playing && !signalLost);
     updateMediaSession(track, playing && !signalLost);
@@ -1653,7 +1731,7 @@
   function paintSignal(track) {
     if (!ui || !ui.dock) return;
     var errEl = ui.dock.querySelector("[data-player-err]");
-    var lines = ui.dock.querySelectorAll("[data-lcd-by], .vcr-player__sub, [data-lcd-foot]");
+    var lines = ui.dock.querySelectorAll("[data-lcd-by]");
     if (!signalLost) {
       if (errEl) {
         errEl.hidden = true;
@@ -1918,6 +1996,14 @@
     setScrubUi(ratio);
     var scrub = ui.dock.querySelector(".vcr-player__scrub");
     if (scrub) scrub.value = String(ratio);
+    if (ui.stage) {
+      var stageScrub = ui.stage.querySelector(".vcr-stage__scrub");
+      if (stageScrub && document.activeElement !== stageScrub) stageScrub.value = String(ratio);
+      var stageCur = ui.stage.querySelector("[data-stage-cur]");
+      var stageDur = ui.stage.querySelector("[data-stage-dur]");
+      if (stageCur) stageCur.textContent = fmt(cur);
+      if (stageDur) stageDur.textContent = fmt(dur);
+    }
     paintDockTimes(cur, dur);
     paintScrubA11y(cur, dur);
     publishPosition(cur, dur);
@@ -2862,43 +2948,22 @@
 
   var ipodReturnFocus = null;
 
-  function openIpod(nowPlaying) {
+  function openIpod() {
     ensureUI();
     if (window.ClubCopy && typeof window.ClubCopy.closeDrawer === "function") window.ClubCopy.closeDrawer();
-    if (!ipodOpen) ipodReturnFocus = document.activeElement;
-    ipodOpen = true;
-    document.body.classList.add("vcr-ipod-open");
-    ui.ipod.hidden = false;
-    ipodStack = [ipodRootFrame()];
-    if (nowPlaying && current()) ipodStack.push({ title: "Now Playing", now: true, items: [] });
-    paintIpod();
-    var unit = ui.ipod.querySelector(".ipod__unit");
-    if (unit && unit.focus) unit.focus({ preventScroll: true });
-    if (!catalogCache) {
-      loadCatalog().then(function () {
-        if (!ipodOpen) return;
-        if (ipodStack[0] && ipodStack[0].root) {
-          ipodStack[0] = ipodRootFrame();
-          if (ipodStack.length === 1) paintIpod();
-        }
-      }).catch(function () {
-        notify("Could not load the library.", true);
-      });
+    if (!current()) {
+      notify("Nothing is playing.");
+      return;
+    }
+    if (isNarrowPlayer()) openStage();
+    else if (ui.dock) {
+      var playBtn = ui.dock.querySelector('[data-act="toggle"]');
+      if (playBtn && playBtn.focus) playBtn.focus();
     }
   }
 
   function closeIpod() {
-    if (!ipodOpen) return;
-    ipodOpen = false;
-    ipodStack = [];
-    ipodWheelDrag = null;
-    document.body.classList.remove("vcr-ipod-open");
-    if (ui && ui.ipod) ui.ipod.hidden = true;
-    var back = ipodReturnFocus;
-    ipodReturnFocus = null;
-    if (back && back.focus && document.contains(back)) {
-      try { back.focus({ preventScroll: true }); } catch (e) {}
-    }
+    closeStage();
   }
 
   function ipodAngle(e, el) {
@@ -3207,12 +3272,13 @@
     } else if (act === "buy-page") {
       var t = current();
       if (t && t.page) visit(t.page);
-    } else if (act === "ipod") {
-      openIpod();
-    } else if (act === "ipod-now") {
-      // While the browser is waiting for a tap to resume, that tap is play.
-      if (tapResume) play();
-      else openIpod(true);
+    } else if (act === "ipod" || act === "ipod-now" || act === "sheet") {
+      if (tapResume && act !== "ipod") play();
+      else if (act === "sheet" && !isNarrowPlayer()) return;
+      else openIpod();
+    } else if (act === "queue-jump") {
+      var jump = Number(el && el.getAttribute("data-index"));
+      if (isFinite(jump)) loadTrack(jump, true);
     }
   }
 
@@ -3306,7 +3372,7 @@
     var n = Number(track.trackNum) || 1;
     var of = Number(track.tracksCount) || 0;
     var line = "Now playing " + (track.title || "track");
-    if (track.genre) line += " — " + track.genre;
+    if (track.genre) line += ", " + track.genre;
     if (of) line += ", track " + n + " of " + of;
     live.textContent = line;
   }
@@ -3740,8 +3806,15 @@
   }
 
   function openStage() {
-    /* The aluminum dock is the only player. The sheet stays closed. */
-    return;
+    if (!isNarrowPlayer() || !current()) return;
+    ensureUI();
+    stageOpen = true;
+    ui.stage.hidden = false;
+    document.body.classList.add("vcr-stage-open");
+    syncDockAway();
+    var closeBtn = ui.stage.querySelector("[data-act=\"stage-close\"]");
+    if (closeBtn && closeBtn.focus) closeBtn.focus({ preventScroll: true });
+    emit();
   }
 
   function closeStage() {

@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://www.clubcopy.ca";
-const VERSION = "cc87";
-const CSS_VERSION = "cc85";
+const VERSION = "cc89";
+const CSS_VERSION = "cc88";
 
 function esc(value) {
   return String(value == null ? "" : value)
@@ -302,7 +302,7 @@ function navHtml(current) {
           <div data-windows role="group" aria-label="Open windows"></div>
         </div>
       </div>
-      <button type="button" class="menu-solo" data-ipod-open aria-haspopup="dialog">iPod</button>
+      <button type="button" class="menu-solo" data-ipod-open aria-haspopup="dialog">Player</button>
       <a class="menu-solo" href="/radio">Radio</a>
       <a class="menu-solo" href="/decks">Decks</a>
       <a class="menu-solo" href="/play">Arcade</a>
@@ -333,7 +333,7 @@ function drawerHtml(current) {
   </div>
   <div class="drawer-list" role="navigation" aria-label="More">
     <button type="button" data-open="find">Find</button>
-    <button type="button" data-ipod-open>iPod</button>
+    <button type="button" data-ipod-open>Player</button>
     <button type="button" data-open="visuals">Visuals</button>
     <a href="/radio"${onPath(current, "/radio") ? ' aria-current="page"' : ""}>Radio</a>
     <a href="/play">Arcade</a>

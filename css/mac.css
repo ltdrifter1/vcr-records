@@ -5521,3 +5521,293 @@ html.mac .vis-key:focus-visible { outline: 2px solid var(--tide); outline-offset
 html.mac #win .track-row button.track-title { display: block; min-width: 0; padding: 0; text-align: left; color: inherit; }
 html.mac #win .track-row:has(.track-title:focus-visible) { outline: 2px solid var(--tide); outline-offset: 1px; }
 html.mac #win .track-row .track-title:focus-visible { outline: 0; }
+
+/* Bottom bar player. Desktop is a fixed strip; phones get a mini bar and a
+   full-screen now playing sheet. The old floating iPod is not shown. */
+html.mac { --dock-h: 84px; }
+html.mac .ipod { display: none !important; }
+html.mac .vcr-player,
+html.mac .vcr-player.is-visible,
+html.mac body.vcr-dock-away .vcr-player.is-visible,
+html.mac body.vcr-stage-open .vcr-player.is-visible,
+html.mac body.vcr-ipod-open .vcr-player.is-visible {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 500;
+  display: none;
+  grid-template-columns: minmax(180px, 1fr) minmax(280px, 1.4fr) minmax(160px, 1fr);
+  align-items: center;
+  gap: 16px;
+  width: auto;
+  height: auto;
+  min-height: 72px;
+  margin: 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  transform: none;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .12);
+  font-family: var(--ui);
+}
+html.mac .vcr-player.is-visible { display: grid; }
+html.mac .vcr-player::before,
+html.mac .vcr-player__lcd,
+html.mac .vcr-player__wheel { display: contents; }
+html.mac .vcr-player__now { min-width: 0; }
+html.mac .vcr-player__open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: default;
+}
+html.mac .vcr-player__art {
+  display: block;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  background: var(--page-3);
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+html.mac .vcr-player__copy { display: grid; gap: 2px; min-width: 0; }
+html.mac .vcr-player .vcr-player__title,
+html.mac .vcr-player .vcr-player__by {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ui);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html.mac .vcr-player .vcr-player__title,
+html.mac .vcr-player .vcr-player__title > span {
+  color: var(--ink);
+  font-size: 14px;
+}
+html.mac .vcr-player .vcr-player__by,
+html.mac .vcr-player .vcr-player__by > span {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+html.mac .vcr-player .vcr-player__title > span,
+html.mac .vcr-player .vcr-player__by > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+html.mac .vcr-player.is-playing .vcr-player__title.is-long,
+html.mac .vcr-player.is-playing .vcr-player__by.is-long { text-overflow: ellipsis; }
+html.mac .vcr-player.is-playing .vcr-player__title.is-long > span,
+html.mac .vcr-player.is-playing .vcr-player__by.is-long > span {
+  animation: none;
+  transform: none;
+}
+html.mac .vcr-player__mid { display: grid; gap: 6px; justify-items: center; min-width: 0; }
+html.mac .vcr-player__transport,
+html.mac .vcr-stage__controls { display: flex; align-items: center; justify-content: center; gap: 8px; }
+html.mac .vcr-player__btn,
+html.mac .vcr-stage__btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--page);
+  color: var(--ink);
+  cursor: pointer;
+}
+html.mac .vcr-player__btn--play,
+html.mac .vcr-stage__btn--play { width: 46px; height: 46px; background: var(--ink); color: var(--bg); }
+html.mac .vcr-player__btn svg,
+html.mac .vcr-stage__btn svg { width: 18px; height: 18px; fill: currentColor; }
+html.mac .vcr-player__btn .vcr-ico-pause,
+html.mac .vcr-stage__btn .vcr-ico-pause { display: none; }
+html.mac .vcr-player__btn.is-playing .vcr-ico-play,
+html.mac .vcr-stage__btn.is-playing .vcr-ico-play { display: none; }
+html.mac .vcr-player__btn.is-playing .vcr-ico-pause,
+html.mac .vcr-stage__btn.is-playing .vcr-ico-pause { display: block; }
+html.mac .vcr-player .vcr-player__progress-wrap {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  width: min(520px, 100%);
+  margin: 0;
+  position: static;
+  height: auto;
+  pointer-events: auto;
+}
+html.mac .vcr-player__progress-wrap::before,
+html.mac .vcr-player__head,
+html.mac .vcr-player__wave { display: none; content: none; }
+html.mac .vcr-player__time,
+html.mac .vcr-stage__times { font-family: var(--body); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+html.mac .vcr-player .vcr-player__scrub,
+html.mac .vcr-stage__scrub {
+  position: static;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  opacity: 1;
+  pointer-events: auto;
+  accent-color: var(--ink);
+  background: transparent;
+}
+html.mac .vcr-player__err {
+  margin: 2px 0 0;
+  font-family: var(--body);
+  font-size: 11px;
+  line-height: 1.2;
+}
+html.mac .vcr-stage__notes,
+html.mac .vcr-stage__upnext { display: none; }
+html.mac .vcr-player__side { display: flex; justify-content: flex-end; align-items: center; }
+html.mac .vcr-player__vol,
+html.mac .vcr-stage__vol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+html.mac .vcr-player__vol svg,
+html.mac .vcr-stage__vol svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+html.mac .vcr-player__vol input,
+html.mac .vcr-stage__vol input { width: 96px; accent-color: var(--ink); }
+html.mac .vcr-player__buy,
+html.mac .vcr-player__sub,
+html.mac .vcr-player__foot,
+html.mac .vcr-player__upnext,
+html.mac .vcr-player__led { display: none; }
+html.mac body.has-vcr-player #win { bottom: calc(var(--dock-h) + 8px); }
+html.mac.mac-zoomed body.has-vcr-player #win { bottom: var(--dock-h) !important; }
+html.mac body.has-vcr-player #winBody { padding-bottom: 16px; }
+html.mac .vcr-stage { display: none; }
+html.mac .vcr-stage[hidden] { display: none; }
+
+@media (max-width: 860px) {
+  html.mac { --dock-h: 64px; }
+  html.mac .vcr-player,
+  html.mac .vcr-player.is-visible {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 56px;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+    bottom: 0;
+    width: auto;
+    border-radius: 0;
+  }
+  html.mac .vcr-player__open { cursor: pointer; }
+  html.mac .vcr-player__art { width: 40px; height: 40px; filter: none; mix-blend-mode: normal; opacity: 1; }
+  html.mac .vcr-player__err { display: none; }
+  html.mac .vcr-player__mid { display: contents; }
+  html.mac .vcr-player__transport { order: 2; }
+  html.mac .vcr-player .vcr-player__progress-wrap,
+  html.mac .vcr-player__side,
+  html.mac .vcr-player__btn[data-act="prev"],
+  html.mac .vcr-player__btn[data-act="next"] { display: none; }
+  html.mac .vcr-player__btn--play { width: 44px; height: 44px; }
+  html.mac body.has-vcr-player #win { bottom: 0; }
+  html.mac body.vcr-stage-open .vcr-player.is-visible { display: none; }
+  html.mac .vcr-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 700;
+    display: none;
+    background: var(--page);
+    color: var(--ink);
+  }
+  html.mac .vcr-stage:not([hidden]) { display: block; }
+  html.mac .vcr-stage__bg { display: none; }
+  html.mac .vcr-stage__sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--page);
+  }
+  html.mac .vcr-stage__close {
+    align-self: center;
+    width: 48px;
+    height: 36px;
+    min-height: 36px;
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+  }
+  html.mac .vcr-stage__close svg { width: 28px; height: 28px; }
+  html.mac .vcr-stage__platter { width: min(78vw, 360px); margin: 0 auto; }
+  html.mac .vcr-stage__art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+    background: var(--page-3);
+  }
+  html.mac .vcr-stage__copy { margin-top: 18px; text-align: center; }
+  html.mac .vcr-stage__title {
+    margin: 0;
+    font-family: var(--ui);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  html.mac .vcr-stage__artist { margin: 6px 0 0; font-family: var(--body); font-size: 15px; color: var(--ink-3); }
+  html.mac .vcr-stage__scrubrow { margin-top: 18px; }
+  html.mac .vcr-stage__times { display: flex; justify-content: space-between; margin-top: 4px; }
+  html.mac .vcr-stage__controls { margin-top: 12px; gap: 22px; }
+  html.mac .vcr-stage__btn { width: 52px; height: 52px; }
+  html.mac .vcr-stage__btn--play { width: 68px; height: 68px; }
+  html.mac .vcr-stage__btn svg { width: 22px; height: 22px; }
+  html.mac .vcr-stage__vol { justify-content: center; margin-top: 16px; }
+  html.mac .vcr-stage__vol input { width: min(220px, 60vw); height: 28px; }
+  html.mac .vcr-stage__queue { margin-top: 22px; }
+  html.mac .vcr-stage__queue-h { margin: 0 0 8px; font-family: var(--ui); font-size: 13px; }
+  html.mac .vcr-stage__queue-row {
+    display: grid;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+    color: inherit;
+    text-align: left;
+  }
+  html.mac .vcr-stage__queue-title { font-family: var(--ui); font-size: 14px; }
+  html.mac .vcr-stage__queue-by { font-family: var(--body); font-size: 12px; color: var(--ink-3); }
+}
