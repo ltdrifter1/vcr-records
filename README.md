@@ -99,6 +99,18 @@ Cmd-K, Ctrl-K or the magnifying glass. The build writes `data/find.json` (`scrip
 
 Shop, Artists, the artist pages, Mixtapes and Cart share `scripts/site/rooms.js` and `css/rooms.css`. The big plate is the featured thing in the shop, or whoever put a record out last. A new or changed shop photo wants `python3 scripts/shop-thumbs.py`; until then the page uses the full-size one.
 
+### Night Shift
+
+What makes a story land, and where each piece lives. After any change run `node scripts/build-site.js`.
+
+- **Hook.** `hook` on a story in `data/news.json`: one line that sells it, on its card, on the masthead and under its headline. Keep it true to the story. Without one, the card shows the standfirst and the "Next" picture uses the first line pulled from the story.
+- **Cuttings.** `data/scraps.json`, by story id: pulled lines, figures, record labels and details of the picture, set beside the text. `scripts/site/scraps.js` explains the shapes. A pulled line has to be in the story word for word, or the build stops.
+- **Ink.** `ink` on a volume in `data/issues.json`. Its cover, play keys and cuttings print in it.
+- **Play keys.** From the story's `listen` field. Catalogue records and mixes go to the site player. Anything else opens its own embed in place.
+- **Next volume.** `issues.next` has the date, the `teaser.line` and the `teaser.image` (any picture in `img/`; it is blurred and inked). The form goes to the newsletter list. Nothing is sent by itself.
+- **Small pictures.** When a volume goes up run `python3 scripts/zine-thumbs.py`, then the build. Without it the page uses the full pictures.
+- **Checks.** `node scripts/test-zine.js`.
+
 ### Links that travel
 
 - **Share cards.** `node scripts/share-cards.js` draws `img/share/<id>.jpg` for every record and the main pages (needs Playwright). Run it after a sleeve or title changes, then build again. The build tells you when a card is out of date and uses the sleeve until then.

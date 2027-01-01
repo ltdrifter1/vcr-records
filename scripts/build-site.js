@@ -30,6 +30,7 @@ const data = {
   mixGenres: L.readJSON("data/mix-genres.json"),
   issues: L.readJSON("data/issues.json"),
   zine: L.readJSON("data/zine.json"),
+  scraps: L.readJSON("data/scraps.json"),
   merch: L.readJSON("data/merch.json"),
   videos: (() => { try { return L.readJSON("data/videos.json"); } catch (e) { return { videos: [] }; } })(),
 };

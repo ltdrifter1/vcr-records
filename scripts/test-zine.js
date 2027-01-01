@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+/* Night Shift: the way from story to story, the links, the play keys, the sign
+   picker, and that nothing spills off a page at phone or desktop width. Build
+   first. Needs Playwright. About a minute.
+     node scripts/test-zine.js
+     node scripts/test-zine.js offline   # with the web fonts blocked */
+"use strict";
+const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
+const { chromium } = require("playwright");
+const root = path.resolve(__dirname, "..");
+const json = (f) => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const file = (u) => {
+  const p = decodeURIComponent(u.split(/[?#]/)[0]);
+  return [p, p + ".html", p + "/index.html"].map((x) => path.join(root, x)).find((f) => f.startsWith(root) && fs.existsSync(f) && fs.statSync(f).isFile());
+};
+const news = json("data/news.json").articles, issues = json("data/issues.json");
+const html = (slug) => fs.readFileSync(path.join(root, slug + ".html"), "utf8");
+
+/* 1. Following "Next" from the new cover reaches every story and comes back. */
+const cover = issues.volumes.find((v) => v.number === issues.current).coverSlug;
+const seen = new Set();
+for (let at = cover; !seen.has(at); ) {
+  seen.add(at);
+  at = (html(at).match(/class="z-next[^"]*" href="([^"]+)"/) || [])[1];
+  assert(at, "a story has no next one");
+  if (seen.has(at)) assert.equal(at, cover, "Next loops before the end");
+}
+const missed = news.filter((a) => !a.archived && !seen.has(a.slug));
+assert.deepEqual(missed.map((a) => a.slug), [], "stories Next never reaches");
+console.log("next:", seen.size, "stories in one loop");
+
+/* 2. Every link and picture on a Night Shift page is a page or a file here. */
+const pages = ["/news"].concat(fs.readdirSync(path.join(root, "news")).filter((f) => f.endsWith(".html")).map((f) => "/news/" + f.slice(0, -5)));
+const redirects = (json("vercel.json").redirects || []).concat(json("vercel.json").rewrites || []).map((r) => r.source);
+const dead = new Set();
+for (const p of pages) {
+  const h = fs.readFileSync(file(p), "utf8"), main = h.slice(h.indexOf("<main"), h.indexOf("</main>"));
+  for (const [, u] of main.matchAll(/(?:href|src)="(\/[^"/][^"]*)"/g)) if (!file(u) && !redirects.includes(u.split(/[?#]/)[0])) dead.add(u + " on " + p);
+}
+assert.deepEqual([...dead], [], "dead links");
+console.log("links:", pages.length, "pages");
+
+const server = http.createServer((q, r) => {
+  const f = q.url === "/" ? path.join(root, "index.html") : file(q.url);
+  if (!f) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" });
+  fs.createReadStream(f).pipe(r);
+});
+
+(async () => {
+  await new Promise((ok) => server.listen(0, ok));
+  const base = "http://localhost:" + server.address().port;
+  const browser = await chromium.launch();
+  const offline = process.argv.includes("offline");
+  const local = (c) => c.route((u) => u.hostname !== "localhost" && (offline || !/^fonts\./.test(u.hostname)), (r) => r.abort());
+
+  /* 3. Nothing wider than its page, no cutting on top of the words. */
+  const bad = [];
+  let queue = [];
+  for (const w of [390, 768, 1440]) for (const p of pages) queue.push([w, p]);
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    const c = await browser.newContext();
+    await local(c);
+    const page = await c.newPage();
+    page.on("pageerror", (e) => bad.push("error " + page.url() + " " + e.message));
+    for (let job; (job = queue.shift()); ) {
+      const [w, p] = job;
+      await page.setViewportSize({ width: w, height: 850 });
+      await page.goto(base + p, { waitUntil: "load" });
+      await page.evaluate(() => document.body.offsetWidth && document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => ok()))));
+      const look = () => page.evaluate(() => {
+        const out = [], win = document.querySelector("#winBody"), edge = win.getBoundingClientRect();
+        if (win.scrollWidth > win.clientWidth + 1) out.push("page is " + (win.scrollWidth - win.clientWidth) + "px too wide");
+        for (const e of document.querySelectorAll(".zine-headline span, .z-next strong span, .scrap > *, .story-hook, .front-card-hook, .mast-head strong span"))
+          for (const b of e.getClientRects()) if (b.right > edge.right + 1 || b.left < edge.left - 1) out.push("off the edge: " + e.textContent.slice(0, 40));
+        const words = [...document.querySelectorAll(".news-body > p, .news-body > h2")].flatMap((e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; });
+        for (const s of document.querySelectorAll(".scrap")) {
+          const b = s.getBoundingClientRect();
+          if (words.some((t) => t.width > 1 && t.left < b.right - 6 && t.right > b.left + 6 && t.top < b.bottom - 8 && t.bottom > b.top + 8)) out.push("on the words: " + s.textContent.slice(0, 40));
+        }
+        return out;
+      });
+      /* A fault has to outlast the page settling: fonts swap in late. */
+      let faults = await look();
+      if (faults.length) { await page.waitForTimeout(700); faults = await look(); }
+      faults.forEach((f) => bad.push(`${w} ${p} ${f}`));
+    }
+    await c.close();
+  }));
+  assert(!bad.length, "layout:\n" + bad.join("\n"));
+  console.log("layout:", pages.length, "pages at 390, 768 and 1440");
+
+  /* 4. The sign is remembered, one card shows, and it can be sent on. */
+  const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await local(c);
+  const page = await c.newPage();
+  await page.goto(base + "/news", { waitUntil: "load" });
+  const cards = () => page.locator("[data-sign-card]:visible").count();
+  assert.equal(await cards(), 0);
+  await page.click('[data-sign="leo"]');
+  assert.equal(await cards(), 1);
+  await page.reload({ waitUntil: "load" });
+  assert.equal(await page.locator("[data-sign-card]:visible").getAttribute("data-sign-card"), "leo");
+  const url = await page.locator("[data-sign-share]:visible").getAttribute("data-url");
+  assert(html(url.split("#")[0]).includes(`id="${url.split("#")[1]}"`), "the shared link lands on the sign");
+  await page.click("[data-sign-share]:visible");
+  await page.waitForFunction(() => document.querySelector("dialog[open], .share-sheet, [class*=share][role=dialog]"));
+  console.log("signs: ok");
+
+  /* 5. Play keys: a mix goes to the player, a record to its own track, and a
+     track that is not in the catalogue opens where it stands. */
+  await page.goto(base + "/news", { waitUntil: "load" });
+  const asked = await page.evaluate(async () => {
+    const got = [], real = VCRPlayer.playMix;
+    VCRPlayer.playMix = (m) => got.push(m.id);
+    document.querySelector(".z-listen [data-play-mix]").click();
+    VCRPlayer.playMix = real;
+    return got;
+  });
+  assert.equal(asked.length, 1);
+  const id = asked[0];
+  await page.evaluate((id) => window.dispatchEvent(new CustomEvent("vcr:player", { detail: { playing: true, track: { id } } })), id);
+  assert.equal(await page.locator(".z-listen .z-key.is-playing").count(), 1);
+  await page.click("[data-play-embed]");
+  assert.equal(await page.locator(".front-card .z-embed").count(), 1);
+  assert.equal(new URL(page.url()).pathname, "/news", "a play key does not open the story");
+  const rec = page.locator(".front-card [data-play-release]").first();
+  const want = await rec.getAttribute("data-play-track");
+  await rec.click();
+  await page.waitForFunction((t) => VCRPlayer.current() && VCRPlayer.current().id === t, want);
+  console.log("play keys: ok");
+
+  /* 6. Music stays on when a story opens. */
+  await page.click(".front-card-link >> nth=0");
+  await page.waitForTimeout(1500);
+  assert.equal(await page.evaluate(() => VCRPlayer.current() && VCRPlayer.current().id), want, "the tune survives opening a story");
+  console.log("opening a story keeps the tune");
+
+  /* 7. The key inside an opened story works the same player, and shows it. */
+  const room = page.frames().find((f) => f !== page.mainFrame() && f.url().includes("/news/"));
+  assert(room, "the story opened in a window of its own");
+  await page.goto(base + "/news", { waitUntil: "load" });
+  await page.click(".front-card-link >> nth=3");
+  await page.waitForTimeout(1500);
+  const story = page.frames().find((f) => f !== page.mainFrame() && f.url().includes("/news/"));
+  await page.evaluate(() => { window.asked = []; VCRPlayer.playMix = (m) => asked.push(m.id); });
+  const key = await story.evaluate(() => { const k = document.querySelector(".z-listen .z-key"); k.click(); return { mix: k.dataset.playMix ? JSON.parse(k.dataset.playMix).id : "", track: k.dataset.playTrack || "" }; });
+  await page.waitForFunction((k) => (k.mix ? asked.includes(k.mix) : VCRPlayer.current() && VCRPlayer.current().id === k.track), key);
+  console.log("play key in a story window: ok");
+  await browser.close();
+  server.close();
+  console.log("Night Shift: ok");
+})().catch((e) => { console.error(e); process.exit(1); });

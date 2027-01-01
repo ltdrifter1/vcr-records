@@ -605,14 +605,43 @@ html.mac body.zine-front #win .mast-tag {
   font: 400 max(11px, 1.45cqw)/1.1 "Special Elite", ui-monospace, monospace;
   transform: rotate(1.6deg);
 }
-html.mac body.zine-front #win .mast-pic:nth-child(1) { --r: 3deg; --inkc: var(--riso-pink); --ar: 5 / 4; left: 57%; top: 1.4cqw; width: 28%; z-index: 2; }
-html.mac body.zine-front #win .mast-pic:nth-child(2) { --r: -5deg; --inkc: var(--riso-blue); --ar: 3 / 4; left: 80.5%; top: 7.6cqw; width: 18%; z-index: 4; }
-html.mac body.zine-front #win .mast-pic:nth-child(3) { --r: -2.5deg; --inkc: var(--riso-yellow); --ar: 4 / 3; left: 52.5%; top: 24.4cqw; width: 23.5%; z-index: 5; }
-html.mac body.zine-front #win .mast-pic:nth-child(4) { --r: 4deg; --inkc: var(--riso-green); --ar: 3 / 2; left: 73%; top: 29.4cqw; width: 23%; z-index: 6; }
-html.mac body.zine-front #win .mast-pic:nth-child(2) .mast-tag { left: auto; right: 5%; bottom: auto; top: -.9cqw; }
-html.mac body.zine-front #win .mast-wall--3 .mast-pic:nth-child(3) { width: 34%; }
-html.mac body.zine-front #win .mast-pic:hover,
-html.mac body.zine-front #win .mast-pic:focus-within { z-index: 9; transform: rotate(0) scale(1.05); }
+html.mac body.zine-front #win .mast-pic:nth-child(1) { --r: 1.2deg; --inkc: var(--vol-ink); --ar: 3 / 2; left: 53.5%; top: 1.2cqw; width: 45%; z-index: 2; }
+html.mac body.zine-front #win .mast-pic:nth-child(2) { --r: -4deg; --inkc: var(--riso-blue); --ar: 5 / 4; left: 52.5%; top: 33.2cqw; width: 14.5%; z-index: 5; }
+html.mac body.zine-front #win .mast-pic:nth-child(3) { --r: 2.5deg; --inkc: var(--riso-yellow); --ar: 5 / 4; left: 68.4%; top: 34cqw; width: 14.5%; z-index: 6; }
+html.mac body.zine-front #win .mast-pic:nth-child(4) { --r: -2deg; --inkc: var(--riso-green); --ar: 5 / 4; left: 84%; top: 32.8cqw; width: 14.5%; z-index: 7; }
+html.mac body.zine-front #win .mast-pic:not(.mast-pic--cover) .mast-tag { max-width: 112%; font-size: max(11px, 1.3cqw); }
+html.mac body.zine-front #win .mast-pic.is-plate .mast-print::after { content: none; }
+html.mac body.zine-front #win .mast-pic.is-plate .mast-print img { filter: none; object-fit: contain; background: #f4efe4; }
+/* The cover line: the headline in cut strips, the hook in marker. */
+html.mac body.zine-front #win .mast-pic--cover .mast-print img { filter: grayscale(1) contrast(1.9) brightness(1.15); }
+html.mac body.zine-front #win .mast-head {
+  position: absolute;
+  left: -2cqw;
+  right: 2cqw;
+  bottom: 2.6cqw;
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+  gap: .7cqw;
+  transform: rotate(-2.4deg);
+}
+html.mac body.zine-front #win .mast-head strong { font: 400 4.5cqw/1.24 Anton, Impact, sans-serif; letter-spacing: -.01em; text-transform: uppercase; text-wrap: balance; }
+html.mac body.zine-front #win .mast-head strong span {
+  padding: .03em .16em .05em;
+  background: linear-gradient(transparent 10%, #fff 10% 89%, transparent 89%);
+  color: #111;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+html.mac body.zine-front #win .mast-head em {
+  padding: .25em .5em .2em;
+  background: #111;
+  color: #fff;
+  font: 400 2cqw/1.15 "Permanent Marker", "Segoe Print", cursive;
+  text-wrap: balance;
+}
+html.mac body.zine-front #win .mast-pic--cover a:is(:hover, :focus-visible) .mast-head strong span { background: linear-gradient(transparent 10%, var(--vol-ink) 10% 89%, transparent 89%); }
+html.mac body.zine-front #win .mast-pic:not(.mast-pic--cover):is(:hover, :focus-within) { z-index: 9; transform: rotate(0) scale(1.05); }
 html.mac body.zine-front #win .mast-pic:hover .mast-print::after,
 html.mac body.zine-front #win .mast-pic:focus-within .mast-print::after { opacity: 0; }
 html.mac body.zine-front #win .mast-pic:hover img,
@@ -621,8 +650,8 @@ html.mac body.zine-front #win .mast-pic:focus-within img { filter: none; }
 /* Price-sticker burst. */
 html.mac body.zine-front #win .mast-vol {
   position: absolute;
-  left: 48%;
-  top: 17cqw;
+  left: 88.6%;
+  top: -.2cqw;
   z-index: 8;
   display: grid;
   place-content: center;
@@ -630,8 +659,8 @@ html.mac body.zine-front #win .mast-vol {
   width: 11cqw;
   height: 11cqw;
   margin: 0;
-  background: #e5261f;
-  color: #fff;
+  background: var(--vol-ink);
+  color: #111;
   font: 400 2.3cqw/1 Anton, Impact, sans-serif;
   text-transform: uppercase;
   transform: rotate(-12deg);
@@ -686,111 +715,6 @@ html.mac body.zine-front #win .zine-masthead--front .zine-cols a:nth-child(n) {
 html.mac body.zine-front #win .zine-masthead--front .zine-cols a:first-child,
 html.mac body.zine-front #win .zine-masthead--front .zine-cols a:hover,
 html.mac body.zine-front #win .zine-masthead--front .zine-cols a:focus-visible { background: #ffe56a; color: #111; }
-
-/* The lead: one photograph, printed black on yellow stock, with the
-   headline set on it in cut strips. The dek and the desk note sit under it. */
-html.mac body.zine-front #win .front-lead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 30%);
-  align-items: end;
-  padding: 0 16px;
-}
-html.mac body.zine-front #win .front-lead .front-cover { display: contents; }
-html.mac body.zine-front #win .front-lead .front-cover-art {
-  grid-area: 1 / 1 / 2 / -1;
-  height: clamp(300px, 46vw, 520px);
-  margin: 26px 0 0;
-  background: var(--riso-yellow);
-  border: 0;
-  outline: 0;
-  box-shadow: 6px 7px 0 var(--z-drop);
-  isolation: isolate;
-  transform: rotate(-.6deg);
-}
-html.mac body.zine-front #win .front-lead .front-cover-art img {
-  filter: grayscale(1) contrast(1.55) brightness(1.12);
-  mix-blend-mode: multiply;
-}
-html.mac body.zine-front #win .front-lead .front-cover--plate .front-cover-art img { mix-blend-mode: multiply; filter: none; }
-html.mac body.zine-front #win .front-lead .front-cover-stamp {
-  grid-area: 1 / 1 / 2 / -1;
-  margin: 40px 14px 0 0;
-  padding: 6px 12px 4px;
-  background: #e5261f;
-  color: #fff;
-  border: 0;
-  box-shadow: none;
-  font: 400 14px/1.2 "Special Elite", ui-monospace, monospace;
-  transform: rotate(3deg);
-}
-html.mac body.zine-front #win .front-lead .front-cover-stamp span:first-child { font: 400 24px/1 Anton, Impact, sans-serif; text-transform: uppercase; }
-html.mac body.zine-front #win .front-lead .front-cover-headline {
-  grid-area: 1 / 1 / 2 / -1;
-  align-self: end;
-  z-index: 4;
-  max-width: min(100%, 11.5em);
-  margin: 0 0 22px -4px;
-  padding: 0;
-  background: none;
-  font-size: clamp(40px, 7.6vw, 92px);
-  line-height: 1.1;
-  transform: rotate(-1.6deg);
-}
-html.mac body.zine-front #win .front-lead .front-cover-headline span {
-  padding: .02em .14em .04em;
-  background: var(--z-ink);
-  color: var(--z-paper);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-html.mac body.zine-front #win .front-lead .front-cover-line {
-  grid-area: 2 / 1;
-  max-width: none;
-  margin: 0;
-  padding: 20px 0 0;
-  font-family: "Permanent Marker", "Segoe Print", cursive;
-  font-size: clamp(26px, 3.6vw, 44px);
-  color: #d0211b;
-  transform: rotate(-1.2deg);
-  transform-origin: left;
-}
-html.mac body.zine-front #win .front-lead .front-cover-dek {
-  grid-area: 3 / 1;
-  max-width: 52ch;
-  margin: 12px 0 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  transform: none;
-  font: 400 18px/1.45 "Special Elite", ui-monospace, monospace;
-}
-html.mac body.zine-front #win .front-lead .front-cover-foot {
-  grid-area: 4 / 1;
-  justify-content: flex-start;
-  padding: 14px 0 0;
-}
-html.mac body.zine-front #win .front-lead .front-cover-read {
-  order: -1;
-  margin: 0;
-  padding: 8px 16px;
-  min-height: 40px;
-  background: var(--z-ink);
-  color: var(--z-paper);
-  font: 400 18px/1 Anton, Impact, sans-serif;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-}
-html.mac body.zine-front #win .front-lead .front-cover:hover .front-cover-headline span,
-html.mac body.zine-front #win .front-lead .front-cover:focus-visible .front-cover-headline span,
-html.mac body.zine-front #win .front-lead .front-cover:hover .front-cover-read,
-html.mac body.zine-front #win .front-lead .front-cover:focus-visible .front-cover-read { background: #e5261f; color: #fff; }
-html.mac body.zine-front #win .front-lead .issue-note {
-  grid-area: 2 / 2 / 5 / 3;
-  align-self: start;
-  max-width: none;
-  margin: 18px 4px 0 28px;
-}
 
 html.mac body.news-story #win .story-hero--tall img { width: auto; max-width: 100%; max-height: 780px; }
 
@@ -875,37 +799,29 @@ html.mac body.zine-front #win .front-card .row-meta { align-items: center; }
 html.mac body.zine-front #win .front-card:is(:hover, :focus-visible) .row-meta .row-no { background: var(--yellow); color: #111; }
 
 @container (max-width: 640px) {
-  html.mac body.zine-front #win .mast-sheet { height: 135cqw; }
+  html.mac body.zine-front #win .mast-sheet { height: 173cqw; }
   html.mac body.zine-front #win .mast-night { top: 1cqw; left: 2.5cqw; font-size: 45cqw; }
   html.mac body.zine-front #win .mast-shift { top: 39cqw; left: 6cqw; font-size: 29cqw; }
   html.mac body.zine-front #win .mast-vol { left: 77%; top: 43cqw; width: 21cqw; height: 21cqw; font-size: 4.6cqw; }
   html.mac body.zine-front #win .mast-vol strong { font-size: 10.6cqw; }
   html.mac body.zine-front #win .mast-print { padding: 1.4cqw; }
   html.mac body.zine-front #win .mast-print::after { inset: 1.4cqw; }
-  html.mac body.zine-front #win .mast-pic:nth-child(1) { left: 3%; top: 69cqw; width: 48%; }
-  html.mac body.zine-front #win .mast-pic:nth-child(2) { left: 62%; top: 65cqw; width: 33%; }
-  html.mac body.zine-front #win .mast-pic:nth-child(3) { left: 30%; top: 98cqw; width: 34%; }
-  html.mac body.zine-front #win .mast-pic:nth-child(4) { left: 61%; top: 101cqw; width: 36%; }
-  html.mac body.zine-front #win .mast-tag { bottom: -2cqw; font-size: 12px; padding: 3px 6px 2px; }
-  html.mac body.zine-front #win .mast-pic:nth-child(2) .mast-tag { top: auto; right: auto; left: -8%; bottom: 12cqw; }
-  html.mac body.zine-front #win .mast-pic:nth-child(1) .mast-tag { left: -3%; bottom: -1cqw; }
+  html.mac body.zine-front #win .mast-pic:nth-child(1) { left: 3%; top: 67cqw; width: 94%; }
+  html.mac body.zine-front #win .mast-pic:nth-child(2) { left: 3%; top: 133cqw; width: 31%; }
+  html.mac body.zine-front #win .mast-pic:nth-child(3) { left: 34.5%; top: 136cqw; width: 31%; }
+  html.mac body.zine-front #win .mast-pic:nth-child(4) { left: 66%; top: 132.5cqw; width: 31%; }
+  html.mac body.zine-front #win .mast-pic:not(.mast-pic--cover) .mast-tag { bottom: auto; top: calc(100% - 4cqw); left: 0; max-width: 100%; font-size: 12px; padding: 3px 6px 2px; }
+  html.mac body.zine-front #win .mast-head { left: -1cqw; right: 3cqw; bottom: 4cqw; gap: 1.6cqw; }
+  html.mac body.zine-front #win .mast-head strong { font-size: 10.4cqw; }
+  html.mac body.zine-front #win .mast-head em { font-size: max(15px, 4.5cqw); }
   html.mac body.zine-front #win .mast-strap { left: 4cqw; bottom: 1.5cqw; font-size: 14px; }
   html.mac body.zine-front #win .front-card,
   html.mac body.zine-front #win .front-card:nth-child(n) { grid-column: 1 / -1; }
   html.mac body.zine-front #win .front-card .row-art { height: 58cqw; }
 }
 
-/* The lead sits in the window, not the viewport, so it stacks by its own width. */
 html.mac body.zine-front #win .news-index-front { container-type: inline-size; }
 html.mac body.zine-front #win .front-card .row-art { max-width: none; margin: 0; }
-@container (max-width: 720px) {
-  html.mac body.zine-front #win .front-lead { grid-template-columns: minmax(0, 1fr); }
-  html.mac body.zine-front #win .front-lead .front-cover-art { height: 74cqw; margin-top: 22px; }
-  html.mac body.zine-front #win .front-lead .front-cover-headline { font-size: clamp(34px, 11.5cqw, 72px); margin-bottom: 14px; }
-  html.mac body.zine-front #win .front-lead .front-cover-stamp { margin: 32px 10px 0 0; }
-  html.mac body.zine-front #win .front-lead .front-cover-line { font-size: clamp(26px, 7.6cqw, 40px); }
-  html.mac body.zine-front #win .front-lead .issue-note { grid-area: auto / 1; margin: 24px 6px 0; }
-}
 
 @media (max-width: 860px) {
   html.mac body.news-listing #win .zine-masthead .zine-plate-num {
@@ -987,9 +903,418 @@ html.mac[data-theme="night"] body.news-listing #win .news-kicker { border-color:
 html.mac[data-theme="night"] body.news-listing #win .file-info { box-shadow: none; }
 html.mac[data-theme="night"] body.news-listing.zine-front #win .front-card:is(:hover, :focus-visible) { background: var(--z-ink); color: var(--z-paper); }
 
-/* After Hours, on the cover: the lead photograph goes back to its own
-   colours. The small prints keep their ink. */
-html.mac[data-theme="night"] body.zine-front #win .front-lead .front-cover-art { background: #000; }
-html.mac[data-theme="night"] body.zine-front #win .front-lead .front-cover-art img { filter: none; mix-blend-mode: normal; }
-html.mac[data-theme="night"] body.zine-front #win .front-lead .front-cover-line,
 html.mac[data-theme="night"] body.zine-issue #win .issue-lead .issue-spread-line { color: #ff5a4f; }
+
+/* ------------------------------------------------------------------
+   One ink per volume (data/issues.json), one hook per story, something
+   to play, and a way on to the next one.
+   ------------------------------------------------------------------ */
+html.mac body.news-listing {
+  --vol-ink: #ff3b2f;
+  --type: "Special Elite", ui-monospace, monospace;
+  --marker: "Permanent Marker", "Segoe Print", cursive;
+  --poster: Anton, Impact, sans-serif;
+  --card: #fffdf8;
+}
+html.mac[data-theme="night"] body.news-listing { --card: #000; }
+html.mac body.news-listing #win :is(.zine-masthead--front .zine-cols a:first-child, .front-card .row-meta .row-no) { background: var(--vol-ink); color: #111; }
+
+/* Play keys */
+html.mac body.news-listing #win .z-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 2px solid var(--z-ink);
+  border-radius: 50%;
+  background: var(--vol-ink);
+  color: #111;
+  box-shadow: 3px 3px 0 var(--z-drop);
+  cursor: pointer;
+}
+html.mac body.news-listing #win .z-key svg { width: 46%; height: 46%; fill: currentColor; }
+html.mac body.news-listing #win .z-key .z-pause,
+html.mac body.news-listing #win .z-key.is-playing .z-play { display: none; }
+html.mac body.news-listing #win .z-key.is-playing .z-pause { display: block; }
+html.mac body.news-listing #win .z-key:is(:hover, .is-playing) { background: var(--z-ink); color: var(--z-paper); }
+html.mac body.news-listing #win .z-key:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--z-drop); }
+html.mac body.news-listing #win .z-key--small { width: 44px; height: 44px; box-shadow: 2px 2px 0 var(--z-drop); }
+
+html.mac body.news-listing #win .z-listen {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 620px;
+  margin: 22px 0 0;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--z-ink);
+  box-shadow: 4px 4px 0 var(--z-drop);
+}
+html.mac body.news-listing #win .z-listen-art { width: 64px; height: 64px; flex: none; object-fit: cover; background: #222; border: 1px solid var(--z-ink); }
+html.mac body.news-listing #win .z-listen-main { min-width: 0; display: grid; gap: 3px; }
+html.mac body.news-listing #win .z-listen p { margin: 0; max-width: none; }
+html.mac body.news-listing #win .z-listen-cue { font: 400 20px/1.1 var(--marker); color: var(--z-ink); }
+html.mac body.news-listing #win .z-listen-title { font-size: 16px; line-height: 1.3; }
+html.mac body.news-listing #win .z-listen-foot { display: flex; flex-wrap: wrap; gap: 2px 14px; font: 400 14px/1.4 var(--type); }
+html.mac body.news-listing #win .z-listen-foot a { text-decoration: underline; text-underline-offset: .18em; }
+html.mac body.news-listing #win .z-embed { display: block; width: 100%; max-width: 620px; margin: 12px 0 0; border: 1px solid var(--z-ink); background: #fff; }
+
+/* Under the cover */
+html.mac body.zine-front #win .front-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 34%);
+  gap: 24px 40px;
+  align-items: start;
+  padding: 30px 16px 0;
+}
+html.mac body.zine-front #win .front-lead-dek { max-width: 54ch; margin: 0; font: 400 20px/1.45 var(--type); }
+html.mac body.zine-front #win .front-lead-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 18px 0 0; font: 400 15px/1.3 var(--type); }
+html.mac body.zine-front #win .front-lead .front-cover-read {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 18px 7px;
+  border: 0;
+  background: var(--z-ink);
+  color: var(--z-paper);
+  font: 400 20px/1 var(--poster);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: none;
+}
+html.mac body.zine-front #win .front-lead .front-cover-read:is(:hover, :focus-visible) { background: var(--vol-ink); color: #111; }
+html.mac body.zine-front #win .front-lead .issue-note { max-width: none; margin: 4px 6px 0 0; }
+
+/* The cards: the whole scrap opens the story; the play key plays. */
+html.mac body.zine-front #win .front-card .row-title { margin: 0; }
+html.mac body.zine-front #win .front-card-link { color: inherit; text-decoration: none; }
+html.mac body.zine-front #win .front-card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+html.mac body.zine-front #win .front-card-link:focus-visible { outline: 0; }
+html.mac body.zine-front #win .front-card:has(.front-card-link:focus-visible) { outline: 3px solid var(--vol-ink); outline-offset: 3px; }
+html.mac body.zine-front #win .front-card-hook { margin: 0; max-width: 24ch; font: 400 clamp(20px, 2.5cqw, 28px)/1.12 var(--marker); color: inherit; text-wrap: balance; }
+html.mac body.zine-front #win .front-card-play {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: auto 0 0;
+  padding-top: 8px;
+  width: fit-content;
+  font-size: 15px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+html.mac body.zine-front #win .front-card-play .z-key { pointer-events: auto; }
+html.mac body.zine-front #win .front-card .z-embed { position: relative; z-index: 2; margin: 4px 0 0; }
+html.mac body.zine-front #win .front-card:hover .z-key { border-color: #111; }
+
+/* What's your sign? */
+html.mac body.news-listing #win .is-picker .zine-stars-pin-scroll { margin: 0; padding: 0; overflow: visible; border: 0; background: none; box-shadow: none; }
+html.mac body.news-listing #win .stars-pick[hidden],
+html.mac body.news-listing #win .zine-stars-pin.is-picker li[data-sign-card][hidden],
+html.mac body.news-listing #win .stars-share[hidden] { display: none; }
+html.mac body.news-listing #win .stars-pick { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin: 4px 0 14px; }
+html.mac body.news-listing #win .stars-pick button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 10px 2px 8px;
+  border: 1px solid var(--z-ink);
+  border-radius: 0;
+  background: var(--card);
+  color: var(--z-ink);
+  font: 400 13px/1 var(--type);
+  cursor: pointer;
+}
+html.mac body.news-listing #win .stars-pick .sign-glyph { width: 26px; height: 26px; }
+html.mac body.news-listing #win .stars-pick button:hover { background: var(--z-ink); color: var(--z-paper); }
+html.mac body.news-listing #win .stars-pick button[aria-pressed="true"] { background: var(--vol-ink); color: #111; }
+html.mac body.news-listing #win .zine-stars-pin.is-picker .zine-stars-pin-scroll ol { display: block; border: 0; }
+html.mac body.news-listing #win .zine-stars-pin.is-picker li[data-sign-card] { display: grid; justify-items: start; gap: 14px; width: auto; border: 0; padding: 8px 0 12px; }
+html.mac body.news-listing #win .is-picker li > a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 20px;
+  align-items: center;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--z-ink);
+  text-decoration: none;
+}
+html.mac body.news-listing #win .is-picker li .sign-glyph { grid-row: 1 / 3; width: 84px; height: 84px; color: var(--z-ink); }
+html.mac body.news-listing #win .is-picker li .sign-name { align-self: end; font: 400 clamp(40px, 6cqw, 64px)/1 var(--poster); text-transform: uppercase; letter-spacing: 0; color: var(--z-ink); }
+html.mac body.news-listing #win .is-picker li em { align-self: start; font: 400 14px/1.3 var(--type); color: var(--z-ink); }
+html.mac body.news-listing #win .is-picker li p { grid-column: 1 / -1; max-width: 30ch; margin: 14px 0 0; font: 400 clamp(22px, 3cqw, 34px)/1.2 var(--marker); color: var(--z-ink); -webkit-line-clamp: none; }
+html.mac body.news-listing #win .stars-share { min-height: 44px; padding: 8px 16px; border: 1px solid var(--z-ink); border-radius: 0; background: var(--z-ink); color: var(--z-paper); font: 400 15px/1 var(--type); cursor: pointer; }
+html.mac body.news-listing #win .stars-share:hover { background: var(--vol-ink); color: #111; }
+
+/* The next volume */
+html.mac body.zine-front #win .next-issue {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin: 40px 16px 8px;
+  border: 1px solid var(--z-ink);
+  background: var(--card);
+  box-shadow: 5px 5px 0 var(--z-drop);
+}
+html.mac body.zine-front #win .next-issue-art { position: relative; min-height: 250px; overflow: hidden; background: #111; isolation: isolate; display: grid; place-items: center; }
+html.mac body.zine-front #win .next-issue-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; filter: grayscale(1) brightness(2.6) contrast(1.3) blur(1.5px); }
+html.mac body.zine-front #win .next-issue-art::after { content: ""; position: absolute; inset: 0; background: var(--vol-ink); mix-blend-mode: multiply; }
+html.mac body.zine-front #win .next-issue-art span { position: relative; z-index: 2; font: 400 clamp(120px, 20cqw, 230px)/.9 var(--poster); color: #111; -webkit-text-stroke: 3px var(--vol-ink); filter: blur(2px); transform: rotate(-4deg); }
+html.mac body.zine-front #win .next-issue-copy { display: grid; align-content: center; gap: 12px; padding: 24px; }
+html.mac body.zine-front #win .next-issue h2 { display: flex; flex-wrap: wrap; gap: 0 .35em; margin: 0; font: 400 clamp(36px, 5.4cqw, 64px)/1 var(--poster); text-transform: uppercase; letter-spacing: -.01em; }
+html.mac body.zine-front #win .next-issue-line { margin: 0; font: 400 clamp(20px, 2.6cqw, 28px)/1.2 var(--marker); }
+html.mac body.zine-front #win .next-issue .footer-form { max-width: 460px; }
+html.mac body.zine-front #win .next-issue .footer-form button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 0; background: var(--z-ink); color: var(--z-paper); font: 400 18px/1 var(--poster); text-transform: uppercase; box-shadow: none; }
+html.mac body.zine-front #win .next-issue .footer-form button:is(:hover, :focus-visible) { background: var(--vol-ink); color: #111; }
+html.mac body.zine-front #win .next-issue .footer-fact { margin: 0; font: 400 14px/1.4 var(--type); }
+
+/* The covers */
+html.mac body.zine-front #win .cover-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 26px 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+html.mac body.zine-front #win .cover-wall a { display: grid; gap: 6px; color: var(--z-ink); text-decoration: none; }
+html.mac body.zine-front #win .cover-print {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #fff;
+  border: 6px solid #fffdf6;
+  outline: 1px solid var(--z-ink);
+  box-shadow: 4px 4px 0 var(--z-drop);
+  isolation: isolate;
+  transition: transform .18s ease;
+}
+html.mac body.zine-front #win .cover-print img { width: 100%; height: 100%; max-width: none; object-fit: cover; filter: grayscale(1) brightness(1.5) contrast(1.4); }
+html.mac body.zine-front #win .cover-print::after { content: ""; position: absolute; inset: 0; background: var(--vol-ink); mix-blend-mode: multiply; transition: opacity .18s ease; }
+html.mac body.zine-front #win .cover-print b { position: absolute; left: -2px; top: -2px; z-index: 2; padding: 3px 8px 2px; background: #111; color: #fff; font: 400 26px/1 var(--poster); }
+html.mac body.zine-front #win .cover-wall li:nth-child(3n + 1) .cover-print { transform: rotate(-1.4deg); }
+html.mac body.zine-front #win .cover-wall li:nth-child(3n) .cover-print { transform: rotate(1.2deg); }
+html.mac body.zine-front #win .cover-wall a:is(:hover, :focus-visible) .cover-print { transform: translateY(-4px); }
+html.mac body.zine-front #win .cover-wall a:is(:hover, :focus-visible) .cover-print::after { opacity: 0; }
+html.mac body.zine-front #win .cover-wall a:is(:hover, :focus-visible) .cover-print img { filter: none; }
+html.mac body.zine-front #win .cover-print.is-plate img { object-fit: contain; filter: grayscale(1); }
+html.mac body.zine-front #win .cover-wall strong { margin-top: 4px; font: 400 17px/1.08 var(--poster); text-transform: uppercase; }
+html.mac body.zine-front #win .cover-when { font: 400 13px/1.2 var(--type); }
+
+/* ---- A story ---------------------------------------------------- */
+html.mac body.news-story #win .zine-sheet--story { container-type: inline-size; }
+html.mac body.news-story #win .news-article > .file-info { order: 1; }
+html.mac body.news-story #win .news-article > :is(.z-next, .z-rest, .zine-letters) { order: 2; }
+html.mac body.news-story #win .story-top { position: relative; z-index: 3; }
+html.mac[data-theme] body.news-story #win .news-kicker,
+html.mac body.news-story #win .news-kicker { position: relative; margin: 0 0 20px; border-color: var(--vol-ink); background: var(--vol-ink); color: #111; }
+html.mac[data-theme] body.news-story #win .news-kicker span,
+html.mac body.news-story #win .news-kicker span { color: #111; font: inherit; letter-spacing: inherit; }
+html.mac body.news-story #win .zine-headline {
+  max-width: none;
+  margin: 0 0 -.3em;
+  font-size: clamp(50px, 13cqw, 150px);
+  line-height: 1.24;
+  text-wrap: balance;
+  transform: rotate(-1.2deg);
+  transform-origin: left bottom;
+}
+html.mac body.news-story #win .zine-headline.is-mid { font-size: clamp(44px, 9.6cqw, 112px); }
+html.mac body.news-story #win .zine-headline.is-long { font-size: clamp(36px, 7cqw, 82px); }
+html.mac body.news-story #win .zine-headline.is-word { font-size: min(6.6cqw, 96px); }
+html.mac body.news-story #win .z-next-copy strong.is-word { font-size: min(5.8cqw, 78px); }
+html.mac body.news-story #win .zine-headline span {
+  padding: .02em .14em .05em;
+  /* Anton sits in a tall box: cut the strip close to the letters. */
+  background: linear-gradient(transparent 10%, var(--z-ink) 10% 89%, transparent 89%);
+  color: var(--z-paper);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+html.mac body.news-story #win .story-hero:not(.story-hero--signs)::before { content: none; }
+html.mac body.news-story #win .story-hero:not(.story-hero--signs, .story-hero--plate, .story-hero--tall, .is-sleeve) img { aspect-ratio: 16 / 9; max-height: 620px; object-fit: cover; }
+html.mac body.news-story #win .story-hero--signs { margin-top: 48px; }
+html.mac body.news-story #win .story-hero figcaption { margin: 12px 0 0; padding: 0; border: 0; background: none; color: var(--z-ink); font: 400 13px/1.45 var(--type); letter-spacing: 0; }
+/* A portrait stands whole, with its caption beside it. */
+html.mac body.news-story.news-story #win .story-hero--tall img { width: auto; height: auto; max-width: 100%; max-height: 780px; aspect-ratio: auto; }
+@container (min-width: 860px) {
+  html.mac body.news-story #win .story-hero--tall { display: grid; grid-template-columns: auto minmax(160px, 1fr); gap: 0 24px; align-items: end; }
+}
+/* The cover story runs in the volume's ink. */
+html.mac body.news-story #win .story-hero--ink { isolation: isolate; }
+html.mac body.news-story #win .story-hero--ink img { background: var(--vol-ink); filter: grayscale(1) contrast(1.9) brightness(1.15); border-color: #fff; }
+html.mac body.news-story #win .story-hero--ink { display: grid; }
+html.mac body.news-story #win .story-hero--ink img { grid-area: 1 / 1; }
+html.mac body.news-story #win .story-hero--ink::after { content: ""; position: static; grid-area: 1 / 1; z-index: 1; margin: 8px; width: auto; height: auto; background: var(--vol-ink); mix-blend-mode: multiply; pointer-events: none; }
+
+html.mac body.news-story #win .story-deck { display: grid; justify-items: start; gap: 14px; margin: 26px 0 0; }
+html.mac body.news-story #win .story-hook { margin: 0; max-width: 20ch; font: 400 clamp(30px, 4.6cqw, 54px)/1.05 var(--marker); color: var(--z-ink); transform: rotate(-1deg); transform-origin: left; text-wrap: balance; }
+html.mac body.news-story #win .zine-dek { width: auto; max-width: 52ch; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; transform: none; font: 400 19px/1.45 var(--type); letter-spacing: 0; color: var(--z-ink); }
+html.mac body.news-story #win .story-by { margin: 0; font: 400 15px/1.3 var(--type); }
+html.mac body.news-story #win .z-listen { margin: 4px 0 0; width: 100%; }
+html.mac body.news-story #win .file-info {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  align-self: start;
+  margin: 32px 0 0;
+  padding: 16px 18px;
+  background: var(--card);
+  border: 1px solid var(--z-ink);
+  box-shadow: 4px 4px 0 var(--z-drop);
+}
+html.mac body.news-story #win .file-info div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; }
+html.mac body.news-story #win .file-info :is(dt, dd) { font: 400 15px/1.35 var(--type); letter-spacing: 0; text-transform: none; }
+html.mac body.news-story #win .file-info dt { opacity: .7; }
+
+/* The essay keeps its reading face. The cuttings sit beside it. */
+html.mac body.news-story #win .news-body { max-width: none; margin-top: 40px; padding: 0; display: flow-root; }
+html.mac body.news-story #win .news-body > :is(p, h2, h3, ul, ol, blockquote, figure, dl, .zine-stars) { max-width: 640px; }
+html.mac body.news-story #win .news-body h2 { margin: 1.7em 0 .5em; font: 400 clamp(30px, 4cqw, 44px)/1.05 var(--marker); letter-spacing: 0; }
+html.mac body.news-story #win .news-body > p:first-of-type::first-letter { font-family: var(--poster); font-size: 4.3em; line-height: .78; padding: .06em .12em 0 0; color: var(--z-ink); }
+html.mac body.news-story #win .news-body :is(.zine-stars, li) p:first-of-type::first-letter { float: none; padding: 0; font: inherit; line-height: inherit; color: inherit; }
+html.mac body.news-story #win .news-body blockquote { border: 0; padding: 0; margin: 1.4em 0 1.6em; }
+html.mac body.news-story #win .news-body blockquote p { font: 400 clamp(28px, 4cqw, 44px)/1.1 var(--poster); text-transform: uppercase; letter-spacing: -.005em; }
+html.mac body.news-story #win .news-body blockquote p:first-of-type::first-letter { padding: 0; font: inherit; line-height: inherit; float: none; }
+
+html.mac body.news-story #win .news-body .scrap + p { margin-top: 1.1em; }
+html.mac body.news-story #win .news-body h2 + .scrap + p { margin-top: 0; }
+html.mac body.news-story #win .scrap { position: relative; display: grid; margin: 34px 0; color: var(--z-ink); }
+html.mac body.news-story #win .scrap--a { transform: rotate(-1.6deg); }
+html.mac body.news-story #win .scrap--b { transform: rotate(1.2deg); }
+html.mac body.news-story #win .scrap--c { transform: rotate(-.6deg); }
+html.mac body.news-story #win .scrap--line span { font: 400 clamp(30px, 3.6cqw, 42px)/1.08 var(--marker); text-wrap: balance; }
+html.mac body.news-story #win .scrap--line.scrap--b span { padding: 16px 18px; background: var(--vol-ink); color: #111; font: 400 clamp(30px, 3.8cqw, 44px)/1.06 var(--poster); text-transform: uppercase; box-shadow: 5px 5px 0 var(--z-drop); }
+html.mac body.news-story #win .scrap--line.scrap--c span { padding: 18px; background: var(--card); border: 1px solid var(--z-ink); font: 400 clamp(21px, 2.3cqw, 27px)/1.35 var(--type); box-shadow: 4px 4px 0 var(--z-drop); }
+html.mac body.news-story #win .scrap > * { min-width: 0; overflow-wrap: anywhere; }
+html.mac body.news-story #win .scrap--big { gap: 8px; padding-top: 12px; border-top: 6px solid var(--vol-ink); }
+html.mac body.news-story #win .scrap--big strong { overflow-wrap: anywhere; font: 400 clamp(52px, 8cqw, 96px)/.95 var(--poster); text-transform: uppercase; letter-spacing: -.02em; text-wrap: balance; }
+html.mac body.news-story #win .scrap--big span { max-width: 30ch; font: 400 18px/1.4 var(--type); }
+html.mac body.news-story #win .scrap--disc {
+  justify-self: center;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  width: min(300px, 78cqw);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  padding: 0 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--page-hole, #111) 0 4.5%, #111 4.5% 5.5%, var(--vol-ink) 5.5% 97%, #111 97%);
+  color: #111;
+  text-align: center;
+  font: 400 16px/1.2 var(--type);
+}
+html.mac body.news-story #win .scrap--disc span:nth-child(1) { font: 400 30px/1 var(--poster); text-transform: uppercase; }
+html.mac body.news-story #win .scrap--disc span:nth-child(2) { margin-bottom: 52px; }
+html.mac body.news-story #win .scrap--disc span:nth-child(3) { font-size: 18px; }
+html.mac body.news-story #win .scrap-crop { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border: 8px solid #fffdf6; outline: 1px solid var(--z-ink); box-shadow: 5px 5px 0 var(--z-drop); isolation: isolate; background: var(--vol-ink); }
+html.mac body.news-story #win .scrap-crop img { width: 100%; height: 100%; max-width: none; object-fit: cover; filter: grayscale(1) contrast(1.8) brightness(1.3); }
+html.mac body.news-story #win .scrap-crop::after { content: ""; position: absolute; inset: 0; background: var(--vol-ink); mix-blend-mode: multiply; }
+html.mac body.news-story #win .scrap-credit { margin-top: 10px; font: 400 13px/1.3 var(--type); }
+
+@container (min-width: 700px) {
+  html.mac body.news-story #win .scrap { float: right; clear: right; width: 35cqw; margin: 8px 8px 34px 28px; }
+  html.mac body.news-story #win .scrap--disc { width: 290px; margin: 8px max(4px, calc((36cqw - 290px) / 2)) 34px 28px; }
+  html.mac body.news-story #win .scrap--photo { width: 30cqw; }
+}
+@container (min-width: 1000px) {
+  html.mac body.news-story #win .scrap:not(.scrap--disc, .scrap--photo) { width: calc(100cqw - 728px); }
+}
+@container (max-width: 699px) {
+  html.mac body.news-story #win .scrap:not(.scrap--disc) { margin-right: 12px; }
+  html.mac body.news-story #win .scrap--photo { width: 74cqw; }
+}
+
+/* A volume's own cover is printed in its ink too. */
+html.mac body.news-listing #win :is(.issue-spread-figure, .issue-cover-figure):not(.is-plate) a { position: relative; display: block; isolation: isolate; background: var(--vol-ink); }
+html.mac body.news-listing #win :is(.issue-spread-figure, .issue-cover-figure):not(.is-plate) a::after { content: ""; position: absolute; inset: 0; background: var(--vol-ink); mix-blend-mode: multiply; pointer-events: none; }
+html.mac body.news-listing.news-listing #win :is(.issue-lead, .issue-cover) :is(.issue-spread-figure, .issue-cover-figure):not(.is-plate) a img { display: block; filter: grayscale(1) contrast(1.9) brightness(1.15); }
+html.mac[data-theme] body.zine-issue #win .issue-lead .issue-spread-line { color: var(--z-ink); }
+html.mac body.news-listing #win .issue-spread-hook { display: block; max-width: 26ch; margin-top: 8px; font: 400 clamp(19px, 2.3vw, 26px)/1.15 var(--marker); color: var(--z-ink); text-wrap: balance; }
+
+/* The next one */
+html.mac body.news-story #win .z-next {
+  position: relative;
+  display: block;
+  margin: 64px 0 0;
+  border: 8px solid #fffdf6;
+  outline: 1px solid var(--z-ink);
+  box-shadow: 6px 7px 0 var(--z-drop);
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  overflow: hidden;
+}
+html.mac body.news-story #win .z-next-art { display: block; }
+html.mac body.news-story #win .z-next-art img { display: block; width: 100%; height: clamp(420px, 52cqw, 580px); max-width: none; object-fit: cover; transition: transform .4s ease; }
+html.mac body.news-story #win .z-next-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(0, 0, 0, .82)); }
+html.mac body.news-story #win .z-next--plate .z-next-art img { object-fit: contain; background: #f4efe4; }
+html.mac body.news-story #win .z-next:is(:hover, :focus-visible) img { transform: scale(1.03); }
+html.mac body.news-story #win .z-next-copy { position: absolute; inset: auto 24px 22px; z-index: 2; display: grid; justify-items: start; gap: 10px; }
+html.mac body.news-story #win .z-next:not(:has(.z-next-art)) .z-next-copy { position: static; padding: 24px; }
+html.mac body.news-story #win .z-next-copy em { padding: 4px 12px 2px; background: var(--vol-ink); color: #111; font: 400 26px/1.1 var(--marker); transform: rotate(-3deg); }
+html.mac body.news-story #win .z-next-copy strong { margin-bottom: .1em; font: 400 clamp(36px, 7.4cqw, 84px)/1.24 var(--poster); text-transform: uppercase; letter-spacing: -.015em; text-wrap: balance; }
+html.mac body.news-story #win .z-next-copy strong span { padding: .02em .14em .05em; background: linear-gradient(transparent 10%, #fff 10% 89%, transparent 89%); color: #111; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+html.mac body.news-story #win .z-next-line { max-width: 34ch; font: 400 clamp(20px, 2.7cqw, 30px)/1.15 var(--marker); }
+html.mac body.news-story #win .z-next-meta { font: 400 15px/1.3 var(--type); }
+
+html.mac body.news-story #win .z-rest { margin: 44px 0 0; }
+html.mac body.news-story #win .z-rest h2 { margin: 0 0 6px; font: 400 clamp(26px, 3.4cqw, 36px)/1.1 var(--marker); }
+html.mac body.news-story #win .z-rest ul { margin: 0; padding: 0; list-style: none; }
+html.mac body.news-story #win .z-rest li a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4px 24px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--z-ink); color: var(--z-ink); text-decoration: none; }
+html.mac body.news-story #win .z-rest li strong { min-width: 0; overflow-wrap: anywhere; font: 400 24px/1.05 var(--poster); text-transform: uppercase; }
+html.mac body.news-story #win .z-rest li span { font: 400 16px/1.35 var(--type); }
+html.mac body.news-story #win .z-rest li a:is(:hover, :focus-visible) { background: var(--vol-ink); color: #111; }
+html.mac body.news-story #win .zine-letters { margin-inline: 0; margin-top: 44px; }
+html.mac body.news-story #win .zine-letters .sec-title { font-size: clamp(24px, 3cqw, 32px); line-height: 1.1; text-wrap: balance; }
+
+@container (min-width: 860px) {
+  html.mac body.news-story #win .news-article { grid-template-columns: minmax(0, 1fr) 36cqw; column-gap: 36px; }
+  html.mac body.news-story #win .news-article > * { grid-column: 1 / -1; }
+  html.mac body.news-story #win .news-article > .story-deck { grid-column: 1; }
+  html.mac body.news-story #win .news-article > .file-info { grid-column: 2; order: 0; transform: rotate(.8deg); }
+}
+
+@container (max-width: 720px) {
+  html.mac body.zine-front #win .front-lead { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
+  html.mac body.zine-front #win .front-lead-dek { font-size: 18px; }
+  html.mac body.zine-front #win .next-issue { grid-template-columns: minmax(0, 1fr); }
+  html.mac body.zine-front #win .next-issue-art { min-height: 190px; }
+  html.mac body.zine-front #win .next-issue-copy { padding: 18px 16px; }
+  html.mac body.news-listing #win .stars-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.mac body.news-listing #win .stars-pick button { font: 400 12px/1 var(--body); }
+  html.mac body.news-listing #win .z-listen { gap: 14px; padding: 14px; }
+  html.mac body.news-listing #win .z-listen-art { display: none; }
+  /* Two rows that slide, not twenty-seven that stack. */
+  html.mac body.zine-front #win .cover-wall {
+    grid-template-columns: none;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    grid-auto-columns: 38cqw;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    margin: 12px -16px 0;
+    padding: 6px 16px 14px;
+  }
+  html.mac body.zine-front #win .cover-wall li { scroll-snap-align: start; scroll-margin-left: 16px; }
+  html.mac body.news-story #win .z-rest li a { grid-template-columns: minmax(0, 1fr); }
+  html.mac body.news-story #win .z-next-copy { inset: auto 14px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.mac body.news-listing #win :is(.scrap, .cover-print, .zine-headline, .story-hook, .mast-head) { transform: none; transition: none; }
+  html.mac body.news-story #win .z-next-art img { transition: none; }
+  html.mac body.news-story #win .z-next:is(:hover, :focus-visible) img { transform: none; }
+}
