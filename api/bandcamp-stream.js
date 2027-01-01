@@ -79,6 +79,7 @@ function downloadFilename(title) {
 /* New masters whose Bandcamp stream may still be the old one. */
 const REPLACEMENTS = {
   "suma-01": { file: "01-space-and-time-master.mp3", duration: 332.643265 },
+  "suma-08": { file: "08-mood-indigo.mp3", duration: 310.282449 },
   "suma-02": { file: "02-go.mp3", duration: 373.230771 },
   "suma-07": { file: "07-so-what.mp3", duration: 304.039184 },
   "suma-06": { file: "06-youre-my.mp3", duration: 299.311020 },
@@ -86,6 +87,7 @@ const REPLACEMENTS = {
   "suma-04": { file: "04-too-far.mp3", duration: 369.714286 },
   "cjz-02": { dir: "classic-jazz", file: "02-my-one-and-only-love.mp3", duration: 299.311020 },
   "cs-01": { dir: "champion-sound", file: "01-champion-sound-master.mp3", duration: 292.284082 },
+  "aaf-01": { dir: "a-ap-forever", file: "01-asap-forever.mp3", duration: 375.640816 },
 };
 
 function localReplacementPath(track) {
