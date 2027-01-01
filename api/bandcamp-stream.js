@@ -79,6 +79,7 @@ function downloadFilename(title) {
 /* New masters whose Bandcamp stream may still be the old one. */
 const REPLACEMENTS = {
   "suma-02": { file: "02-go.mp3", duration: 373.230771 },
+  "suma-07": { file: "07-so-what.mp3", duration: 304.039184 },
   "suma-03": { file: "03-summer-madness.mp3", duration: 331.016621 },
   "suma-04": { file: "04-too-far.mp3", duration: 369.714286 },
 };
