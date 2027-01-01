@@ -82,12 +82,13 @@ const REPLACEMENTS = {
   "suma-07": { file: "07-so-what.mp3", duration: 304.039184 },
   "suma-03": { file: "03-summer-madness.mp3", duration: 331.016621 },
   "suma-04": { file: "04-too-far.mp3", duration: 369.714286 },
+  "cjz-02": { dir: "classic-jazz", file: "02-my-one-and-only-love.mp3", duration: 299.311020 },
 };
 
 function localReplacementPath(track) {
   const hit = track && REPLACEMENTS[track.id];
   if (!hit) return null;
-  const abs = path.join(process.cwd(), "previews", "summer-madness", hit.file);
+  const abs = path.join(process.cwd(), "previews", hit.dir || "summer-madness", hit.file);
   if (!abs.startsWith(process.cwd())) return null;
   if (!fs.existsSync(abs)) return null;
   return abs;
@@ -236,7 +237,7 @@ module.exports = async function handler(req, res) {
   const replacement = localReplacementPath(cue.track);
   if (replacement) {
     const hit = REPLACEMENTS[cue.track.id];
-    const publicSrc = "/previews/summer-madness/" + hit.file + (cue.track.id === "suma-04" ? "?v=2" : "?v=1");
+    const publicSrc = "/previews/" + (hit.dir || "summer-madness") + "/" + hit.file + (cue.track.id === "suma-04" ? "?v=2" : "?v=1");
     if (download) {
       return json(res, 403, { error: "This release is not a free download." });
     }
