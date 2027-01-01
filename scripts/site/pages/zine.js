@@ -12,11 +12,11 @@ const byDateDesc = (a, b) => (b.date || "").localeCompare(a.date || "");
 /* Collage sheet is linked on Night Shift pages only, after the Mac window styles. */
 const ZINE_STYLES = [
   "https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Special+Elite&display=swap",
-  "/css/zine-collage.css?v=zc13",
+  "/css/zine-collage.css?v=zc14",
 ];
 function zinePage(o) {
   o.styles = ZINE_STYLES.concat(o.styles || []);
-  o.scriptVersion = "zs2";
+  o.scriptVersion = "zs3";
   if (o.ink) o.bodyAttrs = `style="--vol-ink:${attr(o.ink)}"`;
   return L.page(o);
 }
@@ -168,11 +168,15 @@ function listenOf(a, data) {
 
 /* The remote that rides along the bottom of a story: play, how much is left, and
    the next one. js/zine.js runs it; without script it is not there. */
-function remote(a, next, data) {
+function remote(a, next, data, tracks) {
   const t = listenOf(a, data);
   const key = t && !/^data-play-embed/.test(t.key) ? `<button type="button" class="z-key z-key--small" ${t.key}>${PLAY}</button>` : "";
   return `<div class="z-remote" data-remote data-minutes="${readTime(a) ? parseInt(readTime(a), 10) : 1}" hidden>
   ${key}
+  ${tracks.length > 1 ? `<details class="z-tracks"><summary aria-label="Chapters"><span aria-hidden="true">Trk</span> <b data-remote-track>01</b></summary>
+  <ol>
+    ${tracks.map((t, i) => `<li><a href="#track-${i + 1}">${t}</a></li>`).join("\n    ")}
+  </ol></details>` : ""}
   <p class="z-lcd"><span class="z-lcd-line" data-remote-line>${esc(a.headline)}</span><span class="z-lcd-bar" aria-hidden="true"><i data-remote-bar></i></span><span class="z-lcd-left" data-remote-left></span></p>
   <a class="z-remote-next" href="${attr(next.slug)}" aria-label="Next: ${attr(next.headline)}"><span>Next</span></a>
 </div>`;
@@ -774,6 +778,18 @@ function storyPage(a, data) {
     hero = `<figure class="story-hero story-hero--signs">${signChart(stars, (s) => "#" + s.id)}<figcaption>Monthly horoscope · twelve signs</figcaption></figure>\n${creditedPhoto(a)}`;
   }
 
+  /* The small print and the links out leave the story, so its end is its end. */
+  let sources = "", links = "";
+  content = content.replace(/<h2>Sources<\/h2>\s*(<ul>[\s\S]*?<\/ul>)/, (m, list) => {
+    sources = list.replace(/>https?:\/\/(?:www\.)?([^\/<]+)[^<]*<\/a>/g, ">$1</a>");
+    return "";
+  }).replace(/<div class="news-ctas">[\s\S]*?<\/div>/, (m) => { links = m; return ""; });
+  /* Chapters are tracks: the remote counts them and can skip to one. */
+  const tracks = [];
+  content = content.replace(/<h2>([\s\S]*?)<\/h2>/g, (m, t) => {
+    tracks.push(t.replace(/<[^>]+>/g, ""));
+    return `<h2 id="track-${tracks.length}">${t}</h2>`;
+  });
   content = withScraps(content, (data.scraps && data.scraps[a.id]) || [], a, { esc, attr, asset, credit: creditName(a) });
   const next = nextStory(a, articles, issues);
   const shelf = shelfOf(a, issues);
@@ -790,13 +806,13 @@ function storyPage(a, data) {
     ["places", (a.places || []).join(", ")],
     ["artists", (a.artists || []).join(", ")],
     ["words", a.words ? `${a.words.toLocaleString("en-CA")} words · ${a.readMinutes || Math.max(1, Math.round(a.words / 230))} min` : ""],
-    ["photo", a.credit || a.imageCredit || ""],
+    ["photo", String(a.credit || a.imageCredit || "").replace(/^Photo:\s*/, "")],
   ].filter(([, v]) => v);
 
   const main = `
 <div class="zine-sheet zine-sheet--story">
   ${L.crumbs([["/", "Home"], ["/news", "Night Shift"], [null, a.headline]]).replace('class="crumbs"', 'class="crumbs zine-story-crumbs"')}
-  <article class="news-article news-article--essay" data-zine-story data-story-id="${attr(a.id)}">
+  <article class="news-article news-article--essay${a.series === "Stars for the Floor" ? "" : " is-spread"}" data-zine-story data-vol="${attr(shelf.label)}" data-story-id="${attr(a.id)}">
     <header class="story-top">
       <p class="news-kicker mono"><span>${esc((a.kicker || fmt(a)).toUpperCase())}</span></p>
       <h1 class="zine-headline${size}"><span>${esc(a.headline)}</span></h1>
@@ -808,13 +824,17 @@ function storyPage(a, data) {
       <p class="story-by">${esc([a.author, readTime(a)].filter(Boolean).join(" · "))}</p>
       ${listenStrip(a, data)}
     </div>
-    <dl class="file-info mono" data-file-info>
-      ${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("\n      ")}
-    </dl>
     <div class="news-body news-body--essay${flags.map((f) => " news-body--" + f).join("")}">
 ${content.trim()}
     </div>
-    ${remote(a, next, data)}
+    ${remote(a, next, data, tracks)}
+    <footer class="story-back${sources ? "" : " is-short"}">
+      ${sources ? `<section class="liner" aria-labelledby="sources"><h2 id="sources">Sources</h2>${sources}</section>` : ""}
+      <dl class="file-info mono" data-file-info>
+        ${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("\n        ")}
+      </dl>
+      ${links}
+    </footer>
     ${nextCard(next, data.scraps)}
     <nav class="z-rest" aria-label="More from this issue">
       ${rest.length ? `<h2>Also in this issue</h2>
@@ -837,7 +857,7 @@ ${content.trim()}
     ink: vol && vol.ink,
     image: a.image,
     ogType: "article",
-    scripts: ["cc.js", "zine.js", "press.js"],
+    scripts: ["cc.js", "zine.js", "press.js", "cut.js"],
     jsonld: [{ "@context": "https://schema.org", "@type": "Article", headline: a.headline, description: a.dek, datePublished: a.date, author: { "@type": "Person", name: a.author || "CJ Archer" }, publisher: { "@type": "Organization", name: "Club Copy", logo: { "@type": "ImageObject", url: L.ORIGIN + "/apple-touch-icon.png" } }, image: a.image ? L.ORIGIN + asset(a.image) : undefined, mainEntityOfPage: L.ORIGIN + a.slug, isPartOf: { "@type": "Periodical", name: "Night Shift" }, articleSection: fmt(a), wordCount: a.words }],
   });
 }
