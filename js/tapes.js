@@ -357,18 +357,6 @@
     );
   }
 
-  // Day = chill / variety. Night = heavier / dance.
-  // A tape can pin itself with slot: "day" | "night" in the feed data; otherwise the first
-  // matching rule wins and anything unmatched lands in Day. Edit NIGHT_RULES to re-sort.
-  var NIGHT_RULES = [/loft/i, /deep in the club/i, /nightshift/i, /liquid love/i, /deep[\s._-]+in[\s._-]+(th[ae]|da)[\s._-]+jungle/i];
-
-  // Title-only keywords for dance mixes (not the description, and not "club": that is the label name).
-  var NIGHT_TITLE_WORDS = /\b(house|techno|dance|rave|disco|garage|dnb|drum\s*(&|and|n)\s*bass|warehouse)\b/i;
-
-  // SoundCloud's genre + tags, when the title itself doesn't say the style
-  // ("ROLLIN' NICE", "r a i n i e r ' s house"). Umbrella words like "Electronic" are left out.
-  var NIGHT_GENRE = /\b(house|techno|dance|rave|disco|garage|jungle|drum\s*(&|and|n)\s*bass|d\s*&\s*b|dnb|breakbeat|breaks|footwork|rollers|bass|warehouse)\b/i;
-
   // Releases that were posted to SoundCloud but live in the catalogue — keep them out of Mixes.
   var RELEASE_RULES = [/molly\s*haze/i, /molly\W{0,3}s?\s+hazy/i, /hazy\s+edit/i, /\bm[\s._-]+a[\s._-]+s[\s._-]+s[\s._-]+i[\s._-]+v[\s._-]+e\b/i, /what'?s\s+luv/i, /\babsolutely\s+not\b/i];
 
@@ -399,23 +387,6 @@
       if (HIDE_RULES[j].test(hay)) return true;
     }
     return false;
-  }
-
-  function slotOf(t) {
-    var pinned = String((t && t.slot) || "").toLowerCase();
-    if (pinned === "day" || pinned === "night") return pinned;
-    var title = String((t && t.title) || "");
-    var hay = title + " " + String((t && t.dek) || "");
-    for (var i = 0; i < NIGHT_RULES.length; i++) {
-      if (NIGHT_RULES[i].test(hay)) return "night";
-    }
-    var given = tagsFor(t);
-    if (given) {
-      var list = Array.isArray(given) ? given : String(given).split(/[,|]/);
-      if (NIGHT_GENRE.test(list.join(" "))) return "night";
-    }
-    if (NIGHT_TITLE_WORDS.test(title)) return "night";
-    return "day";
   }
 
   // One card per mix. "Nightshift (Vol.3)" and "Nightshift (Vol.2)", every "Deep in Tha Jungle"
@@ -593,24 +564,17 @@
     var filtering = !!tapeGenre;
     grids.forEach(function (grid) {
       var limit = parseInt(grid.getAttribute("data-tapes-limit") || "0", 10);
-      var slot = grid.getAttribute("data-tapes-slot");
-      var panel = slot ? grid.closest("[data-tapes-panel]") : null;
-      var pool = slot
-        ? mixes.filter(function (t) {
-            return slotOf(t) === slot;
-          })
-        : mixes;
+      var pool = mixes;
       if (filtering) {
         pool = pool.filter(function (t) {
           return filterGenresOf(t).some(function (g) { return slugGenre(g) === tapeGenre; });
         });
       }
       var slice = !filtering && limit > 0 ? pool.slice(0, limit) : pool;
-      if (panel) panel.hidden = !slice.length;
       grid.removeAttribute("aria-busy");
       if (!slice.length) {
-        grid.innerHTML = "";
-        if (!panel) grid.innerHTML = emptyHtml(false);
+        // An empty genre has its own line above the grid.
+        grid.innerHTML = filtering ? "" : emptyHtml(false);
         return;
       }
       grid.innerHTML = slice.map(cardHtml).join("");
@@ -618,7 +582,7 @@
       bind(grid);
     });
     var empty = document.querySelector("[data-tape-empty]");
-    if (empty) empty.hidden = shown.length > 0;
+    if (empty) empty.hidden = shown.length > 0 || !tapeGenre;
     var countEl = document.querySelector("[data-tape-count]");
     if (countEl) countEl.textContent = shown.length === 1 ? "1 mix" : shown.length + " mixes";
     renderGenreBar();
@@ -656,17 +620,9 @@
 
   function fail() {
     document.querySelectorAll("[data-tapes-grid]").forEach(function (grid) {
-      var panel = grid.getAttribute("data-tapes-slot") ? grid.closest("[data-tapes-panel]") : null;
       grid.removeAttribute("aria-busy");
-      if (panel) panel.hidden = true;
-      else grid.innerHTML = emptyHtml(true);
+      grid.innerHTML = emptyHtml(true);
     });
-    var primary = $("[data-tapes-grid]");
-    var host = primary && primary.closest("[data-tapes-panel]");
-    if (host) {
-      host.hidden = false;
-      primary.innerHTML = emptyHtml(true);
-    }
   }
 
   // SoundCloud genre/tag snapshot. Optional: if it is missing or unreadable the cards just fall

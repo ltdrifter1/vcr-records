@@ -51,14 +51,7 @@ module.exports = function home(data) {
   ${L.sectionHead("Mixtapes", { titleId: "mixtapes-title", kicker: "Long sets · SoundCloud", link: ["/tapes", "All mixtapes"] })}
   ${tapeFilterBar()}
   <p class="tapes-now mono" data-tapes-now role="status" hidden></p>
-  <section class="mix-bin" data-tapes-panel aria-labelledby="day-bin">
-    ${L.sectionHead("Day", { h: "h3", titleId: "day-bin", kicker: "Chill · variety" })}
-    <div class="tapes-grid" data-tapes-grid data-tapes-slot="day" data-tapes-limit="4" aria-busy="true"><span class="mix-skel" aria-hidden="true"></span><span class="mix-skel" aria-hidden="true"></span><span class="mix-skel" aria-hidden="true"></span><span class="mix-skel" aria-hidden="true"></span></div>
-  </section>
-  <section class="mix-bin" data-tapes-panel aria-labelledby="night-bin">
-    ${L.sectionHead("Night", { h: "h3", titleId: "night-bin", kicker: "Heavy · dance" })}
-    <div class="tapes-grid" data-tapes-grid data-tapes-slot="night" data-tapes-limit="4" aria-busy="true"><span class="mix-skel" aria-hidden="true"></span><span class="mix-skel" aria-hidden="true"></span><span class="mix-skel" aria-hidden="true"></span><span class="mix-skel" aria-hidden="true"></span></div>
-  </section>
+  <div class="tapes-grid" data-tapes-grid data-tapes-limit="8" aria-busy="true">${'<span class="mix-skel" aria-hidden="true"></span>'.repeat(8)}</div>
 </section>
 `;
 
