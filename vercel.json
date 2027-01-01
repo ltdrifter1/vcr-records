@@ -873,6 +873,21 @@
       "permanent": true
     },
     {
+      "source": "/a-ap-forever",
+      "destination": "/dont-follow",
+      "permanent": true
+    },
+    {
+      "source": "/a-ap-forever/",
+      "destination": "/dont-follow",
+      "permanent": true
+    },
+    {
+      "source": "/a-ap-forever.html",
+      "destination": "/dont-follow",
+      "permanent": true
+    },
+    {
       "source": "/snowday",
       "destination": "/time-is",
       "permanent": true
