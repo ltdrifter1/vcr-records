@@ -395,17 +395,17 @@
   </div>
   <div class="win-grow" id="winGrow" aria-hidden="true"></div>
 </div>
-<script src="/js/desk.js?v=cc94"></script>
-<script src="/js/site.js?v=cc94"></script>
-<script src="/js/cart.js?v=cc94"></script>
-<script src="/js/member.js?v=cc94"></script>
-<script src="/js/crate.js?v=cc94"></script>
-<script src="/js/share.js?v=cc94"></script>
-<script src="/js/launch.js?v=cc94"></script>
-<script src="/js/radio.js?v=cc94"></script>
-<script src="/js/player.js?v=cc94"></script>
-<script src="/js/cc.js?v=cc94"></script>
-<script src="/js/release-bind.js?v=cc94"></script>
+<script src="/js/desk.js?v=cc95"></script>
+<script src="/js/site.js?v=cc95"></script>
+<script src="/js/cart.js?v=cc95"></script>
+<script src="/js/member.js?v=cc95"></script>
+<script src="/js/crate.js?v=cc95"></script>
+<script src="/js/share.js?v=cc95"></script>
+<script src="/js/launch.js?v=cc95"></script>
+<script src="/js/radio.js?v=cc95"></script>
+<script src="/js/player.js?v=cc95"></script>
+<script src="/js/cc.js?v=cc95"></script>
+<script src="/js/release-bind.js?v=cc95"></script>
 <script>VCRReleaseBind({"releaseId":"modern-sounds","previewTrackId":"msu-01","tracks":[{"id":"msu-01","title":"HEARD EM SAY"},{"id":"msu-02","title":"THINK TWICE"},{"id":"msu-03","title":"YOU DON'T KNOW ME"},{"id":"msu-04","title":"I ONLY HAVE EYES FOR YOU"},{"id":"msu-05","title":"THE HEART (TIME)"}]});
 (function(){var F={"cassette":{"sku":"cs-modern-sounds","name":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: Cassette","price":12,"image":"/merch/formats/modern-sounds_cassette.webp?v=3"},"cd":{"sku":"cd-modern-sounds","name":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: CD","price":15,"image":"/merch/formats/modern-sounds_cd.webp?v=1"},"vinyl":{"sku":"lp-modern-sounds","name":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: Vinyl LP","price":35,"image":"/merch/formats/modern-sounds_vinyl.webp?v=1"},"digital":{"sku":"dg-modern-sounds","name":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC: Digital (Album)","price":6,"image":"/modern-sounds-cover.webp?v=1"}};var P={"digital":{"src":"/modern-sounds-cover.webp?v=1","alt":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC cover"},"cassette":{"src":"/merch/formats/modern-sounds_cassette.webp?v=3","alt":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC cassette"},"cd":{"src":"/merch/formats/modern-sounds_cd.webp?v=1","alt":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC CD"},"vinyl":{"src":"/merch/formats/modern-sounds_vinyl.webp?v=1","alt":"MODERN SOUNDS IN UK GARAGE AND JUNGLE MUSIC vinyl"}};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");var back=document.getElementById("sleeveBack");function show(k){var p=P[k]||P.digital;if(!img||!p)return;var turn=back&&k==="back"===back.hidden;if(turn){back.hidden=k!=="back";if(wrap){wrap.classList.remove("is-turning");void wrap.offsetWidth;wrap.classList.add("is-turning");}}if(k!=="back"){img.src=p.src;img.alt=p.alt;}if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");bind("buyCdBtn","cd");bind("buyVinylBtn","vinyl");document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();</script>
 </body>
