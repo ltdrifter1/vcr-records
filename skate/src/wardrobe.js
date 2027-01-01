@@ -12,7 +12,7 @@ export const DECKS = [
   { id: "spy", name: "MODERN SOUNDS", note: "art nouveaux, CC068", release: "modern-sounds", how: { score: 10000 }, hint: "Score 10,000 in a run" },
   { id: "champion", name: "CHAMPION SOUND", note: "LT Drifta, CC001", release: "champion-sound", how: { goals: 3 }, hint: "Complete 3 goals" },
   { id: "blue", name: "YOU DON'T KNOW ME", note: "art nouveaux, CC066", release: "you-dont-know-me", how: { score: 25000 }, hint: "Score 25,000 in a run" },
-  { id: "sun", name: "SETTING SUN", note: "LT Drifta, CC018", release: "setting-sun", how: { tricks: 20 }, hint: "Find 20 tricks" },
+  { id: "sun", name: "TIME IS", note: "DW, CC077", release: "time-is", how: { tricks: 20 }, hint: "Find 20 tricks" },
   { id: "tape", name: "SO GOOD", note: "art nouveaux, CC039", release: "so-good", how: { goals: 7 }, hint: "Complete 7 goals" },
   { id: "love", name: "YOU ARE (LOVE)", note: "Riscape, CC004", release: "you-are-love", how: { score: 60000 }, hint: "Score 60,000 in a run" },
   { id: "wax", name: "LOCKED GROOVE", note: "180 gram", how: { combo: 25000 }, hint: "Bank a 25,000 combo" },

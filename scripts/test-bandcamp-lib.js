@@ -70,7 +70,7 @@ assert.ok(!catalog.releases.some((r) => r.id === "i-give-everything" || r.catalo
 assert.ok(!products["dg-i-give-everything"]);
 assert.deepStrictEqual(
   catalog.releases.filter((r) => r.artistId === "lt-drifta").map((r) => r.id).sort(),
-  ["champion-sound", "classic-jazz", "get-me-down", "setting-sun", "summer-madness"],
+  ["champion-sound", "classic-jazz", "get-me-down", "summer-madness"],
 );
 assert.deepStrictEqual(
   ["get-me-down"].map((id) => {
@@ -351,6 +351,7 @@ const deletedFromBandcamp = [
   ["most-gutter", "CC074"], ["art-nouveaux", "CC073"],
   ["were-all-mad-here", "CC051"], ["outta-tha-woods", "CC047"], ["say-it", "CC065"], ["ipod-touch", "CC040"],
   ["art-nouveaux-2", "CC070"], ["my-favorite-things", "CC078"],
+  ["setting-sun", "CC018"],
 ];
 for (const [id, cc] of deletedFromBandcamp) {
   assert.ok(!catalog.releases.some((r) => r.id === id || (cc && r.catalogue === cc)), id);
@@ -358,20 +359,6 @@ for (const [id, cc] of deletedFromBandcamp) {
 }
 assert.ok(!catalog.releases.some((r) => (r.tracks || []).some((t) => t.title === "Corner Store")));
 
-const settingSun = catalog.releases.find((r) => r.id === "setting-sun");
-assert.deepStrictEqual(
-  [settingSun.catalogue, settingSun.title, settingSun.artistId, settingSun.kind, settingSun.genre, settingSun.released, settingSun.page, settingSun.formats.digital.price, settingSun.formats.digital.sku, settingSun.bandcampUrl, settingSun.previewTrackId, settingSun.tracks.length, products[settingSun.formats.digital.sku].unitAmount, products[settingSun.formats.digital.sku].name],
-  ["CC018", "Setting Sun", "lt-drifta", "Album", "Drum & Bass", "2026-12-18", "/setting-sun", 4.5, "dg-setting-sun", "https://ltdrifta.bandcamp.com/album/setting-sun", "ssu-01", 4, 450, "Setting Sun: Digital (Album)"]
-);
-assert.deepStrictEqual(
-  settingSun.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
-  [
-    [1, "ssu-01", "Failure To Communicate", 245, 3491586864],
-    [2, "ssu-02", "Cool Jazz", 318, 3372652649],
-    [3, "ssu-03", "Setting Sun", 314, 623008997],
-    [4, "ssu-04", "Pacific", 245, 101974237],
-  ]
-);
 const timeIs = catalog.releases.find((r) => r.id === "time-is");
 assert.deepStrictEqual(
   [timeIs.catalogue, timeIs.title, timeIs.artistId, timeIs.kind, timeIs.genre, timeIs.released, timeIs.page, timeIs.formats.digital.price, timeIs.formats.digital.sku, timeIs.bandcampUrl, timeIs.previewTrackId, timeIs.tracks.length, products[timeIs.formats.digital.sku].unitAmount, products[timeIs.formats.digital.sku].name],
@@ -397,8 +384,8 @@ assert.ok(!catalog.releases.some((r) => r.id === "snowday"));
 assert.ok(!products["dg-snowday"] && !products["cs-snowday"] && !products["cd-snowday"]);
 assert.ok(!products["lp-lt-invades-blue-note"]);
 assert.strictEqual(catalog.releases.find((r) => r.id === "so-good").catalogue, "CC039");
-assert.strictEqual(catalog.releases.length, 16);
-assert.strictEqual(catalog.lead, "setting-sun");
+assert.strictEqual(catalog.releases.length, 15);
+assert.strictEqual(catalog.lead, "time-is");
 for (const source of ["/slims-return", "/slims-return/", "/slims-return.html", "/lt-invades-blue-note", "/lt-invades-blue-note/", "/lt-invades-blue-note.html"]) {
   const hit = (vercel.redirects || []).find((r) => r.source === source);
   assert.ok(hit, source);
@@ -424,7 +411,7 @@ for (const source of [
   assert.strictEqual(hit.destination, "/artists/art-nouveaux");
   assert.strictEqual(hit.permanent, true);
 }
-for (const source of ["/my-favorite-things", "/my-favorite-things/", "/my-favorite-things.html"]) {
+for (const source of ["/my-favorite-things", "/my-favorite-things/", "/my-favorite-things.html", "/setting-sun", "/setting-sun/", "/setting-sun.html"]) {
   const hit = (vercel.redirects || []).find((r) => r.source === source);
   assert.ok(hit, source);
   assert.strictEqual(hit.destination, "/artists/lt-drifta");
