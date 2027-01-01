@@ -362,17 +362,17 @@
   </div>
   <div class="win-grow" id="winGrow" aria-hidden="true"></div>
 </div>
-<script src="/js/desk.js?v=cc96"></script>
-<script src="/js/site.js?v=cc96"></script>
-<script src="/js/cart.js?v=cc96"></script>
-<script src="/js/member.js?v=cc96"></script>
-<script src="/js/crate.js?v=cc96"></script>
-<script src="/js/share.js?v=cc96"></script>
-<script src="/js/launch.js?v=cc96"></script>
-<script src="/js/radio.js?v=cc96"></script>
-<script src="/js/player.js?v=cc96"></script>
-<script src="/js/cc.js?v=cc96"></script>
-<script src="/js/release-bind.js?v=cc96"></script>
+<script src="/js/desk.js?v=cc97"></script>
+<script src="/js/site.js?v=cc97"></script>
+<script src="/js/cart.js?v=cc97"></script>
+<script src="/js/member.js?v=cc97"></script>
+<script src="/js/crate.js?v=cc97"></script>
+<script src="/js/share.js?v=cc97"></script>
+<script src="/js/launch.js?v=cc97"></script>
+<script src="/js/radio.js?v=cc97"></script>
+<script src="/js/player.js?v=cc97"></script>
+<script src="/js/cc.js?v=cc97"></script>
+<script src="/js/release-bind.js?v=cc97"></script>
 <script>VCRReleaseBind({"releaseId":"lions-gate","previewTrackId":"lgt-01","tracks":[{"id":"lgt-01","title":"Lions' Gate"}]});
 (function(){var F={"digital":{"sku":"dg-lions-gate","name":"Lions' Gate: Digital (Single)","price":1.5,"image":"/lions-gate-cover.webp?v=1"}};var P={"digital":{"src":"/lions-gate-cover.webp?v=1","alt":"Lions' Gate cover"},"cassette":null,"cd":null,"vinyl":null};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");var back=document.getElementById("sleeveBack");function show(k){var p=P[k]||P.digital;if(!img||!p)return;var turn=back&&k==="back"===back.hidden;if(turn){back.hidden=k!=="back";if(wrap){wrap.classList.remove("is-turning");void wrap.offsetWidth;wrap.classList.add("is-turning");}}if(k!=="back"){img.src=p.src;img.alt=p.alt;}if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();</script>
 </body>
