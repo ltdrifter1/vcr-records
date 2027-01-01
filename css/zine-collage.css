@@ -1099,8 +1099,7 @@ html.mac body.news-listing #win .cover-when { font: 400 13px/1.2 var(--type); }
 /* ---- A story ---------------------------------------------------- */
 html.mac body.news-story #win .zine-sheet--story { container-type: inline-size; }
 html.mac body.news-story #win .news-article { overflow-x: clip; margin-inline: -14px; padding-inline: 14px; }
-html.mac body.news-story #win .news-article > .file-info { order: 1; }
-html.mac body.news-story #win .news-article > :is(.z-next, .z-rest, .zine-letters) { order: 2; }
+html.mac body.news-story #win .news-article > :is(.story-back, .z-next, .z-rest, .zine-letters) { order: 2; }
 html.mac body.news-story #win .story-top { position: relative; z-index: 3; }
 html.mac[data-theme] body.news-story #win .news-kicker,
 html.mac body.news-story #win .news-kicker { position: relative; margin: 0 0 20px; border-color: var(--vol-ink); background: var(--vol-ink); color: #111; }
@@ -1269,7 +1268,6 @@ html.mac body.news-story #win .zine-letters .sec-title { font-size: clamp(24px, 
   html.mac body.news-story #win .news-article { grid-template-columns: minmax(0, 1fr) 36cqw; column-gap: 36px; }
   html.mac body.news-story #win .news-article > * { grid-column: 1 / -1; }
   html.mac body.news-story #win .news-article > .story-deck { grid-column: 1; }
-  html.mac body.news-story #win .news-article > .file-info { grid-column: 2; order: 0; transform: rotate(.8deg); }
 }
 
 @container (max-width: 720px) {
@@ -1381,18 +1379,15 @@ html.mac body.news-story #win .z-rest .z-read { position: absolute; top: 50%; ri
 /* The remote: an LCD that lights up in the volume's ink when something is on. */
 html.mac body.news-story #win .z-remote {
   position: sticky;
-  bottom: 12px;
+  bottom: 0;
   z-index: 20;
   order: 2;
   display: flex;
   align-items: center;
   gap: 8px;
-  justify-self: end;
-  width: min(100%, 440px);
-  margin: 34px 0 0;
-  padding: 8px;
+  margin: 34px -14px 0;
+  padding: 8px 14px;
   border: 1px solid #000;
-  border-radius: 14px;
   background: linear-gradient(#3b3b3d, #1b1b1d 18%, #111 80%, #2a2a2c);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 22px rgba(0, 0, 0, .35);
 }
@@ -1484,5 +1479,111 @@ html.mac body.zine-issue #win .issue-burst strong { font: 400 clamp(42px, 6.4vw,
   html.mac body.zine-front #win .front-card-hook { font-size: 23px; }
 }
 @container (max-width: 699px) {
-  html.mac body.news-story #win .z-remote { width: 100%; bottom: 8px; }
+  /* Flush with the glass: the window keeps 10px under the page here. */
+  html.mac body.news-story #win .z-remote { bottom: -10px; padding: 7px 8px; gap: 6px; }
+  html.mac body.news-story #win .z-lcd { padding-inline: 8px; font-size: 14px; }
+  html.mac body.news-story #win .z-lcd-left i { display: none; }
 }
+
+/* Chapters as tracks. */
+html.mac body.news-story #win .z-lcd-bar { position: relative; }
+html.mac body.news-story #win .z-lcd-bar b { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #14170f; border-inline: 1px solid #aeb7a2; }
+html.mac body.news-story #win .z-remote.is-on .z-lcd-bar b { border-color: var(--vol-ink); }
+html.mac body.news-story #win .z-lcd-left i { font-style: normal; }
+@container (min-width: 1000px) {
+  html.mac body.news-story #win .z-remote { border-radius: 12px 12px 0 0; }
+}
+html.mac body.news-story #win .z-tracks { position: relative; flex: none; }
+html.mac body.news-story #win .z-tracks summary {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-width: 48px;
+  min-height: 44px;
+  border-radius: 7px;
+  background: #2c2c2e;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
+  font: 400 11px/1 "ChicagoFLF", var(--ui), sans-serif;
+  list-style: none;
+  cursor: pointer;
+}
+html.mac body.news-story #win .z-tracks summary::-webkit-details-marker { display: none; }
+html.mac body.news-story #win .z-tracks summary b { font: 400 17px/1 "ChicagoFLF", var(--ui), sans-serif; }
+html.mac body.news-story #win .z-tracks summary:hover, html.mac body.news-story #win .z-tracks[open] summary { background: var(--vol-ink); color: #111; }
+html.mac body.news-story #win .z-tracks ol {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 0;
+  width: min(420px, 78cqw);
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  counter-reset: trk;
+  border: 1px solid #000;
+  border-radius: 7px;
+  background: #aeb7a2;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .45), 0 8px 22px rgba(0, 0, 0, .35);
+}
+html.mac body.news-story #win .z-tracks li { counter-increment: trk; margin: 0; }
+html.mac body.news-story #win .z-tracks a { display: grid; grid-template-columns: 26px minmax(0, 1fr); min-height: 44px; align-items: center; padding: 6px 8px; color: #14170f; font: 400 15px/1.25 "ChicagoFLF", var(--ui), sans-serif; text-decoration: none; }
+html.mac body.news-story #win .z-tracks a::before { content: counter(trk, decimal-leading-zero); }
+html.mac body.news-story #win .z-tracks a:is(:hover, :focus-visible, [aria-current]) { background: #14170f; color: #c9d2bc; }
+html.mac body.news-story #win .news-body h2 { scroll-margin-top: 24px; }
+html.mac body.news-story #win .news-body h2:focus { outline: 0; }
+
+/* The opening: picture on the left; the line, the byline and the play key on
+   the right, so the first screen has all of it. */
+html.mac body.news-story #win .news-article:not(:has(.story-hook)) .zine-dek { font-size: 22px; line-height: 1.4; }
+@container (min-width: 860px) {
+  html.mac body.news-story #win .news-article.is-spread { grid-template-columns: minmax(0, 1fr) 33cqw; }
+  html.mac body.news-story #win .news-article.is-spread > .story-hero { grid-column: 1; align-self: start; }
+  html.mac body.news-story #win .news-article.is-spread > .story-hero--tall { display: block; }
+  html.mac body.news-story #win .news-article.is-spread > .story-deck { grid-column: 2; align-self: start; margin: 0; padding-top: clamp(64px, 7.5cqw, 92px); gap: 18px; }
+  html.mac body.news-story #win .news-article.is-spread > .story-hero:not(.story-hero--signs, .story-hero--plate, .story-hero--tall, .is-sleeve) img { aspect-ratio: 3 / 2; }
+  html.mac body.news-story #win .news-article.is-spread:has(.story-hook) .z-listen { order: 1; }
+  html.mac body.news-story #win .news-article.is-spread:has(.story-hook) :is(.zine-dek, .story-by) { order: 2; }
+  html.mac body.news-story #win .news-article.is-spread .z-listen-art { display: none; }
+  html.mac body.news-story #win .news-article.is-spread .story-hook { font-size: clamp(30px, 3.9cqw, 48px); }
+}
+
+/* The back of the sleeve: where it came from, and the file it was in. */
+html.mac body.news-story #win .story-back { display: grid; gap: 30px; margin: 40px 0 0; }
+html.mac body.news-story #win .story-back .file-info { margin: 0; }
+html.mac body.news-story #win .liner { min-width: 0; padding-top: 12px; border-top: 6px solid var(--z-ink); }
+html.mac body.news-story #win .liner h2 { margin: 0 0 14px; font: 400 16px/1.2 "ChicagoFLF", var(--ui), sans-serif; }
+html.mac body.news-story #win .liner ul { margin: 0; padding: 0; list-style: none; counter-reset: src; columns: 2 300px; column-gap: 32px; }
+html.mac body.news-story #win .liner li { counter-increment: src; position: relative; padding-left: 28px; margin: 0 0 14px; break-inside: avoid; font: 400 14px/1.5 var(--body); overflow-wrap: anywhere; }
+html.mac body.news-story #win .liner li::before { content: counter(src); position: absolute; left: 0; top: 0; font: 400 15px/1.4 var(--type); }
+html.mac body.news-story #win .liner a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+html.mac body.news-story #win .story-back .news-ctas { display: flex; flex-wrap: wrap; gap: 12px 14px; margin: 0; }
+html.mac body.news-story #win .story-back .news-ctas a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 16px; border: 1px solid #111; background: var(--vol-ink); color: #111; font: 400 20px/1.1 var(--marker); text-decoration: none; box-shadow: 3px 3px 0 var(--z-drop); transform: rotate(-1deg); }
+html.mac body.news-story #win .story-back .news-ctas a:nth-child(even) { background: #fff; transform: rotate(.9deg); }
+html.mac body.news-story #win .story-back .news-ctas a:is(:hover, :focus-visible) { background: #111; color: #fff; }
+@container (min-width: 860px) {
+  html.mac body.news-story #win .story-back { grid-template-columns: minmax(0, 1fr) 33cqw; column-gap: 36px; align-items: start; }
+  html.mac body.news-story #win .story-back .news-ctas { grid-column: 1 / -1; }
+  html.mac body.news-story #win .story-back .file-info { transform: rotate(.8deg); }
+  html.mac body.news-story #win .story-back.is-short .file-info { grid-column: 2; grid-row: 1; }
+  html.mac body.news-story #win .story-back.is-short .news-ctas { grid-column: 1; grid-row: 1; }
+}
+
+/* Cut it out. */
+html.mac body.news-story #win .scrap:is(.scrap--line, .scrap--big) { cursor: pointer; }
+html.mac body.news-story #win .scrap:is(.scrap--line, .scrap--big)::after { content: "Cut it out"; position: absolute; right: 0; bottom: -26px; z-index: 2; padding: 4px 9px; background: #111; color: #fff; font: 400 13px/1.2 "ChicagoFLF", var(--ui), sans-serif; opacity: 0; transition: opacity .12s; pointer-events: none; }
+html.mac body.news-story #win .scrap:hover::after { opacity: 1; }
+/* No pointer to hover with: the first cutting says what a tap does. */
+@media (hover: none) { html.mac body.news-story #win .news-body > :nth-child(1 of .scrap--line)::after { opacity: 1; } }
+html.mac body.news-story .cut-key { position: fixed; z-index: 900; min-height: 44px; padding: 0 16px; border: 1px solid #000; background: var(--vol-ink); color: #111; font: 400 20px/1 var(--marker); box-shadow: 4px 4px 0 #111; transform: rotate(-2deg); cursor: pointer; }
+html.mac body.news-story .cut-key:is(:hover, :focus-visible) { background: #111; color: #fff; }
+html.mac body.news-story .cut-sheet { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 14px; border: 1px solid #000; background: #fbfbf8; color: #111; box-shadow: 8px 8px 0 #111; overflow-y: auto; }
+html.mac body.news-story .cut-sheet::backdrop { background: rgba(0, 0, 0, .6); }
+html.mac body.news-story .cut-sheet canvas { display: block; width: auto; max-width: 100%; max-height: calc(100dvh - 190px); margin: 0 auto; border: 1px solid #111; }
+html.mac body.news-story .cut-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; }
+html.mac body.news-story .cut-keys button { min-height: 44px; border: 1px solid #111; background: #fff; color: #111; font: 400 15px/1.1 "ChicagoFLF", var(--ui), sans-serif; cursor: pointer; }
+html.mac body.news-story .cut-keys button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html.mac body.news-story .cut-keys button:first-child { background: var(--vol-ink); }
+html.mac body.news-story .cut-keys button:is(:hover, :focus-visible) { background: #111; color: #fff; }
