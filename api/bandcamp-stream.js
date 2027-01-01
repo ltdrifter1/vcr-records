@@ -83,6 +83,7 @@ const REPLACEMENTS = {
   "suma-03": { file: "03-summer-madness.mp3", duration: 331.016621 },
   "suma-04": { file: "04-too-far.mp3", duration: 369.714286 },
   "cjz-02": { dir: "classic-jazz", file: "02-my-one-and-only-love.mp3", duration: 299.311020 },
+  "cs-01": { dir: "champion-sound", file: "01-champion-sound-master.mp3", duration: 292.284082 },
 };
 
 function localReplacementPath(track) {

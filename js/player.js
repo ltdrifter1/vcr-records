@@ -327,7 +327,7 @@
 
   function loadCatalog() {
     if (catalogCache) return Promise.resolve(catalogCache);
-    return fetch("/data/catalog.json?v=6")
+    return fetch("/data/catalog.json?v=7")
       .then(function (r) {
         if (!r.ok) throw new Error("catalog");
         return r.json();
@@ -418,7 +418,7 @@
       "&t=" +
       encodeURIComponent(trackId) +
       "&pipe=1" +
-      (trackId === "suma-02" || trackId === "suma-03" || trackId === "suma-07" || trackId === "cjz-02" ? "&v=1" : trackId === "suma-04" ? "&v=2" : "")
+      (trackId === "suma-02" || trackId === "suma-03" || trackId === "suma-07" || trackId === "cjz-02" || trackId === "cs-01" ? "&v=1" : trackId === "suma-04" ? "&v=2" : "")
     );
   }
 
@@ -452,7 +452,7 @@
         "&t=" +
         encodeURIComponent(t.id) +
         "&pipe=1" +
-        (t.id === "suma-02" || t.id === "suma-03" || t.id === "suma-07" || t.id === "cjz-02" ? "&v=1" : t.id === "suma-04" ? "&v=2" : "")
+        (t.id === "suma-02" || t.id === "suma-03" || t.id === "suma-07" || t.id === "cjz-02" || t.id === "cs-01" ? "&v=1" : t.id === "suma-04" ? "&v=2" : "")
       );
     }
     return file;
@@ -1300,7 +1300,7 @@
     if (peakWant === track.id) return;
     peakWant = track.id;
     clearDockPeaks();
-    fetch("/data/peaks/" + encodeURIComponent(track.id) + ".json" + (track.id === "suma-02" || track.id === "suma-03" || track.id === "suma-07" || track.id === "cjz-02" ? "?v=1" : track.id === "suma-04" ? "?v=2" : ""))
+    fetch("/data/peaks/" + encodeURIComponent(track.id) + ".json" + (track.id === "suma-02" || track.id === "suma-03" || track.id === "suma-07" || track.id === "cjz-02" || track.id === "cs-01" ? "?v=1" : track.id === "suma-04" ? "?v=2" : ""))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         var peaks = data && data.peaks;
