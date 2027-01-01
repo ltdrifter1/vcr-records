@@ -1,9 +1,4 @@
 [
-{"k":"record","n":"Setting Sun","s":"LT Drifta, CC018","w":"Drum & Bass Album 2026","u":"/setting-sun","i":"/setting-sun-cover-480.webp?v=1"},
-{"k":"tune","n":"Failure To Communicate","s":"LT Drifta, CC018","w":"Setting Sun Drum & Bass","u":"/setting-sun","i":"/setting-sun-cover-480.webp?v=1","id":"ssu-01","r":"setting-sun","bpm":175,"key":"Am"},
-{"k":"tune","n":"Cool Jazz","s":"LT Drifta, CC018","w":"Setting Sun Drum & Bass","u":"/setting-sun","i":"/setting-sun-cover-480.webp?v=1","id":"ssu-02","r":"setting-sun","bpm":172},
-{"k":"tune","n":"Setting Sun","s":"LT Drifta, CC018","w":"Setting Sun Drum & Bass","u":"/setting-sun","i":"/setting-sun-cover-480.webp?v=1","id":"ssu-03","r":"setting-sun","bpm":174},
-{"k":"tune","n":"Pacific","s":"LT Drifta, CC018","w":"Setting Sun Drum & Bass","u":"/setting-sun","i":"/setting-sun-cover-480.webp?v=1","id":"ssu-04","r":"setting-sun","bpm":175,"key":"Gm"},
 {"k":"record","n":"Time Is","s":"DW, CC077","w":"Downtempo Album 2026","u":"/time-is","i":"/time-is-cover-480.webp?v=1"},
 {"k":"tune","n":"Time Is","s":"DW, CC077","w":"Time Is Downtempo","u":"/time-is","i":"/time-is-cover-480.webp?v=1","id":"tis-01","r":"time-is","bpm":98,"key":"Fm"},
 {"k":"tune","n":"Greensleeves","s":"DW, CC077","w":"Time Is Downtempo","u":"/time-is","i":"/time-is-cover-480.webp?v=1","id":"tis-02","r":"time-is","bpm":90,"key":"Gm"},

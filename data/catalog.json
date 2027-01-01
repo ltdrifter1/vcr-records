@@ -1,89 +1,7 @@
 {
-  "lead": "setting-sun",
+  "lead": "time-is",
   "currency": "cad",
   "releases": [
-    {
-      "id": "setting-sun",
-      "catalogue": "CC018",
-      "title": "Setting Sun",
-      "artist": "LT Drifta",
-      "year": 2026,
-      "kind": "Album",
-      "genre": "Drum & Bass",
-      "tracksCount": 4,
-      "cover": "setting-sun-cover.webp?v=1",
-      "coverThumb": "setting-sun-cover-480.webp?v=1",
-      "page": "/setting-sun",
-      "formats": {
-        "digital": {
-          "sku": "dg-setting-sun",
-          "price": 4.5,
-          "currency": "CAD"
-        },
-        "cassette": {
-          "sku": "cs-setting-sun",
-          "price": 12,
-          "currency": "CAD",
-          "image": "merch/formats/setting-sun_cassette.webp?v=5",
-          "imageThumb": "merch/formats/setting-sun_cassette-480.webp?v=5"
-        },
-        "cd": {
-          "sku": "cd-setting-sun",
-          "price": 15,
-          "currency": "CAD",
-          "image": "merch/formats/setting-sun_cd.webp?v=1",
-          "imageThumb": "merch/formats/setting-sun_cd-480.webp?v=1"
-        }
-      },
-      "tracks": [
-        {
-          "id": "ssu-01",
-          "title": "Failure To Communicate",
-          "duration": 245,
-          "bandcampTrackId": 3491586864,
-          "trackNum": 1,
-          "bpm": null
-        },
-        {
-          "id": "ssu-02",
-          "title": "Cool Jazz",
-          "duration": 318,
-          "bandcampTrackId": 3372652649,
-          "trackNum": 2,
-          "bpm": null
-        },
-        {
-          "id": "ssu-03",
-          "title": "Setting Sun",
-          "duration": 314,
-          "bandcampTrackId": 623008997,
-          "trackNum": 3,
-          "bpm": null
-        },
-        {
-          "id": "ssu-04",
-          "title": "Pacific",
-          "duration": 245,
-          "bandcampTrackId": 101974237,
-          "trackNum": 4,
-          "bpm": null
-        }
-      ],
-      "status": "Available",
-      "artistId": "lt-drifta",
-      "released": "2026-12-18",
-      "previewTrackId": "ssu-01",
-      "bandcampUrl": "https://ltdrifta.bandcamp.com/album/setting-sun",
-      "notes": [
-        "Cool Jazz holds back its bass for 44 seconds, the way you hold back something you’ve already decided to say. Four drum & bass tracks, snow on the sleeve, the light nearly gone."
-      ],
-      "specs": {
-        "format": "Digital, cassette, CD · 4 tracks",
-        "released": "December 18, 2026",
-        "published": "Club Copy · Copy House Publishing"
-      },
-      "description": "Setting Sun: album by LT Drifta. Drum & Bass on Club Copy. Digital $4.50 CAD, cassette $12 CAD, CD $15 CAD. Released December 18, 2026."
-    },
     {
       "id": "time-is",
       "catalogue": "CC077",
@@ -1020,9 +938,9 @@
         {
           "id": "suma-01",
           "title": "Space and Time",
-          "duration": 128,
-          "preview": "previews/summer-madness/01-space-and-time.mp3",
-          "previewDuration": 90,
+          "duration": 332,
+          "preview": "previews/summer-madness/01-space-and-time.mp3?v=1",
+          "previewDuration": 332,
           "bandcampTrackId": 3727569997,
           "trackNum": 1,
           "bpm": null

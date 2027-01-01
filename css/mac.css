@@ -2557,7 +2557,7 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     text-underline-offset: 2px;
   }
 
-  /* Mixtapes: one compact filter row, then day/night bins with presence. */
+  /* Mixtapes: one compact filter row, then one grid of covers. */
   html.mac body.home #win .tape-filters {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -2590,30 +2590,6 @@ html.mac #win .tapes-grid .mix-card:hover { transform: translateY(-3px); }
     font-family: var(--ui);
     font-size: 12px;
     white-space: nowrap;
-  }
-  html.mac body.home #win .mix-bin + .mix-bin { margin-top: 28px; }
-  html.mac body.home #win .mix-bin .sec-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 0 0 2px;
-    padding: 0 0 8px;
-    border-bottom: 1px solid var(--rule);
-    background: none;
-  }
-  html.mac body.home #win .mix-bin .sec-kicker {
-    margin: 0;
-    font-size: 11px;
-    color: var(--ink-3);
-    white-space: nowrap;
-  }
-  html.mac body.home #win .mix-bin .sec-title {
-    font-family: var(--ui);
-    font-size: 18px;
-    line-height: 1;
-    margin: 0;
-    order: -1;
   }
   html.mac body.home #win .tapes-grid,
   html.mac body.home #win .sec--tapes .tapes-grid {

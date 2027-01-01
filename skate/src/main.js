@@ -131,7 +131,7 @@ class Game {
     tell.textContent = "Loading the city";
     const fonts = document.fonts ? Promise.all(["italic 24px Changa", "700 12px Chakra", "16px Marker"].map((f) => document.fonts.load(f))).catch(() => {}) : null;
     const cover = (id) => loadImage(`/${id}-cover-480.webp`);
-    const [spy, champion, sun, modern] = await Promise.all([cover("so-good"), cover("champion-sound"), cover("setting-sun"), cover("modern-sounds"), fonts]);
+    const [spy, champion, sun, modern] = await Promise.all([cover("so-good"), cover("champion-sound"), cover("time-is"), cover("modern-sounds"), fonts]);
 
     this.con = new Console($("screen"));
     const tex = await buildTextures({ spy, champion, sun, modern });

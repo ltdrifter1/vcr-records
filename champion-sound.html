@@ -298,20 +298,7 @@
 <section class="sec" aria-labelledby="also-title"><header class="sec-head">
   <h2 class="sec-title" id="also-title">Also by LT Drifta</h2>
   <a class="sec-link" href="/artists/lt-drifta">Artist page</a>
-</header><div class="rows"><article class="row row--release" data-release="setting-sun" data-artist-id="lt-drifta" data-genre="drum-bass">
-  <div class="row-main">
-    <p class="mono row-meta"><span class="row-no">CC018</span> <span class="row-genre">Drum &amp; Bass</span> <span>Album</span><span class="row-extra">4 tracks</span><span class="row-extra">18:42</span><span>18 Dec 2026</span></p>
-    
-    <p class="row-title"><a href="/setting-sun">Setting Sun</a></p>
-    <div class="row-actions">
-      <button type="button" class="key key--play" data-play-release="setting-sun" data-play-track="ssu-01" aria-label="Play Setting Sun"><svg class="sc-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="sc-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
-      <button type="button" class="btn btn-small cat-add" data-add-release="setting-sun" data-sku="dg-setting-sun" data-name="Setting Sun — Digital" data-price="4.5" data-image="/setting-sun-cover.webp?v=1">Digital · $4.50</button>
-      <span class="mono row-fmt">DL / CS / CD</span>
-    </div>
-  </div>
-  <a class="row-art" href="/setting-sun" aria-label="Setting Sun"><img src="/setting-sun-cover-480.webp?v=1" srcset="/setting-sun-cover-480.webp?v=1 480w, /setting-sun-cover.webp?v=1 1200w" sizes="(min-width: 900px) 280px, 40vw" alt="Setting Sun — artwork" width="1200" height="1200" loading="lazy"/></a>
-</article>
-<article class="row row--release" data-release="get-me-down" data-artist-id="lt-drifta" data-genre="drum-bass">
+</header><div class="rows"><article class="row row--release" data-release="get-me-down" data-artist-id="lt-drifta" data-genre="drum-bass">
   <div class="row-main">
     <p class="mono row-meta"><span class="row-no">CC020</span> <span class="row-genre">Drum &amp; Bass</span> <span>Single</span><span class="row-extra">5:24</span><span>19 Oct 2026</span></p>
     
@@ -326,7 +313,7 @@
 </article>
 <article class="row row--release" data-release="summer-madness" data-artist-id="lt-drifta" data-genre="drum-bass">
   <div class="row-main">
-    <p class="mono row-meta"><span class="row-no">CC006</span> <span class="row-genre">Drum &amp; Bass</span> <span>Album</span><span class="row-extra">8 tracks</span><span class="row-extra">34:07</span><span>14 Nov 2025</span></p>
+    <p class="mono row-meta"><span class="row-no">CC006</span> <span class="row-genre">Drum &amp; Bass</span> <span>Album</span><span class="row-extra">8 tracks</span><span class="row-extra">37:31</span><span>14 Nov 2025</span></p>
     
     <p class="row-title"><a href="/summer-madness">Summer Madness</a></p>
     <div class="row-actions">
@@ -410,17 +397,17 @@
   </div>
   <div class="win-grow" id="winGrow" aria-hidden="true"></div>
 </div>
-<script src="/js/desk.js?v=cc93"></script>
-<script src="/js/site.js?v=cc93"></script>
-<script src="/js/cart.js?v=cc93"></script>
-<script src="/js/member.js?v=cc93"></script>
-<script src="/js/crate.js?v=cc93"></script>
-<script src="/js/share.js?v=cc93"></script>
-<script src="/js/launch.js?v=cc93"></script>
-<script src="/js/radio.js?v=cc93"></script>
-<script src="/js/player.js?v=cc93"></script>
-<script src="/js/cc.js?v=cc93"></script>
-<script src="/js/release-bind.js?v=cc93"></script>
+<script src="/js/desk.js?v=cc95"></script>
+<script src="/js/site.js?v=cc95"></script>
+<script src="/js/cart.js?v=cc95"></script>
+<script src="/js/member.js?v=cc95"></script>
+<script src="/js/crate.js?v=cc95"></script>
+<script src="/js/share.js?v=cc95"></script>
+<script src="/js/launch.js?v=cc95"></script>
+<script src="/js/radio.js?v=cc95"></script>
+<script src="/js/player.js?v=cc95"></script>
+<script src="/js/cc.js?v=cc95"></script>
+<script src="/js/release-bind.js?v=cc95"></script>
 <script>VCRReleaseBind({"releaseId":"champion-sound","previewTrackId":"cs-01","tracks":[{"id":"cs-01","title":"Champion Sound"}]});
 (function(){var F={"digital":{"sku":"dg-champion-sound","name":"Champion Sound: Digital (Single)","price":1.5,"image":"/champion-sound-cover.webp"}};var P={"digital":{"src":"/champion-sound-cover.webp","alt":"Champion Sound cover"},"cassette":null,"cd":null,"vinyl":null};var t=null;var img=document.getElementById("artworkImg");var wrap=document.getElementById("artworkWrap");var back=document.getElementById("sleeveBack");function show(k){var p=P[k]||P.digital;if(!img||!p)return;var turn=back&&k==="back"===back.hidden;if(turn){back.hidden=k!=="back";if(wrap){wrap.classList.remove("is-turning");void wrap.offsetWidth;wrap.classList.add("is-turning");}}if(k!=="back"){img.src=p.src;img.alt=p.alt;}if(wrap){wrap.classList.toggle("is-physical",k==="cassette"||k==="cd"||k==="vinyl");}document.querySelectorAll("[data-format-preview]").forEach(function(btn){var on=btn.getAttribute("data-format-preview")===k;btn.classList.toggle("is-active",on);btn.setAttribute("aria-pressed",on?"true":"false");});}function bind(id,k){var b=document.getElementById(id);if(!b)return;var label=b.textContent;b.addEventListener("mouseenter",function(){show(k);});b.addEventListener("focus",function(){show(k);});b.addEventListener("click",function(){show(k);var f=F[k];if(!f||!window.VCRCart)return;VCRCart.add({sku:f.sku,name:f.name,price:f.price,image:f.image,qty:1,id:f.sku});b.textContent="Added";clearTimeout(t);t=setTimeout(function(){b.textContent=label;},2200);});}bind("buyDigitalBtn","digital");bind("buyBtn","cassette");document.querySelectorAll("[data-format-preview]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.getAttribute("data-format-preview"));});});show("digital");})();</script>
 </body>

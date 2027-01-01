@@ -265,20 +265,20 @@ async function post(items, extra) {
   process.env.STRIPE_SECRET_KEY = "sk_test_checkout_fixture";
   process.env.STRIPE_CURRENCY = "cad";
 
-  const digital = await post([{ sku: "dg-setting-sun", qty: 1 }]);
+  const digital = await post([{ sku: "dg-time-is", qty: 1 }]);
   assert.strictEqual(digital.status, 200);
   assert.strictEqual(digital.form["metadata[has_physical]"], "0");
   assert.strictEqual(digital.form["line_items[0][price_data][unit_amount]"], "450");
   assert.strictEqual(digital.form["line_items[0][price_data][product_data][metadata][format]"], "digital");
   assert.ok(!digital.form["shipping_address_collection[allowed_countries][0]"]);
-  assert.strictEqual(digital.form["line_items[0][price_data][product_data][name]"], "Setting Sun: Digital (Album)");
+  assert.strictEqual(digital.form["line_items[0][price_data][product_data][name]"], "Time Is: Digital (Album)");
 
-  const tape = await post([{ sku: "cs-setting-sun", qty: 1 }]);
+  const tape = await post([{ sku: "cs-time-is", qty: 1 }]);
   assert.strictEqual(tape.status, 200, JSON.stringify(tape.payload));
   assert.strictEqual(tape.form["metadata[has_physical]"], "1");
   assert.strictEqual(tape.form["line_items[0][price_data][unit_amount]"], "1200");
   assert.strictEqual(tape.form["line_items[0][price_data][product_data][metadata][format]"], "cassette");
-  assert.strictEqual(tape.form["line_items[0][price_data][product_data][name]"], "Setting Sun: Cassette");
+  assert.strictEqual(tape.form["line_items[0][price_data][product_data][name]"], "Time Is: Cassette");
   assert.strictEqual(tape.form["shipping_address_collection[allowed_countries][0]"], "AC");
   assert.ok(Object.values(tape.form).includes("CA"));
   assert.ok(Object.values(tape.form).includes("US"));
@@ -291,19 +291,19 @@ async function post(items, extra) {
   assert.strictEqual(tape.form["shipping_options[2][shipping_rate_data][display_name]"], "Rest of world: tracked");
   assert.ok(!tape.form["shipping_options[3][shipping_rate_data][fixed_amount][amount]"]);
 
-  const disc = await post([{ sku: "cd-setting-sun", qty: 1 }]);
+  const disc = await post([{ sku: "cd-time-is", qty: 1 }]);
   assert.strictEqual(disc.status, 200, JSON.stringify(disc.payload));
   assert.strictEqual(disc.form["line_items[0][price_data][unit_amount]"], "1500");
   assert.strictEqual(disc.form["line_items[0][price_data][product_data][metadata][format]"], "cd");
-  assert.strictEqual(disc.form["line_items[0][price_data][product_data][name]"], "Setting Sun: CD");
-  assert.strictEqual(disc.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/setting-sun_cd.webp?v=1");
+  assert.strictEqual(disc.form["line_items[0][price_data][product_data][name]"], "Time Is: CD");
+  assert.strictEqual(disc.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/time-is_cd.webp?v=1");
   assert.strictEqual(disc.form["metadata[has_physical]"], "1");
   assert.strictEqual(disc.form["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], "600");
   assert.strictEqual(disc.form["shipping_options[2][shipping_rate_data][fixed_amount][amount]"], "1500");
 
-  const tapeMockup = await post([{ sku: "cs-setting-sun", qty: 1, image: "https://www.clubcopy.ca/setting-sun-cover.webp" }]);
+  const tapeMockup = await post([{ sku: "cs-time-is", qty: 1, image: "https://www.clubcopy.ca/time-is-cover.webp" }]);
   assert.strictEqual(tapeMockup.status, 200, JSON.stringify(tapeMockup.payload));
-  assert.strictEqual(tapeMockup.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/setting-sun_cassette.webp?v=5");
+  assert.strictEqual(tapeMockup.form["line_items[0][price_data][product_data][images][0]"], "https://www.clubcopy.ca/merch/formats/time-is_cassette.webp?v=4");
 
   const renamed = await post([{ sku: "dg-modern-sounds", qty: 1 }]);
   assert.strictEqual(renamed.status, 200, JSON.stringify(renamed.payload));
@@ -378,7 +378,7 @@ async function post(items, extra) {
   assert.strictEqual(vinylClub.form["line_items[0][price_data][unit_amount]"], "2450");
   assert.strictEqual(vinylClub.form["metadata[club_level]"], "club");
 
-  const club = await post([{ sku: "cd-setting-sun", qty: 1 }], {
+  const club = await post([{ sku: "cd-time-is", qty: 1 }], {
     body: { email: "member@example.com" },
     customer: { email: "member@example.com", metadata: { club_level: "club" } },
   });
