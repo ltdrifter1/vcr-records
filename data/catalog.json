@@ -317,7 +317,7 @@
     {
       "id": "a-ap-forever",
       "catalogue": "CC042",
-      "title": "A$AP FOREVER",
+      "title": "DON'T FOLLOW",
       "artist": "Forsberg",
       "year": 2026,
       "kind": "Single",
@@ -325,7 +325,7 @@
       "tracksCount": 1,
       "cover": "a-ap-forever-cover.webp?v=2",
       "coverThumb": "a-ap-forever-cover-480.webp?v=2",
-      "page": "/a-ap-forever",
+      "page": "/dont-follow",
       "formats": {
         "digital": {
           "sku": "dg-a-ap-forever",
@@ -337,7 +337,7 @@
       "tracks": [
         {
           "id": "aaf-01",
-          "title": "A$AP FOREVER",
+          "title": "DON'T FOLLOW",
           "duration": 375,
           "bandcampTrackId": 2534897252,
           "trackNum": 1,
@@ -348,7 +348,7 @@
       "artistId": "forsberg",
       "released": "2026-10-30",
       "previewTrackId": "aaf-01",
-      "bandcampUrl": "https://forsberg.bandcamp.com/track/a-ap-forever",
+      "bandcampUrl": "https://forsberg.bandcamp.com/track/dont-follow",
       "notes": [
         "The bass holds off for half a minute, then forever starts. It lasts just under four. Free."
       ],
@@ -357,7 +357,7 @@
         "released": "October 30, 2026",
         "published": "Club Copy · Copy House Publishing"
       },
-      "description": "A$AP FOREVER — single by Forsberg. House on Club Copy. Free download. Released October 30, 2026."
+      "description": "DON'T FOLLOW: single by Forsberg. House on Club Copy. Free download. Released October 30, 2026."
     },
     {
       "id": "so-good",

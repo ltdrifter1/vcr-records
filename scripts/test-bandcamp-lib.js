@@ -14,8 +14,8 @@ assert.ok(bc.streamAllowed(abs));
 assert.ok(bc.streamAllowed("//t4.bcbits.com/stream/abc/mp3-128/1"));
 assert.ok(!bc.streamAllowed("https://evil.example/x.mp3"));
 assert.strictEqual(
-  bc.publicPage({ bandcampUrl: "https://forsberg.bandcamp.com/track/a-ap-forever" }),
-  "https://forsberg.bandcamp.com/track/a-ap-forever"
+  bc.publicPage({ bandcampUrl: "https://forsberg.bandcamp.com/track/dont-follow" }),
+  "https://forsberg.bandcamp.com/track/dont-follow"
 );
 assert.strictEqual(bc.publicPage({ bandcampUrl: "http://forsberg.bandcamp.com/track/x" }), null);
 assert.strictEqual(bc.publicPage({ bandcampUrl: "https://evil.example/track/x" }), null);
@@ -228,7 +228,7 @@ assert.deepStrictEqual(
     return [r.catalogue, r.title, r.artistId, r.released, r.page, r.formats.digital.price, r.formats.digital.sku, r.bandcampUrl, t.id, t.duration, t.bandcampTrackId, products[r.formats.digital.sku].unitAmount];
   }),
   [
-    ["CC042", "A$AP FOREVER", "forsberg", "2026-10-30", "/a-ap-forever", 0, "dg-a-ap-forever", "https://forsberg.bandcamp.com/track/a-ap-forever", "aaf-01", 375, 2534897252, 0],
+    ["CC042", "DON'T FOLLOW", "forsberg", "2026-10-30", "/dont-follow", 0, "dg-a-ap-forever", "https://forsberg.bandcamp.com/track/dont-follow", "aaf-01", 375, 2534897252, 0],
   ]
 );
 const classicJazz = catalog.releases.find((r) => r.id === "classic-jazz");
@@ -415,6 +415,12 @@ for (const source of ["/my-favorite-things", "/my-favorite-things/", "/my-favori
   const hit = (vercel.redirects || []).find((r) => r.source === source);
   assert.ok(hit, source);
   assert.strictEqual(hit.destination, "/artists/lt-drifta");
+  assert.strictEqual(hit.permanent, true);
+}
+for (const source of ["/a-ap-forever", "/a-ap-forever/", "/a-ap-forever.html"]) {
+  const hit = (vercel.redirects || []).find((r) => r.source === source);
+  assert.ok(hit, source);
+  assert.strictEqual(hit.destination, "/dont-follow");
   assert.strictEqual(hit.permanent, true);
 }
 
