@@ -46,6 +46,7 @@ function findTrack(release, trackId) {
 /* New masters whose Bandcamp stream may still be the old one. */
 const REPLACEMENTS = {
   "suma-01": { file: "01-space-and-time-master.mp3", duration: 332.643265 },
+  "suma-08": { file: "08-mood-indigo.mp3", duration: 310.282449 },
   "suma-02": { file: "02-go.mp3", duration: 373.230771 },
   "suma-07": { file: "07-so-what.mp3", duration: 304.039184 },
   "suma-06": { file: "06-youre-my.mp3", duration: 299.311020 },
