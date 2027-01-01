@@ -76,7 +76,7 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc12"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Dummy","description":"Portishead's debut, Go! Beat, 22 August 1994: a Bristol album that made the sample feel like a voice.","datePublished":"2024-10-14","author":{"@type":"Person","name":"CJ Archer"},"publisher":{"@type":"Organization","name":"Club Copy","logo":{"@type":"ImageObject","url":"https://www.clubcopy.ca/apple-touch-icon.png"}},"image":"https://www.clubcopy.ca/news-dummy.webp","mainEntityOfPage":"https://www.clubcopy.ca/news/dummy","isPartOf":{"@type":"Periodical","name":"Night Shift"},"articleSection":"Review","wordCount":631}</script>
 </head>
@@ -224,13 +224,13 @@
 
 <div class="zine-sheet zine-sheet--story">
   <nav class="crumbs zine-story-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="crumbs-sep" aria-hidden="true">/</span><a href="/news">Night Shift</a><span class="crumbs-sep" aria-hidden="true">/</span><span aria-current="page">Dummy</span></nav>
-  <article class="news-article news-article--essay" data-zine-story>
+  <article class="news-article news-article--essay" data-zine-story data-story-id="dummy">
     <header class="story-top">
       <p class="news-kicker mono"><span>REVIEW</span></p>
       <h1 class="zine-headline"><span>Dummy</span></h1>
     </header>
     <figure class="story-hero story-hero--ink">
-<img src="/news-dummy.webp" alt="Rain on a window. Photo: W.carter, CC BY-SA 4.0." width="1400" height="1400" fetchpriority="high"/>
+<img data-press="--vol-ink" src="/news-dummy.webp" alt="Rain on a window. Photo: W.carter, CC BY-SA 4.0." width="1400" height="1400" fetchpriority="high"/>
 </figure>
 
     <div class="story-deck">
@@ -271,6 +271,11 @@
 
         </div>
     </div>
+    <div class="z-remote" data-remote data-minutes="3" hidden>
+  <button type="button" class="z-key z-key--small" data-play-mix="{&quot;id&quot;:&quot;sc-2408664954&quot;,&quot;title&quot;:&quot;Liquid Love: Volume 1&quot;,&quot;dj&quot;:&quot;LT Drifta&quot;,&quot;cover&quot;:&quot;https://i1.sndcdn.com/artworks-Ax2gzzE8JzZLx4XL-zCk7Yw-t500x500.jpg&quot;,&quot;permalink&quot;:&quot;https://soundcloud.com/ltdrifta/volume-1-1&quot;,&quot;year&quot;:&quot;2026&quot;}" aria-label="Play Liquid Love: Volume 1 by LT Drifta" aria-pressed="false"><svg class="z-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="z-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
+  <p class="z-lcd"><span class="z-lcd-line" data-remote-line>Dummy</span><span class="z-lcd-bar" aria-hidden="true"><i data-remote-bar></i></span><span class="z-lcd-left" data-remote-left></span></p>
+  <a class="z-remote-next" href="/news/nightshift-vol-3" aria-label="Next: NIGHTSHIFT, Vol. 3"><span>Next</span></a>
+</div>
     <a class="z-next" href="/news/nightshift-vol-3">
   <span class="z-next-art"><img src="/summer-madness-cover.webp" alt="" width="1600" height="1066" loading="lazy"/></span>
   <span class="z-next-copy"><em>Next</em><strong><span>NIGHTSHIFT, Vol. 3</span></strong><span class="z-next-line">A mix is a different object from a catalogue number.</span><span class="z-next-meta">Mix · 4 min read</span></span>
@@ -278,9 +283,9 @@
     <nav class="z-rest" aria-label="More from this issue">
       <h2>Also in this issue</h2>
       <ul>
-        <li><a href="/news/inlet-knight-on-club-copy"><strong>We Signed Forsberg</strong><span>Forsberg’s Bandcamp bio is one sentence.</span></a></li>
-        <li><a href="/news/lt-drifta-on-club-copy"><strong>LT Drifta on Club Copy</strong><span>LT Drifta’s Bandcamp is specific about the town and short about the job.</span></a></li>
-        <li><a href="/news/to-hell-with-it"><strong>To Hell With It</strong><span>The fame route got discussed to death.</span></a></li>
+        <li data-story="/news/inlet-knight-on-club-copy"><a href="/news/inlet-knight-on-club-copy"><strong>We Signed Forsberg</strong><span>Forsberg’s Bandcamp bio is one sentence.</span></a></li>
+        <li data-story="/news/lt-drifta-on-club-copy"><a href="/news/lt-drifta-on-club-copy"><strong>LT Drifta on Club Copy</strong><span>LT Drifta’s Bandcamp is specific about the town and short about the job.</span></a></li>
+        <li data-story="/news/to-hell-with-it"><a href="/news/to-hell-with-it"><strong>To Hell With It</strong><span>The fame route got discussed to death.</span></a></li>
       </ul>
       <p class="issue-jump mono"><a href="/news/back-a9">Back Issue: October 2024</a><a href="/news/issues">All volumes</a></p>
     </nav>
@@ -370,8 +375,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=zs1"></script>
-<script src="/js/zine.js?v=zs1"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

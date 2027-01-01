@@ -39,12 +39,17 @@ function withScraps(content, scraps, a, h) {
     if (before.lastIndexOf("<blockquote") > before.lastIndexOf("</blockquote>")) continue;
     paras.push({ at: m.index, text: plain(m[0]) });
   }
+  const taken = new Set();
   const put = scraps.map((x, n) => {
     const want = plain(typeof x === "string" ? x : x.near);
     let i = paras.findIndex((p) => p.text.includes(want));
     if (i < 0) throw new Error(`scraps.json: "${want}" is not in ${a.id}`);
-    /* Never above the opening paragraph: that one starts with the drop cap. */
-    if (i === 0) i = Math.min(1, paras.length - 1);
+    /* A line from the opening waits two paragraphs, so it is not read twice in
+       a row, and no two cuttings share a spot. */
+    if (i === 0) i = Math.min(2, paras.length - 1);
+    while (taken.has(i) && i < paras.length - 1) i++;
+    while (taken.has(i) && i > 1) i--;
+    taken.add(i);
     if (i === 0) return null;
     return { at: paras[i].at, html: markup(x, n, a, h) };
   }).filter(Boolean);

@@ -76,7 +76,7 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc12"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Baddest of Them All","description":"Eliza Rose and Interplanetary Criminal's B.O.T.A.: a UK garage chant that reached the Top 10 with Lisa Lisa in the sample.","datePublished":"2022-09-02","author":{"@type":"Person","name":"CJ Archer"},"publisher":{"@type":"Organization","name":"Club Copy","logo":{"@type":"ImageObject","url":"https://www.clubcopy.ca/apple-touch-icon.png"}},"image":"https://www.clubcopy.ca/news-bota.webp","mainEntityOfPage":"https://www.clubcopy.ca/news/bota","isPartOf":{"@type":"Periodical","name":"Night Shift"},"articleSection":"Review","wordCount":742}</script>
 </head>
@@ -224,13 +224,13 @@
 
 <div class="zine-sheet zine-sheet--story">
   <nav class="crumbs zine-story-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="crumbs-sep" aria-hidden="true">/</span><a href="/news">Night Shift</a><span class="crumbs-sep" aria-hidden="true">/</span><span aria-current="page">Baddest of Them All</span></nav>
-  <article class="news-article news-article--essay" data-zine-story>
+  <article class="news-article news-article--essay" data-zine-story data-story-id="bota">
     <header class="story-top">
       <p class="news-kicker mono"><span>REVIEW</span></p>
       <h1 class="zine-headline"><span>Baddest of Them All</span></h1>
     </header>
     <figure class="story-hero story-hero--ink">
-<img src="/news-bota.webp" alt="A DJ booth in Munich. Photo: Arnold Jaeger Werner, CC BY 2.0." width="1400" height="1400" fetchpriority="high"/>
+<img data-press="--vol-ink" src="/news-bota.webp" alt="A DJ booth in Munich. Photo: Arnold Jaeger Werner, CC BY 2.0." width="1400" height="1400" fetchpriority="high"/>
 </figure>
 
     <div class="story-deck">
@@ -270,6 +270,11 @@
 
         </div>
     </div>
+    <div class="z-remote" data-remote data-minutes="3" hidden>
+  <button type="button" class="z-key z-key--small" data-play-release="summer-madness" data-play-track="suma-01" aria-label="Play Summer Madness by LT Drifta" aria-pressed="false"><svg class="z-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="z-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
+  <p class="z-lcd"><span class="z-lcd-line" data-remote-line>Baddest of Them All</span><span class="z-lcd-bar" aria-hidden="true"><i data-remote-bar></i></span><span class="z-lcd-left" data-remote-left></span></p>
+  <a class="z-remote-next" href="/news/black-girl-magic" aria-label="Next: The Floor Already Knew"><span>Next</span></a>
+</div>
     <a class="z-next" href="/news/black-girl-magic">
   <span class="z-next-art"><img src="/news-black-girl-magic.webp" alt="" width="1600" height="1066" loading="lazy"/></span>
   <span class="z-next-copy"><em>Next</em><strong><span>The Floor Already Knew</span></strong><span class="z-next-line">A host has a room and lets people into it.</span><span class="z-next-meta">Review · 3 min read</span></span>
@@ -277,9 +282,9 @@
     <nav class="z-rest" aria-label="More from this issue">
       <h2>Also in this issue</h2>
       <ul>
-        <li><a href="/news/blue-rev"><strong>Blue Rev</strong><span>They were a stolen tape, a flood, and a closed border.</span></a></li>
-        <li><a href="/news/nymph"><strong>Nymph</strong><span>A debut that short is a decision, not a shortage.</span></a></li>
-        <li><a href="/news/the-algorithm-is-not-a-room"><strong>The Algorithm Is Not a Room</strong><span>Wrapped can tell you that you played it.</span></a></li>
+        <li data-story="/news/blue-rev"><a href="/news/blue-rev"><strong>Blue Rev</strong><span>They were a stolen tape, a flood, and a closed border.</span></a></li>
+        <li data-story="/news/nymph"><a href="/news/nymph"><strong>Nymph</strong><span>A debut that short is a decision, not a shortage.</span></a></li>
+        <li data-story="/news/the-algorithm-is-not-a-room"><a href="/news/the-algorithm-is-not-a-room"><strong>The Algorithm Is Not a Room</strong><span>Wrapped can tell you that you played it.</span></a></li>
       </ul>
       <p class="issue-jump mono"><a href="/news/back-a3">Back Issue: Fall 2022</a><a href="/news/issues">All volumes</a></p>
     </nav>
@@ -369,8 +374,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=zs1"></script>
-<script src="/js/zine.js?v=zs1"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

@@ -76,11 +76,11 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc12"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   
 </head>
-<body class="cc news-listing" style="--vol-ink:#4d95ff">
+<body class="cc news-listing zine-issue" style="--vol-ink:#4d95ff">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -235,33 +235,38 @@
     <a href="#desk">Write the desk</a>
   </nav>
 </header>
-<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>A11</span><span>Mar – May 2025</span><span>2 stories</span><span>Cover: Alpharockindia</span></p>
-    <p class="issue-cover-format mono">Scene Report</p>
-    <h2 class="issue-cover-headline row-title"><a href="/news/she-showed-up">She Showed Up</a></h2>
-    <p class="issue-cover-dek row-dek">On 25 May 2025 Lorde stood in the crowd at Mary's Underground in Sydney for a night of her own song.</p>
+<div class="issue-lead"><article class="issue-spread">
+  <figure class="issue-spread-figure"><a href="/news/she-showed-up"><img src="/news-showed-up.webp" alt="A concert crowd facing the stage. Photo: Alpharockindia, CC BY-SA 3.0." width="1600" height="1200" loading="eager" fetchpriority="high" data-press="--vol-ink"/></a><p class="issue-burst"><span>No.</span><strong>A11</strong></p><figcaption class="mono">Photo: Alpharockindia</figcaption></figure>
+  <div class="issue-spread-copy">
+    <p class="issue-spread-kicker mono"><span>01</span><span>Scene Report</span><span>CJ Archer</span></p>
+    <h2 class="issue-spread-title"><a href="/news/she-showed-up">She Showed Up</a></h2>
+    
+    <p class="issue-spread-dek">On 25 May 2025 Lorde stood in the crowd at Mary's Underground in Sydney for a night of her own song.</p>
   </div>
-  <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/she-showed-up"><img src="/news-showed-up.webp" alt="A concert crowd facing the stage. Photo: Alpharockindia, CC BY-SA 3.0." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
 <aside class="issue-note">
   <p class="sec-kicker">From the desk</p>
   <p class="page-lede">The address still moves person to person. On 25 May 2025 Lorde stood in the crowd at Mary's Underground in Sydney.</p>
-</aside>
-<section class="issue-contents" aria-labelledby="contents-title">
+</aside></div>
+<section class="issue-spread-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
-  <section>
-    <h3 class="mono">Essay</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/the-group-chat-is-the-door">Are We Still Going</a>
-  <span>Resident Advisor lists the night and Dice sells the ticket. The address still moves the way it moved in 1998: person to person.</span>
-  <time datetime="2025-03-21">21 Mar 2025</time>
-</li>
-    </ol>
-  </section>
+  <ol class="issue-spread-list">
+    <li data-story="/news/the-group-chat-is-the-door"><a href="/news/the-group-chat-is-the-door"><span class="issue-spread-art"><img src="/news-groupchat.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">02 · Essay · 3 min · Photo: Santeri Viinamäki</span><strong class="issue-spread-name">Are We Still Going</strong><span class="issue-spread-hook">Someone needs a charger and someone else is already in the car.</span></span></a></li>
+  </ol>
 </section>
+<aside class="issue-colophon" aria-label="Colophon">
+  <h2>Colophon</h2>
+  <dl>
+    <div><dt>Issue</dt><dd>A11 · Mar – May 2025 · 2 pieces</dd></div>
+    <div><dt>Words</dt><dd>CJ Archer</dd></div>
+    <div><dt>Cover</dt><dd><a href="/news/she-showed-up">She Showed Up</a> · Alpharockindia</dd></div>
+    <div><dt>Pictures</dt><dd><a href="/news/the-group-chat-is-the-door">Are We Still Going</a> · Santeri Viinamäki.</dd></div>
+    
+    <div><dt>Publisher</dt><dd><a href="/about">Copy House Publishing</a></dd></div>
+  </dl>
+</aside>
 <p class="issue-jump mono"><a href="/news/back-a10">← A10</a><a href="/news/issues">All volumes</a><a href="/news/back-a12">A12 →</a></p>
+
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -330,8 +335,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=zs1"></script>
-<script src="/js/zine.js?v=zs1"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

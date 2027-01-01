@@ -433,40 +433,70 @@
     bindLibrarySort(files);
   }
 
-  function paintIssueRun() {
-    var index = document.querySelector("[data-issue-index]");
-    if (!index) return;
-    loadNews(function (articles) {
-      function paint() {
-        var cards = index.querySelectorAll(".issue-card");
-        for (var i = 0; i < cards.length; i++) {
-          var href = cards[i].getAttribute("href") || "";
-          var match = href.match(/vol-(\d+)/) || href.match(/issue-(\d+)/);
-          if (!match) continue;
-          var number = parseInt(match[1], 10);
-          var count = 0;
-          for (var a = 0; a < articles.length; a++) {
-            var vol = articles[a].volume != null && articles[a].volume !== "" ? Number(articles[a].volume) : Number(articles[a].issue);
-            if (vol === number && !articles[a].archived) count++;
-          }
-          var label = count === 1 ? "1 story" : count + " stories";
-          var el = cards[i].querySelector(".issue-count");
-          if (!el) {
-            el = document.createElement("span");
-            el.className = "issue-count";
-            var host = cards[i].querySelector("div") || cards[i];
-            var title = host.querySelector("span:not(.issue-count)");
-            if (title) host.insertBefore(el, title);
-            else host.appendChild(el);
-          }
-          if (el.textContent !== label) el.textContent = label;
+  /* What has been read, kept on this device. A story counts once its last
+     paragraph has been on screen. */
+  var READ = "cc-nightshift-read";
+  function readList() {
+    try { return JSON.parse(localStorage.getItem(READ) || "[]"); } catch (e) { return []; }
+  }
+  function stamp(el, text) {
+    var s = el.querySelector(":scope > .z-read, :scope > a > .z-read");
+    if (!text) { if (s) s.remove(); return; }
+    if (!s) {
+      s = document.createElement("span");
+      s.className = "z-read";
+      (el.matches(".front-card") ? el : el.querySelector("a") || el).appendChild(s);
+    }
+    s.textContent = text;
+  }
+  function paintRead() {
+    var read = readList(), cards = document.querySelectorAll("[data-story]");
+    cards.forEach(function (c) { stamp(c, read.indexOf(c.getAttribute("data-story").split("/").pop()) >= 0 ? "Read" : ""); });
+    document.querySelectorAll("[data-stories]").forEach(function (c) {
+      var all = c.getAttribute("data-stories").split(" "), n = all.filter(function (id) { return read.indexOf(id) >= 0; }).length;
+      stamp(c, !n ? "" : n === all.length ? "Read" : n + " of " + all.length);
+    });
+  }
+
+  function bindRemote() {
+    var bar = document.querySelector("[data-remote]"), body = document.querySelector(".news-body");
+    if (!bar || !body) return;
+    var article = bar.closest("[data-story-id]"), id = article.getAttribute("data-story-id");
+    var line = bar.querySelector("[data-remote-line]"), left = bar.querySelector("[data-remote-left]"), meter = bar.querySelector("[data-remote-bar]");
+    var title = line.textContent, mins = Number(bar.getAttribute("data-minutes")) || 1, done = false;
+    var scroller = document.getElementById("winBody") || document.documentElement;
+    function measure() {
+      var b = body.getBoundingClientRect(), v = scroller.getBoundingClientRect();
+      var at = Math.max(0, Math.min(1, (Math.min(v.bottom, innerHeight) - b.top) / b.height));
+      bar.hidden = b.top > v.bottom - 80;
+      meter.style.width = at * 100 + "%";
+      var m = Math.ceil(mins * (1 - at));
+      left.textContent = at >= 0.995 ? "End" : m <= 1 ? "1 min left" : m + " min left";
+      bar.classList.toggle("is-end", at >= 0.995);
+      if (at >= 0.995 && !done) {
+        done = true;
+        var read = readList();
+        if (read.indexOf(id) < 0) {
+          read.push(id);
+          try { localStorage.setItem(READ, JSON.stringify(read)); } catch (e) {}
+          paintRead();
         }
       }
-      paint();
-      if (window.MutationObserver) {
-        new MutationObserver(function () { paint(); }).observe(index, { childList: true });
-      }
-    });
+    }
+    var due = 0;
+    function soon() { if (!due) due = requestAnimationFrame(function () { due = 0; measure(); }); }
+    scroller.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("resize", soon);
+    if (window.ResizeObserver) new ResizeObserver(soon).observe(body);
+    function sound(d) {
+      var on = !!(d && d.playing && d.track);
+      bar.classList.toggle("is-on", on);
+      line.textContent = on ? d.track.title : title;
+    }
+    window.addEventListener("vcr:player", function (e) { sound(e.detail); });
+    if (window.VCRPlayer && VCRPlayer.getState) sound(VCRPlayer.getState());
+    measure();
   }
 
   /* One sign at a time. The sign is kept on this device. */
@@ -570,7 +600,9 @@
   fillTonight();
   bindLibrarySearch();
   bindLibraryView();
-  paintIssueRun();
+  paintRead();
+  bindRemote();
+  window.addEventListener("storage", function (e) { if (e.key === READ) paintRead(); });
 
   var homePosts = document.querySelector("[data-zine-posts]");
   if (homePosts) loadNews(fillHomePosts);

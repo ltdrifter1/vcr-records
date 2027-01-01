@@ -12,11 +12,11 @@ const byDateDesc = (a, b) => (b.date || "").localeCompare(a.date || "");
 /* Collage sheet is linked on Night Shift pages only, after the Mac window styles. */
 const ZINE_STYLES = [
   "https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Special+Elite&display=swap",
-  "/css/zine-collage.css?v=zc12",
+  "/css/zine-collage.css?v=zc13",
 ];
 function zinePage(o) {
   o.styles = ZINE_STYLES.concat(o.styles || []);
-  o.scriptVersion = "zs1";
+  o.scriptVersion = "zs2";
   if (o.ink) o.bodyAttrs = `style="--vol-ink:${attr(o.ink)}"`;
   return L.page(o);
 }
@@ -79,25 +79,6 @@ function tocItem(a) {
 </li>`;
 }
 
-function contents(list, opts) {
-  opts = opts || {};
-  const groups = ORDER.map((f) => [f, list.filter((a) => fmt(a) === f && a.slug !== opts.excludeSlug).sort(byDateDesc)]).filter(([, l]) => l.length);
-  if (!groups.length) return "";
-  return `<section class="issue-contents" aria-labelledby="${opts.id || "contents-title"}">
-  <h2 id="${opts.id || "contents-title"}">${esc(opts.title || "Contents")}</h2>
-  ${groups
-    .map(
-      ([f, l]) => `<section>
-    <h3 class="mono">${esc(f)}</h3>
-    <ol class="issue-toc">
-      ${l.map(tocItem).join("\n      ")}
-    </ol>
-  </section>`
-    )
-    .join("\n  ")}
-</section>`;
-}
-
 function coverCreditText(article) {
   if (!article) return "";
   const structured = article.imageCredit && typeof article.imageCredit === "object" ? article.imageCredit : null;
@@ -136,21 +117,6 @@ function spreadMeta(article) {
   const credit = creditName(article);
   if (credit) bits.push(isPlate(article) ? credit : `Photo: ${credit}`);
   return bits.filter(Boolean).join(" · ");
-}
-
-function coverBlock(vol, article, zine) {
-  if (!article) return "";
-  const count = vol.count;
-  const credit = coverCreditText(article);
-  return `<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>${esc(vol.mark || volLabel(vol.number))}</span><span>${esc(vol.dateLabel)}</span><span>${count} ${count === 1 ? "story" : "stories"}</span>${credit ? `<span>Cover: ${esc(credit)}</span>` : ""}</p>
-    <p class="issue-cover-format mono">${esc(fmt(article))}</p>
-    <h2 class="issue-cover-headline row-title"><a href="${attr(article.slug)}">${esc(article.headline)}</a></h2>
-    <p class="issue-cover-dek row-dek">${esc(article.dek || "")}</p>
-  </div>
-  ${article.image ? `<figure class="issue-cover-figure row-art row-art--wide${isPlate(article) ? " is-plate" : ""}"><a href="${attr(article.slug)}"><img src="${asset(article.image)}" alt="${attr(article.imageAlt || "")}" width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>` : ""}
-</article>`;
 }
 
 /* A small copy of a story picture, made by scripts/zine-thumbs.py. */
@@ -200,6 +166,18 @@ function listenOf(a, data) {
   return { title: l.title, artist: l.artist, cover: "", note: l.kind === "mix" ? "Mix" : "On Bandcamp", href: l.url, link: l.kind === "mix" ? "On SoundCloud" : "On Bandcamp", key: `data-play-embed="${attr(l.embed)}" data-embed-height="${Number(l.embedHeight) || 120}" aria-label="Play ${attr(l.title)} by ${attr(l.artist)}"` };
 }
 
+/* The remote that rides along the bottom of a story: play, how much is left, and
+   the next one. js/zine.js runs it; without script it is not there. */
+function remote(a, next, data) {
+  const t = listenOf(a, data);
+  const key = t && !/^data-play-embed/.test(t.key) ? `<button type="button" class="z-key z-key--small" ${t.key}>${PLAY}</button>` : "";
+  return `<div class="z-remote" data-remote data-minutes="${readTime(a) ? parseInt(readTime(a), 10) : 1}" hidden>
+  ${key}
+  <p class="z-lcd"><span class="z-lcd-line" data-remote-line>${esc(a.headline)}</span><span class="z-lcd-bar" aria-hidden="true"><i data-remote-bar></i></span><span class="z-lcd-left" data-remote-left></span></p>
+  <a class="z-remote-next" href="${attr(next.slug)}" aria-label="Next: ${attr(next.headline)}"><span>Next</span></a>
+</div>`;
+}
+
 function listenStrip(a, data) {
   const t = listenOf(a, data);
   if (!t) return "";
@@ -244,11 +222,12 @@ function frontContents(list, opts, data) {
       .map((a) => {
         const play = listenOf(a, data);
         const line = hookOf(a, data.scraps);
-        return `<article class="front-card${isPlate(a) ? " front-card--plate" : ""}">
+        return `<article class="front-card${isPlate(a) ? " front-card--plate" : ""}" data-story="${attr(a.slug)}">
   <span class="row-art row-art--wide"><img src="${asset(a.image)}" alt="${attr(a.imageAlt || "")}" width="1600" height="1066" loading="lazy"${focus(a)}/></span>
-  <span class="mono row-meta"><span class="row-no">${num()}</span><span>${esc(fmt(a))}</span>${readTime(a) ? `<span>${esc(readTime(a))}</span>` : ""}</span>
-  <h3 class="row-title"><a class="front-card-link" href="${attr(a.slug)}">${esc(a.headline)}</a></h3>
+  <span class="row-no" aria-hidden="true">${num()}</span>
+  <h3 class="row-title"><a class="front-card-link" href="${attr(a.slug)}"><span>${esc(a.headline)}</span></a></h3>
   ${line ? `<p class="front-card-hook">${esc(line)}</p>` : `<p class="row-dek">${esc(a.dek || "")}</p>`}
+  <p class="front-card-meta">${esc([fmt(a), readTime(a)].filter(Boolean).join(" · "))}</p>
   ${play ? `<p class="front-card-play"><button type="button" class="z-key z-key--small" ${play.key}>${PLAY}</button><span><b>${esc(play.title)}</b> ${esc(play.artist)}</span></p>` : ""}
 </article>`;
       })
@@ -332,7 +311,7 @@ function spreadCover(vol, article) {
   const credit = spreadCredit(article);
   const caption = credit ? `Photo: ${esc(credit)}` : "";
   return `<article class="issue-spread">
-  ${article.image ? `<figure class="issue-spread-figure${isPlate(article) ? " is-plate" : ""}"><a href="${attr(article.slug)}"><img src="${asset(article.image)}" alt="${attr(article.imageAlt || "")}" width="1600" height="1200" loading="eager" fetchpriority="high"/></a>${caption ? `<figcaption class="mono">${caption}</figcaption>` : ""}</figure>` : ""}
+  ${article.image ? `<figure class="issue-spread-figure${isPlate(article) ? " is-plate" : ""}"><a href="${attr(article.slug)}"><img src="${asset(article.image)}" alt="${attr(article.imageAlt || "")}" width="1600" height="1200" loading="eager" fetchpriority="high"${isPlate(article) ? "" : ' data-press="--vol-ink"'}${focus(article)}/></a>${vol.mark ? `<p class="issue-burst"><span>${isBackIssue(vol) ? "No." : "Vol."}</span><strong>${esc(isBackIssue(vol) ? vol.mark : String(vol.number).padStart(2, "0"))}</strong></p>` : ""}${caption ? `<figcaption class="mono">${caption}</figcaption>` : ""}</figure>` : ""}
   <div class="issue-spread-copy">
     <p class="issue-spread-kicker mono"><span>01</span><span>${esc(fmt(article))}</span>${article.location ? `<span>${esc(article.location)}</span>` : ""}${article.author ? `<span>${esc(article.author)}</span>` : ""}</p>
     <h2 class="issue-spread-title"><a href="${attr(article.slug)}">${esc(article.headline)}</a></h2>
@@ -342,7 +321,7 @@ function spreadCover(vol, article) {
 </article>`;
 }
 
-function spreadContents(list) {
+function spreadContents(list, scraps) {
   const rest = list.slice(1);
   if (!rest.length) return "";
   return `<section class="issue-spread-contents" aria-labelledby="contents-title">
@@ -354,7 +333,8 @@ function spreadContents(list) {
         const art = a.image
           ? `<span class="issue-spread-art${isPlate(a) ? " is-plate" : ""}"><img src="${asset(a.image)}" alt="" width="1600" height="1066" loading="lazy"/></span>`
           : `<span class="issue-spread-art issue-spread-art--folio" aria-hidden="true">${no}</span>`;
-        return `<li><a href="${attr(a.slug)}">${art}<span class="issue-spread-main"><span class="issue-spread-meta mono">${esc(no)} · ${esc(spreadMeta(a))}</span><strong class="issue-spread-name">${esc(a.headline)}</strong>${a.hook ? `<span class="issue-spread-hook">${esc(a.hook)}</span>` : a.dek ? `<span class="issue-spread-dek">${esc(a.dek)}</span>` : ""}</span></a></li>`;
+        const line = hookOf(a, scraps);
+        return `<li data-story="${attr(a.slug)}"><a href="${attr(a.slug)}">${art}<span class="issue-spread-main"><span class="issue-spread-meta mono">${esc(no)} · ${esc(spreadMeta(a))}</span><strong class="issue-spread-name">${esc(a.headline)}</strong>${line ? `<span class="issue-spread-hook">${esc(line)}</span>` : a.dek ? `<span class="issue-spread-dek">${esc(a.dek)}</span>` : ""}</span></a></li>`;
       })
       .join("\n    ")}
   </ol>
@@ -364,7 +344,7 @@ function spreadContents(list) {
 function colophon(vol, list) {
   const authors = [...new Set(list.map((a) => a.author).filter(Boolean))];
   const cover = list.find((a) => a.slug === vol.coverSlug) || list[0];
-  const pictures = list.filter((a) => a.image && !isPlate(a) && (!cover || a.slug !== cover.slug));
+  const pictures = list.filter((a) => a.image && !isPlate(a) && spreadCredit(a) && (!cover || a.slug !== cover.slug));
   const plates = list.filter(isPlate);
   const pictureLine = pictures
     .map((a) => `<a href="${attr(a.slug)}">${esc(a.headline)}</a> · ${esc(spreadCredit(a))}`)
@@ -373,7 +353,7 @@ function colophon(vol, list) {
   return `<aside class="issue-colophon" aria-label="Colophon">
   <h2>Colophon</h2>
   <dl>
-    <div><dt>Issue</dt><dd>${esc(volLabel(vol.number))} · ${esc(vol.dateLabel)} · ${list.length} ${list.length === 1 ? "piece" : "pieces"}</dd></div>
+    <div><dt>Issue</dt><dd>${esc(vol.mark || volLabel(vol.number))} · ${esc(vol.dateLabel)} · ${list.length} ${list.length === 1 ? "piece" : "pieces"}</dd></div>
     ${authors.length ? `<div><dt>Words</dt><dd>${esc(authors.join(", "))}</dd></div>` : ""}
     ${cover ? `<div><dt>Cover</dt><dd><a href="${attr(cover.slug)}">${esc(cover.headline)}</a>${spreadCredit(cover) ? ` · ${esc(spreadCredit(cover))}` : ""}</dd></div>` : ""}
     ${pictureLine ? `<div><dt>Pictures</dt><dd>${pictureLine}.</dd></div>` : ""}
@@ -497,7 +477,7 @@ function mastWall(list, coverSlug, scraps) {
   return `<ul class="mast-wall" aria-label="In this volume">
       ${pics
         .map(
-          (a) => `<li class="mast-pic${a === cover ? " mast-pic--cover" : ""}${isPlate(a) ? " is-plate" : ""}"><a href="${attr(a.slug)}"><span class="mast-print"><img src="${a === cover ? asset(a.image) : thumb(a.image)}" alt="${attr(a.imageAlt || "")}" width="1600" height="1066" loading="eager"${a === cover ? ' fetchpriority="high"' : ""}${focus(a)}/></span>${a === cover ? wallCover(a, scraps) : wallTag(a)}</a></li>`
+          (a) => `<li class="mast-pic${a === cover ? " mast-pic--cover" : ""}${isPlate(a) ? " is-plate" : ""}"><a href="${attr(a.slug)}"><span class="mast-print"><img src="${a === cover ? asset(a.image) : thumb(a.image)}" alt="${attr(a.imageAlt || "")}" width="1600" height="1066" loading="eager"${a === cover ? ' fetchpriority="high"' : ""}${isPlate(a) ? "" : ' data-press="--inkc"'}${focus(a)}/></span>${a === cover ? wallCover(a, scraps) : wallTag(a)}</a></li>`
         )
         .join("\n      ")}
     </ul>`;
@@ -554,7 +534,7 @@ ${frontMast(issues, zine, issueOrder(inVolume(articles, cur), vol.coverSlug), vo
     main,
     ink: vol.ink,
     image: cover && cover.image,
-    scripts: ["cc.js", "zine.js"],
+    scripts: ["cc.js", "zine.js", "press.js"],
     jsonld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Night Shift", url: L.ORIGIN + "/news", isPartOf: { "@type": "WebSite", name: "Club Copy", url: L.ORIGIN + "/" }, hasPart: inVolume(articles, cur).map((a) => ({ "@type": "Article", headline: a.headline, url: L.ORIGIN + a.slug, datePublished: a.date })) }],
   });
 }
@@ -569,20 +549,14 @@ function volumePage(vol, data) {
   const v = Object.assign({ count: list.length, mark }, vol);
   const { prev, next } = neighbourVolumes(vol, issues);
   const folio = back ? Object.assign({}, vol, { number: vol.code }) : vol;
-  const spread = !back && Number(vol.number) >= 11;
   const ordered = issueOrder(list, vol.coverSlug);
   const jump = `<p class="issue-jump mono">${prev ? `<a href="${attr(volPath(prev))}">← ${esc(volMark(prev))}</a>` : ""}<a href="/news/issues">All volumes</a>${next ? `<a href="${attr(volPath(next))}">${esc(volMark(next))} →</a>` : ""}</p>`;
-  const body = spread
-    ? `<div class="issue-lead">${spreadCover(v, cover)}
+  const body = `<div class="issue-lead">${spreadCover(v, cover)}
 ${issueNote(v)}</div>
-${spreadContents(ordered)}
+${spreadContents(ordered, data.scraps)}
 ${colophon(v, ordered)}
 ${jump}
-${Number(vol.number) === Number(issues.current) ? lettersBlock() : ""}`
-    : `${coverBlock(v, cover, zine)}
-${issueNote(v)}
-${contents(list, { excludeSlug: cover && cover.slug })}
-${jump}`;
+${Number(vol.number) === Number(issues.current) ? lettersBlock() : ""}`;
   const main = `
 ${zineHead(issues, zine, crumb, { compact: true, folio, crumbs: [["/", "Home"], ["/news", "Night Shift"], ["/news/issues", "Volumes"], [null, crumb]] })}
 ${body}`;
@@ -591,30 +565,13 @@ ${body}`;
     description: vol.note || `Night Shift ${volLabel(vol.number)}, ${vol.dateLabel}: ${list.length} stories. Cover: ${cover ? cover.headline : ""}.`,
     path: volPath(vol),
     nav: "/news",
-    bodyClass: spread ? "news-listing zine-issue" : "news-listing",
+    bodyClass: "news-listing zine-issue",
     mainClass: "news-index",
     main,
     ink: vol.ink,
     image: cover && cover.image,
-    scripts: ["cc.js", "zine.js"],
+    scripts: ["cc.js", "zine.js", "press.js"],
   });
-}
-
-function issueCard(v, articles, issues) {
-  const list = inVolume(articles, volKey(v));
-  const cover = articles.find((a) => a.slug === v.coverSlug);
-  const back = isBackIssue(v);
-  const spine = volMark(v);
-  const plate = back ? spine : String(v.number).padStart(2, "0");
-  const current = !back && v.number === issues.current;
-  return `<a class="issue-card row row--story${current ? " is-current" : ""}" href="${attr(volPath(v))}">
-  <div class="row-main">
-    <p class="mono row-meta"><span class="issue-spine">${esc(spine)}</span>${back ? `<span>${esc(v.dateLabel)}</span>` : ""}<span class="issue-count">${list.length} ${list.length === 1 ? "story" : "stories"}</span></p>
-    <strong class="row-title"><span class="issue-month">${esc(back ? v.title : v.dateLabel)}</span></strong>
-    <span class="row-dek">${esc(cover ? cover.headline : v.coverHeadline || "")}</span>
-  </div>
-  <div class="issue-face row-art">${cover && cover.image ? `<img src="${asset(cover.image)}" alt="${attr(cover.imageAlt || "")}" width="1600" height="1066" loading="lazy"/>` : `<div class="cover-plate"><span class="cover-plate-num">${esc(plate)}</span></div>`}</div>
-</a>`;
 }
 
 function byBackDate(a, b) {
@@ -627,21 +584,25 @@ function pastIssues(issues) {
     .sort((a, b) => b.number - a.number)
     .concat((issues.backIssues || []).slice().sort(byBackDate));
 }
+function coverItems(list, articles) {
+  return `<ol class="cover-wall">
+    ${list
+      .map((v) => {
+        const a = articles.find((x) => x.slug === v.coverSlug) || {};
+        const mark = isBackIssue(v) ? String(v.code).toUpperCase() : String(v.number).padStart(2, "0");
+        const inside = inVolume(articles, volKey(v));
+        return `<li${v.ink ? ` style="--vol-ink:${attr(v.ink)}"` : ""} data-stories="${attr(inside.map((x) => x.id).join(" "))}"><a href="${attr(volPath(v))}"><span class="cover-print${isPlate(a) ? " is-plate" : ""}">${a.image ? `<img src="${thumb(a.image)}" alt="" width="640" height="427" loading="lazy"${focus(a)}/>` : ""}<b>${esc(mark)}</b></span><strong>${esc(a.headline || v.coverHeadline || "")}</strong><span class="cover-when">${esc(v.dateLabel)}</span><span class="cover-when">${inside.length} ${inside.length === 1 ? "story" : "stories"}</span></a></li>`;
+      })
+      .join("\n    ")}
+  </ol>`;
+}
 function coverWall(issues, articles) {
   const list = pastIssues(issues);
   if (!list.length) return "";
   return `<section class="back-catalogue" id="back-issues" aria-labelledby="back-issues-title">
   <h2 id="back-issues-title">Back issues</h2>
   <p class="page-lede">${list.length} covers, newest first.</p>
-  <ol class="cover-wall">
-    ${list
-      .map((v) => {
-        const a = articles.find((x) => x.slug === v.coverSlug) || {};
-        const mark = isBackIssue(v) ? String(v.code).toUpperCase() : String(v.number).padStart(2, "0");
-        return `<li${v.ink ? ` style="--vol-ink:${attr(v.ink)}"` : ""}><a href="${attr(volPath(v))}"><span class="cover-print${isPlate(a) ? " is-plate" : ""}">${a.image ? `<img src="${thumb(a.image)}" alt="" width="640" height="427" loading="lazy"${focus(a)}/>` : ""}<b>${esc(mark)}</b></span><strong>${esc(a.headline || v.coverHeadline || "")}</strong><span class="cover-when">${esc(v.dateLabel)}</span></a></li>`;
-      })
-      .join("\n    ")}
-  </ol>
+  ${coverItems(list, articles)}
 </section>`;
 }
 
@@ -679,28 +640,23 @@ function issuesPage(data) {
   const { news, issues, zine } = data;
   const vols = issues.volumes.slice().sort((a, b) => b.number - a.number);
   const start = (zine.startHere && zine.startHere.slugs ? zine.startHere.slugs : []).map((s) => news.articles.find((a) => a.slug === s)).filter(Boolean);
-  const cards = vols.map((v) => issueCard(v, news.articles, issues)).join("\n");
   const backs = (issues.backIssues || []).slice().sort(byBackDate);
   const before = backCatalogue(news.articles);
   const main = `
 ${zineHead(issues, zine, "Volumes", { compact: true, crumbs: [["/", "Home"], ["/news", "Night Shift"], [null, "Volumes"]] })}
 <header class="issues-head sec-head"><h2 class="sec-title"><span class="sec-kicker">Monthly</span>Volumes</h2></header>
-<div class="issue-index rows" data-issue-index>
-${cards}
-</div>
+${coverItems(vols, news.articles)}
 ${issues.next ? `<p class="issue-jump mono"><span>Next: ${esc(volLabel(issues.next.number))} · ${esc(issues.next.dateLabel)}</span></p>` : ""}
 ${backs.length ? `<header class="issues-head sec-head" id="back"><h2 class="sec-title"><span class="sec-kicker">Before 2026</span>Back issues</h2></header>
 <p class="page-lede">Seasons from before the monthly volumes. A month with four or more pieces is its own issue. October 2024 is that month. Winter 2025–26 holds December; January and February 2026 are Vol. 01 and Vol. 02.</p>
-<div class="issue-index rows" data-back-index>
-${backs.map((v) => issueCard(v, news.articles, issues)).join("\n")}
-</div>` : ""}
+${coverItems(backs, news.articles)}` : ""}
 ${start.length ? `<section class="start-here" aria-labelledby="start-here-title"><h2 id="start-here-title">Start here</h2><p class="page-lede">${esc(zine.startHere.lead || "")}</p><ol class="issue-toc">${start.map(tocItem).join("\n")}</ol></section>` : ""}
 ${before.length ? `<section class="back-catalogue" id="before" aria-labelledby="before-title">
   <h2 id="before-title">Before the volumes</h2>
   <p class="page-lede">Earlier pieces from the desk, grouped by year.</p>
   ${yearGroups(before).map(([y, l]) => `<section><h3 class="mono">${esc(y)}</h3>${catalogueList(l)}</section>`).join("\n")}
 </section>` : ""}`;
-  return zinePage({ title: "Night Shift volumes", description: "Every monthly volume of Night Shift, and the back issues from before 2026.", path: "/news/issues", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+  return zinePage({ title: "Night Shift volumes", description: "Every monthly volume of Night Shift, and the back issues from before 2026.", path: "/news/issues", nav: "/news", bodyClass: "news-listing zine-volumes", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
 }
 
 function issueShell(data) {
@@ -720,7 +676,7 @@ ${zineHead(issues, zine, "Archive", { compact: true, crumbs: [["/", "Home"], ["/
 <header class="issues-head sec-head"><h2 class="sec-title"><span class="sec-kicker">Filed</span>From the archive</h2></header>
 <p class="page-lede">What could be kept is in the volumes. The rest has been taken off the desk.</p>
 <p class="issue-jump mono"><a href="/news/issues">All volumes</a></p>`;
-    return zinePage({ title: "Night Shift archive", description: "Night Shift pieces that remain are filed in the volumes.", path: "/news/archive", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+    return zinePage({ title: "Night Shift archive", description: "Night Shift pieces that remain are filed in the volumes.", path: "/news/archive", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js", "press.js"] });
   }
   const rows = list
     .map(
@@ -753,7 +709,7 @@ ${rows}
     </table>
   </div>
 </section>`;
-  return zinePage({ title: "Night Shift archive", description: `${list.length} archived Night Shift pieces.`, path: "/news/archive", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+  return zinePage({ title: "Night Shift archive", description: `${list.length} archived Night Shift pieces.`, path: "/news/archive", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js", "press.js"] });
 }
 
 function tagIndex(data, key, title, lede) {
@@ -768,7 +724,7 @@ ${zineHead(issues, zine, title, { compact: true, crumbs: [["/", "Home"], ["/news
 <div class="library-index">
 ${names.map((n) => `<section id="${attr(slugify(n))}"><h3>${esc(n)}</h3>${catalogueList(map[n].sort(byDateDesc))}</section>`).join("\n")}
 </div>`;
-  return zinePage({ title: `Night Shift ${title.toLowerCase()}`, description: lede, path: "/news/" + title.toLowerCase(), nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+  return zinePage({ title: `Night Shift ${title.toLowerCase()}`, description: lede, path: "/news/" + title.toLowerCase(), nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js", "press.js"] });
 }
 
 function seriesPage(data) {
@@ -778,7 +734,7 @@ function seriesPage(data) {
 ${zineHead(issues, zine, "Stars", { compact: true, crumbs: [["/", "Home"], ["/news", "Night Shift"], [null, "Stars for the Floor"]] })}
 ${starsPin(zine, data.news)}
 <section class="back-catalogue" aria-labelledby="series-title"><h2 id="series-title">The column</h2>${catalogueList(list)}</section>`;
-  return zinePage({ title: "Stars for the Floor", description: "Night Shift's monthly horoscope for the dancefloor.", path: "/news/series/stars-for-the-floor", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js"] });
+  return zinePage({ title: "Stars for the Floor", description: "Night Shift's monthly horoscope for the dancefloor.", path: "/news/series/stars-for-the-floor", nav: "/news", bodyClass: "news-listing", mainClass: "news-index", main, scripts: ["cc.js", "zine.js", "press.js"] });
 }
 
 /* A horoscope opens on the sign chart, so its photograph follows as a plate
@@ -823,7 +779,7 @@ function storyPage(a, data) {
   const shelf = shelfOf(a, issues);
   const vol = a.volume ? issues.volumes.concat(issues.backIssues || []).find((v) => String(volKey(v)) === String(a.volume)) : null;
   const onCover = !!(vol && vol.ink && vol.coverSlug === a.slug && !isPlate(a));
-  if (onCover) hero = hero.replace('class="story-hero', 'class="story-hero story-hero--ink');
+  if (onCover) hero = hero.replace('class="story-hero', 'class="story-hero story-hero--ink').replace("<img ", '<img data-press="--vol-ink" ');
   const rest = a.archived || !vol ? [] : issueOrder(inVolume(articles, a.volume), vol.coverSlug).filter((x) => x !== a && x !== next);
   const size = oneWord(a) ? " is-word" : a.headline.length > 38 ? " is-long" : a.headline.length > 20 ? " is-mid" : "";
   const info = [
@@ -840,7 +796,7 @@ function storyPage(a, data) {
   const main = `
 <div class="zine-sheet zine-sheet--story">
   ${L.crumbs([["/", "Home"], ["/news", "Night Shift"], [null, a.headline]]).replace('class="crumbs"', 'class="crumbs zine-story-crumbs"')}
-  <article class="news-article news-article--essay" data-zine-story>
+  <article class="news-article news-article--essay" data-zine-story data-story-id="${attr(a.id)}">
     <header class="story-top">
       <p class="news-kicker mono"><span>${esc((a.kicker || fmt(a)).toUpperCase())}</span></p>
       <h1 class="zine-headline${size}"><span>${esc(a.headline)}</span></h1>
@@ -858,11 +814,12 @@ function storyPage(a, data) {
     <div class="news-body news-body--essay${flags.map((f) => " news-body--" + f).join("")}">
 ${content.trim()}
     </div>
+    ${remote(a, next, data)}
     ${nextCard(next, data.scraps)}
     <nav class="z-rest" aria-label="More from this issue">
       ${rest.length ? `<h2>Also in this issue</h2>
       <ul>
-        ${rest.map((x) => `<li><a href="${attr(x.slug)}"><strong>${esc(x.headline)}</strong><span>${esc(hookOf(x, data.scraps) || fmt(x))}</span></a></li>`).join("\n        ")}
+        ${rest.map((x) => `<li data-story="${attr(x.slug)}"><a href="${attr(x.slug)}"><strong>${esc(x.headline)}</strong><span>${esc(hookOf(x, data.scraps) || fmt(x))}</span></a></li>`).join("\n        ")}
       </ul>` : ""}
       <p class="issue-jump mono"><a href="${attr(shelf.href)}">${esc(shelf.label)}</a><a href="/news/issues">All volumes</a></p>
     </nav>
@@ -880,7 +837,7 @@ ${content.trim()}
     ink: vol && vol.ink,
     image: a.image,
     ogType: "article",
-    scripts: ["cc.js", "zine.js"],
+    scripts: ["cc.js", "zine.js", "press.js"],
     jsonld: [{ "@context": "https://schema.org", "@type": "Article", headline: a.headline, description: a.dek, datePublished: a.date, author: { "@type": "Person", name: a.author || "CJ Archer" }, publisher: { "@type": "Organization", name: "Club Copy", logo: { "@type": "ImageObject", url: L.ORIGIN + "/apple-touch-icon.png" } }, image: a.image ? L.ORIGIN + asset(a.image) : undefined, mainEntityOfPage: L.ORIGIN + a.slug, isPartOf: { "@type": "Periodical", name: "Night Shift" }, articleSection: fmt(a), wordCount: a.words }],
   });
 }

@@ -76,11 +76,11 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc12"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   
 </head>
-<body class="cc news-listing" style="--vol-ink:#19c37d">
+<body class="cc news-listing zine-issue" style="--vol-ink:#19c37d">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -235,35 +235,36 @@
     <a href="#desk">Write the desk</a>
   </nav>
 </header>
-<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>Vol. 04</span><span>April 2026</span><span>3 stories</span><span>Cover: Festival Eurockéennes, CC BY 2.0</span></p>
-    <p class="issue-cover-format mono">Feature</p>
-    <h2 class="issue-cover-headline row-title"><a href="/news/blue-lines">Blue Lines</a></h2>
-    <p class="issue-cover-dek row-dek">Massive Attack’s debut came out on 8 April 1991, on Wild Bunch and Virgin. The singles had already been in public for months. The slow tempo was the decision.</p>
+<div class="issue-lead"><article class="issue-spread">
+  <figure class="issue-spread-figure"><a href="/news/blue-lines"><img src="/news-blue-lines.webp" alt="A drummer almost hidden behind a kit and microphone stands, lit blue." width="1600" height="1200" loading="eager" fetchpriority="high" data-press="--vol-ink" style="object-position:50% 40%"/></a><p class="issue-burst"><span>Vol.</span><strong>04</strong></p><figcaption class="mono">Photo: Festival Eurockéennes, CC BY 2.0</figcaption></figure>
+  <div class="issue-spread-copy">
+    <p class="issue-spread-kicker mono"><span>01</span><span>Feature</span><span>Bristol</span><span>CJ Archer</span></p>
+    <h2 class="issue-spread-title"><a href="/news/blue-lines">Blue Lines</a></h2>
+    
+    <p class="issue-spread-dek">Massive Attack’s debut came out on 8 April 1991, on Wild Bunch and Virgin. The singles had already been in public for months. The slow tempo was the decision.</p>
   </div>
-  <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/blue-lines"><img src="/news-blue-lines.webp" alt="A drummer almost hidden behind a kit and microphone stands, lit blue." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
-
-<section class="issue-contents" aria-labelledby="contents-title">
+</div>
+<section class="issue-spread-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
-  <section>
-    <h3 class="mono">Essay</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/the-infamous">The Infamous</a>
-  <span>Loud, RCA and BMG released Mobb Deep’s The Infamous on 25 April 1995. Juvenile Hell, in 1993, had not settled it. Shook Ones, Pt. II had been out since 7 February.</span>
-  <time datetime="2026-04-25">25 Apr 2026</time>
-</li>
-      <li>
-  <a href="/news/illmatic">Illmatic</a>
-  <span>Nas’s debut, Columbia, 19 April 1994, was built by Premier, Large Professor, Pete Rock, Q-Tip and L.E.S. The shipments took years to catch the reputation.</span>
-  <time datetime="2026-04-19">19 Apr 2026</time>
-</li>
-    </ol>
-  </section>
+  <ol class="issue-spread-list">
+    <li data-story="/news/the-infamous"><a href="/news/the-infamous"><span class="issue-spread-art"><img src="/news-the-infamous.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">02 · Essay · New York · 1 min · Photo: tobinielsen (Flickr)</span><strong class="issue-spread-name">The Infamous</strong><span class="issue-spread-hook">A drum that sounds like a threat delivered quietly.</span></span></a></li>
+    <li data-story="/news/illmatic"><a href="/news/illmatic"><span class="issue-spread-art"><img src="/news-illmatic.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">03 · Essay · New York · 3 min · Photo: Max Goldberg</span><strong class="issue-spread-name">Illmatic</strong><span class="issue-spread-hook">The singles did not carry it.</span></span></a></li>
+  </ol>
 </section>
+<aside class="issue-colophon" aria-label="Colophon">
+  <h2>Colophon</h2>
+  <dl>
+    <div><dt>Issue</dt><dd>Vol. 04 · April 2026 · 3 pieces</dd></div>
+    <div><dt>Words</dt><dd>CJ Archer</dd></div>
+    <div><dt>Cover</dt><dd><a href="/news/blue-lines">Blue Lines</a> · Festival Eurockéennes, CC BY 2.0</dd></div>
+    <div><dt>Pictures</dt><dd><a href="/news/the-infamous">The Infamous</a> · tobinielsen (Flickr), CC BY 2.0. <a href="/news/illmatic">Illmatic</a> · Max Goldberg, CC BY 2.0.</dd></div>
+    
+    <div><dt>Publisher</dt><dd><a href="/about">Copy House Publishing</a></dd></div>
+  </dl>
+</aside>
 <p class="issue-jump mono"><a href="/news/vol-03">← Vol. 03</a><a href="/news/issues">All volumes</a><a href="/news/vol-05">Vol. 05 →</a></p>
+
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -332,8 +333,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=zs1"></script>
-<script src="/js/zine.js?v=zs1"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

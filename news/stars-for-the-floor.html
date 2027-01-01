@@ -76,7 +76,7 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc12"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Stars for the Floor","description":"One night for every sign. A record, a room, and the hour you leave.","datePublished":"2026-11-21","author":{"@type":"Person","name":"CJ Archer"},"publisher":{"@type":"Organization","name":"Club Copy","logo":{"@type":"ImageObject","url":"https://www.clubcopy.ca/apple-touch-icon.png"}},"image":"https://www.clubcopy.ca/news-stars-for-the-floor.webp","mainEntityOfPage":"https://www.clubcopy.ca/news/stars-for-the-floor","isPartOf":{"@type":"Periodical","name":"Night Shift"},"articleSection":"Horoscope","wordCount":430}</script>
 </head>
@@ -224,7 +224,7 @@
 
 <div class="zine-sheet zine-sheet--story">
   <nav class="crumbs zine-story-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="crumbs-sep" aria-hidden="true">/</span><a href="/news">Night Shift</a><span class="crumbs-sep" aria-hidden="true">/</span><span aria-current="page">Stars for the Floor</span></nav>
-  <article class="news-article news-article--essay" data-zine-story>
+  <article class="news-article news-article--essay" data-zine-story data-story-id="stars-for-the-floor">
     <header class="story-top">
       <p class="news-kicker mono"><span>MONTHLY HOROSCOPE</span></p>
       <h1 class="zine-headline"><span>Stars for the Floor</span></h1>
@@ -282,6 +282,11 @@
           <a href="/news/vol-11">Vol. 11</a>
         </div>
     </div>
+    <div class="z-remote" data-remote data-minutes="2" hidden>
+  <button type="button" class="z-key z-key--small" data-play-mix="{&quot;id&quot;:&quot;sc-2411714829&quot;,&quot;title&quot;:&quot;NIGHTSHIFT (VOL.3)&quot;,&quot;dj&quot;:&quot;LT Drifta&quot;,&quot;cover&quot;:&quot;https://i1.sndcdn.com/artworks-fTZ0OI5O3hg9S8WD-tIl1zQ-t500x500.jpg&quot;,&quot;permalink&quot;:&quot;https://soundcloud.com/ltdrifta/nightshift-vol-3&quot;,&quot;year&quot;:&quot;2026&quot;}" aria-label="Play NIGHTSHIFT (VOL.3) by LT Drifta" aria-pressed="false"><svg class="z-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="z-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
+  <p class="z-lcd"><span class="z-lcd-line" data-remote-line>Stars for the Floor</span><span class="z-lcd-bar" aria-hidden="true"><i data-remote-bar></i></span><span class="z-lcd-left" data-remote-left></span></p>
+  <a class="z-remote-next" href="/news/deep-sleep" aria-label="Next: Deep Sleep"><span>Next</span></a>
+</div>
     <a class="z-next" href="/news/deep-sleep">
   <span class="z-next-art"><img src="/news-deep-sleep.webp" alt="" width="1600" height="1066" loading="lazy"/></span>
   <span class="z-next-copy"><em>Next</em><strong><span>Deep Sleep</span></strong><span class="z-next-line">The photographs arrived on Friday, the day after the rope.</span><span class="z-next-meta">Feature · 7 min read</span></span>
@@ -289,11 +294,11 @@
     <nav class="z-rest" aria-label="More from this issue">
       <h2>Also in this issue</h2>
       <ul>
-        <li><a href="/news/the-basement-holds-210"><strong>The Basement Holds 210</strong><span>Rent is due on the empty nights too.</span></a></li>
-        <li><a href="/news/the-list-stayed-short"><strong>The List Stayed Short</strong><span>A killer record is 150 copies.</span></a></li>
-        <li><a href="/news/ammnesia"><strong>Ammnesia</strong><span>Heard had not authorized the album.</span></a></li>
-        <li><a href="/news/the-unknown-writer"><strong>The Unknown Writer</strong><span>The notes are signed The Unknown Writer, and they do not blink.</span></a></li>
-        <li><a href="/news/saved-my-life"><strong>Saved My Life</strong><span>His first feeling was not pleasure.</span></a></li>
+        <li data-story="/news/the-basement-holds-210"><a href="/news/the-basement-holds-210"><strong>The Basement Holds 210</strong><span>Rent is due on the empty nights too.</span></a></li>
+        <li data-story="/news/the-list-stayed-short"><a href="/news/the-list-stayed-short"><strong>The List Stayed Short</strong><span>A killer record is 150 copies.</span></a></li>
+        <li data-story="/news/ammnesia"><a href="/news/ammnesia"><strong>Ammnesia</strong><span>Heard had not authorized the album.</span></a></li>
+        <li data-story="/news/the-unknown-writer"><a href="/news/the-unknown-writer"><strong>The Unknown Writer</strong><span>The notes are signed The Unknown Writer, and they do not blink.</span></a></li>
+        <li data-story="/news/saved-my-life"><a href="/news/saved-my-life"><strong>Saved My Life</strong><span>His first feeling was not pleasure.</span></a></li>
       </ul>
       <p class="issue-jump mono"><a href="/news/vol-11">Vol. 11</a><a href="/news/issues">All volumes</a></p>
     </nav>
@@ -383,8 +388,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=zs1"></script>
-<script src="/js/zine.js?v=zs1"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

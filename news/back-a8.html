@@ -76,11 +76,11 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc12"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   
 </head>
-<body class="cc news-listing" style="--vol-ink:#b583ff">
+<body class="cc news-listing zine-issue" style="--vol-ink:#b583ff">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -235,33 +235,38 @@
     <a href="#desk">Write the desk</a>
   </nav>
 </header>
-<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>A8</span><span>Sep – Nov 2024</span><span>2 stories</span></p>
-    <p class="issue-cover-format mono">Essay</p>
-    <h2 class="issue-cover-headline row-title"><a href="/news/buried-treasure">Buried Treasure</a></h2>
-    <p class="issue-cover-dek row-dek">Digging is a method. The find is the record you almost put back. Most afternoons you leave with wet shoes and nothing.</p>
+<div class="issue-lead"><article class="issue-spread">
+  <figure class="issue-spread-figure"><a href="/news/buried-treasure"><img src="/news-crates.webp" alt="Record bins in a shop. Flip until something holds." width="1600" height="1200" loading="eager" fetchpriority="high" data-press="--vol-ink"/></a><p class="issue-burst"><span>No.</span><strong>A8</strong></p></figure>
+  <div class="issue-spread-copy">
+    <p class="issue-spread-kicker mono"><span>01</span><span>Essay</span><span>Club Copy</span></p>
+    <h2 class="issue-spread-title"><a href="/news/buried-treasure">Buried Treasure</a></h2>
+    
+    <p class="issue-spread-dek">Digging is a method. The find is the record you almost put back. Most afternoons you leave with wet shoes and nothing.</p>
   </div>
-  <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/buried-treasure"><img src="/news-crates.webp" alt="Record bins in a shop. Flip until something holds." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
 <aside class="issue-note">
   <p class="sec-kicker">From the desk</p>
   <p class="page-lede">September and November: digging, and the flyer as the night's first pressing. October 2024 is its own back issue, A9.</p>
-</aside>
-<section class="issue-contents" aria-labelledby="contents-title">
+</aside></div>
+<section class="issue-spread-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
-  <section>
-    <h3 class="mono">Essay</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/she-kept-the-flyer">The Flyer on the Fridge</a>
-  <span>The flyer was the first pressing of the night: cheap paper, a date, and a record of a room that did not issue one.</span>
-  <time datetime="2024-11-02">2 Nov 2024</time>
-</li>
-    </ol>
-  </section>
+  <ol class="issue-spread-list">
+    <li data-story="/news/she-kept-the-flyer"><a href="/news/she-kept-the-flyer"><span class="issue-spread-art"><img src="/news-flyer.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">02 · Essay · 3 min · Photo: ultim8 raves</span><strong class="issue-spread-name">The Flyer on the Fridge</strong><span class="issue-spread-hook">You do not need the reissue.</span></span></a></li>
+  </ol>
 </section>
+<aside class="issue-colophon" aria-label="Colophon">
+  <h2>Colophon</h2>
+  <dl>
+    <div><dt>Issue</dt><dd>A8 · Sep – Nov 2024 · 2 pieces</dd></div>
+    <div><dt>Words</dt><dd>Club Copy, CJ Archer</dd></div>
+    <div><dt>Cover</dt><dd><a href="/news/buried-treasure">Buried Treasure</a></dd></div>
+    <div><dt>Pictures</dt><dd><a href="/news/she-kept-the-flyer">The Flyer on the Fridge</a> · ultim8 raves.</dd></div>
+    
+    <div><dt>Publisher</dt><dd><a href="/about">Copy House Publishing</a></dd></div>
+  </dl>
+</aside>
 <p class="issue-jump mono"><a href="/news/back-a7">← A7</a><a href="/news/issues">All volumes</a><a href="/news/back-a9">A9 →</a></p>
+
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -330,8 +335,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=zs1"></script>
-<script src="/js/zine.js?v=zs1"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

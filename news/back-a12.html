@@ -76,11 +76,11 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc12"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   
 </head>
-<body class="cc news-listing" style="--vol-ink:#ffd90f">
+<body class="cc news-listing zine-issue" style="--vol-ink:#ffd90f">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -235,33 +235,38 @@
     <a href="#desk">Write the desk</a>
   </nav>
 </header>
-<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>A12</span><span>Jun – Aug 2025</span><span>2 stories</span></p>
-    <p class="issue-cover-format mono">Review</p>
-    <h2 class="issue-cover-headline row-title"><a href="/news/summer-of-jungle">She Called It the Summer of Jungle</a></h2>
-    <p class="issue-cover-dek row-dek">Nia Archives' Forbidden Feelingz, on her label HIJINXX: Bradford, jungle tempo, and a title that names Maya Angelou.</p>
+<div class="issue-lead"><article class="issue-spread">
+  <figure class="issue-spread-figure"><a href="/news/summer-of-jungle"><img src="/news-jungle.webp" alt="A forest path. Public domain." width="1600" height="1200" loading="eager" fetchpriority="high" data-press="--vol-ink"/></a><p class="issue-burst"><span>No.</span><strong>A12</strong></p></figure>
+  <div class="issue-spread-copy">
+    <p class="issue-spread-kicker mono"><span>01</span><span>Review</span><span>CJ Archer</span></p>
+    <h2 class="issue-spread-title"><a href="/news/summer-of-jungle">She Called It the Summer of Jungle</a></h2>
+    
+    <p class="issue-spread-dek">Nia Archives' Forbidden Feelingz, on her label HIJINXX: Bradford, jungle tempo, and a title that names Maya Angelou.</p>
   </div>
-  <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/summer-of-jungle"><img src="/news-jungle.webp" alt="A forest path. Public domain." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
 <aside class="issue-note">
   <p class="sec-kicker">From the desk</p>
   <p class="page-lede">Nia Archives' Forbidden Feelingz, on her label HIJINXX, from Bradford. The other piece is the bathroom line.</p>
-</aside>
-<section class="issue-contents" aria-labelledby="contents-title">
+</aside></div>
+<section class="issue-spread-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
-  <section>
-    <h3 class="mono">Essay</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/the-bathroom-line">The Bathroom Line</a>
-  <span>The floor is for the photograph, but the stall is where the night gets finished, the lip redrawn and the decision made while somebody holds the door with a boot.</span>
-  <time datetime="2025-08-16">16 Aug 2025</time>
-</li>
-    </ol>
-  </section>
+  <ol class="issue-spread-list">
+    <li data-story="/news/the-bathroom-line"><a href="/news/the-bathroom-line"><span class="issue-spread-art"><img src="/news-bathroom.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">02 · Essay · Berlin · 2 min · Photo: Siegfy</span><strong class="issue-spread-name">The Bathroom Line</strong><span class="issue-spread-hook">You go to the stall to finish the night.</span></span></a></li>
+  </ol>
 </section>
+<aside class="issue-colophon" aria-label="Colophon">
+  <h2>Colophon</h2>
+  <dl>
+    <div><dt>Issue</dt><dd>A12 · Jun – Aug 2025 · 2 pieces</dd></div>
+    <div><dt>Words</dt><dd>CJ Archer</dd></div>
+    <div><dt>Cover</dt><dd><a href="/news/summer-of-jungle">She Called It the Summer of Jungle</a></dd></div>
+    <div><dt>Pictures</dt><dd><a href="/news/the-bathroom-line">The Bathroom Line</a> · Siegfy.</dd></div>
+    
+    <div><dt>Publisher</dt><dd><a href="/about">Copy House Publishing</a></dd></div>
+  </dl>
+</aside>
 <p class="issue-jump mono"><a href="/news/back-a11">← A11</a><a href="/news/issues">All volumes</a><a href="/news/back-a13">A13 →</a></p>
+
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -330,8 +335,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=zs1"></script>
-<script src="/js/zine.js?v=zs1"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

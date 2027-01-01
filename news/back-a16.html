@@ -76,11 +76,11 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc12"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   
 </head>
-<body class="cc news-listing" style="--vol-ink:#b583ff">
+<body class="cc news-listing zine-issue" style="--vol-ink:#b583ff">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -235,33 +235,38 @@
     <a href="#desk">Write the desk</a>
   </nav>
 </header>
-<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>A16</span><span>Mar – May 2022</span><span>2 stories</span><span>Cover: Daniel K. Gebhart</span></p>
-    <p class="issue-cover-format mono">Review</p>
-    <h2 class="issue-cover-headline row-title"><a href="/news/motomami">MOTOMAMI</a></h2>
-    <p class="issue-cover-dek row-dek">Rosalía's third album, Columbia, 18 March 2022: sixteen songs, from SAOKO to SAKURA.</p>
+<div class="issue-lead"><article class="issue-spread">
+  <figure class="issue-spread-figure"><a href="/news/motomami"><img src="/news-motomami.webp" alt="A motorcycle. Photo: Daniel K. Gebhart, CC BY 2.5." width="1600" height="1200" loading="eager" fetchpriority="high" data-press="--vol-ink"/></a><p class="issue-burst"><span>No.</span><strong>A16</strong></p><figcaption class="mono">Photo: Daniel K. Gebhart</figcaption></figure>
+  <div class="issue-spread-copy">
+    <p class="issue-spread-kicker mono"><span>01</span><span>Review</span><span>CJ Archer</span></p>
+    <h2 class="issue-spread-title"><a href="/news/motomami">MOTOMAMI</a></h2>
+    
+    <p class="issue-spread-dek">Rosalía's third album, Columbia, 18 March 2022: sixteen songs, from SAOKO to SAKURA.</p>
   </div>
-  <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/motomami"><img src="/news-motomami.webp" alt="A motorcycle. Photo: Daniel K. Gebhart, CC BY 2.5." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
 <aside class="issue-note">
   <p class="sec-kicker">From the desk</p>
   <p class="page-lede">Rosalía's MOTOMAMI, Columbia, 18 March 2022, and Ethel Cain's Preacher's Daughter, 12 May 2022, on her own label.</p>
-</aside>
-<section class="issue-contents" aria-labelledby="contents-title">
+</aside></div>
+<section class="issue-spread-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
-  <section>
-    <h3 class="mono">Review</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/american-teenager">Preacher's Daughter</a>
-  <span>Ethel Cain's debut, Daughters of Cain, 12 May 2022: thirteen songs and seventy-five minutes.</span>
-  <time datetime="2022-05-12">12 May 2022</time>
-</li>
-    </ol>
-  </section>
+  <ol class="issue-spread-list">
+    <li data-story="/news/american-teenager"><a href="/news/american-teenager"><span class="issue-spread-art"><img src="/news-teenager.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">02 · Review · 2 min · Photo: G. Edward Johnson</span><strong class="issue-spread-name">Preacher's Daughter</strong><span class="issue-spread-hook">Seventy-five minutes and forty-two seconds.</span></span></a></li>
+  </ol>
 </section>
+<aside class="issue-colophon" aria-label="Colophon">
+  <h2>Colophon</h2>
+  <dl>
+    <div><dt>Issue</dt><dd>A16 · Mar – May 2022 · 2 pieces</dd></div>
+    <div><dt>Words</dt><dd>CJ Archer</dd></div>
+    <div><dt>Cover</dt><dd><a href="/news/motomami">MOTOMAMI</a> · Daniel K. Gebhart</dd></div>
+    <div><dt>Pictures</dt><dd><a href="/news/american-teenager">Preacher's Daughter</a> · G. Edward Johnson.</dd></div>
+    
+    <div><dt>Publisher</dt><dd><a href="/about">Copy House Publishing</a></dd></div>
+  </dl>
+</aside>
 <p class="issue-jump mono"><a href="/news/back-a15">← A15</a><a href="/news/issues">All volumes</a><a href="/news/back-a3">A3 →</a></p>
+
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -330,8 +335,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=zs1"></script>
-<script src="/js/zine.js?v=zs1"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

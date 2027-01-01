@@ -106,6 +106,8 @@ What makes a story land, and where each piece lives. After any change run `node 
 - **Hook.** `hook` on a story in `data/news.json`: one line that sells it, on its card, on the masthead and under its headline. Keep it true to the story. Without one, the card shows the standfirst and the "Next" picture uses the first line pulled from the story.
 - **Cuttings.** `data/scraps.json`, by story id: pulled lines, figures, record labels and details of the picture, set beside the text. `scripts/site/scraps.js` explains the shapes. A pulled line has to be in the story word for word, or the build stops.
 - **Ink.** `ink` on a volume in `data/issues.json`. Its cover, play keys and cuttings print in it.
+- **The press.** `js/press.js` prints any `img[data-press]` in two inks with WebGL: the cover, the masthead prints and a cover story's own picture. The photograph shows through under the pointer, and the dots follow the kick in `data/pulse`. Mixes have no pulse file, so the print holds still for them. Without WebGL it is a plain duotone. Reduced motion stops all of it.
+- **Read.** A story counts as read when its last paragraph has been on screen. The list stays on the device (`cc-nightshift-read`) and stamps the cards and covers.
 - **Play keys.** From the story's `listen` field. Catalogue records and mixes go to the site player. Anything else opens its own embed in place.
 - **Next volume.** `issues.next` has the date, the `teaser.line` and the `teaser.image` (any picture in `img/`; it is blurred and inked). The form goes to the newsletter list. Nothing is sent by itself.
 - **Small pictures.** When a volume goes up run `python3 scripts/zine-thumbs.py`, then the build. Without it the page uses the full pictures.

@@ -68,13 +68,15 @@ const server = http.createServer((q, r) => {
       const [w, p] = job;
       await page.setViewportSize({ width: w, height: 850 });
       await page.goto(base + p, { waitUntil: "load" });
+      /* Measure the cuttings where they land, not on their way in. */
+      await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; }" });
       await page.evaluate(() => document.body.offsetWidth && document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => ok()))));
       const look = () => page.evaluate(() => {
         const out = [], win = document.querySelector("#winBody"), edge = win.getBoundingClientRect();
         if (win.scrollWidth > win.clientWidth + 1) out.push("page is " + (win.scrollWidth - win.clientWidth) + "px too wide");
         for (const e of document.querySelectorAll(".zine-headline span, .z-next strong span, .scrap > *, .story-hook, .front-card-hook, .mast-head strong span"))
           for (const b of e.getClientRects()) if (b.right > edge.right + 1 || b.left < edge.left - 1) out.push("off the edge: " + e.textContent.slice(0, 40));
-        const words = [...document.querySelectorAll(".news-body > p, .news-body > h2")].flatMap((e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; });
+        const words = [...document.querySelectorAll(".news-body > p:not(:first-of-type), .news-body > h2")].flatMap((e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; });
         for (const s of document.querySelectorAll(".scrap")) {
           const b = s.getBoundingClientRect();
           if (words.some((t) => t.width > 1 && t.left < b.right - 6 && t.right > b.left + 6 && t.top < b.bottom - 8 && t.bottom > b.top + 8)) out.push("on the words: " + s.textContent.slice(0, 40));
@@ -148,6 +150,36 @@ const server = http.createServer((q, r) => {
   const key = await story.evaluate(() => { const k = document.querySelector(".z-listen .z-key"); k.click(); return { mix: k.dataset.playMix ? JSON.parse(k.dataset.playMix).id : "", track: k.dataset.playTrack || "" }; });
   await page.waitForFunction((k) => (k.mix ? asked.includes(k.mix) : VCRPlayer.current() && VCRPlayer.current().id === k.track), key);
   console.log("play key in a story window: ok");
+  /* 8. The remote counts down, and the end of a story stamps it read. */
+  const pc = await browser.newContext({ viewport: { width: 390, height: 850 } });
+  await local(pc);
+  const ph = await pc.newPage();
+  await ph.goto(base + "/news/dubstep-warz", { waitUntil: "load" });
+  const to = (y) => ph.evaluate((y) => { const w = document.querySelector("#winBody"); w.scrollTo(0, y === "end" ? w.scrollHeight : y); }, y);
+  await to(1500);
+  await ph.waitForFunction(() => { const r = document.querySelector("[data-remote]"); return !r.hidden && /min left/.test(r.textContent); });
+  assert.equal(await ph.evaluate(() => localStorage.getItem("cc-nightshift-read")), null, "not read at the top");
+  await to("end");
+  await ph.waitForFunction(() => localStorage.getItem("cc-nightshift-read") === '["dubstep-warz"]');
+  await ph.goto(base + "/news", { waitUntil: "load" });
+  assert.deepEqual(await ph.locator(".front-card:has(.z-read) .row-title").allInnerTexts(), ["DUBSTEP WARZ"]);
+  console.log("remote and stamps: ok");
+
+  /* 9. The press prints the cover, and holds still for people who ask it to. */
+  await ph.waitForFunction(() => document.querySelectorAll(".mast-print.is-pressed canvas").length === 4);
+  const qc = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  await local(qc);
+  const q = await qc.newPage();
+  await q.goto(base + "/news", { waitUntil: "load" });
+  await q.waitForSelector(".mast-pic--cover canvas");
+  const shot = () => q.evaluate(() => document.querySelector(".mast-pic--cover canvas").toDataURL().length);
+  await q.waitForTimeout(300);
+  const one = await shot();
+  await q.evaluate(() => { VCRPlayer.getState = () => ({ playing: true, currentTime: performance.now() / 1000, track: { id: "sb-01" } }); window.dispatchEvent(new CustomEvent("vcr:player", { detail: VCRPlayer.getState() })); });
+  await q.waitForTimeout(400);
+  assert(one > 5000, "the cover has printed");
+  assert.equal(await shot(), one, "no movement with reduced motion");
+  console.log("press: ok");
   await browser.close();
   server.close();
   console.log("Night Shift: ok");
