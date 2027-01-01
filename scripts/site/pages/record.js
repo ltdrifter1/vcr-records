@@ -87,11 +87,13 @@ function once(seen, m) {
   return seen.has(k) ? false : !!seen.add(k);
 }
 function mixSection(rel, data) { return mixRow(mixes(rel, data), "Mixes in this style"); }
-/* The newest mixes by one artist. */
+/* The newest mixes by one artist. SoundCloud's display name can change ("LT Drifta", "Club Copy"),
+   so a mix also belongs to whoever owns the account it was posted from. */
 function mixesBy(artist, data) {
   const all = Object.values(data.mixtapes || {}).find(Array.isArray) || [];
   const seen = new Set();
-  return mixRow(all.filter((m) => once(seen, m) && String(m.dj).replace("L.T.", "LT") === artist.name).slice(0, 3), "Newest mixes");
+  const own = artist.id === "lt-drifta" ? "soundcloud.com/ltdrifta/" : "";
+  return mixRow(all.filter((m) => once(seen, m) && (String(m.dj).replace("L.T.", "LT") === artist.name || (own && String(m.permalink).includes(own)))).slice(0, 3), "Newest mixes");
 }
 function mixRow(list, title) {
   if (!list.length) return "";
