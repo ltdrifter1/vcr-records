@@ -61,16 +61,18 @@
       "headline": "Dubstep Warz",
       "dek": "On 10 January 2006 Mary Anne Hobbs broadcast Dubstep Warz on BBC Radio 1, two hours. The BBC's list of that show, published with the 6 September 2010 repeat, marks most of the entries white. Skream's Midnight Request Line is one of the lines that already says Tempa.",
       "kicker": "RADIO",
-      "image": "news-dubstep-warz.webp",
-      "imageAlt": "A typographic plate on warm paper: a thin rule, the line BBC Radio 1, London, 2006, the date 10 Jan in large type, and the words two hours at the foot.",
-      "credit": "Plate: Night Shift",
+      "image": "news-dubstep-warz.webp?v=2",
+      "imageAlt": "Skream in profile behind the decks in a dark club, headphones on, one hand on the mixer and a white-label record on the turntable beside him.",
+      "credit": "Photo: drown (Flickr)",
       "location": "London",
       "home": true,
       "typeLabel": "radio 1 · the whites",
       "imageCredit": {
-        "author": "Night Shift",
-        "licence": "Original plate for this issue",
-        "source": "Night Shift"
+        "author": "drown (Flickr)",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Skream_at_Metropolis_Leeds.jpg"
       },
       "listen": {
         "kind": "release",
@@ -94,7 +96,8 @@
       ],
       "words": 906,
       "readMinutes": 4,
-      "volume": 12
+      "volume": 12,
+      "imageFocus": "70% 40%"
     },
     {
       "id": "the-hot-side",
@@ -107,16 +110,18 @@
       "headline": "The Hot Side",
       "dek": "A hot dance 12-inch is short because the groove has to be. One cutting room, asked for it loud at 45, stops at 9:15. Another stops at six minutes. A file of the same track never has to choose.",
       "kicker": "THE CUT",
-      "image": "news-the-hot-side.webp",
-      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Purpose Maker, PM-002, 1997, the time 9:08 in large type, and the words side A at the foot.",
-      "credit": "Plate: Night Shift",
+      "image": "news-the-hot-side.webp?v=2",
+      "imageAlt": "Jeff Mills in a blue-lit shirt and headphones, flicking through a crate of records in a red-lit DJ booth.",
+      "credit": "Photo: Martin Heitzer",
       "location": "Detroit",
       "home": true,
       "typeLabel": "the cut · the side",
       "imageCredit": {
-        "author": "Night Shift",
-        "licence": "Original plate for this issue",
-        "source": "Night Shift"
+        "author": "Martin Heitzer",
+        "licence": "CC BY 2.5",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jeffmills_01102006.jpg"
       },
       "listen": {
         "kind": "release",
@@ -136,7 +141,8 @@
       ],
       "words": 1157,
       "readMinutes": 5,
-      "volume": 12
+      "volume": 12,
+      "imageFocus": "50% 30%"
     },
     {
       "id": "eleven-straight",
@@ -149,16 +155,18 @@
       "headline": "Eleven Straight",
       "dek": "Sean Horton called September 2004 the inaugural Decibel festival and paid for the early years on about a dozen of his own cards. The email that paused it counted eleven editions. The rooms were the point.",
       "kicker": "SEATTLE",
-      "image": "news-eleven-straight.webp",
-      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Decibel, Seattle, 2004, the number 2,500 in large type, and the words the door at the foot.",
-      "credit": "Plate: Night Shift",
+      "image": "news-eleven-straight.webp?v=2",
+      "imageAlt": "Sasha Perera on stage with one arm raised to a microphone, lit orange and red through smoke.",
+      "credit": "Photo: deejayres",
       "location": "Seattle",
       "home": true,
       "typeLabel": "seattle · the rooms",
       "imageCredit": {
-        "author": "Night Shift",
-        "licence": "Original plate for this issue",
-        "source": "Night Shift"
+        "author": "deejayres",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sasha_Perera_-_Photo_by_deejayres.jpg"
       },
       "listen": {
         "kind": "mix",
@@ -184,7 +192,8 @@
       ],
       "words": 1812,
       "readMinutes": 8,
-      "volume": 12
+      "volume": 12,
+      "imageFocus": "50% 45%"
     },
     {
       "id": "in-your-mind",
@@ -197,16 +206,17 @@
       "headline": "In Your Mind",
       "dek": "Phuture called the track In Your Mind. Ron Hardy played the cassette at the Music Box. Trax TX142, 1987: Discogs times Acid Tracks at 12:26.",
       "kicker": "CHICAGO",
-      "image": "news-in-your-mind.webp",
-      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Trax, TX142, 1987, the time 12:26 in large type, and the words the pressing at the foot.",
-      "credit": "Plate: Night Shift",
+      "image": "news-in-your-mind.webp?v=2",
+      "imageAlt": "Close view of a Roland TB-303: silver knobs, the pattern and mode selectors, and the small keyboard with red lights.",
+      "credit": "Photo: Elastic303",
       "location": "Chicago",
       "home": true,
       "typeLabel": "chicago · tx142",
       "imageCredit": {
-        "author": "Night Shift",
-        "licence": "Original plate for this issue",
-        "source": "Night Shift"
+        "author": "Elastic303",
+        "licence": "Public domain",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tb303_closeup.jpg"
       },
       "listen": {
         "kind": "release",
@@ -230,7 +240,8 @@
       ],
       "words": 1910,
       "readMinutes": 8,
-      "volume": 12
+      "volume": 12,
+      "imageFocus": "50% 50%"
     },
     {
       "id": "stars-for-the-solstice",
@@ -261,7 +272,19 @@
       "series": "Stars for the Floor",
       "words": 410,
       "readMinutes": 2,
-      "volume": 12
+      "volume": 12,
+      "image": "news-stars-for-the-solstice.webp",
+      "imageAlt": "Star trails circling over a dark mountain ridge under a magenta and violet aurora.",
+      "credit": "Photo: Mike Lewinski",
+      "imageFocus": "50% 40%",
+      "imageCredit": {
+        "author": "Mike Lewinski",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aurora_Trails_(52715933741).jpg"
+      },
+      "imageCaption": "Star trails and aurora, 27 February 2023."
     },
     {
       "id": "the-list-stayed-short",
@@ -416,14 +439,17 @@
       "words": 1443,
       "readMinutes": 6,
       "volume": 11,
-      "image": "news-saved-my-life.webp",
-      "imageAlt": "A typographic plate on warm paper: a thin rule, the line i! Records, United States, 1995, and the catalogue number IR-117 in large type, with the words one side at the foot.",
-      "credit": "Plate: Night Shift",
+      "image": "news-saved-my-life.webp?v=2",
+      "imageAlt": "Todd Edwards in a red shirt, headphones around his neck, reaching across the decks in front of a banner reading Together.",
+      "credit": "Photo: Rohrm",
       "imageCredit": {
-        "author": "Night Shift",
-        "licence": "Original plate for this issue",
-        "source": "Night Shift"
-      }
+        "author": "Rohrm",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Toddedwardstogether2012.jpg"
+      },
+      "imageFocus": "35% 40%"
     },
     {
       "id": "the-basement-holds-210",
@@ -436,16 +462,18 @@
       "headline": "The Basement Holds 210",
       "dek": "Hush held 210 people and booked with rent day in mind. Across the strait, the shop on Gore lasted about a year. Mood Hut said the city limits had been the whole point, and the records left anyway.",
       "kicker": "VICTORIA",
-      "image": "news-the-basement-holds-210.webp",
-      "imageAlt": "A typographic plate on warm paper: a thin rule, the line Hush, 1325 Government Street, 2012, and the number 210 in large type, with the words the door at the foot.",
-      "credit": "Plate: Night Shift",
+      "image": "news-the-basement-holds-210.webp?v=2",
+      "imageAlt": "A red and yellow neon restaurant sign glowing on a dark street, with string lights and a paper lantern above.",
+      "credit": "Photo: Brian Burger",
       "location": "Victoria",
       "home": true,
       "typeLabel": "victoria · 210",
       "imageCredit": {
-        "author": "Night Shift",
-        "licence": "Original plate for this issue",
-        "source": "Night Shift"
+        "author": "Brian Burger",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chinatown_After_Dark_(4652000990).jpg"
       },
       "listen": {
         "kind": "mix",
@@ -467,7 +495,8 @@
       ],
       "words": 1282,
       "readMinutes": 6,
-      "volume": 11
+      "volume": 11,
+      "imageFocus": "40% 48%"
     },
     {
       "id": "surrender",
@@ -503,7 +532,18 @@
       "words": 707,
       "readMinutes": 3,
       "added": true,
-      "archived": false
+      "archived": false,
+      "image": "news-surrender.webp",
+      "imageAlt": "A dark arena crossed by fans of green laser light, with the Chemical Brothers’ rig small and blue in the middle.",
+      "credit": "Photo: Graham McLellan",
+      "imageFocus": "50% 60%",
+      "imageCredit": {
+        "author": "Graham McLellan",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chemical_Brothers_Live.jpg"
+      }
     },
     {
       "id": "walking-wounded",
@@ -538,7 +578,18 @@
       ],
       "words": 356,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-walking-wounded.webp",
+      "imageAlt": "Tracey Thorn and Ben Watt standing against a plaster wall, his arm around her shoulder.",
+      "credit": "Photo: Edward Bishop",
+      "imageFocus": "50% 30%",
+      "imageCredit": {
+        "author": "Edward Bishop",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Everything_But_The_Girl.jpg"
+      }
     },
     {
       "id": "moby-play",
@@ -574,7 +625,18 @@
       "words": 658,
       "readMinutes": 3,
       "added": true,
-      "archived": false
+      "archived": false,
+      "image": "news-moby-play.webp",
+      "imageAlt": "Moby playing congas beside a drummer on a low stage in a shop, with an amplifier stack at the right.",
+      "credit": "Photo: Joe Madonna",
+      "imageFocus": "45% 60%",
+      "imageCredit": {
+        "author": "Joe Madonna",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moby_-_Virgin_Megastore_(Union_Square,_NYC_6.2.99)_04.jpg"
+      }
     },
     {
       "id": "get-ready",
@@ -611,7 +673,18 @@
       "words": 684,
       "readMinutes": 3,
       "added": true,
-      "archived": false
+      "archived": false,
+      "image": "news-get-ready.webp",
+      "imageAlt": "Two singers face each other and shout into microphones under blue and violet stage lights.",
+      "credit": "Photo: Sven Mandel",
+      "imageFocus": "60% 40%",
+      "imageCredit": {
+        "author": "Sven Mandel",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2_Unlimited_-_2016332013353_2016-11-26_Sunshine_Live_-_Die_90er_Live_on_Stage_-_Sven_-_1D_X_II_-_1770_-_AK8I7434_mod.jpg"
+      }
     },
     {
       "id": "silent-shout",
@@ -646,7 +719,18 @@
       ],
       "words": 324,
       "readMinutes": 1,
-      "added": true
+      "added": true,
+      "image": "news-silent-shout.webp",
+      "imageAlt": "Olof Dreijer in a dark mask with a glowing mouth, lit green against a blue curtain, playing electronic percussion.",
+      "credit": "Photo: Matt Biddulph",
+      "imageFocus": "50% 40%",
+      "imageCredit": {
+        "author": "Matt Biddulph",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Olof_Dreijer_of_The_Knife,_in_performance_(2006).jpg"
+      }
     },
     {
       "id": "ray-of-light",
@@ -684,7 +768,18 @@
       "words": 679,
       "readMinutes": 3,
       "added": true,
-      "archived": false
+      "archived": false,
+      "image": "news-ray-of-light.webp",
+      "imageAlt": "Madonna with an electric guitar in front of a group of dancers in black, their hands fanned out behind her, with purple starbursts on the screen.",
+      "credit": "Photo: Joey McCoy",
+      "imageFocus": "45% 30%",
+      "imageCredit": {
+        "author": "Joey McCoy",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:RayOfLightFresno2.jpg"
+      }
     },
     {
       "id": "deliverance",
@@ -719,7 +814,18 @@
       ],
       "words": 330,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-deliverance.webp",
+      "imageAlt": "A crowd from behind in a dark hall, with blue light beams crossing the room and two video screens.",
+      "credit": "Photo: Matthew T Rader",
+      "imageFocus": "50% 55%",
+      "imageCredit": {
+        "author": "Matthew T Rader",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Rave_in_Seoul,_South_Korea_in_2001.jpg"
+      }
     },
     {
       "id": "homework",
@@ -755,7 +861,18 @@
       "words": 621,
       "readMinutes": 3,
       "added": true,
-      "archived": false
+      "archived": false,
+      "image": "news-homework.webp",
+      "imageAlt": "Daft Punk in chrome helmets and black leather behind a console, blurred by stage light.",
+      "credit": "Photo: Marcelo Teson",
+      "imageFocus": "45% 40%",
+      "imageCredit": {
+        "author": "Marcelo Teson",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Daft_punk_at_coachella.jpg"
+      }
     },
     {
       "id": "snivilisation",
@@ -788,7 +905,18 @@
       "places": [],
       "words": 284,
       "readMinutes": 1,
-      "added": true
+      "added": true,
+      "image": "news-snivilisation.webp",
+      "imageAlt": "Orbital in silhouette on a raised platform in front of a huge burning sun on the screen, above a crowd.",
+      "credit": "Photo: Duk3L1xon",
+      "imageFocus": "45% 50%",
+      "imageCredit": {
+        "author": "Duk3L1xon",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Orbital_in_2017.jpg"
+      }
     },
     {
       "id": "funcrusher-plus",
@@ -824,7 +952,18 @@
       ],
       "words": 317,
       "readMinutes": 1,
-      "added": true
+      "added": true,
+      "image": "news-funcrusher-plus.webp",
+      "imageAlt": "Killer Mike and El-P at microphones on a festival stage behind monitors marked Eurocks.",
+      "credit": "Photo: Thomas Bresson",
+      "imageFocus": "70% 30%",
+      "imageCredit": {
+        "author": "Thomas Bresson",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2015-07-05_20-38-19_eurocks.jpg"
+      }
     },
     {
       "id": "music-for-the-jilted-generation",
@@ -860,7 +999,18 @@
       ],
       "words": 350,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-music-for-the-jilted-generation.webp",
+      "imageAlt": "Maxim lit cyan against a red stage with yellow beams behind him, holding a microphone.",
+      "credit": "Photo: Herr Stern",
+      "imageFocus": "45% 40%",
+      "imageCredit": {
+        "author": "Herr Stern",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maxim_Reality,_German_tour,_2009.jpg"
+      }
     },
     {
       "id": "criminology",
@@ -896,7 +1046,18 @@
       ],
       "words": 294,
       "readMinutes": 1,
-      "added": true
+      "added": true,
+      "image": "news-criminology.webp",
+      "imageAlt": "Three men on a stage with raised microphones under a giant screen reading Raekwon and Ghostface, with hands up in the crowd.",
+      "credit": "Photo: Charice L.",
+      "imageFocus": "50% 40%",
+      "imageCredit": {
+        "author": "Charice L.",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Raekwon_%26_Ghostface_at_Rock_the_Bells_2008_-3_(3179589474).jpg"
+      }
     },
     {
       "id": "the-fat-of-the-land",
@@ -932,7 +1093,18 @@
       "words": 716,
       "readMinutes": 3,
       "added": true,
-      "archived": false
+      "archived": false,
+      "image": "news-the-fat-of-the-land.webp",
+      "imageAlt": "Keith Flint in a white vest, tattooed arms bare, gripping an orange microphone against a bright backlight.",
+      "credit": "Photo: Scootie",
+      "imageFocus": "50% 25%",
+      "imageCredit": {
+        "author": "Scootie",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Keith_Flint.jpg"
+      }
     },
     {
       "id": "new-forms",
@@ -967,7 +1139,18 @@
       ],
       "words": 311,
       "readMinutes": 1,
-      "added": true
+      "added": true,
+      "image": "news-new-forms.webp",
+      "imageAlt": "Roni Size close up behind the decks, eyes down, headphones around one ear, against green light.",
+      "credit": "Photo: neomusicstore",
+      "imageFocus": "50% 35%",
+      "imageCredit": {
+        "author": "neomusicstore",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roni_Size_09.jpg"
+      }
     },
     {
       "id": "inferno-warp",
@@ -1002,7 +1185,18 @@
       ],
       "words": 438,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-inferno-warp.webp",
+      "imageAlt": "A line of fire running up a dark hillside at night, smoke lit yellow above it.",
+      "credit": "Photo: Magnus Hagdorn",
+      "imageFocus": "60% 60%",
+      "imageCredit": {
+        "author": "Magnus Hagdorn",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Salisbury_Crags_Fire_(33347160418).jpg"
+      }
     },
     {
       "id": "the-cold-vein",
@@ -1038,7 +1232,18 @@
       ],
       "words": 336,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-the-cold-vein.webp",
+      "imageAlt": "A person in a hooded blue parka waits at a Manhattan crossing covered in grey slush while others stand under umbrellas.",
+      "credit": "Photo: Jazz Guy (Flickr)",
+      "imageFocus": "70% 40%",
+      "imageCredit": {
+        "author": "Jazz Guy (Flickr)",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2010_slush_in_New_York_City_4391410281.jpg"
+      }
     },
     {
       "id": "the-infamous",
@@ -1073,7 +1278,18 @@
       ],
       "words": 329,
       "readMinutes": 1,
-      "added": true
+      "added": true,
+      "image": "news-the-infamous.webp",
+      "imageAlt": "Black and white: Havoc on stage with a microphone, in a cap and a T-shirt reading Mobb, QB and Infamous.",
+      "credit": "Photo: tobinielsen (Flickr)",
+      "imageFocus": "50% 25%",
+      "imageCredit": {
+        "author": "tobinielsen (Flickr)",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Havoc_of_Mobb_Deep_(2014).jpg"
+      }
     },
     {
       "id": "music-has-the-right-to-children",
@@ -1108,7 +1324,18 @@
       ],
       "words": 317,
       "readMinutes": 1,
-      "added": true
+      "added": true,
+      "image": "news-music-has-the-right-to-children.webp",
+      "imageAlt": "The Pentland Hills in summer, green ridges folding away behind a slope of purple heather.",
+      "credit": "Photo: Gyula Péter",
+      "imageFocus": "50% 45%",
+      "imageCredit": {
+        "author": "Gyula Péter",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_lil%C3%A1ba_borult_Pentland_Hills_-_panoramio.jpg"
+      }
     },
     {
       "id": "illmatic",
@@ -1144,7 +1371,18 @@
       "words": 706,
       "readMinutes": 3,
       "added": true,
-      "archived": false
+      "archived": false,
+      "image": "news-illmatic.webp",
+      "imageAlt": "Nas in a black cap and aviator glasses rapping into a microphone, one hand raised, against blue light.",
+      "credit": "Photo: Max Goldberg",
+      "imageFocus": "50% 35%",
+      "imageCredit": {
+        "author": "Max Goldberg",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nas_80-35_Fest_2016_-_27943853600.jpg"
+      }
     },
     {
       "id": "blue-lines",
@@ -1181,7 +1419,18 @@
       ],
       "words": 332,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-blue-lines.webp",
+      "imageAlt": "A drummer almost hidden behind a kit and microphone stands, lit blue.",
+      "credit": "Photo: Festival Eurockéennes",
+      "imageFocus": "50% 40%",
+      "imageCredit": {
+        "author": "Festival Eurockéennes",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Massive_Attack_011.jpg"
+      }
     },
     {
       "id": "the-thirty-first",
@@ -1217,7 +1466,18 @@
       ],
       "words": 349,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-the-thirty-first.webp",
+      "imageAlt": "Frankie Knuckles at the decks in a T-shirt that reads Knuckles, with people crowded behind the booth.",
+      "credit": "Photo: deepstereo",
+      "imageFocus": "55% 35%",
+      "imageCredit": {
+        "author": "deepstereo",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Frankie_Knuckles_@_ADE_2012.jpg"
+      }
     },
     {
       "id": "black-secret-technology",
@@ -1250,7 +1510,18 @@
       "places": [],
       "words": 347,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-black-secret-technology.webp",
+      "imageAlt": "Gerald Simpson in a jacket behind his equipment, lit amber on a deep violet stage.",
+      "credit": "Photo: Victor Frankowski for Southbank Centre",
+      "imageFocus": "55% 35%",
+      "imageCredit": {
+        "author": "Victor Frankowski for Southbank Centre",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Guy_Called_Gerald_(2014).jpg"
+      }
     },
     {
       "id": "selected-ambient-works-volume-ii",
@@ -1283,7 +1554,18 @@
       "places": [],
       "words": 325,
       "readMinutes": 1,
-      "added": true
+      "added": true,
+      "image": "news-selected-ambient-works-volume-ii.webp",
+      "imageAlt": "Aphex Twin hunched low over a table of equipment and trailing cables, with green light on the screen behind.",
+      "credit": "Photo: Octavio Ruiz Cervera",
+      "imageFocus": "50% 55%",
+      "imageCredit": {
+        "author": "Octavio Ruiz Cervera",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aphex_Twin,_2008.jpg"
+      }
     },
     {
       "id": "madvillainy",
@@ -1320,7 +1602,18 @@
       ],
       "words": 341,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-madvillainy.webp",
+      "imageAlt": "MF DOOM’s metal mask on a stand behind glass in a museum case.",
+      "credit": "Photo: Alex Handy",
+      "imageFocus": "50% 30%",
+      "imageCredit": {
+        "author": "Alex Handy",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:MF_DOOM_mask.jpg"
+      }
     },
     {
       "id": "maxinquaye",
@@ -1356,7 +1649,18 @@
       ],
       "words": 333,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-maxinquaye.webp",
+      "imageAlt": "Tricky and a singer share one microphone, faces almost touching, in red and violet light.",
+      "credit": "Photo: Gergely Csatari",
+      "imageFocus": "45% 40%",
+      "imageCredit": {
+        "author": "Gergely Csatari",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tricky_2009.jpg"
+      }
     },
     {
       "id": "dubnobasswithmyheadman",
@@ -1391,7 +1695,18 @@
       ],
       "words": 291,
       "readMinutes": 1,
-      "added": true
+      "added": true,
+      "image": "news-dubnobasswithmyheadman.webp",
+      "imageAlt": "Rick Smith of Underworld in profile, bent over his equipment in green light, with a blurred figure behind him.",
+      "credit": "Photo: Mark Harrison",
+      "imageFocus": "45% 35%",
+      "imageCredit": {
+        "author": "Mark Harrison",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rick_Smith.jpg"
+      }
     },
     {
       "id": "jack-your-body",
@@ -1426,7 +1741,18 @@
       ],
       "words": 347,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-jack-your-body.webp",
+      "imageAlt": "People waiting on an elevated-train platform at night in winter, blurred, while a train streaks past.",
+      "credit": "Photo: David Wilson",
+      "imageFocus": "50% 50%",
+      "imageCredit": {
+        "author": "David Wilson",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:20040126_17_CTA_Blue_Line_L_@_UIC_Halsted_(6960202303).jpg"
+      }
     },
     {
       "id": "leftism",
@@ -1461,7 +1787,18 @@
       ],
       "words": 352,
       "readMinutes": 2,
-      "added": true
+      "added": true,
+      "image": "news-leftism.webp",
+      "imageAlt": "Leftfield on a wide stage in blue and violet light, a singer with one arm raised at the front.",
+      "credit": "Photo: Martin Paul Eve",
+      "imageFocus": "55% 55%",
+      "imageCredit": {
+        "author": "Martin Paul Eve",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Leftfield.JPG"
+      }
     },
     {
       "id": "the-strait-is-not-a-scene",
@@ -2339,7 +2676,19 @@
       "series": "Stars for the Floor",
       "words": 430,
       "readMinutes": 2,
-      "volume": 11
+      "volume": 11,
+      "image": "news-stars-for-the-floor.webp",
+      "imageAlt": "Two performers in black sequins with mirror balls for heads, hands on hips, in front of crossed beams of light.",
+      "credit": "Photo: Jonatan Svensson Glad",
+      "imageFocus": "60% 25%",
+      "imageCredit": {
+        "author": "Jonatan Svensson Glad",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:%22V%C3%A4rlden_beh%C3%B6ver_just_dig%22_02_@_Melodifestivalen_2017_-_Jonatan_Svensson_Glad.jpg"
+      },
+      "imageCaption": "The house choir in mirror-ball heads, Melodifestivalen, Sweden, 17 February 2017."
     },
     {
       "id": "the-shoes-come-off",
