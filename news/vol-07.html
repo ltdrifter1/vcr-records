@@ -76,11 +76,11 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc11"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   
 </head>
-<body class="cc news-listing">
+<body class="cc news-listing zine-issue" style="--vol-ink:#00c2c7">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -235,45 +235,37 @@
     <a href="#desk">Write the desk</a>
   </nav>
 </header>
-<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>Vol. 07</span><span>July 2026</span><span>4 stories</span><span>Cover: Herr Stern, CC BY 2.0</span></p>
-    <p class="issue-cover-format mono">Feature</p>
-    <h2 class="issue-cover-headline row-title"><a href="/news/music-for-the-jilted-generation">Music for the Jilted Generation</a></h2>
-    <p class="issue-cover-dek row-dek">XL released The Prodigy’s Music for the Jilted Generation on 4 July 1994. It went to number one in Britain. Their Law named the Criminal Justice Bill in the middle of a rave album.</p>
+<div class="issue-lead"><article class="issue-spread">
+  <figure class="issue-spread-figure"><a href="/news/music-for-the-jilted-generation"><img src="/news-music-for-the-jilted-generation.webp" alt="Maxim lit cyan against a red stage with yellow beams behind him, holding a microphone." width="1600" height="1200" loading="eager" fetchpriority="high" data-press="--vol-ink" style="object-position:45% 40%"/></a><p class="issue-burst"><span>Vol.</span><strong>07</strong></p><figcaption class="mono">Photo: Herr Stern, CC BY 2.0</figcaption></figure>
+  <div class="issue-spread-copy">
+    <p class="issue-spread-kicker mono"><span>01</span><span>Feature</span><span>London</span><span>CJ Archer</span></p>
+    <h2 class="issue-spread-title"><a href="/news/music-for-the-jilted-generation">Music for the Jilted Generation</a></h2>
+    
+    <p class="issue-spread-dek">XL released The Prodigy’s Music for the Jilted Generation on 4 July 1994. It went to number one in Britain. Their Law named the Criminal Justice Bill in the middle of a rave album.</p>
   </div>
-  <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/music-for-the-jilted-generation"><img src="/news-music-for-the-jilted-generation.webp" alt="Maxim lit cyan against a red stage with yellow beams behind him, holding a microphone." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
-
-<section class="issue-contents" aria-labelledby="contents-title">
+</div>
+<section class="issue-spread-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
-  <section>
-    <h3 class="mono">Essay</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/the-door-still-says-no">You Bought a Place in Line</a>
-  <span>In the 2026 DJ Mag poll Berghain placed 21st. A ticket buys a place in line. The door can still refund you.</span>
-  <time datetime="2026-07-27">27 Jul 2026</time>
-</li>
-      <li>
-  <a href="/news/funcrusher-plus">Funcrusher Plus</a>
-  <span>Company Flow’s debut came out on Rawkus on 22 July 1997. El-P, Bigg Jus and Mr. Len had already put the Funcrusher EP out themselves in 1995.</span>
-  <time datetime="2026-07-22">22 Jul 2026</time>
-</li>
-    </ol>
-  </section>
-  <section>
-    <h3 class="mono">Review</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/mezzanine">Mezzanine</a>
-  <span>Circa and Virgin released Massive Attack’s Mezzanine on 20 April 1998. It entered the UK albums chart at number one on 2 May. Andrew Vowles left in the aftermath.</span>
-  <time datetime="2026-07-15">15 Jul 2026</time>
-</li>
-    </ol>
-  </section>
+  <ol class="issue-spread-list">
+    <li data-story="/news/funcrusher-plus"><a href="/news/funcrusher-plus"><span class="issue-spread-art"><img src="/news-funcrusher-plus.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">02 · Essay · New York · 1 min · Photo: Thomas Bresson</span><strong class="issue-spread-name">Funcrusher Plus</strong><span class="issue-spread-hook">There is very little empty room, and the rhymes do not smooth the beat out.</span></span></a></li>
+    <li data-story="/news/mezzanine"><a href="/news/mezzanine"><span class="issue-spread-art"><img src="/news-mezzanine.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">03 · Review · 2 min</span><strong class="issue-spread-name">Mezzanine</strong><span class="issue-spread-hook">One of the three was on the way out.</span></span></a></li>
+    <li data-story="/news/the-door-still-says-no"><a href="/news/the-door-still-says-no"><span class="issue-spread-art"><img src="/news-berghain.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">04 · Essay · Berlin · 3 min · Photo: Michael Mayer</span><strong class="issue-spread-name">You Bought a Place in Line</strong><span class="issue-spread-hook">You bought a place in a line.</span></span></a></li>
+  </ol>
 </section>
+<aside class="issue-colophon" aria-label="Colophon">
+  <h2>Colophon</h2>
+  <dl>
+    <div><dt>Issue</dt><dd>Vol. 07 · July 2026 · 4 pieces</dd></div>
+    <div><dt>Words</dt><dd>CJ Archer</dd></div>
+    <div><dt>Cover</dt><dd><a href="/news/music-for-the-jilted-generation">Music for the Jilted Generation</a> · Herr Stern, CC BY 2.0</dd></div>
+    <div><dt>Pictures</dt><dd><a href="/news/funcrusher-plus">Funcrusher Plus</a> · Thomas Bresson, CC BY 3.0. <a href="/news/the-door-still-says-no">You Bought a Place in Line</a> · Michael Mayer.</dd></div>
+    
+    <div><dt>Publisher</dt><dd><a href="/about">Copy House Publishing</a></dd></div>
+  </dl>
+</aside>
 <p class="issue-jump mono"><a href="/news/vol-06">← Vol. 06</a><a href="/news/issues">All volumes</a><a href="/news/vol-08">Vol. 08 →</a></p>
+
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -342,8 +334,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=cc95"></script>
-<script src="/js/zine.js?v=cc95"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

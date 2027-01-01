@@ -76,11 +76,11 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc11"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   
 </head>
-<body class="cc news-listing">
+<body class="cc news-listing zine-issue" style="--vol-ink:#ff5fa2">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -235,33 +235,38 @@
     <a href="#desk">Write the desk</a>
   </nav>
 </header>
-<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>A15</span><span>Dec 2021 – Feb 2022</span><span>2 stories</span><span>Cover: Doug Davey</span></p>
-    <p class="issue-cover-format mono">Review</p>
-    <h2 class="issue-cover-headline row-title"><a href="/news/caprisongs">CAPRISONGS</a></h2>
-    <p class="issue-cover-dek row-dek">FKA twigs' mixtape, Young, 14 January 2022: seventeen tracks with the door left open, after MAGDALENE.</p>
+<div class="issue-lead"><article class="issue-spread">
+  <figure class="issue-spread-figure"><a href="/news/caprisongs"><img src="/news-caprisongs.webp" alt="A gas station at night. Photo: Doug Davey, CC BY 2.0." width="1600" height="1200" loading="eager" fetchpriority="high" data-press="--vol-ink"/></a><p class="issue-burst"><span>No.</span><strong>A15</strong></p><figcaption class="mono">Photo: Doug Davey</figcaption></figure>
+  <div class="issue-spread-copy">
+    <p class="issue-spread-kicker mono"><span>01</span><span>Review</span><span>CJ Archer</span></p>
+    <h2 class="issue-spread-title"><a href="/news/caprisongs">CAPRISONGS</a></h2>
+    
+    <p class="issue-spread-dek">FKA twigs' mixtape, Young, 14 January 2022: seventeen tracks with the door left open, after MAGDALENE.</p>
   </div>
-  <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/caprisongs"><img src="/news-caprisongs.webp" alt="A gas station at night. Photo: Doug Davey, CC BY 2.0." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
 <aside class="issue-note">
   <p class="sec-kicker">From the desk</p>
   <p class="page-lede">FKA twigs' CAPRISONGS, Young, 14 January 2022, and Mitski's Laurel Hell, Dead Oceans, 4 February 2022.</p>
-</aside>
-<section class="issue-contents" aria-labelledby="contents-title">
+</aside></div>
+<section class="issue-spread-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
-  <section>
-    <h3 class="mono">Review</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/working-for-the-knife">Laurel Hell</a>
-  <span>Mitski's sixth album, Dead Oceans, 4 February 2022. The lead single had already named the job.</span>
-  <time datetime="2022-02-04">4 Feb 2022</time>
-</li>
-    </ol>
-  </section>
+  <ol class="issue-spread-list">
+    <li data-story="/news/working-for-the-knife"><a href="/news/working-for-the-knife"><span class="issue-spread-art"><img src="/news-knife.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">02 · Review · 3 min · Photo: Larry McElhiney</span><strong class="issue-spread-name">Laurel Hell</strong><span class="issue-spread-hook">The knife is not a villain from outside.</span></span></a></li>
+  </ol>
 </section>
+<aside class="issue-colophon" aria-label="Colophon">
+  <h2>Colophon</h2>
+  <dl>
+    <div><dt>Issue</dt><dd>A15 · Dec 2021 – Feb 2022 · 2 pieces</dd></div>
+    <div><dt>Words</dt><dd>CJ Archer</dd></div>
+    <div><dt>Cover</dt><dd><a href="/news/caprisongs">CAPRISONGS</a> · Doug Davey</dd></div>
+    <div><dt>Pictures</dt><dd><a href="/news/working-for-the-knife">Laurel Hell</a> · Larry McElhiney.</dd></div>
+    
+    <div><dt>Publisher</dt><dd><a href="/about">Copy House Publishing</a></dd></div>
+  </dl>
+</aside>
 <p class="issue-jump mono"><a href="/news/back-a2">← A2</a><a href="/news/issues">All volumes</a><a href="/news/back-a16">A16 →</a></p>
+
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -330,8 +335,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=cc95"></script>
-<script src="/js/zine.js?v=cc95"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

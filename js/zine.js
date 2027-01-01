@@ -171,324 +171,6 @@
     crumbs.after(p);
   }
 
-  function storySlug() {
-    var path = location.pathname.replace(/\/$/, "");
-    if (path.slice(-5) === ".html") path = path.slice(0, -5);
-    return path;
-  }
-
-  function cleanEmbed(src) {
-    return String(src || "")
-      .replace(/([?&])auto_play=true/gi, "$1auto_play=false")
-      .replace(/([?&])autoplay=true/gi, "$1autoplay=false")
-      .replace(/([?&])autoplay=1/gi, "$1autoplay=0");
-  }
-
-  function clock(seconds) {
-    if (seconds == null || seconds === "") return "";
-    var n = Number(seconds);
-    if (!isFinite(n) || n < 0) return "";
-    var s = Math.round(n);
-    var h = Math.floor(s / 3600);
-    var m = Math.floor((s % 3600) / 60);
-    var r = s % 60;
-    function pad(v) { return (v < 10 ? "0" : "") + v; }
-    if (h > 0) return h + ":" + pad(m) + ":" + pad(r);
-    return m + ":" + pad(r);
-  }
-
-  function isoLabel(iso) {
-    if (!iso) return "";
-    var parts = String(iso).split("-");
-    if (parts.length < 3) return String(iso);
-    var months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
-    var month = months[parseInt(parts[1], 10) - 1];
-    if (!month) return String(iso);
-    return String(parseInt(parts[2], 10)) + " " + month + " " + parts[0];
-  }
-
-  function normPath(value) {
-    return String(value || "").replace(/\/+$/, "").toLowerCase();
-  }
-
-  function matchRelease(article, catalog) {
-    var listen = article && article.listen;
-    if (!listen || !listen.embed || !listen.url) return null;
-    var releases = (catalog && catalog.releases) || [];
-    var cat = String(listen.catalogue || "").trim();
-    var page = normPath(listen.page);
-    var url = normPath(listen.url);
-    var byCat = null;
-    var byPage = null;
-    var byUrl = null;
-    for (var i = 0; i < releases.length; i++) {
-      var release = releases[i];
-      if (cat && !/^mix$/i.test(cat) && (release.catalogue === cat || release.legacyCatalogue === cat)) byCat = release;
-      if (page && page !== "/tapes" && normPath(release.page) === page) byPage = release;
-      if (url && release.bandcampUrl && normPath(release.bandcampUrl) === url) byUrl = release;
-    }
-    return byCat || byPage || byUrl || null;
-  }
-
-  function nowAttrs(title, artist, mark) {
-    return (
-      ' data-now-title="' + esc(title || "") +
-      '" data-now-artist="' + esc(artist || "") +
-      '" data-now-cat="' + esc(mark || "") + '"'
-    );
-  }
-
-  function playerStage(listen, title, artist, mark) {
-    var height = Number(listen.embedHeight) || (listen.kind === "mix" ? 166 : 120);
-    var kind = listen.kind === "mix" ? "soundcloud" : "bandcamp";
-    var label = "Play " + (title || "") + " by " + (artist || "");
-    var shown = mark || "";
-    return (
-      '<div class="listen-card-stage" data-embed-kind="' + esc(kind) + '" style="height:' + height + 'px">' +
-      '<button type="button" class="listen-card-hit" data-listen-play data-embed="' + esc(listen.embed) + '"' +
-      nowAttrs(title, artist, shown) +
-      ' aria-label="' + esc(label) + '">' +
-      '<span class="listen-card-meta">' +
-      (shown ? '<span class="listen-card-cat">' + esc(shown) + "</span>" : "") +
-      "<strong>" + esc(title || "") + "</strong>" +
-      "<em>" + esc(artist || "") + "</em></span>" +
-      '<span class="listen-card-cue">play</span>' +
-      "</button></div>" +
-      '<p class="listen-card-links">' +
-      '<a href="' + esc(listen.url) + '" rel="noopener noreferrer" target="_blank">the recording</a>' +
-      (listen.page ? '<a href="' + esc(listen.page) + '">catalogue</a>' : "") +
-      "</p>"
-    );
-  }
-
-  function listenCard(article) {
-    var listen = article && article.listen;
-    if (!listen || !listen.embed || !listen.url) return "";
-    return (
-      '<div class="listen-card">' +
-      '<p class="zine-desk-kicker">listen</p>' +
-      playerStage(listen, listen.title, listen.artist, "") +
-      "</div>"
-    );
-  }
-
-  function releaseCard(article, release) {
-    var listen = article.listen;
-    var tracks = (release.tracks || []).slice().sort(function (a, b) {
-      return (Number(a.trackNum) || 0) - (Number(b.trackNum) || 0);
-    });
-    var trackHtml = "";
-    for (var i = 0; i < tracks.length; i++) {
-      if (!tracks[i].title) continue;
-      var time = clock(tracks[i].duration);
-      trackHtml += "<li><span>" + esc(tracks[i].title) + "</span>" + (time ? "<time>" + esc(time) + "</time>" : "") + "</li>";
-    }
-    var bits = [];
-    if (release.kind) bits.push(release.kind);
-    var formats = release.formats || {};
-    Object.keys(formats).forEach(function (name) {
-      var note = formats[name] && formats[name].note;
-      bits.push(note ? name + " (" + note + ")" : name);
-    });
-    var when = isoLabel(release.released);
-    var cover = release.coverThumb || release.cover || "";
-    var title = release.title || listen.title || "";
-    var artist = release.artist || listen.artist || "";
-    var genre = release.genre || "";
-    var alt = title && artist ? title + ", " + artist : (title || artist);
-    return (
-      '<article class="release-card">' +
-      '<p class="zine-desk-kicker">release</p>' +
-      '<div class="release-card-top">' +
-      (cover ? '<img class="release-card-sleeve" src="' + esc(asset(cover)) + '" alt="' + esc(alt) + '" width="480" height="480"/>' : "") +
-      '<div class="release-card-id">' +
-      (genre ? '<p class="release-card-cat">' + esc(genre) + "</p>" : "") +
-      "<h3>" + esc(title) + "</h3>" +
-      (artist ? "<p>" + esc(artist) + "</p>" : "") +
-      (when ? '<p class="release-card-meta">' + esc(when) + "</p>" : "") +
-      (bits.length ? '<p class="release-card-meta">' + esc(bits.join(" · ")) + "</p>" : "") +
-      "</div></div>" +
-      (trackHtml ? '<ol class="release-card-tracks">' + trackHtml + "</ol>" : "") +
-      playerStage(listen, title, artist, genre) +
-      "</article>"
-    );
-  }
-
-  function syncNowClearance() {
-    var spacer = document.querySelector(".zine-now-spacer");
-    var open = document.body.classList.contains("zine-now-on");
-    var docked = document.body.classList.contains("has-vcr-player");
-    if (open && docked) {
-      if (!spacer) {
-        spacer = document.createElement("div");
-        spacer.className = "zine-now-spacer";
-        spacer.setAttribute("aria-hidden", "true");
-        document.body.appendChild(spacer);
-      }
-    } else if (spacer) {
-      spacer.parentNode.removeChild(spacer);
-    }
-  }
-
-  function closeNow(restore) {
-    var bar = document.querySelector(".zine-now");
-    if (restore !== false && bar && bar._frame && bar._button && bar._stage && bar._frame.parentNode === bar._stage) {
-      try { bar._frame.src = "about:blank"; } catch (err) {}
-      bar._stage.replaceChild(bar._button, bar._frame);
-    }
-    if (bar) {
-      bar.hidden = true;
-      bar._frame = null;
-      bar._button = null;
-      bar._stage = null;
-    }
-    document.body.classList.remove("zine-now-on");
-    syncNowClearance();
-  }
-
-  function showNow(btn, stage, frame) {
-    var bar = document.querySelector(".zine-now");
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.className = "zine-now";
-      bar.setAttribute("role", "status");
-      bar.setAttribute("aria-live", "polite");
-      bar.innerHTML = '<p class="zine-sr">Now playing</p><p class="zine-now-meta"></p><button type="button" class="zine-now-close">Close</button>';
-      bar.querySelector("button").addEventListener("click", function () { closeNow(true); });
-      document.body.appendChild(bar);
-      if (window.MutationObserver && !bar._watching) {
-        bar._watching = true;
-        new MutationObserver(function () {
-          if (document.body.classList.contains("zine-now-on")) syncNowClearance();
-        }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-      }
-    }
-    var meta = bar.querySelector(".zine-now-meta");
-    meta.textContent = "";
-    function add(tag, text) {
-      if (!text) return;
-      if (meta.childNodes.length) meta.appendChild(document.createTextNode(" · "));
-      var el = document.createElement(tag);
-      el.textContent = text;
-      meta.appendChild(el);
-    }
-    add("strong", btn.getAttribute("data-now-title") || "");
-    add("span", btn.getAttribute("data-now-artist") || "");
-    add("span", btn.getAttribute("data-now-cat") || "");
-    bar.hidden = false;
-    bar._button = btn;
-    bar._stage = stage;
-    bar._frame = frame;
-    document.body.classList.add("zine-now-on");
-    syncNowClearance();
-  }
-
-  function bindListen(root) {
-    var buttons = (root || document).querySelectorAll("[data-listen-play]");
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].addEventListener("click", function (event) {
-        var btn = event.currentTarget;
-        var stage = btn.parentNode;
-        if (!stage || stage.querySelector("iframe")) return;
-        closeNow(true);
-        var frame = document.createElement("iframe");
-        frame.src = cleanEmbed(btn.getAttribute("data-embed"));
-        frame.title = btn.getAttribute("aria-label") || "Listen";
-        frame.setAttribute("allow", "encrypted-media; fullscreen");
-        frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-        stage.replaceChild(frame, btn);
-        showNow(btn, stage, frame);
-      });
-    }
-  }
-
-  function injectStoryDesk(articles, catalog) {
-    var article = document.querySelector("[data-zine-story]") || document.querySelector(".news-article");
-    if (!article || document.querySelector(".zine-story-desk")) return;
-    var nav = article.querySelector(".news-nav");
-    var desk = document.createElement("aside");
-    desk.className = "zine-story-desk";
-    desk.setAttribute("aria-label", "Also on the desk");
-
-    var slug = storySlug();
-    var current = null;
-    for (var c = 0; c < (articles || []).length; c++) {
-      if (articles[c].slug === slug) current = articles[c];
-    }
-    var inIssue = !!(current && current.volume != null && current.volume !== "");
-    var related = inIssue
-      ? (articles || []).filter(function (a) {
-          return !a.archived && String(a.volume) === String(current.volume) && a.slug !== slug;
-        })
-      : [];
-
-    var relHtml = related
-      .map(function (a) {
-        var detail = [a.format, a.location].filter(Boolean).join(" · ");
-        return (
-          '<a href="' +
-          esc(a.slug) +
-          '"><strong>' +
-          esc(a.headline || "") +
-          "</strong><span>" +
-          esc(detail) +
-          "</span></a>"
-        );
-      })
-      .join("");
-
-    var release = matchRelease(current, catalog);
-    var also = relHtml
-      ? '<div class="zine-also">' +
-        '<p class="zine-desk-kicker">' +
-        "In this issue" +
-        "</p>" +
-        '<div class="zine-also-list">' +
-        relHtml +
-        "</div></div>"
-      : "";
-    desk.innerHTML = (release ? releaseCard(current, release) : listenCard(current)) + also;
-
-    if (nav) article.insertBefore(desk, nav);
-    else article.appendChild(desk);
-    bindListen(desk);
-
-    if (!article.querySelector(".zine-letters")) {
-      article.insertBefore(lettersEl(), nav || null);
-    }
-  }
-
-  function lettersEl() {
-    var aside = document.createElement("aside");
-    aside.className = "zine-letters";
-    aside.id = aside.id || "";
-    aside.innerHTML =
-      '<p class="zine-desk-kicker">write the desk</p>' +
-      "<h2>If it happened after two.</h2>" +
-      "<p>Gossip, corrections, what you wore, what you played. We read it. The good ones get xeroxed.</p>" +
-      '<form class="zine-letters-form" action="https://formspree.io/f/xdkwjzzr" method="POST">' +
-      '<input type="hidden" name="_subject" value="Night Shift desk letter"/>' +
-      '<label class="sr-only" for="zine-letter-email">Email</label>' +
-      '<input id="zine-letter-email" type="email" name="email" placeholder="your email" required autocomplete="email"/>' +
-      '<label class="sr-only" for="zine-letter-body">Letter</label>' +
-      '<textarea id="zine-letter-body" name="letter" rows="3" placeholder="what happened / what you wore / what you played" required></textarea>' +
-      '<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="zine-honeypot"/>' +
-      "<button type=\"submit\">send to the desk</button>" +
-      "</form>";
-    return aside;
-  }
-
-  function ensureLettersOnIndex() {
-    if (document.querySelector(".zine-letters")) return;
-    var fridge = document.querySelector(".zine-fridge");
-    var grid = document.querySelector(".news-grid");
-    var host = fridge || grid;
-    if (!host) return;
-    var el = lettersEl();
-    el.id = "desk";
-    host.parentNode.insertBefore(el, host);
-  }
-
   function loadNews(cb) {
     var url = asset("data/news.json");
     fetch(url, { credentials: "same-origin" })
@@ -751,111 +433,177 @@
     bindLibrarySort(files);
   }
 
-  function paintIssueRun() {
-    var index = document.querySelector("[data-issue-index]");
-    if (!index) return;
-    loadNews(function (articles) {
-      function paint() {
-        var cards = index.querySelectorAll(".issue-card");
-        for (var i = 0; i < cards.length; i++) {
-          var href = cards[i].getAttribute("href") || "";
-          var match = href.match(/vol-(\d+)/) || href.match(/issue-(\d+)/);
-          if (!match) continue;
-          var number = parseInt(match[1], 10);
-          var count = 0;
-          for (var a = 0; a < articles.length; a++) {
-            var vol = articles[a].volume != null && articles[a].volume !== "" ? Number(articles[a].volume) : Number(articles[a].issue);
-            if (vol === number && !articles[a].archived) count++;
-          }
-          var label = count === 1 ? "1 story" : count + " stories";
-          var el = cards[i].querySelector(".issue-count");
-          if (!el) {
-            el = document.createElement("span");
-            el.className = "issue-count";
-            var host = cards[i].querySelector("div") || cards[i];
-            var title = host.querySelector("span:not(.issue-count)");
-            if (title) host.insertBefore(el, title);
-            else host.appendChild(el);
-          }
-          if (el.textContent !== label) el.textContent = label;
-        }
-      }
-      paint();
-      if (window.MutationObserver) {
-        new MutationObserver(function () { paint(); }).observe(index, { childList: true });
-      }
+  /* What has been read, kept on this device. A story counts once its last
+     paragraph has been on screen. */
+  var READ = "cc-nightshift-read";
+  function readList() {
+    try { return JSON.parse(localStorage.getItem(READ) || "[]"); } catch (e) { return []; }
+  }
+  function stamp(el, text) {
+    var s = el.querySelector(":scope > .z-read, :scope > a > .z-read");
+    if (!text) { if (s) s.remove(); return; }
+    if (!s) {
+      s = document.createElement("span");
+      s.className = "z-read";
+      (el.matches(".front-card") ? el : el.querySelector("a") || el).appendChild(s);
+    }
+    s.textContent = text;
+  }
+  function paintRead() {
+    var read = readList(), cards = document.querySelectorAll("[data-story]");
+    cards.forEach(function (c) { stamp(c, read.indexOf(c.getAttribute("data-story").split("/").pop()) >= 0 ? "Read" : ""); });
+    document.querySelectorAll("[data-stories]").forEach(function (c) {
+      var all = c.getAttribute("data-stories").split(" "), n = all.filter(function (id) { return read.indexOf(id) >= 0; }).length;
+      stamp(c, !n ? "" : n === all.length ? "Read" : n + " of " + all.length);
     });
   }
 
-  function loadCatalog(cb) {
-    fetch(asset("data/catalog.json"), { credentials: "same-origin" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { cb(data); })
-      .catch(function () { cb(null); });
-  }
-
-  function bindStarsPin() {
-    var root = document.querySelector(".zine-stars-pin");
-    if (!root) return;
-    var scroller = root.querySelector(".zine-stars-pin-scroll");
-    var items = root.querySelectorAll(".zine-stars-pin li");
-    var n = root.querySelector("[data-stars-index]");
-    if (!scroller || !items.length || !n) return;
-    function update() {
-      var edge = scroller.getBoundingClientRect().left;
-      var best = 0;
-      var bestDist = Infinity;
-      for (var i = 0; i < items.length; i++) {
-        var dist = Math.abs(items[i].getBoundingClientRect().left - edge);
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = i;
+  function bindRemote() {
+    var bar = document.querySelector("[data-remote]"), body = document.querySelector(".news-body");
+    if (!bar || !body) return;
+    var article = bar.closest("[data-story-id]"), id = article.getAttribute("data-story-id");
+    var line = bar.querySelector("[data-remote-line]"), left = bar.querySelector("[data-remote-left]"), meter = bar.querySelector("[data-remote-bar]");
+    var title = line.textContent, mins = Number(bar.getAttribute("data-minutes")) || 1, done = false;
+    var scroller = document.getElementById("winBody") || document.documentElement;
+    function measure() {
+      var b = body.getBoundingClientRect(), v = scroller.getBoundingClientRect();
+      var at = Math.max(0, Math.min(1, (Math.min(v.bottom, innerHeight) - b.top) / b.height));
+      bar.hidden = b.top > v.bottom - 80;
+      meter.style.width = at * 100 + "%";
+      var m = Math.ceil(mins * (1 - at));
+      left.textContent = at >= 0.995 ? "End" : m <= 1 ? "1 min left" : m + " min left";
+      bar.classList.toggle("is-end", at >= 0.995);
+      if (at >= 0.995 && !done) {
+        done = true;
+        var read = readList();
+        if (read.indexOf(id) < 0) {
+          read.push(id);
+          try { localStorage.setItem(READ, JSON.stringify(read)); } catch (e) {}
+          paintRead();
         }
       }
-      n.textContent = String(best + 1);
     }
-    scroller.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    update();
+    var due = 0;
+    function soon() { if (!due) due = requestAnimationFrame(function () { due = 0; measure(); }); }
+    scroller.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("resize", soon);
+    if (window.ResizeObserver) new ResizeObserver(soon).observe(body);
+    function sound(d) {
+      var on = !!(d && d.playing && d.track);
+      bar.classList.toggle("is-on", on);
+      line.textContent = on ? d.track.title : title;
+    }
+    window.addEventListener("vcr:player", function (e) { sound(e.detail); });
+    if (window.VCRPlayer && VCRPlayer.getState) sound(VCRPlayer.getState());
+    measure();
   }
 
-  function bindListenKeys() {
-    function paint(detail) {
-      var track = detail && detail.track;
-      var id = track && track.id;
-      var on = !!(detail && detail.playing && id);
-      var keys = document.querySelectorAll(".listen-key");
-      for (var i = 0; i < keys.length; i++) {
-        var match = on && keys[i].getAttribute("data-play-track") === id;
-        keys[i].classList.toggle("is-playing", match);
-        keys[i].setAttribute("aria-pressed", match ? "true" : "false");
+  /* One sign at a time. The sign is kept on this device. */
+  function bindStars() {
+    var root = document.querySelector("[data-stars]");
+    var pick = root && root.querySelector("[data-stars-pick]");
+    if (!pick) return;
+    var KEY = "cc-nightshift-sign";
+    var cards = root.querySelectorAll("[data-sign-card]");
+    var title = root.querySelector(".zine-stars-title");
+    function show(id) {
+      var found = false;
+      for (var i = 0; i < cards.length; i++) {
+        var on = cards[i].getAttribute("data-sign-card") === id;
+        cards[i].hidden = !on;
+        if (on) found = true;
       }
+      pick.querySelectorAll("[data-sign]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-sign") === id ? "true" : "false");
+      });
+      root.classList.toggle("has-sign", found);
+      if (title) title.textContent = found ? "Stars for the Floor" : "What's your sign?";
     }
-    window.addEventListener("vcr:player", function (e) {
-      paint(e.detail || {});
+    pick.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sign]");
+      if (!b) return;
+      var id = b.getAttribute("data-sign");
+      try { localStorage.setItem(KEY, id); } catch (err) {}
+      show(id);
     });
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sign-share]");
+      if (!b || !window.CCShare) return;
+      var text = b.parentNode.querySelector("p").textContent;
+      window.CCShare.open({ title: b.getAttribute("data-sign-share") + ": " + text, url: location.origin + b.getAttribute("data-url") });
+    });
+    root.classList.add("is-picker");
+    pick.hidden = false;
+    root.querySelectorAll("[data-sign-share]").forEach(function (b) { b.hidden = false; });
+    var saved = "";
+    try { saved = localStorage.getItem(KEY) || ""; } catch (err) {}
+    show(saved);
+  }
+
+  /* Play keys. Records go through [data-play-release], which player.js and
+     desk.js own. A mix is handed to the same player here. A track that is in
+     neither place opens its own embed under the key. */
+  function bindPlay() {
+    function mixOf(b) { return JSON.parse(b.getAttribute("data-play-mix")); }
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-play-mix], [data-play-embed]");
+      if (!b) return;
+      var P = window.VCRPlayer;
+      if (b.hasAttribute("data-play-mix")) {
+        if (!P || !P.playMix) return;
+        var mix = mixOf(b);
+        var cur = P.current && P.current();
+        if (cur && cur.id === mix.id) P.toggle();
+        else P.playMix(mix, [mix]);
+        return;
+      }
+      var host = b.closest(".z-listen, .front-card-play");
+      if (!host || host.nextElementSibling && host.nextElementSibling.classList.contains("z-embed")) return;
+      try { if (P && P.getState && P.getState().playing) P.pause(); } catch (err) {}
+      var frame = document.createElement("iframe");
+      frame.className = "z-embed";
+      frame.src = b.getAttribute("data-play-embed");
+      frame.title = b.getAttribute("aria-label");
+      frame.height = b.getAttribute("data-embed-height");
+      frame.setAttribute("allow", "autoplay; encrypted-media");
+      host.after(frame);
+      frame.focus();
+    });
+    function paint(d) {
+      var id = d && d.playing && d.track ? d.track.id : "";
+      document.querySelectorAll("[data-play-mix]").forEach(function (b) {
+        var on = !!id && mixOf(b).id === id;
+        b.classList.toggle("is-playing", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    window.addEventListener("vcr:player", function (e) { paint(e.detail); });
+    if (window.VCRPlayer && VCRPlayer.getState) paint(VCRPlayer.getState());
+  }
+
+  /* How long until the next volume. The page is built once; this is not. */
+  function countdown() {
+    var el = document.querySelector("[data-next-date]");
+    if (!el) return;
+    var d = el.getAttribute("data-next-date").split("-");
+    var now = new Date();
+    var n = Math.round((new Date(+d[0], d[1] - 1, +d[2]) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    el.textContent = n > 1 ? n + " nights to go." : n === 1 ? "Tomorrow night." : n === 0 ? "Tonight." : "Any night now.";
   }
 
   ensureStoryFolio();
   stampDates();
-  bindStarsPin();
-  bindListenKeys();
+  bindStars();
+  bindPlay();
+  countdown();
   fillTonight();
-  ensureLettersOnIndex();
   bindLibrarySearch();
   bindLibraryView();
-  paintIssueRun();
+  paintRead();
+  bindRemote();
+  window.addEventListener("storage", function (e) { if (e.key === READ) paintRead(); });
 
   var homePosts = document.querySelector("[data-zine-posts]");
-  var story = document.body.classList.contains("news-story") || document.querySelector(".news-article");
-  if (homePosts || story) {
-    loadNews(function (articles) {
-      if (homePosts) fillHomePosts(articles);
-      if (story) {
-        loadCatalog(function (catalog) {
-          injectStoryDesk(articles, catalog);
-        });
-      }
-    });
-  }
+  if (homePosts) loadNews(fillHomePosts);
 })();

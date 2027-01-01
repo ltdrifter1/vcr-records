@@ -76,11 +76,11 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc11"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   
 </head>
-<body class="cc news-listing">
+<body class="cc news-listing zine-issue" style="--vol-ink:#d4e600">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -235,30 +235,35 @@
     <a href="#desk">Write the desk</a>
   </nav>
 </header>
-<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>Vol. 08</span><span>August 2026</span><span>2 stories</span><span>Cover: Duk3L1xon, CC BY 4.0</span></p>
-    <p class="issue-cover-format mono">Feature</p>
-    <h2 class="issue-cover-headline row-title"><a href="/news/snivilisation">Snivilisation</a></h2>
-    <p class="issue-cover-dek row-dek">FFRR released Orbital’s Snivilisation in August 1994. Alison Goldfrapp’s first released vocal is on it, on Are We Here?</p>
+<div class="issue-lead"><article class="issue-spread">
+  <figure class="issue-spread-figure"><a href="/news/snivilisation"><img src="/news-snivilisation.webp" alt="Orbital in silhouette on a raised platform in front of a huge burning sun on the screen, above a crowd." width="1600" height="1200" loading="eager" fetchpriority="high" data-press="--vol-ink" style="object-position:45% 50%"/></a><p class="issue-burst"><span>Vol.</span><strong>08</strong></p><figcaption class="mono">Photo: Duk3L1xon, CC BY 4.0</figcaption></figure>
+  <div class="issue-spread-copy">
+    <p class="issue-spread-kicker mono"><span>01</span><span>Feature</span><span>CJ Archer</span></p>
+    <h2 class="issue-spread-title"><a href="/news/snivilisation">Snivilisation</a></h2>
+    
+    <p class="issue-spread-dek">FFRR released Orbital’s Snivilisation in August 1994. Alison Goldfrapp’s first released vocal is on it, on Are We Here?</p>
   </div>
-  <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/snivilisation"><img src="/news-snivilisation.webp" alt="Orbital in silhouette on a raised platform in front of a huge burning sun on the screen, above a crowd." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
-
-<section class="issue-contents" aria-labelledby="contents-title">
+</div>
+<section class="issue-spread-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
-  <section>
-    <h3 class="mono">Essay</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/the-shoes-come-off">The Shoes Come Off</a>
-  <span>Afters begin in the hallway, where boots and wet socks become the real door policy. Leave them by the entrance, or you’re still at the club.</span>
-  <time datetime="2026-08-20">20 Aug 2026</time>
-</li>
-    </ol>
-  </section>
+  <ol class="issue-spread-list">
+    <li data-story="/news/the-shoes-come-off"><a href="/news/the-shoes-come-off"><span class="issue-spread-art"><img src="/news-shoes.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">02 · Essay · 2 min</span><strong class="issue-spread-name">The Shoes Come Off</strong><span class="issue-spread-hook">The pile by the door is how you know who stayed.</span></span></a></li>
+  </ol>
 </section>
+<aside class="issue-colophon" aria-label="Colophon">
+  <h2>Colophon</h2>
+  <dl>
+    <div><dt>Issue</dt><dd>Vol. 08 · August 2026 · 2 pieces</dd></div>
+    <div><dt>Words</dt><dd>CJ Archer</dd></div>
+    <div><dt>Cover</dt><dd><a href="/news/snivilisation">Snivilisation</a> · Duk3L1xon, CC BY 4.0</dd></div>
+    
+    
+    <div><dt>Publisher</dt><dd><a href="/about">Copy House Publishing</a></dd></div>
+  </dl>
+</aside>
 <p class="issue-jump mono"><a href="/news/vol-07">← Vol. 07</a><a href="/news/issues">All volumes</a><a href="/news/vol-09">Vol. 09 →</a></p>
+
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -327,8 +332,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=cc95"></script>
-<script src="/js/zine.js?v=cc95"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>

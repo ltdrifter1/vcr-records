@@ -12,7 +12,12 @@
     "coverSlug": "",
     "coverHeadline": "",
     "coverImage": "",
-    "coverImageAlt": ""
+    "coverImageAlt": "",
+    "ink": "#7dff5a",
+    "teaser": {
+      "line": "Still on the copier.",
+      "image": "hero-vhs.webp"
+    }
   },
   "volumes": [
     {
@@ -25,7 +30,8 @@
       "coverHeadline": "Leftism",
       "filed": "21 Oct 2026",
       "coverImage": "news-leftism.webp",
-      "coverImageAlt": "Leftfield on a wide stage in blue and violet light, a singer with one arm raised at the front."
+      "coverImageAlt": "Leftfield on a wide stage in blue and violet light, a singer with one arm raised at the front.",
+      "ink": "#ff5fa2"
     },
     {
       "number": 2,
@@ -37,7 +43,8 @@
       "coverHeadline": "Maxinquaye",
       "filed": "21 Oct 2026",
       "coverImage": "news-maxinquaye.webp",
-      "coverImageAlt": "Tricky and a singer share one microphone, faces almost touching, in red and violet light."
+      "coverImageAlt": "Tricky and a singer share one microphone, faces almost touching, in red and violet light.",
+      "ink": "#ff8a1f"
     },
     {
       "number": 3,
@@ -49,7 +56,8 @@
       "coverHeadline": "Madvillainy",
       "filed": "21 Oct 2026",
       "coverImage": "news-madvillainy.webp",
-      "coverImageAlt": "MF DOOM’s metal mask on a stand behind glass in a museum case."
+      "coverImageAlt": "MF DOOM’s metal mask on a stand behind glass in a museum case.",
+      "ink": "#ffd90f"
     },
     {
       "number": 4,
@@ -61,7 +69,8 @@
       "coverHeadline": "Blue Lines",
       "filed": "21 Oct 2026",
       "coverImage": "news-blue-lines.webp",
-      "coverImageAlt": "A drummer almost hidden behind a kit and microphone stands, lit blue."
+      "coverImageAlt": "A drummer almost hidden behind a kit and microphone stands, lit blue.",
+      "ink": "#19c37d"
     },
     {
       "number": 5,
@@ -73,7 +82,8 @@
       "coverHeadline": "The Cold Vein",
       "filed": "21 Oct 2026",
       "coverImage": "news-the-cold-vein.webp",
-      "coverImageAlt": "A person in a hooded blue parka waits at a Manhattan crossing covered in grey slush while others stand under umbrellas."
+      "coverImageAlt": "A person in a hooded blue parka waits at a Manhattan crossing covered in grey slush while others stand under umbrellas.",
+      "ink": "#4d95ff"
     },
     {
       "number": 6,
@@ -85,7 +95,8 @@
       "coverHeadline": "New Forms",
       "filed": "21 Oct 2026",
       "coverImage": "news-new-forms.webp",
-      "coverImageAlt": "Roni Size close up behind the decks, eyes down, headphones around one ear, against green light."
+      "coverImageAlt": "Roni Size close up behind the decks, eyes down, headphones around one ear, against green light.",
+      "ink": "#b583ff"
     },
     {
       "number": 7,
@@ -97,7 +108,8 @@
       "coverHeadline": "Music for the Jilted Generation",
       "filed": "21 Oct 2026",
       "coverImage": "news-music-for-the-jilted-generation.webp",
-      "coverImageAlt": "Maxim lit cyan against a red stage with yellow beams behind him, holding a microphone."
+      "coverImageAlt": "Maxim lit cyan against a red stage with yellow beams behind him, holding a microphone.",
+      "ink": "#00c2c7"
     },
     {
       "number": 8,
@@ -109,7 +121,8 @@
       "coverHeadline": "Snivilisation",
       "filed": "21 Oct 2026",
       "coverImage": "news-snivilisation.webp",
-      "coverImageAlt": "Orbital in silhouette on a raised platform in front of a huge burning sun on the screen, above a crowd."
+      "coverImageAlt": "Orbital in silhouette on a raised platform in front of a huge burning sun on the screen, above a crowd.",
+      "ink": "#d4e600"
     },
     {
       "number": 9,
@@ -120,7 +133,8 @@
       "coverSlug": "/news/rupture-at-twenty",
       "coverHeadline": "Signals From the Heart of the Rave",
       "coverImage": "news-rupture-at-twenty.webp",
-      "coverImageAlt": "Dark brick arch tunnel, warm light at the far end, no people. Photo: Badr Outal, CC BY 3.0."
+      "coverImageAlt": "Dark brick arch tunnel, warm light at the far end, no people. Photo: Badr Outal, CC BY 3.0.",
+      "ink": "#ff8f8f"
     },
     {
       "number": 10,
@@ -131,7 +145,8 @@
       "coverSlug": "/news/deep-sleep",
       "coverHeadline": "Deep Sleep",
       "coverImage": "news-deep-sleep.webp",
-      "coverImageAlt": "A timber DJ booth with a corrugated roof inside a slate cavern, teal climbing helmets in the crowd, hands raised, G-SHOCK Sessions projected on the rock"
+      "coverImageAlt": "A timber DJ booth with a corrugated roof inside a slate cavern, teal climbing helmets in the crowd, hands raised, G-SHOCK Sessions projected on the rock",
+      "ink": "#ffb000"
     },
     {
       "number": 11,
@@ -144,7 +159,8 @@
       "coverImage": "news-the-basement-holds-210.webp?v=2",
       "coverImageAlt": "A red and yellow neon restaurant sign glowing on a dark street, with string lights and a paper lantern above.",
       "coverLine": "Rent is due either way.",
-      "note": "November belongs to this coast. A door of 210 in Victoria, a shop on Gore that lasted a year, a collective that meant to stay in the city. The canon is behind the cover. The chart is in the back."
+      "note": "November belongs to this coast. A door of 210 in Victoria, a shop on Gore that lasted a year, a collective that meant to stay in the city. The canon is behind the cover. The chart is in the back.",
+      "ink": "#8fb0ff"
     },
     {
       "number": 12,
@@ -157,12 +173,14 @@
       "coverImage": "news-the-last-page-of-the-manual.webp",
       "coverImageAlt": "Dollis Hill Underground station on an overcast day: the platform, a yellow safety line, a bench, and the roundel reading Dollis Hill, with tracks on both sides.",
       "coverLine": "The break stayed in time.",
-      "note": "December is the longest night. Reinforced found the last page of the sampler manual in a Dollis Hill loft. Radio 1 played Dubstep Warz while most of the list was still white. A hot 12-inch, Decibel in Seattle, and Acid Tracks at 12:26 sit behind the cover. The chart is in the back."
+      "note": "December is the longest night. Reinforced found the last page of the sampler manual in a Dollis Hill loft. Radio 1 played Dubstep Warz while most of the list was still white. A hot 12-inch, Decibel in Seattle, and Acid Tracks at 12:26 sit behind the cover. The chart is in the back.",
+      "ink": "#ff3b2f"
     }
   ],
   "backIssues": [
     {
       "code": "A1",
+      "ink": "#4d95ff",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Spring 2021",
@@ -174,6 +192,7 @@
     },
     {
       "code": "A2",
+      "ink": "#ffd90f",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Summer 2021",
@@ -185,6 +204,7 @@
     },
     {
       "code": "A15",
+      "ink": "#ff5fa2",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Winter 2021–22",
@@ -196,6 +216,7 @@
     },
     {
       "code": "A16",
+      "ink": "#b583ff",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Spring 2022",
@@ -207,6 +228,7 @@
     },
     {
       "code": "A3",
+      "ink": "#ff8a1f",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Fall 2022",
@@ -218,6 +240,7 @@
     },
     {
       "code": "A4",
+      "ink": "#19c37d",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Winter 2022–23",
@@ -229,6 +252,7 @@
     },
     {
       "code": "A5",
+      "ink": "#4d95ff",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Spring 2023",
@@ -240,6 +264,7 @@
     },
     {
       "code": "A6",
+      "ink": "#ffd90f",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Winter 2023–24",
@@ -251,6 +276,7 @@
     },
     {
       "code": "A7",
+      "ink": "#ff5fa2",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Spring 2024",
@@ -262,6 +288,7 @@
     },
     {
       "code": "A8",
+      "ink": "#b583ff",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Fall 2024",
@@ -273,6 +300,7 @@
     },
     {
       "code": "A9",
+      "ink": "#ff8a1f",
       "series": "back",
       "grouping": "month",
       "title": "Back Issue: October 2024",
@@ -284,6 +312,7 @@
     },
     {
       "code": "A10",
+      "ink": "#19c37d",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Winter 2024–25",
@@ -295,6 +324,7 @@
     },
     {
       "code": "A11",
+      "ink": "#4d95ff",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Spring 2025",
@@ -306,6 +336,7 @@
     },
     {
       "code": "A12",
+      "ink": "#ffd90f",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Summer 2025",
@@ -317,6 +348,7 @@
     },
     {
       "code": "A13",
+      "ink": "#ff5fa2",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Fall 2025",
@@ -328,6 +360,7 @@
     },
     {
       "code": "A14",
+      "ink": "#b583ff",
       "series": "back",
       "grouping": "season",
       "title": "Back Issue: Winter 2025–26",

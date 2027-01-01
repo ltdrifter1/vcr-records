@@ -76,11 +76,11 @@
   <link rel="stylesheet" href="/css/cc.css?v=cc88"/>
   <link rel="stylesheet" href="/css/mac.css?v=cc88"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Permanent+Marker&amp;family=Special+Elite&amp;display=swap"/>
-  <link rel="stylesheet" href="/css/zine-collage.css?v=zc11"/>
+  <link rel="stylesheet" href="/css/zine-collage.css?v=zc13"/>
   
   
 </head>
-<body class="cc news-listing">
+<body class="cc news-listing zine-issue" style="--vol-ink:#ff5fa2">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -235,38 +235,39 @@
     <a href="#desk">Write the desk</a>
   </nav>
 </header>
-<article class="issue-cover row row--story row--cover">
-  <div class="row-main">
-    <p class="issue-cover-meta mono row-meta"><span>A7</span><span>Mar – May 2024</span><span>3 stories</span><span>Cover: Angelo Marcellano</span></p>
-    <p class="issue-cover-format mono">Scene Report</p>
-    <h2 class="issue-cover-headline row-title"><a href="/news/the-monk-in-the-booth">Born I Sat Down</a></h2>
-    <p class="issue-cover-dek row-dek">Born I, a DC producer, toured Hip Hop Soundbaths with Plum Village monastics. The album is called AMIDA.</p>
+<div class="issue-lead"><article class="issue-spread">
+  <figure class="issue-spread-figure"><a href="/news/the-monk-in-the-booth"><img src="/news-monk.webp" alt="Incense sticks in a temple bucket. Photo: Angelo Marcellano, CC BY-SA 4.0." width="1600" height="1200" loading="eager" fetchpriority="high" data-press="--vol-ink"/></a><p class="issue-burst"><span>No.</span><strong>A7</strong></p><figcaption class="mono">Photo: Angelo Marcellano</figcaption></figure>
+  <div class="issue-spread-copy">
+    <p class="issue-spread-kicker mono"><span>01</span><span>Scene Report</span><span>CJ Archer</span></p>
+    <h2 class="issue-spread-title"><a href="/news/the-monk-in-the-booth">Born I Sat Down</a></h2>
+    
+    <p class="issue-spread-dek">Born I, a DC producer, toured Hip Hop Soundbaths with Plum Village monastics. The album is called AMIDA.</p>
   </div>
-  <figure class="issue-cover-figure row-art row-art--wide"><a href="/news/the-monk-in-the-booth"><img src="/news-monk.webp" alt="Incense sticks in a temple bucket. Photo: Angelo Marcellano, CC BY-SA 4.0." width="1600" height="1066" loading="eager" fetchpriority="high"/></a></figure>
 </article>
 <aside class="issue-note">
   <p class="sec-kicker">From the desk</p>
   <p class="page-lede">On 8 March 2024 the desk wrote about what a prompt cannot supply. Born I toured Hip Hop Soundbaths with Plum Village monastics. The album is AMIDA.</p>
-</aside>
-<section class="issue-contents" aria-labelledby="contents-title">
+</aside></div>
+<section class="issue-spread-contents" aria-labelledby="contents-title">
   <h2 id="contents-title">Contents</h2>
-  <section>
-    <h3 class="mono">Essay</h3>
-    <ol class="issue-toc">
-      <li>
-  <a href="/news/incense-before-the-aux">Incense Before the Aux</a>
-  <span>Before anyone touches the speaker, somebody lights a stick. The afters live or die on whether the apartment already smelled like a night.</span>
-  <time datetime="2024-05-11">11 May 2024</time>
-</li>
-      <li>
-  <a href="/news/no-prompt-can-touch">The Part No Prompt Can Touch</a>
-  <span>A model can imitate a finished track. It cannot supply the months a person disappeared into before the bridge existed.</span>
-  <time datetime="2024-03-08">8 Mar 2024</time>
-</li>
-    </ol>
-  </section>
+  <ol class="issue-spread-list">
+    <li data-story="/news/incense-before-the-aux"><a href="/news/incense-before-the-aux"><span class="issue-spread-art"><img src="/news-incense.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">02 · Essay · 2 min · Photo: AntanO</span><strong class="issue-spread-name">Incense Before the Aux</strong><span class="issue-spread-hook">The body remembers smoke before it remembers a drop.</span></span></a></li>
+    <li data-story="/news/no-prompt-can-touch"><a href="/news/no-prompt-can-touch"><span class="issue-spread-art"><img src="/news-prompt.webp" alt="" width="1600" height="1066" loading="lazy"/></span><span class="issue-spread-main"><span class="issue-spread-meta mono">03 · Essay · 3 min · Photo: Tariqabjotu</span><strong class="issue-spread-name">The Part No Prompt Can Touch</strong><span class="issue-spread-hook">A night that refused to be efficient.</span></span></a></li>
+  </ol>
 </section>
+<aside class="issue-colophon" aria-label="Colophon">
+  <h2>Colophon</h2>
+  <dl>
+    <div><dt>Issue</dt><dd>A7 · Mar – May 2024 · 3 pieces</dd></div>
+    <div><dt>Words</dt><dd>CJ Archer</dd></div>
+    <div><dt>Cover</dt><dd><a href="/news/the-monk-in-the-booth">Born I Sat Down</a> · Angelo Marcellano</dd></div>
+    <div><dt>Pictures</dt><dd><a href="/news/incense-before-the-aux">Incense Before the Aux</a> · AntanO. <a href="/news/no-prompt-can-touch">The Part No Prompt Can Touch</a> · Tariqabjotu.</dd></div>
+    
+    <div><dt>Publisher</dt><dd><a href="/about">Copy House Publishing</a></dd></div>
+  </dl>
+</aside>
 <p class="issue-jump mono"><a href="/news/back-a6">← A6</a><a href="/news/issues">All volumes</a><a href="/news/back-a8">A8 →</a></p>
+
     </main>
     <footer class="footer">
   <div class="footer-row footer-row--mark">
@@ -335,8 +336,9 @@
 <script src="/js/launch.js?v=cc95"></script>
 <script src="/js/radio.js?v=cc95"></script>
 <script src="/js/player.js?v=cc95"></script>
-<script src="/js/cc.js?v=cc95"></script>
-<script src="/js/zine.js?v=cc95"></script>
+<script src="/js/cc.js?v=zs2"></script>
+<script src="/js/zine.js?v=zs2"></script>
+<script src="/js/press.js?v=zs2"></script>
 
 </body>
 </html>
