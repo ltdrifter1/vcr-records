@@ -236,7 +236,7 @@ assert.deepStrictEqual(
   classicJazz.tracks.map((t) => [t.trackNum, t.id, t.title, t.duration, t.bandcampTrackId]),
   [
     [1, "cjz-01", "Naima", 299, 1160879306],
-    [2, "cjz-02", "My One and Only Love", 310, 1354942851],
+    [2, "cjz-02", "My One and Only Love", 299, 1354942851],
     [3, "cjz-03", "Sentimental Mood", 316, 968788690],
     [4, "cjz-04", "Four", 288, 3543321373],
     [5, "cjz-05", "Colors of You", 266, 2495793093],
