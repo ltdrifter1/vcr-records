@@ -5674,7 +5674,11 @@ html.mac .vcr-player__vol svg,
 html.mac .vcr-stage__vol svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 html.mac .vcr-player__vol input,
 html.mac .vcr-stage__vol input { width: 96px; accent-color: var(--ink); }
-html.mac .vcr-player__buy { display: none; }
+html.mac .vcr-player__buy,
+html.mac .vcr-player__sub,
+html.mac .vcr-player__foot,
+html.mac .vcr-player__upnext,
+html.mac .vcr-player__led { display: none; }
 html.mac body.has-vcr-player #win { bottom: calc(var(--dock-h) + 8px); }
 html.mac.mac-zoomed body.has-vcr-player #win { bottom: var(--dock-h) !important; }
 html.mac body.has-vcr-player #winBody { padding-bottom: 16px; }

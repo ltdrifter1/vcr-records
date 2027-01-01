@@ -1731,7 +1731,7 @@
   function paintSignal(track) {
     if (!ui || !ui.dock) return;
     var errEl = ui.dock.querySelector("[data-player-err]");
-    var lines = ui.dock.querySelectorAll("[data-lcd-by], .vcr-player__sub, [data-lcd-foot]");
+    var lines = ui.dock.querySelectorAll("[data-lcd-by]");
     if (!signalLost) {
       if (errEl) {
         errEl.hidden = true;
