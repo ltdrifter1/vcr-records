@@ -858,6 +858,21 @@
       "permanent": true
     },
     {
+      "source": "/setting-sun",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/setting-sun/",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
+      "source": "/setting-sun.html",
+      "destination": "/artists/lt-drifta",
+      "permanent": true
+    },
+    {
       "source": "/snowday",
       "destination": "/time-is",
       "permanent": true
