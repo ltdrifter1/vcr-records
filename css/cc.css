@@ -2424,11 +2424,8 @@ main.news-index, .news-index-front { overflow-x: clip; }
 
 /* Mixtape grid -----------------------------------------------------------
    Same ink, type, and rules as the rest of the poster. The layout is the
-   difference: covers in a grid, split into a day bin and a night bin,
-   instead of another text row.
+   difference: covers in one grid instead of another text row.
    --------------------------------------------------------------------- */
-.mix-bin + .mix-bin { margin-top: 36px; }
-.mix-bin .sec-head { margin-top: 8px; }
 .tapes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -2883,8 +2880,6 @@ main.news-index, .news-index-front { overflow-x: clip; }
   }
   .sleeve-meta > span,
   .tapes-grid .tape-spec > span { white-space: normal; }
-  .mix-bin + .mix-bin { margin-top: 22px; }
-  .mix-bin .sec-title { font-size: clamp(28px, 8vw, 36px); }
 }
 @media (max-width: 480px) {
   .zine-plate { grid-template-columns: 64px minmax(0, 1fr); }
