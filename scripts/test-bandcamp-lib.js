@@ -176,9 +176,9 @@ assert.strictEqual(pitchBlack.bandcampUrl, "https://forsberg.bandcamp.com/album/
 assert.deepStrictEqual(
   pitchBlack.tracks.map((t) => [t.id, t.title, t.duration, t.bandcampTrackId]),
   [
-    ["pb-01", "Neighbourhood Spy", 185, 3106180149],
-    ["pb-02", "Primo", 134, 440450174],
-    ["pb-03", "Pitch Black", 360, 2277520901],
+    ["pb-01", "Neighbourhood Spy", 358, 3106180149],
+    ["pb-02", "Primo", 240, 440450174],
+    ["pb-03", "Pitch Black", 369, 2277520901],
   ]
 );
 assert.strictEqual(products["dg-pitch-black"].unitAmount, 400);

@@ -327,7 +327,7 @@
 
   function loadCatalog() {
     if (catalogCache) return Promise.resolve(catalogCache);
-    return fetch("/data/catalog.json?v=12")
+    return fetch("/data/catalog.json?v=13")
       .then(function (r) {
         if (!r.ok) throw new Error("catalog");
         return r.json();
